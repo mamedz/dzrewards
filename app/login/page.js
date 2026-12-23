@@ -2,14 +2,34 @@
 "use client";
 
 import { useState } from "react";
+import { supabase } from "../../lib/supabase";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
 
-  function handleLogin(e) {
+  async function handleLogin(e) {
     e.preventDefault();
-    alert("سيتم تفعيل تسجيل الدخول بعد ربط قاعدة البيانات.");
+    setLoading(true);
+    setMessage("");
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password
+    });
+
+    setLoading(false);
+
+    if (error) {
+      setMessage("تعذر تسجيل الدخول: " + error.message);
+      return;
+    }
+
+    if (data.user) {
+      window.location.href = "/dashboard";
+    }
   }
 
   return (
@@ -22,25 +42,34 @@ export default function LoginPage() {
           <label>البريد الإلكتروني</label>
           <input
             type="email"
-            placeholder="example@email.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            placeholder="example@email.com"
             required
           />
 
           <label>كلمة المرور</label>
           <input
             type="password"
-            placeholder="أدخل كلمة المرور"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            placeholder="أدخل كلمة المرور"
             required
           />
 
-          <button className="btn" type="submit" style={{ width: "100%", marginTop: "20px" }}>
-            تسجيل الدخول
+          <button
+            className="btn"
+            type="submit"
+            disabled={loading}
+            style={{ width: "100%", marginTop: "20px" }}
+          >
+            {loading ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
           </button>
         </form>
+
+        {message && (
+          <p style={{ marginTop: "20px" }}>{message}</p>
+        )}
 
         <p style={{ marginTop: "20px" }}>
           ليس لديك حساب؟ <a href="/register">إنشاء حساب</a>
