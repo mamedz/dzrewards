@@ -5,21 +5,15 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 
-const categories = [
-  { id: "all", name: "الكل", icon: "✨" },
-  { id: "games", name: "الألعاب", icon: "🎮" },
-  { id: "surveys", name: "الاستطلاعات", icon: "📊" },
-  { id: "offers", name: "العروض", icon: "🎁" }
-];
-
-export default function OffersPage() {
+export default function DashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
-  const [category, setCategory] = useState("all");
+  const [balance, setBalance] = useState(0);
+  const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function checkUser() {
+    async function loadDashboard() {
       const { data, error } = await supabase.auth.getUser();
 
       if (error || !data.user) {
@@ -28,93 +22,123 @@ export default function OffersPage() {
       }
 
       setUser(data.user);
+
+      const { data: records, error: recordsError } = await supabase
+        .from("wallet_transactions")
+        .select("id, transaction_type, amount, description, created_at")
+        .eq("user_id", data.user.id)
+        .order("created_at", { ascending: false });
+
+      if (recordsError) {
+        console.error("Wallet error:", recordsError.message);
+      } else {
+        const total = records.reduce((sum, item) => {
+          return sum + (
+            item.transaction_type === "credit"
+              ? item.amount
+              : -item.amount
+          );
+        }, 0);
+
+        setBalance(total);
+        setTransactions(records);
+      }
+
       setLoading(false);
     }
 
-    checkUser();
+    loadDashboard();
   }, [router]);
 
-  async function logout() {
+  async function handleLogout() {
     await supabase.auth.signOut();
     router.replace("/login");
   }
 
   if (loading) {
-    return <main className="container">جارٍ التحميل...</main>;
+    return <main className="container">جارٍ تحميل لوحة التحكم...</main>;
   }
 
   return (
-    <main className="container" style={{ paddingTop: "30px" }}>
+    <main className="container" style={{ paddingTop: "35px" }}>
       <header className="site-header">
         <h2>DZ Rewards</h2>
-        <button className="btn btn-outline" onClick={logout}>
+        <button className="btn btn-outline" onClick={handleLogout}>
           تسجيل الخروج
         </button>
       </header>
 
       <section className="hero">
-        <p>منصة المكافآت الجزائرية</p>
-        <h1>اكتشف العروض واربح المكافآت</h1>
-        <p>
-          مرحباً {user?.user_metadata?.full_name || "بك"}،
-          استكشف الفرص المتاحة لك.
-        </p>
+        <p>لوحة المستخدم</p>
+        <h1>
+          مرحباً {user?.user_metadata?.full_name || "بك"} 👋
+        </h1>
+        <p>تابع رصيدك واكتشف فرص المكافآت.</p>
       </section>
 
       <section className="cards">
         <div className="card">
-          <h3>الألعاب</h3>
-          <h1>🎮</h1>
-          <p>ألعاب ومهام تفاعلية.</p>
+          <h3>رصيد المحفظة</h3>
+          <h1>{balance.toLocaleString("en-US")} نقطة</h1>
+          <p>رصيدك من العمليات المسجلة.</p>
         </div>
 
         <div className="card">
-          <h3>الاستطلاعات</h3>
-          <h1>📊</h1>
-          <p>شارك برأيك في الاستطلاعات.</p>
-        </div>
-
-        <div className="card">
-          <h3>العروض</h3>
-          <h1>🎁</h1>
-          <p>اكتشف عروض شركائنا.</p>
+          <h3>عدد العمليات</h3>
+          <h1>{transactions.length}</h1>
+          <p>إجمالي معاملات المحفظة.</p>
         </div>
       </section>
 
-      <section style={{ marginTop: "35px" }}>
-        <h2>استكشف المهام</h2>
+      <section className="cards" style={{ marginTop: "25px" }}>
+        <div className="card">
+          <h2>🎁 العروض والمكافآت</h2>
+          <p>اكتشف الألعاب والاستطلاعات والمهام.</p>
+          <button
+            className="btn"
+            onClick={() => router.push("/offers")}
+          >
+            استكشاف العروض
+          </button>
+        </div>
 
-        <div style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "10px",
-          margin: "20px 0"
-        }}>
-          {categories.map((item) => (
-            <button
+        <div className="card">
+          <h2>💰 محفظتي</h2>
+          <p>تابع رصيدك وسجل معاملاتك.</p>
+          <button
+            className="btn btn-outline"
+            onClick={() => router.push("/dashboard")}
+          >
+            عرض المحفظة
+          </button>
+        </div>
+      </section>
+
+      <section className="card" style={{ marginTop: "25px" }}>
+        <h2>سجل النقاط</h2>
+
+        {transactions.length === 0 ? (
+          <p>لا توجد معاملات حتى الآن.</p>
+        ) : (
+          transactions.map((item) => (
+            <div
               key={item.id}
-              className={
-                category === item.id ? "btn" : "btn btn-outline"
-              }
-              onClick={() => setCategory(item.id)}
+              style={{
+                padding: "15px 0",
+                borderBottom: "1px solid #244238"
+              }}
             >
-              {item.icon} {item.name}
-            </button>
-          ))}
-        </div>
-
-        <div className="card" style={{ textAlign: "center", padding: "35px 20px" }}>
-          <h2>قريباً</h2>
-          <p style={{ fontSize: "40px" }}>🚀</p>
-          <h3>نعمل على تجهيز العروض الحقيقية</h3>
-          <p>
-            سنضيف الألعاب والاستطلاعات والعروض بعد التأكد من توفرها
-            للمستخدمين في الجزائر.
-          </p>
-          <p>
-            لا توجد مهام مدفوعة مفعلة حالياً.
-          </p>
-        </div>
+              <strong>{item.description}</strong>
+              <p>
+                {item.transaction_type === "credit" ? "+" : "-"}
+                {item.amount} نقطة
+              </p>
+              <small>
+                {new Date(item.created_at).toLocaleDateString("ar-DZ")}
+              </small>
+            </div>
+          ))
+        )}
       </section>
 
       <footer className="site-footer">
