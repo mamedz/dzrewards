@@ -17,32 +17,41 @@ export default function RegisterPage() {
     setMessage("");
 
     const { data, error } = await supabase.auth.signUp({
-      email,
+      email: email.trim(),
       password,
       options: {
-        data: { full_name: name }
+        data: {
+          full_name: name.trim()
+        },
+        emailRedirectTo:
+          "https://fluffy-cuchufli-4bd502.netlify.app/login"
       }
     });
 
     setLoading(false);
 
     if (error) {
-      setMessage(error.message);
+      setMessage("تعذر إنشاء الحساب: " + error.message);
       return;
     }
 
-    setMessage(
-      data.session
-        ? "تم إنشاء حسابك بنجاح!"
-        : "تم التسجيل. تحقق من بريدك الإلكتروني لتأكيد الحساب."
-    );
+    if (data.session) {
+      setMessage("تم إنشاء حسابك بنجاح!");
+    } else {
+      setMessage(
+        "تم التسجيل بنجاح. افتح بريدك الإلكتروني واضغط على رابط التأكيد."
+      );
+    }
   }
 
   return (
-    <main className="container" style={{ paddingTop: "60px", maxWidth: "500px" }}>
+    <main
+      className="container"
+      style={{ paddingTop: "60px", maxWidth: "500px" }}
+    >
       <div className="card">
         <h1>إنشاء حساب جديد</h1>
-        <p>انضم إلى DZ Rewards</p>
+        <p>انضم إلى DZ Rewards وابدأ رحلتك.</p>
 
         <form onSubmit={handleRegister}>
           <label>الاسم</label>
@@ -50,6 +59,7 @@ export default function RegisterPage() {
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            placeholder="أدخل اسمك"
             required
           />
 
@@ -58,15 +68,17 @@ export default function RegisterPage() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            placeholder="example@email.com"
             required
           />
 
           <label>كلمة المرور</label>
           <input
             type="password"
-            minLength={6}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            placeholder="6 أحرف على الأقل"
+            minLength={6}
             required
           />
 
@@ -80,11 +92,16 @@ export default function RegisterPage() {
           </button>
         </form>
 
-        {message && <p style={{ marginTop: "20px" }}>{message}</p>}
+        {message && (
+          <p style={{ marginTop: "20px" }}>
+            {message}
+          </p>
+        )}
 
-        <p>
-          لديك حساب؟ <a href="/login">تسجيل الدخول</a>
+        <p style={{ marginTop: "20px" }}>
+          لديك حساب بالفعل؟ <a href="/login">تسجيل الدخول</a>
         </p>
+
         <a href="/">العودة إلى الرئيسية</a>
       </div>
     </main>
