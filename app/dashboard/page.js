@@ -7,11 +7,14 @@ import { supabase } from "../../lib/supabase";
 
 export default function DashboardPage() {
   const router = useRouter();
+
   const [user, setUser] = useState(null);
+  const [balance, setBalance] = useState(0);
+  const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function loadUser() {
+    async function loadDashboard() {
       const { data, error } = await supabase.auth.getUser();
 
       if (error || !data.user) {
@@ -20,10 +23,30 @@ export default function DashboardPage() {
       }
 
       setUser(data.user);
+
+      const { data: records, error: recordsError } = await supabase
+        .from("wallet_transactions")
+        .select("id, transaction_type, amount, description, created_at")
+        .eq("user_id", data.user.id)
+        .order("created_at", { ascending: false });
+
+      if (!recordsError && records) {
+        const total = records.reduce((sum, item) => {
+          return sum + (
+            item.transaction_type === "credit"
+              ? item.amount
+              : -item.amount
+          );
+        }, 0);
+
+        setBalance(total);
+        setTransactions(records);
+      }
+
       setLoading(false);
     }
 
-    loadUser();
+    loadDashboard();
   }, [router]);
 
   async function handleLogout() {
@@ -32,11 +55,7 @@ export default function DashboardPage() {
   }
 
   if (loading) {
-    return (
-      <main className="container" style={{ paddingTop: "60px" }}>
-        <p>جارٍ تحميل لوحة التحكم...</p>
-      </main>
-    );
+    return <main className="container">جارٍ تحميل المحفظة...</main>;
   }
 
   return (
@@ -51,37 +70,58 @@ export default function DashboardPage() {
       <section className="hero">
         <p>لوحة المستخدم</p>
         <h1>
-          مرحباً {user.user_metadata?.full_name || "بك"} 👋
+          مرحباً {user?.user_metadata?.full_name || "بك"} 👋
         </h1>
-        <p>تابع حسابك واستكشف فرص المكافآت.</p>
+        <p>تابع رصيدك ومكافآتك.</p>
       </section>
 
       <section className="cards">
         <div className="card">
-          <h3>رصيدك</h3>
-          <h1>0 نقطة</h1>
-          <p>لا توجد مكافآت معتمدة حالياً.</p>
+          <h3>رصيد المحفظة</h3>
+          <h1>{balance.toLocaleString("en-US")} نقطة</h1>
+          <p>رصيدك من العمليات المسجلة.</p>
         </div>
 
         <div className="card">
-          <h3>العروض المكتملة</h3>
-          <h1>0</h1>
-          <p>سيظهر نشاطك هنا.</p>
-        </div>
-
-        <div className="card">
-          <h3>طلبات السحب</h3>
-          <h1>0</h1>
-          <p>لا توجد طلبات سحب.</p>
+          <h3>عدد العمليات</h3>
+          <h1>{transactions.length}</h1>
+          <p>إجمالي معاملات المحفظة.</p>
         </div>
       </section>
 
       <section className="card" style={{ marginTop: "25px" }}>
-        <h2>ابدأ رحلتك</h2>
+        <h2>سجل النقاط</h2>
+
+        {transactions.length === 0 ? (
+          <p>لا توجد معاملات حتى الآن.</p>
+        ) : (
+          transactions.map((item) => (
+            <div
+              key={item.id}
+              style={{
+                padding: "15px 0",
+                borderBottom: "1px solid #244238"
+              }}
+            >
+              <strong>{item.description}</strong>
+              <p>
+                {item.transaction_type === "credit" ? "+" : "-"}
+                {item.amount} نقطة
+              </p>
+              <small>
+                {new Date(item.created_at).toLocaleDateString("ar-DZ")}
+              </small>
+            </div>
+          ))
+        )}
+      </section>
+
+      <section className="card" style={{ marginTop: "25px" }}>
+        <h2>العروض والمكافآت</h2>
         <p>
-          ستظهر الألعاب والاستطلاعات والعروض هنا بعد ربط مصادر المكافآت.
+          ستظهر الألعاب والاستطلاعات والعروض بعد ربط مصادر الإيرادات.
         </p>
-        <p>المنصة قيد التطوير، ولم يتم تفعيل المكافآت بعد.</p>
+        <p>المكافآت غير مفعلة حالياً.</p>
       </section>
 
       <footer className="site-footer">
