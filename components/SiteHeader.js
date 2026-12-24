@@ -13,6 +13,7 @@ const links = [
   { href: "/referrals", label: "الإحالات" },
   { href: "/dashboard", label: "لوحة التحكم" },
   { href: "/profile", label: "الملف الشخصي" },
+  { href: "/community", label: "غرفة المجتمع" },
   { href: "/about", label: "من نحن" },
   { href: "/contact", label: "اتصل بنا" },
 ];
