@@ -106,14 +106,16 @@ export default function ProfilePage() {
 
       <section className="card">
         <p style={{ marginTop: 0 }}>البريد الإلكتروني: {user?.email}</p>
+        <p style={{ overflowWrap: "anywhere" }}>معرّف الحساب (ID): <strong>{user?.id}</strong></p>
         <form onSubmit={saveProfile}>
           <label htmlFor="profile-name">الاسم الكامل</label>
           <input id="profile-name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} />
 
           <label htmlFor="profile-username" style={{ display: "block", marginTop: 16 }}>اسم المستخدم</label>
-          <input id="profile-username" value={username} onChange={(e) => setUsername(e.target.value)} maxLength={30} placeholder="مثال: ahmed_23" required minLength={3} pattern="[A-Za-z0-9_]{3,20}" />
+          <input id="profile-username" value={username} onChange={(e) => setUsername(e.target.value)} maxLength={20} placeholder="مثال: ahmed_23" required minLength={3} pattern="[A-Za-z0-9_]{3,20}" />
 
-          <small>اسم المستخدم فريد ولا يمكن أن يستعمله حساب آخر. 3 إلى 20 حرفاً إنجليزياً أو أرقاماً أو _.</small>\n          <label htmlFor="profile-phone" style={{ display: "block", marginTop: 16 }}>رقم الهاتف</label>
+          <small>اسم المستخدم فريد ولا يمكن أن يستعمله حساب آخر. 3 إلى 20 حرفاً إنجليزياً أو أرقاماً أو _.</small>
+          <label htmlFor="profile-phone" style={{ display: "block", marginTop: 16 }}>رقم الهاتف</label>
           <input id="profile-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} placeholder="اختياري" />
 
           <button className="btn" type="submit" disabled={saving} style={{ width: "100%", marginTop: 22 }}>
