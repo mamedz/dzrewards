@@ -12,6 +12,7 @@ export default function DashboardPage() {
   const [user, setUser] = useState(null);
   const [balance, setBalance] = useState(0);
   const [transactions, setTransactions] = useState([]);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -24,6 +25,9 @@ export default function DashboardPage() {
       }
 
       setUser(data.user);
+
+      const { data: adminStatus, error: adminStatusError } = await supabase.rpc("is_current_user_admin");
+      if (!adminStatusError) setIsAdmin(adminStatus === true);
 
       const referralCode = data.user.user_metadata?.referral_code;
       if (referralCode) {
@@ -107,6 +111,7 @@ export default function DashboardPage() {
         <Link href="/profile">ملفي الشخصي</Link>
         <Link href="/referrals">الإحالات</Link>
         <Link href="/offers">العروض</Link>
+        {isAdmin ? <Link href="/admin/withdrawals" className="btn">لوحة الإدارة</Link> : null}
         <Link href="/about">من نحن</Link>
         <Link href="/contact">اتصل بنا</Link>
         <Link href="/privacy">الخصوصية</Link>
@@ -162,6 +167,13 @@ export default function DashboardPage() {
           <p>حدّث اسمك وبيانات التواصل.</p>
           <Link href="/profile" className="btn btn-outline">إدارة الحساب</Link>
         </div>
+        {isAdmin ? (
+          <div className="card">
+            <h2>🛡️ إدارة المنصة</h2>
+            <p>مراجعة طلبات السحب وإدارة العمليات الإدارية.</p>
+            <Link href="/admin/withdrawals" className="btn">فتح لوحة الإدارة</Link>
+          </div>
+        ) : null}
       </section>
 
       <section
