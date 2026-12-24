@@ -1,0 +1,126 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { supabase } from "../../lib/supabase";
+
+export default function WalletPage() {
+  const router = useRouter();
+  const [user, setUser] = useState(null);
+  const [transactions, setTransactions] = useState([]);
+  const [balance, setBalance] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadWallet() {
+      const { data, error: authError } = await supabase.auth.getUser();
+
+      if (authError || !data?.user) {
+        router.replace("/login");
+        return;
+      }
+
+      if (!active) return;
+      setUser(data.user);
+
+      const { data: rows, error: walletError } = await supabase
+        .from("wallet_transactions")
+        .select("id, transaction_type, amount, description, created_at")
+        .eq("user_id", data.user.id)
+        .order("created_at", { ascending: false });
+
+      if (!active) return;
+
+      if (walletError) {
+        setError("تعذر تحميل سجل المحفظة. حاول تحديث الصفحة.");
+      } else {
+        const items = rows || [];
+        const total = items.reduce((sum, item) => {
+          const amount = Number(item.amount) || 0;
+          if (item.transaction_type === "credit") return sum + amount;
+          if (item.transaction_type === "debit") return sum - amount;
+          return sum;
+        }, 0);
+        setTransactions(items);
+        setBalance(total);
+      }
+
+      setLoading(false);
+    }
+
+    loadWallet();
+    return () => { active = false; };
+  }, [router]);
+
+  async function logout() {
+    await supabase.auth.signOut();
+    router.replace("/login");
+  }
+
+  if (loading) {
+    return <main className="container" style={{ paddingTop: 40 }}>جارٍ تحميل المحفظة...</main>;
+  }
+
+  return (
+    <main className="container" style={{ paddingTop: 25 }}>
+      <header className="site-header">
+        <Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
+        <button className="btn btn-outline" onClick={logout}>تسجيل الخروج</button>
+      </header>
+
+      <nav className="card" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 18, marginTop: 20, padding: 20 }}>
+        <Link href="/dashboard">لوحة التحكم</Link>
+        <Link href="/wallet">المحفظة</Link>
+        <Link href="/offers">العروض</Link>
+        <Link href="/about">من نحن</Link>
+      </nav>
+
+      <section className="hero">
+        <p>المحفظة الشخصية</p>
+        <h1>مرحباً {user?.user_metadata?.full_name || "بك"}</h1>
+        <p>هنا يمكنك متابعة رصيدك وجميع حركات النقاط المسجلة.</p>
+      </section>
+
+      <section className="cards">
+        <div className="card">
+          <h3>الرصيد الحالي</h3>
+          <h1>{balance.toLocaleString("en-US")} نقطة</h1>
+          <p>محسوب من سجل المعاملات المسجل لحسابك.</p>
+        </div>
+        <div className="card">
+          <h3>عدد المعاملات</h3>
+          <h1>{transactions.length}</h1>
+          <p>إجمالي الحركات الظاهرة في السجل.</p>
+        </div>
+      </section>
+
+      <section className="card" style={{ marginTop: 25 }}>
+        <h2>سجل المحفظة</h2>
+        {error ? <p role="alert">{error}</p> : null}
+        {!error && transactions.length === 0 ? <p>لا توجد معاملات مسجلة في محفظتك حالياً.</p> : null}
+        {transactions.map((item) => {
+          const credit = item.transaction_type === "credit";
+          const debit = item.transaction_type === "debit";
+          return (
+            <div key={item.id} style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12, padding: "15px 0", borderBottom: "1px solid #244238" }}>
+              <div>
+                <strong>{item.description || (credit ? "إضافة نقاط" : debit ? "خصم نقاط" : "معاملة")}</strong>
+                <p style={{ margin: "6px 0 0" }}>{new Date(item.created_at).toLocaleString("ar-DZ")}</p>
+              </div>
+              <strong>{credit ? "+" : debit ? "-" : ""}{Number(item.amount || 0).toLocaleString("en-US")} نقطة</strong>
+            </div>
+          );
+        })}
+      </section>
+
+      <section className="card" style={{ marginTop: 25 }}>
+        <h2>السحب</h2>
+        <p>طلبات السحب غير مفعّلة حالياً. سنفتحها بعد تجهيز جدول الطلبات والتحقق من الرصيد وسياسة الموافقة اليدوية، حتى لا يتم قبول طلب غير ممول.</p>
+      </section>
+    </main>
+  );
+}
