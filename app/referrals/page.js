@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
+import { useLocale } from "../../components/LocaleProvider";
 
 export default function ReferralsPage() {
+  const { t } = useLocale();
   const router = useRouter();
   const [code, setCode] = useState("");
   const [count, setCount] = useState(0);
@@ -65,36 +67,36 @@ export default function ReferralsPage() {
     }
   }
 
-  if (loading) return <main className="container" style={{ paddingTop: 40 }}>جارٍ تحميل الإحالات...</main>;
+  if (loading) return <main className="container" style={{ paddingTop: 40 }}>{t("جارٍ تحميل الإحالات...")}</main>;
 
   return (
     <main className="container" style={{ paddingTop: 25, maxWidth: 900 }}>
       <header className="site-header">
         <Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
-        <Link href="/dashboard" className="btn btn-outline">لوحة التحكم</Link>
+        <Link href="/dashboard" className="btn btn-outline">{t("لوحة التحكم")}</Link>
       </header>
 
       <section className="hero">
-        <p>شارك المنصة مع أصدقائك</p>
-        <h1>نظام الإحالات</h1>
+        <p>{t("شارك المنصة مع أصدقائك")}</p>
+        <h1>{t("نظام الإحالات")}</h1>
         <p>لكل حساب رمز إحالة خاص. تُسجّل الإحالة بعد إنشاء الحساب وربط الرمز، أما المكافآت فلا تُضاف إلا بعد تحديد شروط تأهل ممولة والتحقق منها.</p>
       </section>
 
       <section className="cards">
         <div className="card">
-          <h3>إجمالي الإحالات المسجلة</h3>
+          <h3>{t("إجمالي الإحالات المسجلة")}</h3>
           <h1>{count}</h1>
           <p>هذا عدد الحسابات المرتبطة برمزك، وليس عدد المكافآت المدفوعة.</p>
         </div>
         <div className="card">
-          <h3>مكافآت الإحالة</h3>
-          <h1>غير مفعّلة</h1>
+          <h3>{t("مكافآت الإحالة")}</h3>
+          <h1>{t("غير مفعّلة")}</h1>
           <p>لن نعرض أرباحاً تقديرية أو نضيف نقاطاً قبل توفر تمويل وشروط موثوقة.</p>
         </div>
       </section>
 
       <section className="card" style={{ marginTop: 24 }}>
-        <h2>رابط دعوتك</h2>
+        <h2>{t("رابط دعوتك")}</h2>
         {error ? <p role="alert">{error}</p> : null}
         {code ? (
           <>
