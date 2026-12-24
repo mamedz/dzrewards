@@ -79,7 +79,7 @@ export default function RegisterPage() {
         <form className="auth-form" onSubmit={handleRegister}>
           <div className="auth-field">
             <label htmlFor="register-name">{t("الاسم الكامل")}</label>
-            <input id="register-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="أدخل اسمك" required maxLength={80} autoComplete="name" />
+            <input id="register-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("أدخل اسمك")} required maxLength={80} autoComplete="name" />
           </div>
 
           <div className="auth-field">
@@ -89,7 +89,7 @@ export default function RegisterPage() {
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value.replace(/\s/g, ""))}
-              placeholder="مثال: ahmed_23"
+              placeholder="ahmed_23"
               required
               minLength={3}
               maxLength={20}
@@ -106,7 +106,7 @@ export default function RegisterPage() {
 
           <div className="auth-field">
             <label htmlFor="register-password">{t("كلمة المرور")}</label>
-            <input id="register-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="6 أحرف على الأقل" minLength={6} required autoComplete="new-password" />
+            <input id="register-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("6 أحرف على الأقل")} minLength={6} required autoComplete="new-password" />
           </div>
 
           <button className="btn" type="submit" disabled={loading} style={{ width: "100%", marginTop: "20px" }}>
@@ -116,7 +116,7 @@ export default function RegisterPage() {
 
         {message && <p role="status" aria-live="polite" style={{ marginTop: "20px" }}>{message}</p>}
 
-        <p style={{ marginTop: "20px" }}>لديك حساب بالفعل؟ <a href="/login">{t("تسجيل الدخول")}</a></p>
+        <p style={{ marginTop: "20px" }}>{t("لديك حساب بالفعل؟")} <a href="/login">{t("تسجيل الدخول")}</a></p>
         <a href="/">{t("العودة إلى الرئيسية")}</a>
       </div>
     </main>
