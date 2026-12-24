@@ -35,11 +35,11 @@ export default function SiteHeader() {
       setUser(current);
       if (current) {
         const [{ data: tx }, { data: admin }] = await Promise.all([
-          supabase.from("wallet_transactions").select("transaction_type, amount").eq("user_id", current.id),
+          supabase.from("wallet_transactions").select("transaction_type, amount, description").eq("user_id", current.id),
           supabase.rpc("is_current_user_admin")
         ]);
         if (!active) return;
-        const total = (tx || []).reduce((sum, item) => {
+        const total = (tx || []).filter(item => !String(item.description || "").startsWith("TEST ONLY:")).reduce((sum, item) => {
           const amount = Number(item.amount) || 0;
           return sum + (item.transaction_type === "credit" ? amount : -amount);
         }, 0);
