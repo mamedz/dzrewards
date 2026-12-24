@@ -103,7 +103,7 @@ export default function ProfilePage() {
     }
     const { data: publicData } = supabase.storage.from("dz-avatars").getPublicUrl(path);
     const nextUrl = publicData?.publicUrl || "";
-    const { error: saveError } = await supabase.from("profiles").upsert({ id: user.id, avatar_url: nextUrl }, { onConflict: "id" });
+    const { error: saveError } = await supabase.from("profiles").update({ avatar_url: nextUrl }).eq("id", user.id);
     if (saveError) {
       setMessage("تم رفع الصورة لكن تعذر حفظ رابطها في الملف الشخصي.");
       setMessageType("error");
@@ -129,18 +129,17 @@ export default function ProfilePage() {
 
     setSaving(true);
     setMessage("");
-    const { error } = await supabase.from("profiles").upsert({
-      id: user.id,
+    const { error } = await supabase.from("profiles").update({
       full_name: name.trim(),
       username: cleanUsername,
       phone: phone.trim() || null,
       avatar_url: avatarUrl || null
-    }, { onConflict: "id" });
+    }).eq("id", user.id);
 
     if (error) {
       setMessage(error.code === "23505"
         ? "اسم المستخدم محجوز بالفعل. اختر اسماً آخر."
-        : "لم يتم حفظ التغييرات. تحقق من تحديث قاعدة البيانات وحاول مجدداً.");
+        : `تعذر حفظ التغييرات: ${error.message}`);
       setMessageType("error");
       setSaving(false);
       return;
