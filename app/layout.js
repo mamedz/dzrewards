@@ -14,7 +14,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="ar" dir="rtl">
-      <body><SiteHeader />{children}</body>
+      <body><LocaleProvider><SiteHeader />{children}</LocaleProvider></body>
     </html>
   );
 }
