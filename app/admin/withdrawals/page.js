@@ -95,6 +95,14 @@ export default function AdminWithdrawalsPage() {
 
       {error ? <section className="card" role="alert"><p>{error}</p></section> : null}
 
+      <section className="card" style={{ marginBottom: 18 }}>
+        <h2>أدوات الاختبار</h2>
+        <p>أضف 1000 نقطة تجريبية غير قابلة للسحب إلى محفظة حساب المدير الحالي لاختبار عرض الرصيد فقط.</p>
+        <button className="btn" type="button" disabled={testCreditBusy} onClick={addTestCredit}>
+          {testCreditBusy ? "جارٍ إضافة النقاط..." : "إضافة 1000 نقطة اختبار"}
+        </button>
+      </section>
+
       <section className="card">
         <h2>الطلبات ({items.length})</h2>
         {items.length === 0 ? <p>لا توجد طلبات ظاهرة، أو لا تملك صلاحية الإدارة.</p> : items.map((item) => (
