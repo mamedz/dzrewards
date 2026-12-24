@@ -12,10 +12,17 @@ const statusLabels = {
   paid: "تم الدفع"
 };
 
+const flexyOperators = [
+  { value: "Mobilis", label: "موبيليس (Mobilis)" },
+  { value: "Djezzy", label: "جيزي (Djezzy)" },
+  { value: "Ooredoo", label: "أوريدو (Ooredoo)" }
+];
+
 export default function WithdrawalsPage() {
   const router = useRouter();
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState("baridimob");
+  const [operator, setOperator] = useState("Mobilis");
   const [details, setDetails] = useState("");
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -31,12 +38,12 @@ export default function WithdrawalsPage() {
 
     const { data, error } = await supabase
       .from("withdrawal_requests")
-      .select("id, amount_points, payout_method, status, created_at, admin_note")
+      .select("id, amount_points, payout_method, payout_details, status, created_at, admin_note")
       .eq("user_id", auth.user.id)
       .order("created_at", { ascending: false });
 
     if (error) {
-      setMessage("قاعدة بيانات السحب لم تُفعّل بعد. يجب تنفيذ ملف SQL المرفق في Supabase.");
+      setMessage("تعذر تحميل طلبات السحب. تحقق من إعداد قاعدة البيانات.");
     } else {
       setRequests(data || []);
     }
@@ -56,23 +63,33 @@ export default function WithdrawalsPage() {
       setMessage("أدخل مبلغاً صحيحاً بالنقاط.");
       return;
     }
-    if (details.trim().length < 5) {
-      setMessage("أدخل رقم الحساب أو رقم الهاتف الصحيح لاستلام الدفع.");
+
+    const phone = details.trim();
+    if (method === "flexy" && !/^0[567][0-9]{8}$/.test(phone)) {
+      setMessage("أدخل رقم هاتف جزائرياً صحيحاً من 10 أرقام يبدأ بـ 05 أو 06 أو 07.");
       return;
     }
+    if (method === "baridimob" && phone.length < 5) {
+      setMessage("أدخل بيانات بريدي موب الصحيحة.");
+      return;
+    }
+
+    const payoutDetails = method === "flexy"
+      ? `الشركة: ${operator} | رقم الهاتف: ${phone}`
+      : phone;
 
     setSubmitting(true);
     const { error } = await supabase.rpc("request_withdrawal", {
       input_amount_points: numericAmount,
       input_payout_method: method,
-      input_payout_details: details.trim()
+      input_payout_details: payoutDetails
     });
     setSubmitting(false);
 
     if (error) {
       setMessage(error.message.includes("Insufficient available balance")
         ? "رصيدك المتاح غير كافٍ لهذا الطلب."
-        : "تعذر إرسال الطلب. تأكد من تنفيذ إعداد قاعدة البيانات، ثم حاول مجدداً.");
+        : "تعذر إرسال الطلب. تحقق من إعداد قاعدة البيانات، ثم حاول مجدداً.");
       return;
     }
 
@@ -104,13 +121,26 @@ export default function WithdrawalsPage() {
           <input id="withdraw-amount" type="number" min="1" step="1" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} required />
 
           <label htmlFor="withdraw-method" style={{ display: "block", marginTop: 16 }}>طريقة الاستلام</label>
-          <select id="withdraw-method" value={method} onChange={(e) => setMethod(e.target.value)} style={{ width: "100%", padding: 13, marginTop: 8, background: "var(--surface2)", color: "var(--text)", border: "1px solid var(--border)", borderRadius: 10 }}>
+          <select id="withdraw-method" value={method} onChange={(e) => { setMethod(e.target.value); setDetails(""); }} style={{ width: "100%", padding: 13, marginTop: 8, background: "var(--surface2)", color: "var(--text)", border: "1px solid var(--border)", borderRadius: 10 }}>
             <option value="baridimob">بريدي موب</option>
             <option value="flexy">فليكسي</option>
           </select>
 
-          <label htmlFor="withdraw-details" style={{ display: "block", marginTop: 16 }}>رقم الهاتف أو بيانات الاستلام</label>
-          <input id="withdraw-details" value={details} onChange={(e) => setDetails(e.target.value)} maxLength={120} minLength={5} required placeholder="أدخل البيانات اللازمة للاستلام" />
+          {method === "flexy" ? (
+            <>
+              <label htmlFor="flexy-operator" style={{ display: "block", marginTop: 16 }}>شركة شريحة الهاتف</label>
+              <select id="flexy-operator" value={operator} onChange={(e) => setOperator(e.target.value)} style={{ width: "100%", padding: 13, marginTop: 8, background: "var(--surface2)", color: "var(--text)", border: "1px solid var(--border)", borderRadius: 10 }}>
+                {flexyOperators.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+              </select>
+              <label htmlFor="withdraw-details" style={{ display: "block", marginTop: 16 }}>رقم الهاتف المراد تعبئته</label>
+              <input id="withdraw-details" type="tel" inputMode="numeric" autoComplete="tel" value={details} onChange={(e) => setDetails(e.target.value.replace(/[^0-9]/g, "").slice(0, 10))} maxLength={10} minLength={10} required placeholder="05XXXXXXXX أو 06XXXXXXXX أو 07XXXXXXXX" />
+            </>
+          ) : (
+            <>
+              <label htmlFor="withdraw-details" style={{ display: "block", marginTop: 16 }}>بيانات بريدي موب</label>
+              <input id="withdraw-details" value={details} onChange={(e) => setDetails(e.target.value)} maxLength={120} minLength={5} required placeholder="أدخل بيانات الاستلام اللازمة" />
+            </>
+          )}
 
           <button className="btn" type="submit" disabled={submitting} style={{ width: "100%", marginTop: 20 }}>
             {submitting ? "جارٍ إرسال الطلب..." : "إرسال طلب السحب"}
@@ -126,7 +156,8 @@ export default function WithdrawalsPage() {
           <div key={item.id} style={{ padding: "15px 0", borderBottom: "1px solid var(--border)" }}>
             <strong>{Number(item.amount_points).toLocaleString("en-US")} نقطة</strong>
             <p>{item.payout_method === "baridimob" ? "بريدي موب" : "فليكسي"} — {statusLabels[item.status] || item.status}</p>
-            <small>{new Date(item.created_at).toLocaleString("ar-DZ")}</small>
+            {item.payout_method === "flexy" && item.payout_details ? <small>{item.payout_details}</small> : null}
+            <small style={{ display: "block", marginTop: 5 }}>{new Date(item.created_at).toLocaleString("ar-DZ")}</small>
             {item.admin_note ? <p>{item.admin_note}</p> : null}
           </div>
         ))}
