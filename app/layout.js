@@ -1,6 +1,7 @@
 
 import "./globals.css";
 import SiteHeader from "../components/SiteHeader";
+import { LocaleProvider } from "../components/LocaleProvider";
 
 export const metadata = {
   title: "DZ Rewards",
