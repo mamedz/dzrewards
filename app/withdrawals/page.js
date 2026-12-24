@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
+import { useLocale } from "../../components/LocaleProvider";
 
 const statusLabels = {
   pending: "قيد المراجعة",
@@ -19,6 +20,7 @@ const flexyOperators = [
 ];
 
 export default function WithdrawalsPage() {
+  const { t } = useLocale();
   const router = useRouter();
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState("baridimob");
@@ -99,45 +101,45 @@ export default function WithdrawalsPage() {
     await loadRequests();
   }
 
-  if (loading) return <main className="container" style={{ paddingTop: 40 }}>جارٍ تحميل طلبات السحب...</main>;
+  if (loading) return <main className="container" style={{ paddingTop: 40 }}>{t("جارٍ تحميل طلبات السحب...")}</main>;
 
   return (
     <main className="container" style={{ paddingTop: 25, maxWidth: 900 }}>
       <header className="site-header">
         <Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
-        <Link href="/dashboard" className="btn btn-outline">لوحة التحكم</Link>
+        <Link href="/dashboard" className="btn btn-outline">{t("لوحة التحكم")}</Link>
       </header>
 
       <section className="hero">
-        <p>السحب اليدوي</p>
-        <h1>طلبات السحب</h1>
+        <p>{t("السحب اليدوي")}</p>
+        <h1>{t("طلبات السحب")}</h1>
         <p>يمكنك تقديم طلب عبر بريدي موب أو فليكسي. تتم مراجعة الطلبات يدوياً، ولا يعتبر إرسال الطلب دليلاً على تنفيذ الدفع.</p>
       </section>
 
       <section className="card">
-        <h2>إنشاء طلب سحب</h2>
+        <h2>{t("إنشاء طلب سحب")}</h2>
         <form onSubmit={submitRequest}>
-          <label htmlFor="withdraw-amount">المبلغ بالنقاط</label>
+          <label htmlFor="withdraw-amount">{t("المبلغ بالنقاط")}</label>
           <input id="withdraw-amount" type="number" min="1" step="1" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} required />
 
-          <label htmlFor="withdraw-method" style={{ display: "block", marginTop: 16 }}>طريقة الاستلام</label>
+          <label htmlFor="withdraw-method" style={{ display: "block", marginTop: 16 }}>{t("طريقة الاستلام")}</label>
           <select id="withdraw-method" value={method} onChange={(e) => { setMethod(e.target.value); setDetails(""); }} style={{ width: "100%", padding: 13, marginTop: 8, background: "var(--surface2)", color: "var(--text)", border: "1px solid var(--border)", borderRadius: 10 }}>
-            <option value="baridimob">بريدي موب</option>
-            <option value="flexy">فليكسي</option>
+            <option value="baridimob">{t("بريدي موب")}</option>
+            <option value="flexy">{t("فليكسي")}</option>
           </select>
 
           {method === "flexy" ? (
             <>
-              <label htmlFor="flexy-operator" style={{ display: "block", marginTop: 16 }}>شركة شريحة الهاتف</label>
+              <label htmlFor="flexy-operator" style={{ display: "block", marginTop: 16 }}>{t("شركة شريحة الهاتف")}</label>
               <select id="flexy-operator" value={operator} onChange={(e) => setOperator(e.target.value)} style={{ width: "100%", padding: 13, marginTop: 8, background: "var(--surface2)", color: "var(--text)", border: "1px solid var(--border)", borderRadius: 10 }}>
                 {flexyOperators.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
               </select>
-              <label htmlFor="withdraw-details" style={{ display: "block", marginTop: 16 }}>رقم الهاتف المراد تعبئته</label>
+              <label htmlFor="withdraw-details" style={{ display: "block", marginTop: 16 }}>{t("رقم الهاتف المراد تعبئته")}</label>
               <input id="withdraw-details" type="tel" inputMode="numeric" autoComplete="tel" value={details} onChange={(e) => setDetails(e.target.value.replace(/[^0-9]/g, "").slice(0, 10))} maxLength={10} minLength={10} required placeholder="05XXXXXXXX أو 06XXXXXXXX أو 07XXXXXXXX" />
             </>
           ) : (
             <>
-              <label htmlFor="withdraw-details" style={{ display: "block", marginTop: 16 }}>بيانات بريدي موب</label>
+              <label htmlFor="withdraw-details" style={{ display: "block", marginTop: 16 }}>{t("بيانات بريدي موب")}</label>
               <input id="withdraw-details" value={details} onChange={(e) => setDetails(e.target.value)} maxLength={120} minLength={5} required placeholder="أدخل بيانات الاستلام اللازمة" />
             </>
           )}
@@ -151,8 +153,8 @@ export default function WithdrawalsPage() {
       </section>
 
       <section className="card" style={{ marginTop: 24 }}>
-        <h2>سجل طلباتي</h2>
-        {requests.length === 0 ? <p>لا توجد طلبات سحب بعد.</p> : requests.map((item) => (
+        <h2>{t("سجل طلباتي")}</h2>
+        {requests.length === 0 ? <p>{t("لا توجد طلبات سحب بعد.")}</p> : requests.map((item) => (
           <div key={item.id} style={{ padding: "15px 0", borderBottom: "1px solid var(--border)" }}>
             <strong>{Number(item.amount_points).toLocaleString("en-US")} نقطة</strong>
             <p>{item.payout_method === "baridimob" ? "بريدي موب" : "فليكسي"} — {statusLabels[item.status] || item.status}</p>
