@@ -80,7 +80,8 @@ export default function SiteHeader() {
           <span>DZ <b>REWARDS</b></span>
         </Link>
 
-        <div className="global-header-actions">\n          <select className="language-select" aria-label="Language" value={locale} onChange={(e) => setLocale(e.target.value)}><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select>
+        <div className="global-header-actions">
+          <select className="language-select" aria-label="Language" value={locale} onChange={(e) => setLocale(e.target.value)}><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select>
           {user ? (
             <Link href="/wallet" className="global-balance" aria-label="رصيد النقاط في المحفظة">
               <span className="balance-icon">✦</span>
