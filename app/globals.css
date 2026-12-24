@@ -960,3 +960,73 @@ main > nav.card { display: none !important; }
 }
 
 .admin-user-scroll{width:100%;min-width:0;overflow:visible}
+
+
+/* Admin cards: keep three-dot controls pinned to the side on mobile and desktop */
+.admin-user-row,.admin-withdrawal-card { position:relative; }
+.admin-user-main { padding-left:48px; }
+.admin-user-menu-wrap {
+  position:absolute!important;
+  left:12px;
+  top:12px;
+  width:40px;
+  height:42px;
+  display:block!important;
+  z-index:8;
+}
+.admin-user-menu-wrap > .admin-kebab { position:relative; z-index:2; }
+.admin-user-menu {
+  position:absolute!important;
+  top:48px!important;
+  left:0!important;
+  right:auto!important;
+  width:min(320px,calc(100vw - 88px))!important;
+  max-height: min(70vh,620px)!important;
+  overflow-y:auto!important;
+  margin:0!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.58)!important;
+  background:#101a15!important;
+}
+.admin-user-main .admin-user-menu-wrap { grid-column:auto!important; grid-row:auto!important; }
+.admin-withdrawal-card {
+  display:block;
+  padding:18px 70px 18px 18px;
+  min-width:0;
+}
+.admin-withdrawal-main { display:flex; flex-direction:column; gap:8px; min-width:0; }
+.admin-withdrawal-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.admin-withdrawal-menu-wrap {
+  position:absolute;
+  top:17px;
+  right:16px;
+  width:40px;
+  min-height:42px;
+  z-index:9;
+}
+.admin-withdrawal-menu {
+  position:absolute;
+  top:48px;
+  right:0;
+  width:min(290px,calc(100vw - 88px));
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  padding:14px;
+  border:1px solid rgba(125,165,143,.32);
+  border-radius:16px;
+  background:#101a15;
+  box-shadow:0 18px 48px rgba(0,0,0,.58);
+}
+.admin-withdrawal-menu > strong { color:var(--gold);font-size:13px;padding-bottom:7px;border-bottom:1px solid var(--border); }
+.admin-withdrawal-note-label { display:block;margin-top:8px;font-weight:700; }
+.admin-withdrawal-card input { width:100%;min-width:0; }
+@media(max-width:650px) {
+  .admin-user-main { padding-left:46px;grid-template-columns:minmax(0,1fr) 38px!important; }
+  .admin-user-menu-wrap { left:10px!important;top:10px!important;grid-column:auto!important;grid-row:auto!important; }
+  .admin-user-menu { width:min(300px,calc(100vw - 82px))!important; }
+  .admin-withdrawal-card { padding:64px 14px 16px; }
+  .admin-withdrawal-menu-wrap { top:12px;right:12px; }
+  .admin-withdrawal-menu { width:min(290px,calc(100vw - 64px)); }
+  .admin-withdrawal-top { align-items:flex-start; }
+  .admin-request-id b { overflow-wrap:anywhere; }
+}
