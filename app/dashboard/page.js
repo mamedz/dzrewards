@@ -97,6 +97,8 @@ export default function DashboardPage() {
         }}
       >
         <Link href="/">الرئيسية</Link>
+        <Link href="/wallet">المحفظة</Link>
+        <Link href="/profile">ملفي الشخصي</Link>
         <Link href="/offers">العروض</Link>
         <Link href="/about">من نحن</Link>
         <Link href="/contact">اتصل بنا</Link>
@@ -145,10 +147,13 @@ export default function DashboardPage() {
         <div className="card">
           <h2>💰 محفظتي</h2>
           <p>تابع رصيدك وسجل معاملاتك.</p>
+          <Link href="/wallet" className="btn btn-outline">فتح المحفظة</Link>
+        </div>
 
-          <a href="#transactions" className="btn btn-outline">
-            عرض سجل النقاط
-          </a>
+        <div className="card">
+          <h2>👤 ملفي الشخصي</h2>
+          <p>حدّث اسمك وبيانات التواصل.</p>
+          <Link href="/profile" className="btn btn-outline">إدارة الحساب</Link>
         </div>
       </section>
 
