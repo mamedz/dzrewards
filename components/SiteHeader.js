@@ -101,7 +101,7 @@ export default function SiteHeader() {
           <button className="menu-backdrop" aria-label="إغلاق القائمة" onClick={() => setMenuOpen(false)}></button>
           <nav className="global-menu" aria-label="القائمة الرئيسية">
             <div className="global-menu-heading">
-              <div><small>{t("القائمة الرئيسية")}</small><strong>{user ? (user.user_metadata?.username || user.user_metadata?.full_name || "حسابي") : "{t("مرحباً بك في DZ Rewards")}"}</strong></div>
+              <div><small>{t("القائمة الرئيسية")}</small><strong>{user ? (user.user_metadata?.username || user.user_metadata?.full_name || "حسابي") : t("مرحباً بك في DZ Rewards")}</strong></div>
               <button type="button" onClick={() => setMenuOpen(false)} aria-label="إغلاق">×</button>
             </div>
             {links.map((item) => (
@@ -109,7 +109,7 @@ export default function SiteHeader() {
             ))}
             {isAdmin ? <Link href="/admin/withdrawals" className="admin-menu-link">لوحة الإدارة</Link> : null}
             <div className="global-menu-footer">
-              {user ? <button type="button" onClick={logout}>تسجيل الخروج</button> : <Link href="/register">إنشاء حساب جديد</Link>}
+              {user ? <button type="button" onClick={logout}>{t("تسجيل الخروج")}</button> : <Link href="/register">{t("إنشاء حساب جديد")}</Link>}
             </div>
           </nav>
         </>
