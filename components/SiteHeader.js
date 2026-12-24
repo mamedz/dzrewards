@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
+import { useLocale } from "./LocaleProvider";
 
 const links = [
   { href: "/", label: "الرئيسية" },
@@ -19,6 +20,7 @@ const links = [
 ];
 
 export default function SiteHeader() {
+  const { locale, setLocale, t } = useLocale();
   const [user, setUser] = useState(null);
   const [balance, setBalance] = useState(0);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -78,14 +80,14 @@ export default function SiteHeader() {
           <span>DZ <b>REWARDS</b></span>
         </Link>
 
-        <div className="global-header-actions">
+        <div className="global-header-actions">\n          <select className="language-select" aria-label="Language" value={locale} onChange={(e) => setLocale(e.target.value)}><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select>
           {user ? (
             <Link href="/wallet" className="global-balance" aria-label="رصيد النقاط في المحفظة">
               <span className="balance-icon">✦</span>
-              <span className="balance-copy"><small>رصيدك</small><strong>{loading ? "..." : balance.toLocaleString("en-US")} <small>نقطة</small></strong></span>
+              <span className="balance-copy"><small>رصيدك</small><strong>{loading ? "..." : balance.toLocaleString("en-US")} <small>{t("نقطة")}</small></strong></span>
             </Link>
           ) : (
-            <Link href="/login" className="global-login-link">تسجيل الدخول</Link>
+            <Link href="/login" className="global-login-link">{t("تسجيل الدخول")}</Link>
           )}
 
           <button type="button" className={`hamburger-btn ${menuOpen ? "is-open" : ""}`} onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"} aria-expanded={menuOpen}>
@@ -99,11 +101,11 @@ export default function SiteHeader() {
           <button className="menu-backdrop" aria-label="إغلاق القائمة" onClick={() => setMenuOpen(false)}></button>
           <nav className="global-menu" aria-label="القائمة الرئيسية">
             <div className="global-menu-heading">
-              <div><small>القائمة الرئيسية</small><strong>{user ? (user.user_metadata?.username || user.user_metadata?.full_name || "حسابي") : "مرحباً بك في DZ Rewards"}</strong></div>
+              <div><small>{t("القائمة الرئيسية")}</small><strong>{user ? (user.user_metadata?.username || user.user_metadata?.full_name || "حسابي") : "{t("مرحباً بك في DZ Rewards")}"}</strong></div>
               <button type="button" onClick={() => setMenuOpen(false)} aria-label="إغلاق">×</button>
             </div>
             {links.map((item) => (
-              <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}>{item.label}</Link>
+              <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}>{t(item.label)}</Link>
             ))}
             {isAdmin ? <Link href="/admin/withdrawals" className="admin-menu-link">لوحة الإدارة</Link> : null}
             <div className="global-menu-footer">
