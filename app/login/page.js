@@ -34,12 +34,12 @@ export default function LoginPage() {
 
   return (
     <main className="container" style={{ paddingTop: "60px", maxWidth: "500px" }}>
-      <div className="card">
+      <div className="card auth-card">
         <h1>تسجيل الدخول</h1>
         <p>مرحباً بعودتك إلى DZ Rewards</p>
 
-        <form onSubmit={handleLogin}>
-          <label>البريد الإلكتروني</label>
+        <form className="auth-form" onSubmit={handleLogin}>
+          <div className="auth-field"><label htmlFor="login-email">البريد الإلكتروني</label>
           <input
             type="email"
             value={email}
