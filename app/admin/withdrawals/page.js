@@ -26,6 +26,7 @@ export default function AdminWithdrawalsPage() {
   const [creditForms, setCreditForms] = useState({});
   const [search, setSearch] = useState("");
   const [banReasons, setBanReasons] = useState({});
+  const [withdrawalFilter, setWithdrawalFilter] = useState("all");
 
   async function loadWithdrawals() {
     const { data, error: rpcError } = await supabase.rpc("admin_list_withdrawal_requests");
@@ -156,6 +157,8 @@ export default function AdminWithdrawalsPage() {
     if (status === "paid") await loadUsers();
   }
 
+  const filteredWithdrawals = items.filter((item) => withdrawalFilter === "all" || item.status === withdrawalFilter);
+
   const filteredUsers = users.filter((user) => {
     const q = search.trim().toLowerCase();
     if (!q) return true;
@@ -167,7 +170,7 @@ export default function AdminWithdrawalsPage() {
 
   return (
     <main className="container admin-page" style={{ paddingTop: 25, maxWidth: 1100 }}>
-      <header className="site-header admin-tools-header">
+      <header className="site-header admin-tools-header admin-topbar">
         <Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <button className="btn btn-outline" onClick={refreshAll}>تحديث البيانات</button>
@@ -175,13 +178,20 @@ export default function AdminWithdrawalsPage() {
         </div>
       </header>
 
-      <section className="hero">
-        <p>منطقة المالك والإدارة</p>
-        <h1>مركز تحكم المالك — DZ Rewards</h1>
-        <p>إدارة الحسابات والصلاحيات والأرصدة وطلبات السحب من مكان واحد.</p>
+      <section className="admin-hero">
+        <p className="admin-kicker">DZ REWARDS / ADMINISTRATION</p>
+        <h1>لوحة الإدارة</h1>
+        <p>مركز موحد لإدارة المستخدمين والأرصدة وطلبات السحب والصلاحيات.</p>
       </section>
 
-      {error ? <section className="card" role="alert"><p>{error}</p></section> : null}
+      {error ? <section className="admin-alert" role="alert"><strong>تنبيه</strong><p>{error}</p></section> : null}
+
+      <section className="admin-stats-grid">
+        <article className="admin-stat"><span>إجمالي المستخدمين</span><strong>{users.length.toLocaleString("en-US")}</strong><small>حساب مسجل</small></article>
+        <article className="admin-stat"><span>طلبات قيد المراجعة</span><strong>{items.filter((x) => x.status === "pending").length.toLocaleString("en-US")}</strong><small>تحتاج إلى إجراء</small></article>
+        <article className="admin-stat"><span>طلبات تمت الموافقة</span><strong>{items.filter((x) => x.status === "approved").length.toLocaleString("en-US")}</strong><small>بانتظار تأكيد الدفع</small></article>
+        <article className="admin-stat"><span>طلبات مكتملة</span><strong>{items.filter((x) => x.status === "paid").length.toLocaleString("en-US")}</strong><small>تم تأكيد الدفع</small></article>
+      </section>
 
       {isOwner ? (
         <section className="card" style={{ marginBottom: 22 }}>
@@ -236,7 +246,7 @@ export default function AdminWithdrawalsPage() {
           <article key={item.id} className="admin-withdrawal-card">
             <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
               <strong className="admin-request-amount">{Number(item.amount_points).toLocaleString("en-US")} نقطة</strong>
-              <strong>{labels[item.status] || item.status}</strong>
+              <strong className={"admin-status status-" + item.status}>{labels[item.status] || item.status}</strong>
             </div>
             <p className="admin-request-id">معرف المستخدم: <b dir="ltr">{item.user_id}</b></p>
             <p>طريقة الدفع: {item.payout_method === "baridimob" ? "بريدي موب" : "فليكسي"}</p>
