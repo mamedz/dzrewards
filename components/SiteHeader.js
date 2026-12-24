@@ -1,0 +1,116 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { supabase } from "../lib/supabase";
+
+const links = [
+  { href: "/", label: "الرئيسية" },
+  { href: "/offers", label: "العروض والمهام" },
+  { href: "/wallet", label: "المحفظة" },
+  { href: "/withdrawals", label: "السحب" },
+  { href: "/referrals", label: "الإحالات" },
+  { href: "/dashboard", label: "لوحة التحكم" },
+  { href: "/profile", label: "الملف الشخصي" },
+  { href: "/about", label: "من نحن" },
+  { href: "/contact", label: "اتصل بنا" },
+];
+
+export default function SiteHeader() {
+  const [user, setUser] = useState(null);
+  const [balance, setBalance] = useState(0);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const pathname = usePathname();
+  const router = useRouter();
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      const { data } = await supabase.auth.getUser();
+      const current = data?.user || null;
+      if (!active) return;
+      setUser(current);
+      if (current) {
+        const [{ data: tx }, { data: admin }] = await Promise.all([
+          supabase.from("wallet_transactions").select("transaction_type, amount").eq("user_id", current.id),
+          supabase.rpc("is_current_user_admin")
+        ]);
+        if (!active) return;
+        const total = (tx || []).reduce((sum, item) => {
+          const amount = Number(item.amount) || 0;
+          return sum + (item.transaction_type === "credit" ? amount : -amount);
+        }, 0);
+        setBalance(total);
+        setIsAdmin(admin === true);
+      } else {
+        setBalance(0);
+        setIsAdmin(false);
+      }
+      setLoading(false);
+    }
+    load();
+    const { data: listener } = supabase.auth.onAuthStateChange(() => { load(); });
+    return () => {
+      active = false;
+      listener?.subscription?.unsubscribe();
+    };
+  }, [pathname]);
+
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
+
+  async function logout() {
+    await supabase.auth.signOut();
+    setUser(null);
+    setMenuOpen(false);
+    router.push("/login");
+    router.refresh();
+  }
+
+  return (
+    <header className="global-header">
+      <div className="global-header-inner">
+        <Link href="/" className="global-brand" aria-label="DZ Rewards الرئيسية">
+          <span className="global-brand-mark">DZ</span>
+          <span>DZ <b>REWARDS</b></span>
+        </Link>
+
+        <div className="global-header-actions">
+          {user ? (
+            <Link href="/wallet" className="global-balance" aria-label="رصيد النقاط في المحفظة">
+              <span className="balance-icon">✦</span>
+              <span className="balance-copy"><small>رصيدك</small><strong>{loading ? "..." : balance.toLocaleString("en-US")} <small>نقطة</small></strong></span>
+            </Link>
+          ) : (
+            <Link href="/login" className="global-login-link">تسجيل الدخول</Link>
+          )}
+
+          <button type="button" className={`hamburger-btn ${menuOpen ? "is-open" : ""}`} onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"} aria-expanded={menuOpen}>
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+
+      {menuOpen ? (
+        <>
+          <button className="menu-backdrop" aria-label="إغلاق القائمة" onClick={() => setMenuOpen(false)}></button>
+          <nav className="global-menu" aria-label="القائمة الرئيسية">
+            <div className="global-menu-heading">
+              <div><small>القائمة الرئيسية</small><strong>{user ? (user.user_metadata?.username || user.user_metadata?.full_name || "حسابي") : "مرحباً بك في DZ Rewards"}</strong></div>
+              <button type="button" onClick={() => setMenuOpen(false)} aria-label="إغلاق">×</button>
+            </div>
+            {links.map((item) => (
+              <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}>{item.label}</Link>
+            ))}
+            {isAdmin ? <Link href="/admin/withdrawals" className="admin-menu-link">لوحة الإدارة</Link> : null}
+            <div className="global-menu-footer">
+              {user ? <button type="button" onClick={logout}>تسجيل الخروج</button> : <Link href="/register">إنشاء حساب جديد</Link>}
+            </div>
+          </nav>
+        </>
+      ) : null}
+    </header>
+  );
+}
