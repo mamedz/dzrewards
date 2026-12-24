@@ -31,14 +31,27 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
-    supabase.auth.getUser().then(({ data }) => {
-      if (active) { setSessionUser(data?.user || null); setAuthChecked(true); }
-    });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
       setSessionUser(session?.user || null);
       setAuthChecked(true);
     });
-    return () => { active = false; listener.subscription.unsubscribe(); };
+
+    // Read the locally persisted session first. This avoids a transient
+    // unauthenticated homepage while getUser() waits for a network roundtrip.
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) {
+        console.error("Homepage session check failed:", error.message);
+      }
+      setSessionUser(data?.session?.user || null);
+      setAuthChecked(true);
+    });
+
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
   }, []);
 
   return (
