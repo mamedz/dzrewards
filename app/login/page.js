@@ -47,7 +47,7 @@ export default function LoginPage() {
           </div>
           <div className="auth-field">
             <label htmlFor="login-password">{t("كلمة المرور")}</label>
-            <input id="login-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="أدخل كلمة المرور" required autoComplete="current-password" />
+            <input id="login-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("أدخل كلمة المرور")} required autoComplete="current-password" />
           </div>
           <button className="btn" type="submit" disabled={loading} style={{ width: "100%", marginTop: "16px" }}>
             {loading ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
@@ -59,7 +59,7 @@ export default function LoginPage() {
         )}
 
         <p style={{ marginTop: "20px" }}>
-          ليس لديك حساب؟ <a href="/register">{t("إنشاء حساب")}</a>
+          {t("ليس لديك حساب؟")} <a href="/register">{t("إنشاء حساب")}</a>
         </p>
 
         <a href="/">{t("العودة إلى الرئيسية")}</a>
