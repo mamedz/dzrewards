@@ -230,7 +230,23 @@ const fr = {
   "تم تحديث صورتك الشخصية بنجاح.": "Votre photo de profil a été mise à jour.",
   "تم حفظ الملف الشخصي، لكن تعذر تحديث بيانات الاسم في الحساب.": "Le profil est enregistré, mais le nom du compte n’a pas pu être actualisé.",
   "تم حفظ التغييرات.": "Modifications enregistrées.",
-  "تعذر حفظ التغييرات. تحقق من تحديث قاعدة البيانات وحاول مجدداً.": "Impossible d’enregistrer. Vérifiez la mise à jour de la base de données et réessayez.",
+  "تعذر حفظ التغييرات. تحقق من تحديث قاعدة البيانات وحاول مجدداً.": "Impossible d’enregistrer. Vérifiez la mise à jour de la base de données et réessayez.",,
+
+  "أنت": "Vous",
+  "إرسال الرسالة": "Envoyer le message",
+  "جارٍ الإرسال...": "Envoi en cours…",
+  "تعذر رفع الصورة. تأكد من تطبيق تحديث قاعدة البيانات.": "Impossible d’envoyer la photo. Vérifiez la configuration de la base de données.",
+  "تم رفع الصورة لكن تعذر حفظ رابطها في الملف الشخصي.": "Photo envoyée, mais son lien n’a pas pu être enregistré.",
+  "اختر صورة JPG أو PNG أو WEBP بحجم لا يتجاوز 3MB.": "Choisissez une image JPG, PNG ou WEBP de 3 Mo maximum.",
+  "اسم المستخدم مطلوب: من 3 إلى 20 حرفاً إنجليزياً أو أرقاماً أو _.": "Nom d’utilisateur requis : 3 à 20 lettres anglaises, chiffres ou _.",
+  "تعذر تحميل بعض بيانات الملف الشخصي. يمكنك إعادة المحاولة.": "Certaines données du profil n’ont pas pu être chargées. Réessayez.",
+  "تم النسخ ✓": "Copié ✓",
+  "نسخ ID": "Copier l’ID",
+  "رقم الهاتف": "Téléphone",
+  "أدخل رقم هاتفك": "Saisissez votre numéro de téléphone",
+  "حفظ التغييرات": "Enregistrer les modifications",
+  "احترام الأعضاء وعدم مشاركة معلوماتك السرية أو بيانات الدفع في الدردشة.": "Respectez les membres et ne partagez aucune information confidentielle ou de paiement dans le chat."
+
 };
 
 const en = {
@@ -447,7 +463,23 @@ const en = {
   "تم تحديث صورتك الشخصية بنجاح.": "Your profile photo was updated.",
   "تم حفظ الملف الشخصي، لكن تعذر تحديث بيانات الاسم في الحساب.": "Profile saved, but account name details could not be updated.",
   "تم حفظ التغييرات.": "Changes saved.",
-  "تعذر حفظ التغييرات. تحقق من تحديث قاعدة البيانات وحاول مجدداً.": "Could not save changes. Check the database update and try again.",
+  "تعذر حفظ التغييرات. تحقق من تحديث قاعدة البيانات وحاول مجدداً.": "Could not save changes. Check the database update and try again.",,
+
+  "أنت": "You",
+  "إرسال الرسالة": "Send message",
+  "جارٍ الإرسال...": "Sending…",
+  "تعذر رفع الصورة. تأكد من تطبيق تحديث قاعدة البيانات.": "Could not upload image. Check the database setup.",
+  "تم رفع الصورة لكن تعذر حفظ رابطها في الملف الشخصي.": "Image uploaded, but its profile link could not be saved.",
+  "اختر صورة JPG أو PNG أو WEBP بحجم لا يتجاوز 3MB.": "Choose a JPG, PNG, or WEBP image up to 3MB.",
+  "اسم المستخدم مطلوب: من 3 إلى 20 حرفاً إنجليزياً أو أرقاماً أو _.": "Username required: 3–20 English letters, numbers, or underscores.",
+  "تعذر تحميل بعض بيانات الملف الشخصي. يمكنك إعادة المحاولة.": "Some profile details could not be loaded. Please retry.",
+  "تم النسخ ✓": "Copied ✓",
+  "نسخ ID": "Copy ID",
+  "رقم الهاتف": "Phone number",
+  "أدخل رقم هاتفك": "Enter your phone number",
+  "حفظ التغييرات": "Save changes",
+  "يرجى احترام الأعضاء وعدم مشاركة معلوماتك السرية أو بيانات الدفع في الدردشة.": "Please respect members and do not share confidential or payment information in chat."
+
 };
 
 const dictionaries = { fr, en };
