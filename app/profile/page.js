@@ -156,7 +156,7 @@ export default function ProfilePage() {
     setMessageType(authUpdateError ? "error" : "success");
   }
 
-  if (loading) return <main className="container page-shell"><div className="loading-panel">جارٍ تحميل ملفك الشخصي...</div></main>;
+  if (loading) return <main className="container page-shell"><div className="loading-panel">{t("جارٍ تحميل ملفك الشخصي...")}</div></main>;
 
   return (
     <main className="container page-shell profile-page">
@@ -168,7 +168,7 @@ export default function ProfilePage() {
       <section className="page-heading">
         <span className="eyebrow">{t("إدارة الحساب")}</span>
         <h1>{t("ملفي الشخصي")}</h1>
-        <p>تحكم في بياناتك وتأكد من معلومات حسابك.</p>
+        <p>{t("تحكم في بياناتك وتأكد من معلومات حسابك.")}</p>
       </section>
 
       <section className="profile-summary card">
@@ -182,7 +182,7 @@ export default function ProfilePage() {
 
       <section className="card account-id-card">
         <div>
-          <span className="eyebrow">المعرّف الفريد للحساب</span>
+          <span className="eyebrow">{t("المعرّف الفريد للحساب")}</span>
           <p className="account-id" dir="ltr">{user?.id}</p>
         </div>
         <button type="button" className="btn btn-outline copy-id-btn" onClick={copyId}>{copied ? "تم النسخ ✓" : "نسخ ID"}</button>
@@ -191,10 +191,10 @@ export default function ProfilePage() {
       <section className="card profile-form-card">
         <div className="section-heading">
           <h2>{t("المعلومات الشخصية")}</h2>
-          <p>اسم المستخدم فريد ولا يمكن أن يستخدمه حساب آخر.</p>
+          <p>{t("اسم المستخدم فريد ولا يمكن أن يستخدمه حساب آخر.")}</p>
         </div>
         <div className="profile-photo-editor">
-          <label htmlFor="profile-avatar-upload">الصورة الشخصية</label>
+          <label htmlFor="profile-avatar-upload">{t("الصورة الشخصية")}</label>
           <input id="profile-avatar-upload" type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadAvatar} disabled={uploadingAvatar} />
           <small>{uploadingAvatar ? "جارٍ رفع الصورة..." : "JPG أو PNG أو WEBP · 3MB كحد أقصى"}</small>
         </div>
@@ -206,7 +206,7 @@ export default function ProfilePage() {
           <div className="auth-field">
             <label htmlFor="profile-username">{t("اسم المستخدم")}</label>
             <input id="profile-username" value={username} onChange={(e) => setUsername(e.target.value.replace(/\\s/g, ""))} maxLength={20} minLength={3} pattern="[A-Za-z0-9_]{3,20}" placeholder="مثال: ahmed_23" required autoComplete="username" />
-            <small>3 إلى 20 حرفاً إنجليزياً أو أرقاماً أو _ فقط.</small>
+            <small>{t("3 إلى 20 حرفاً إنجليزياً أو أرقاماً أو _ فقط.")}</small>
           </div>
           <div className="auth-field">
             <label htmlFor="profile-phone">رقم الهاتف <span>(اختياري)</span></label>
