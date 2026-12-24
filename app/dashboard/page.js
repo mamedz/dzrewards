@@ -107,6 +107,7 @@ export default function DashboardPage() {
         <Link href="/">الرئيسية</Link>
         <Link href="/wallet">المحفظة</Link>
         <Link href="/profile">ملفي الشخصي</Link>
+        <Link href="/community">غرفة المجتمع</Link>
         <Link href="/referrals">الإحالات</Link>
         <Link href="/offers">العروض</Link>
         {isAdmin ? <Link href="/admin/withdrawals" className="btn">لوحة الإدارة</Link> : null}
@@ -159,6 +160,12 @@ export default function DashboardPage() {
           <h2>💰 محفظتي</h2>
           <p>تابع رصيدك وسجل معاملاتك.</p>
           <Link href="/wallet" className="btn btn-outline">فتح المحفظة</Link>
+        </div>
+
+        <div className="card">
+          <h2>💬 غرفة المجتمع</h2>
+          <p>تواصل مع أعضاء DZ Rewards في دردشة عامة.</p>
+          <Link href="/community" className="btn btn-outline">دخول الدردشة</Link>
         </div>
 
         <div className="card">
