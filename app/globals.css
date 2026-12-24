@@ -878,3 +878,37 @@ main > nav.card { display: none !important; }
   .admin-filter-row { gap:6px; }
   .admin-filter { padding:7px 10px; font-size:11px; }
 }
+
+/* Vertical user directory with contextual three-dot settings */
+.admin-user-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.admin-user-row{min-width:0;padding:15px 17px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(100deg,rgba(22,38,29,.82),rgba(12,20,15,.9))}
+.admin-user-main{display:grid;grid-template-columns:46px minmax(0,1fr) auto auto 42px;align-items:center;gap:13px}
+.admin-user-avatar{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#1abf82,#087c50);color:#06130d;font-weight:900;font-size:19px}
+.admin-user-identity{min-width:0;display:flex;flex-direction:column;gap:2px}
+.admin-user-identity strong{color:#f3f7f4;font-size:15px}
+.admin-user-handle{color:var(--gold);font-size:12px}
+.admin-user-email{color:var(--muted);font-size:12px;overflow-wrap:anywhere;text-align:right}
+.admin-user-balance{display:flex;flex-direction:column;align-items:center;min-width:80px}
+.admin-user-balance strong{color:#9ce8c2;font-size:18px}
+.admin-user-balance span{color:var(--muted);font-size:11px}
+.admin-user-state{display:flex;flex-direction:column;align-items:center;gap:5px}
+.admin-user-badge,.admin-user-role{padding:4px 9px;border-radius:30px;border:1px solid rgba(22,199,132,.24);color:#8de2b4;background:rgba(22,199,132,.08);font-size:11px;white-space:nowrap}
+.admin-user-badge.banned{color:#ffaaa3;border-color:rgba(255,170,163,.25);background:rgba(255,170,163,.08)}
+.admin-user-role{color:var(--gold);border-color:rgba(224,189,104,.24);background:rgba(224,189,104,.08)}
+.admin-user-menu-wrap{position:relative;display:flex;justify-content:center;align-self:stretch;align-items:center}
+.admin-kebab{width:38px;height:42px;display:grid;place-items:center;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.035);color:#eaf1ec;font-size:26px;line-height:1}
+.admin-kebab:hover,.admin-kebab.active{color:var(--green);border-color:rgba(22,199,132,.5);background:rgba(22,199,132,.1)}
+.admin-user-menu{position:absolute;top:calc(100% + 8px);left:0;z-index:30;width:min(330px,calc(100vw - 54px));max-height:min(72vh,650px);overflow-y:auto;padding:16px;border:1px solid rgba(125,165,143,.32);border-radius:17px;background:#101a15;box-shadow:0 20px 55px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:9px}
+.admin-user-menu-title{color:var(--gold);font-size:14px;font-weight:900;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.admin-user-meta{display:flex;justify-content:space-between;gap:12px;font-size:12px}
+.admin-user-meta span{color:var(--muted)}.admin-user-meta b{color:#e4eee8;text-align:left}
+.admin-user-id{display:flex;flex-direction:column;gap:5px;min-width:0}
+.admin-user-id small{color:var(--muted)}.admin-user-id code{color:#dce9e1;font-size:10px;overflow-wrap:anywhere;white-space:normal}
+.admin-user-id button{align-self:flex-start;border:0;background:transparent;color:var(--green);font:inherit;font-size:12px}
+.admin-user-menu-divider{height:1px;background:var(--border);margin:3px 0}
+.admin-user-menu label{margin:0!important;font-size:12px;color:#dce9e1}
+.admin-user-menu input{width:100%;min-width:0;min-height:42px;margin:0!important;padding:9px 11px;border:1px solid #d8e1dc;border-radius:9px;background:#f8fbf9;color:#142019;font:inherit;font-size:13px}
+.admin-menu-action{width:100%;min-height:40px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.035);color:#e5eee8;font:inherit;font-size:13px;font-weight:700;text-align:center}
+.admin-menu-action.primary{border-color:rgba(22,199,132,.4);background:rgba(22,199,132,.13);color:#9df0c7}
+.admin-menu-action:hover{border-color:var(--green)}.admin-menu-action:disabled{opacity:.55}
+@media(max-width:650px){.admin-user-row{padding:12px}.admin-user-main{grid-template-columns:40px minmax(0,1fr) 38px;gap:9px}.admin-user-avatar{width:39px;height:39px;border-radius:12px}.admin-user-balance{grid-column:2;grid-row:2;align-items:flex-start;flex-direction:row;gap:5px;min-width:0}.admin-user-state{grid-column:2;grid-row:3;align-items:flex-start;flex-direction:row}.admin-user-menu-wrap{grid-column:3;grid-row:1/span 3;align-self:start}.admin-user-menu{left:0;right:auto}}
