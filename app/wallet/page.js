@@ -119,7 +119,8 @@ export default function WalletPage() {
 
       <section className="card" style={{ marginTop: 25 }}>
         <h2>السحب</h2>
-        <p>طلبات السحب غير مفعّلة حالياً. سنفتحها بعد تجهيز جدول الطلبات والتحقق من الرصيد وسياسة الموافقة اليدوية، حتى لا يتم قبول طلب غير ممول.</p>
+        <p>يمكنك تقديم طلب سحب يدوي بعد تفعيل إعداد قاعدة البيانات.</p>
+        <Link href="/withdrawals" className="btn" style={{ marginTop: 15 }}>إدارة طلبات السحب</Link>
       </section>
     </main>
   );
