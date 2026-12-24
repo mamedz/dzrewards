@@ -4,9 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
+import { useLocale } from "../../components/LocaleProvider";
 
 export default function CommunityPage() {
   const router = useRouter();
+  const { t } = useLocale();
   const [user, setUser] = useState(null);
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState("");
@@ -79,22 +81,22 @@ export default function CommunityPage() {
   return (
     <main className="container community-page">
       <div className="community-topbar">
-        <Link href="/dashboard" className="btn btn-outline">لوحة التحكم</Link>
-        <Link href="/profile" className="community-profile-link">ملفي الشخصي</Link>
+        <Link href="/dashboard" className="btn btn-outline">{t("لوحة التحكم")}</Link>
+        <Link href="/profile" className="community-profile-link">{t("ملفي الشخصي")}</Link>
       </div>
       <section className="page-heading">
         <span className="eyebrow">DZ REWARDS COMMUNITY</span>
-        <h1>غرفة المجتمع</h1>
-        <p>تواصل مع أعضاء المنصة في غرفة عامة واحدة.</p>
+        <h1>{t("غرفة المجتمع")}</h1>
+        <p>{t("تواصل مع أعضاء المنصة في غرفة عامة واحدة.")}</p>
       </section>
       <section className="community-card card">
         <div className="community-room-heading">
-          <div><span className="community-live-dot" /><strong>الدردشة العامة</strong></div>
-          <small>آخر 100 رسالة · تحديث تلقائي</small>
+          <div><span className="community-live-dot" /><strong>{t("الدردشة العامة")}</strong></div>
+          <small>{t("آخر 100 رسالة · تحديث تلقائي")}</small>
         </div>
         <div className="community-messages" aria-live="polite">
           {messages.length === 0 ? (
-            <div className="community-empty"><span>✦</span><strong>كن أول من يرسل رسالة</strong><p>ابدأ الحديث مع مجتمع DZ Rewards.</p></div>
+            <div className="community-empty"><span>✦</span><strong>{t("كن أول من يرسل رسالة")}</strong><p>{t("ابدأ الحديث مع مجتمع DZ Rewards.")}</p></div>
           ) : messages.map((item) => {
             const mine = item.user_id === user?.id;
             return (
@@ -116,7 +118,7 @@ export default function CommunityPage() {
         </div>
         {notice ? <p className="community-notice" role="status">{notice}</p> : null}
         <form className="community-compose" onSubmit={sendMessage}>
-          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="اكتب رسالتك هنا..." maxLength={1000} rows={2} />
+          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={t("اكتب رسالتك هنا...")} maxLength={1000} rows={2} />
           <div className="community-compose-footer">
             <small>{draft.length}/1000</small>
             <button className="btn" type="submit" disabled={sending || !draft.trim()}>{sending ? "جارٍ الإرسال..." : "إرسال الرسالة"}</button>
