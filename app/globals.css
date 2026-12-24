@@ -1132,3 +1132,34 @@ main > nav.card { display: none !important; }
   .admin-user-balance,.admin-user-state { grid-column:auto!important;grid-row:auto!important; }
   .admin-user-menu-wrap { left:0!important;right:auto!important;top:0!important;grid-column:auto!important;grid-row:auto!important; }
 }
+
+
+/* Withdrawal actions displayed side by side below each request, matching user cards */
+.admin-withdrawal-card {
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+  padding:18px;
+}
+.admin-withdrawal-main { width:100%;min-width:0; }
+.admin-withdrawal-menu-wrap,.admin-withdrawal-menu { display:none!important; }
+.admin-withdrawal-actions {
+  display:flex;
+  flex-direction:row;
+  align-items:stretch;
+  gap:10px;
+  width:100%;
+  margin-top:2px;
+}
+.admin-withdrawal-actions .admin-menu-action {
+  flex:1 1 0;
+  min-width:0;
+  min-height:48px;
+  white-space:normal;
+  line-height:1.5;
+}
+@media(max-width:650px) {
+  .admin-withdrawal-card { padding:16px;gap:13px; }
+  .admin-withdrawal-actions { flex-direction:row;gap:8px; }
+  .admin-withdrawal-actions .admin-menu-action { font-size:12px;padding:10px 7px; }
+}
