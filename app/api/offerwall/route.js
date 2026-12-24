@@ -43,27 +43,30 @@ async function handle(params) {
   if (!userId || !transactionId || !amountText || !signature) {
     return NextResponse.json({ error: "Missing required postback fields" }, { status: 400 });
   }
-
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)) {
+    return NextResponse.json({ error: "Invalid userId" }, { status: 400 });
+  }
   if (!/^-?(?:\d+\.?\d*|\.\d+)$/.test(amountText)) {
     return NextResponse.json({ error: "Invalid amount" }, { status: 400 });
   }
-
   if (!validSignature(userId, transactionId, amountText, signature, secret)) {
     return new NextResponse("FORBIDDEN", { status: 403 });
   }
 
-  // Dashboard test callbacks are signed, but must never change a balance.
-  if (test === "1") return new NextResponse("OK", { status: 200 });
+  // Signed dashboard test callbacks must never change a user's balance.
+  if (test === "1" || test === "true") return new NextResponse("OK", { status: 200 });
 
   if (status !== "credited" && status !== "reversed") {
     return NextResponse.json({ error: "Unsupported status" }, { status: 400 });
   }
 
-  const amount = Number(amountText);
-  if (!Number.isFinite(amount) || amount === 0 ||
-      (status === "credited" && amount < 0) ||
-      (status === "reversed" && amount > 0)) {
-    return NextResponse.json({ error: "Amount does not match postback status" }, { status: 400 });
+  const signedAmount = Number(amountText);
+  const absoluteAmount = Math.abs(signedAmount);
+  if (!Number.isSafeInteger(absoluteAmount) || absoluteAmount <= 0 ||
+      absoluteAmount > 2147483647 ||
+      (status === "credited" && signedAmount <= 0) ||
+      (status === "reversed" && signedAmount >= 0)) {
+    return NextResponse.json({ error: "Amount does not match postback status or wallet limits" }, { status: 400 });
   }
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
@@ -74,7 +77,8 @@ async function handle(params) {
     p_user_id: userId,
     p_transaction_id: transactionId,
     p_status: status,
-    p_amount: amount,
+    // SQL function uses the original credited amount for reversals.
+    p_amount: absoluteAmount,
     p_offer_name: offerName
   });
 
