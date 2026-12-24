@@ -31,9 +31,11 @@ export default function Home() {
           gap: "15px",
           flexWrap: "wrap"
         }}>
-          <a href="#" className="logo">
+          <a href="/" className="logo">
             <span className="logo-mark">DZ</span>
-            <span>DZ <span style={{color:"var(--gold)"}}>REWARDS</span></span>
+            <span>
+              DZ <span style={{color:"var(--gold)"}}>REWARDS</span>
+            </span>
           </a>
 
           <nav style={{
@@ -44,7 +46,8 @@ export default function Home() {
           }}>
             <a href="#activities">اكتشف</a>
             <a href="#how">كيف تعمل؟</a>
-            <a href="#about">عن المنصة</a>
+            <a href="/about">من نحن</a>
+            <a href="/contact">تواصل معنا</a>
           </nav>
 
           <div style={{display:"flex",gap:"10px"}}>
@@ -111,6 +114,7 @@ export default function Home() {
       <section className="section" id="activities">
         <div className="container">
           <h2 className="section-title">اكتشف طرق المشاركة</h2>
+
           <p style={{
             color:"var(--muted)",
             marginBottom:"25px"
@@ -127,15 +131,18 @@ export default function Home() {
                 }}>
                   {item.icon}
                 </div>
+
                 <span style={{
                   color:"var(--gold)",
                   fontSize:"12px"
                 }}>
                   {item.tag}
                 </span>
+
                 <h3 style={{fontSize:"21px",marginTop:"8px"}}>
                   {item.title}
                 </h3>
+
                 <p>{item.description}</p>
               </article>
             ))}
@@ -146,15 +153,18 @@ export default function Home() {
       <section className="section" id="how">
         <div className="container">
           <h2 className="section-title">كيف تعمل DZ Rewards؟</h2>
+
           <div className="cards">
             <article className="card">
               <h3>01 — أنشئ حسابك</h3>
               <p>أنشئ حسابك للوصول إلى خدمات المنصة.</p>
             </article>
+
             <article className="card">
               <h3>02 — اختر نشاطاً</h3>
               <p>تصفح الأنشطة والعروض المتاحة لك.</p>
             </article>
+
             <article className="card">
               <h3>03 — اجمع النقاط</h3>
               <p>تُحتسب النقاط بعد التحقق من إتمام النشاط المؤهل.</p>
@@ -177,13 +187,26 @@ export default function Home() {
             }}>
               DZ
             </div>
+
             <h2 style={{fontSize:"27px"}}>
-              مرحباً بك في <span style={{color:"var(--gold)"}}>DZ Rewards</span>
+              مرحباً بك في{" "}
+              <span style={{color:"var(--gold)"}}>
+                DZ Rewards
+              </span>
             </h2>
+
             <p style={{maxWidth:"650px",margin:"15px auto"}}>
               نعمل على بناء منصة مكافآت رقمية تهدف إلى جمع
               الأنشطة والعروض في تجربة سهلة ومنظمة للمستخدمين.
             </p>
+
+            <a
+              href="/about"
+              className="btn btn-outline"
+              style={{marginTop:"15px",display:"inline-block"}}
+            >
+              تعرف علينا أكثر
+            </a>
           </div>
         </div>
       </section>
@@ -207,6 +230,8 @@ export default function Home() {
             flexWrap:"wrap",
             marginTop:"22px"
           }}>
+            <a href="/about">من نحن</a>
+            <a href="/contact">تواصل معنا</a>
             <a href="/privacy">سياسة الخصوصية</a>
             <a href="/terms">شروط الاستخدام</a>
           </nav>
