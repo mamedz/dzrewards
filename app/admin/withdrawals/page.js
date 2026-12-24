@@ -29,6 +29,7 @@ export default function AdminWithdrawalsPage() {
   const [withdrawalFilter, setWithdrawalFilter] = useState("all");
   const [openUserMenu, setOpenUserMenu] = useState("");
   const [activeUserAction, setActiveUserAction] = useState("");
+  const [openWithdrawalMenu, setOpenWithdrawalMenu] = useState("");
 
   async function loadWithdrawals() {
     const { data, error: rpcError } = await supabase.rpc("admin_list_withdrawal_requests");
@@ -265,23 +266,29 @@ export default function AdminWithdrawalsPage() {
         <h2>طلبات السحب ({items.length})</h2>
         {items.length === 0 ? <p>لا توجد طلبات ظاهرة حالياً.</p> : items.map((item) => (
           <article key={item.id} className="admin-withdrawal-card">
-            <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
-              <strong className="admin-request-amount">{Number(item.amount_points).toLocaleString("en-US")} نقطة</strong>
-              <strong className={"admin-status status-" + item.status}>{labels[item.status] || item.status}</strong>
-            </div>
-            <p className="admin-request-id">معرف المستخدم: <b dir="ltr">{item.user_id}</b></p>
-            <p>طريقة الدفع: {item.payout_method === "baridimob" ? "بريدي موب" : "فليكسي"}</p>
-            <p>بيانات الاستلام: {item.payout_details}</p>
-            <small>{new Date(item.created_at).toLocaleString("ar-DZ")}</small>
-            <label htmlFor={"note-" + item.id} style={{ display: "block", marginTop: 12 }}>ملاحظة إدارية</label>
-            <input id={"note-" + item.id} value={notes[item.id] || ""} onChange={(e) => setNotes((old) => ({ ...old, [item.id]: e.target.value }))} maxLength={500} placeholder="اختياري" />
-            {item.status === "pending" || item.status === "approved" ? (
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 14 }}>
-                {item.status === "pending" ? <button className="btn" disabled={busyId === item.id} onClick={() => process(item.id, "approved")}>موافقة</button> : null}
-                <button className="btn btn-outline" disabled={busyId === item.id} onClick={() => process(item.id, "rejected")}>رفض الطلب</button>
-                {item.status === "approved" ? <button className="btn" disabled={busyId === item.id} onClick={() => process(item.id, "paid")}>تأكيد الدفع الفعلي</button> : null}
+            <div className="admin-withdrawal-main">
+              <div className="admin-withdrawal-top">
+                <strong className="admin-request-amount">{Number(item.amount_points).toLocaleString("en-US")} نقطة</strong>
+                <strong className={"admin-status status-" + item.status}>{labels[item.status] || item.status}</strong>
               </div>
-            ) : null}
+              <p className="admin-request-id">معرف المستخدم: <b dir="ltr">{item.user_id}</b></p>
+              <p>طريقة الدفع: {item.payout_method === "baridimob" ? "بريدي موب" : "فليكسي"}</p>
+              <p>بيانات الاستلام: <b dir="ltr">{item.payout_details}</b></p>
+              <small>{new Date(item.created_at).toLocaleString("ar-DZ")}</small>
+              <label htmlFor={"note-" + item.id} className="admin-withdrawal-note-label">ملاحظة إدارية</label>
+              <input id={"note-" + item.id} value={notes[item.id] || ""} onChange={(e) => setNotes((old) => ({ ...old, [item.id]: e.target.value }))} maxLength={500} placeholder="أضف ملاحظة داخلية (اختياري)" />
+            </div>
+            <div className="admin-withdrawal-menu-wrap">
+              <button type="button" className={openWithdrawalMenu === item.id ? "admin-kebab active" : "admin-kebab"} aria-label="إجراءات طلب السحب" aria-expanded={openWithdrawalMenu === item.id} onClick={() => setOpenWithdrawalMenu(openWithdrawalMenu === item.id ? "" : item.id)}><span>⋮</span></button>
+              {openWithdrawalMenu === item.id ? <div className="admin-withdrawal-menu">
+                <strong>إجراءات طلب السحب</strong>
+                {item.status === "pending" ? <button className="admin-menu-action primary" disabled={busyId === item.id} onClick={() => process(item.id, "approved")}>الموافقة على الطلب</button> : null}
+                {item.status === "pending" || item.status === "approved" ? <button className="admin-menu-action danger" disabled={busyId === item.id} onClick={() => process(item.id, "rejected")}>رفض الطلب وإرجاع النقاط</button> : null}
+                {item.status === "approved" ? <button className="admin-menu-action primary" disabled={busyId === item.id} onClick={() => process(item.id, "paid")}>تأكيد الدفع الفعلي</button> : null}
+                {item.status === "rejected" ? <p className="admin-action-hint">تم رفض الطلب. يفترض أن النقاط أُعيدت إلى رصيد المستخدم.</p> : null}
+                {item.status === "paid" ? <p className="admin-action-hint">تم تأكيد دفع هذا الطلب.</p> : null}
+              </div> : null}
+            </div>
           </article>
         ))}
       </section>
