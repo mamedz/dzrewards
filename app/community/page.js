@@ -105,7 +105,7 @@ export default function CommunityPage() {
                   : <div className="community-avatar community-avatar-fallback">{(item.author_name || "D").slice(0,1).toUpperCase()}</div>}
                 <div className="community-message-body">
                   <div className="community-message-meta">
-                    <strong>{mine ? "أنت" : item.author_name}</strong>
+                    <strong>{mine ? t("أنت") : item.author_name}</strong>
                     <time dateTime={item.created_at}>{new Date(item.created_at).toLocaleTimeString("ar-DZ", { hour: "2-digit", minute: "2-digit" })}</time>
                   </div>
                   <p>{item.message}</p>
@@ -120,7 +120,7 @@ export default function CommunityPage() {
           <textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={t("اكتب رسالتك هنا...")} maxLength={1000} rows={2} />
           <div className="community-compose-footer">
             <small>{draft.length}/1000</small>
-            <button className="btn" type="submit" disabled={sending || !draft.trim()}>{sending ? "جارٍ الإرسال..." : "إرسال الرسالة"}</button>
+            <button className="btn" type="submit" disabled={sending || !draft.trim()}>{sending ? t("جارٍ الإرسال...") : t("إرسال الرسالة")}</button>
           </div>
         </form>
       </section>
