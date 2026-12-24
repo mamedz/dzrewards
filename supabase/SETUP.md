@@ -11,8 +11,9 @@ Run these migrations in the Supabase SQL Editor for the existing project. Do not
 5. `migrations/20261224_read_permissions.sql`
 6. `migrations/20261224_admin_status.sql`
 7. `migrations/20261224_admin_users_and_credits.sql`
+8. `migrations/20261224_owner_admin_ban_controls.sql`
 
-Run one file at a time and confirm Supabase reports success before moving to the next. These files create referral tracking, withdrawal request storage, admin-only withdrawal processing, and the explicit read grants needed by the authenticated app pages. The final migration exposes only a boolean admin-status check so the dashboard can show the admin link to verified administrators. The final migration adds an admin-only account directory and an audited manual credit RPC. Credits are ledger entries and are limited to 1,000,000 points per operation. Referral rewards are not credited automatically.
+Run one file at a time and confirm Supabase reports success before moving to the next. These files create referral tracking, withdrawal request storage, admin-only withdrawal processing, and the explicit read grants needed by the authenticated app pages. The final migration exposes only a boolean admin-status check so the dashboard can show the admin link to verified administrators. The account/credit migration adds an admin-only account directory and an audited manual credit RPC. Credits are ledger entries and are limited to 1,000,000 points per operation. The owner-controls migration allows only the fixed project-owner UUID to grant or revoke admin roles, and adds account suspension records managed by admins. Referral rewards are not credited automatically.
 
 ## Optional development-only test controls
 
