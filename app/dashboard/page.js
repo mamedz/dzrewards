@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 
 export default function DashboardPage() {
@@ -34,8 +35,8 @@ export default function DashboardPage() {
         const total = records.reduce((sum, item) => {
           return sum + (
             item.transaction_type === "credit"
-              ? item.amount
-              : -item.amount
+              ? Number(item.amount)
+              : -Number(item.amount)
           );
         }, 0);
 
@@ -55,38 +56,93 @@ export default function DashboardPage() {
   }
 
   if (loading) {
-    return <main className="container">جارٍ تحميل المحفظة...</main>;
+    return (
+      <main className="container">
+        جارٍ تحميل لوحة المستخدم...
+      </main>
+    );
   }
 
   return (
     <main className="container" style={{ paddingTop: "35px" }}>
+
       <header className="site-header">
         <h2>DZ Rewards</h2>
-        <button className="btn btn-outline" onClick={handleLogout}>
+
+        <button
+          className="btn btn-outline"
+          onClick={handleLogout}
+        >
           تسجيل الخروج
         </button>
       </header>
 
       <section className="hero">
         <p>لوحة المستخدم</p>
+
         <h1>
           مرحباً {user?.user_metadata?.full_name || "بك"} 👋
         </h1>
+
         <p>تابع رصيدك ومكافآتك.</p>
       </section>
 
-      <section className="cards">
+      <section
+        className="card"
+        style={{
+          marginTop: "25px",
+          textAlign: "center",
+          borderColor: "var(--gold)",
+          padding: "30px 20px"
+        }}
+      >
+        <div style={{ fontSize: "38px" }}>🎁</div>
+
+        <h2>العروض والمكافآت</h2>
+
+        <p>
+          اكتشف الألعاب والاستطلاعات والعروض
+          المتاحة على منصة DZ Rewards.
+        </p>
+
+        <p style={{ color: "var(--muted)" }}>
+          العروض والمكافآت غير مفعلة حالياً
+          إلى حين ربط مصادر الإيرادات والتحقق منها.
+        </p>
+
+        <Link
+          href="/offers"
+          className="btn"
+          style={{
+            display: "inline-block",
+            marginTop: "15px",
+            textDecoration: "none"
+          }}
+        >
+          اكتشف العروض الآن ←
+        </Link>
+      </section>
+
+      <section className="cards" style={{ marginTop: "25px" }}>
+
         <div className="card">
           <h3>رصيد المحفظة</h3>
-          <h1>{balance.toLocaleString("en-US")} نقطة</h1>
+
+          <h1>
+            {balance.toLocaleString("en-US")} نقطة
+          </h1>
+
           <p>رصيدك من العمليات المسجلة.</p>
         </div>
 
         <div className="card">
           <h3>عدد العمليات</h3>
+
           <h1>{transactions.length}</h1>
+
           <p>إجمالي معاملات المحفظة.</p>
         </div>
+
       </section>
 
       <section className="card" style={{ marginTop: "25px" }}>
@@ -104,10 +160,12 @@ export default function DashboardPage() {
               }}
             >
               <strong>{item.description}</strong>
+
               <p>
                 {item.transaction_type === "credit" ? "+" : "-"}
                 {item.amount} نقطة
               </p>
+
               <small>
                 {new Date(item.created_at).toLocaleDateString("ar-DZ")}
               </small>
@@ -116,17 +174,10 @@ export default function DashboardPage() {
         )}
       </section>
 
-      <section className="card" style={{ marginTop: "25px" }}>
-        <h2>العروض والمكافآت</h2>
-        <p>
-          ستظهر الألعاب والاستطلاعات والعروض بعد ربط مصادر الإيرادات.
-        </p>
-        <p>المكافآت غير مفعلة حالياً.</p>
-      </section>
-
       <footer className="site-footer">
         DZ Rewards © 2026
       </footer>
+
     </main>
   );
 }
