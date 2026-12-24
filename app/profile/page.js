@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
+import { useLocale } from "../../components/LocaleProvider";
 
 export default function ProfilePage() {
   const router = useRouter();
+  const { t } = useLocale();
   const [user, setUser] = useState(null);
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
@@ -160,12 +162,12 @@ export default function ProfilePage() {
     <main className="container page-shell profile-page">
       <header className="app-header">
         <Link href="/" className="brand"><span className="brand-mark">DZ</span><span>DZ <b>REWARDS</b></span></Link>
-        <Link href="/dashboard" className="btn btn-outline">لوحة التحكم</Link>
+        <Link href="/dashboard" className="btn btn-outline">{t("لوحة التحكم")}</Link>
       </header>
 
       <section className="page-heading">
-        <span className="eyebrow">إدارة الحساب</span>
-        <h1>ملفي الشخصي</h1>
+        <span className="eyebrow">{t("إدارة الحساب")}</span>
+        <h1>{t("ملفي الشخصي")}</h1>
         <p>تحكم في بياناتك وتأكد من معلومات حسابك.</p>
       </section>
 
@@ -174,7 +176,7 @@ export default function ProfilePage() {
         <div className="profile-summary-copy">
           <h2>{name || "مستخدم DZ Rewards"}</h2>
           <p dir="ltr">{user?.email}</p>
-          <span className="account-status">حساب مسجل</span>
+          <span className="account-status">{t("حساب مسجل")}</span>
         </div>
       </section>
 
@@ -188,7 +190,7 @@ export default function ProfilePage() {
 
       <section className="card profile-form-card">
         <div className="section-heading">
-          <h2>المعلومات الشخصية</h2>
+          <h2>{t("المعلومات الشخصية")}</h2>
           <p>اسم المستخدم فريد ولا يمكن أن يستخدمه حساب آخر.</p>
         </div>
         <div className="profile-photo-editor">
@@ -198,11 +200,11 @@ export default function ProfilePage() {
         </div>
         <form className="profile-form" onSubmit={saveProfile}>
           <div className="auth-field">
-            <label htmlFor="profile-name">الاسم الكامل</label>
+            <label htmlFor="profile-name">{t("الاسم الكامل")}</label>
             <input id="profile-name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} autoComplete="name" />
           </div>
           <div className="auth-field">
-            <label htmlFor="profile-username">اسم المستخدم</label>
+            <label htmlFor="profile-username">{t("اسم المستخدم")}</label>
             <input id="profile-username" value={username} onChange={(e) => setUsername(e.target.value.replace(/\\s/g, ""))} maxLength={20} minLength={3} pattern="[A-Za-z0-9_]{3,20}" placeholder="مثال: ahmed_23" required autoComplete="username" />
             <small>3 إلى 20 حرفاً إنجليزياً أو أرقاماً أو _ فقط.</small>
           </div>
