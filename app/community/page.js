@@ -20,11 +20,11 @@ export default function CommunityPage() {
   const loadMessages = useCallback(async () => {
     const { data, error } = await supabase
       .from("community_messages")
-      .select("id,user_id,message,author_name,author_avatar_url,created_at")
+      .select("id,user_id,message,author_name,avatar_url,created_at")
       .order("created_at", { ascending: false })
       .limit(100);
     if (error) {
-      setNotice("تعذر تحميل الدردشة. تأكد من تطبيق تحديث قاعدة البيانات.");
+      setNotice(`تعذر تحميل الدردشة: ${error.message}`);
       return;
     }
     setMessages((data || []).reverse());
@@ -65,11 +65,10 @@ export default function CommunityPage() {
     const { error } = await supabase.from("community_messages").insert({
       user_id: user.id,
       message: clean,
-      author_name: "member"
     });
     setSending(false);
     if (error) {
-      setNotice("لم يتم إرسال الرسالة. حاول مجدداً.");
+      setNotice(`تعذر إرسال الرسالة: ${error.message}`);
       return;
     }
     setDraft("");
@@ -101,7 +100,7 @@ export default function CommunityPage() {
             const mine = item.user_id === user?.id;
             return (
               <article key={item.id} className={`community-message ${mine ? "mine" : ""}`}>
-                {item.author_avatar_url
+                {item.avatar_url
                   ? <img className="community-avatar" src={item.author_avatar_url} alt="" />
                   : <div className="community-avatar community-avatar-fallback">{(item.author_name || "D").slice(0,1).toUpperCase()}</div>}
                 <div className="community-message-body">
