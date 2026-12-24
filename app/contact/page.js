@@ -1,10 +1,12 @@
 
 export const metadata = {
-  title: "اتصل بنا | DZ Rewards",
+  title: "تواصل معنا | DZ Rewards",
   description: "تواصل مع فريق دعم DZ Rewards."
 };
 
 export default function ContactPage() {
+  const email = "soufainedz48@gmail.com";
+
   return (
     <main dir="rtl" style={{
       minHeight: "100vh",
@@ -32,7 +34,7 @@ export default function ContactPage() {
           lineHeight: "2"
         }}>
           <h1 style={{ color: "#dfc36d" }}>
-            اتصل بنا
+            تواصل معنا
           </h1>
 
           <p>
@@ -49,18 +51,20 @@ export default function ContactPage() {
           </p>
 
           <h2>البريد الإلكتروني</h2>
-          <p>
-            يمكنك مراسلتنا على:
-          </p>
+          <p>يمكنك مراسلتنا على:</p>
 
-          <p style={{
-            color: "#dfc36d",
-            direction: "ltr",
-            textAlign: "right",
-            fontWeight: "bold"
-          }}>
-            [soufainedz48@gmail.com]
-          </p>
+          <a
+            href={`mailto:${email}`}
+            style={{
+              color: "#dfc36d",
+              direction: "ltr",
+              display: "inline-block",
+              fontWeight: "bold",
+              textDecoration: "underline"
+            }}
+          >
+            {email}
+          </a>
 
           <h2>معلومات مهمة</h2>
           <p>
