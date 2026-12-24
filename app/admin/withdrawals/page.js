@@ -257,6 +257,7 @@ export default function AdminWithdrawalsPage() {
               );
             })}
             </div>
+          </div>
         )}
       </section>
 
