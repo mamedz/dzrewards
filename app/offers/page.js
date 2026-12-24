@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
+import { useLocale } from "../../components/LocaleProvider";
 
 const categories = [
   {
@@ -48,6 +49,7 @@ const steps = [
 ];
 
 export default function OffersPage() {
+  const { t } = useLocale();
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -205,7 +207,7 @@ export default function OffersPage() {
 
       <footer className="site-footer">
         <h2>DZ REWARDS</h2>
-        <p>منصة المكافآت الرقمية الجزائرية</p>
+        <p>{t("منصة المكافآت الرقمية الجزائرية")}</p>
 
         <div style={{
           display: "flex",
@@ -214,10 +216,10 @@ export default function OffersPage() {
           gap: "15px",
           marginTop: "15px"
         }}>
-          <Link href="/about">من نحن</Link>
-          <Link href="/contact">اتصل بنا</Link>
-          <Link href="/privacy">سياسة الخصوصية</Link>
-          <Link href="/terms">شروط الاستخدام</Link>
+          <Link href="/about">{t("من نحن")}</Link>
+          <Link href="/contact">{t("اتصل بنا")}</Link>
+          <Link href="/privacy">{t("سياسة الخصوصية")}</Link>
+          <Link href="/terms">{t("شروط الاستخدام")}</Link>
         </div>
 
         <p style={{ marginTop: "20px" }}>
