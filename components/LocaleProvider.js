@@ -39,7 +39,7 @@ export function LocaleProvider({ children }) {
   const value = useMemo(() => ({
     locale,
     setLocale,
-    t: (value) => translations[locale]?.[value] || value
+    t: (value) => (translations[locale] && translations[locale][value]) || value
   }), [locale]);
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
