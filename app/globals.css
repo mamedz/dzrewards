@@ -175,3 +175,78 @@ button {
     padding: 35px 0;
   }
 }
+
+
+/* Registration form: stacked, full-width controls for mobile and RTL layouts. */
+.auth-card {
+  width: 100%;
+  overflow: hidden;
+}
+
+.auth-card > h1 {
+  font-size: clamp(28px, 6vw, 42px);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.auth-card > p {
+  text-align: center;
+  margin: 10px 0 24px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+  width: 100%;
+  direction: rtl;
+}
+
+.auth-form label {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  text-align: right;
+  font-weight: 700;
+}
+
+.auth-form input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #fff;
+  color: #111;
+  text-align: right;
+  direction: ltr;
+  outline-offset: 2px;
+}
+
+.auth-form input:focus {
+  border-color: var(--green);
+  outline: 2px solid rgba(19, 184, 121, .18);
+}
+
+.auth-form small {
+  display: block;
+  width: 100%;
+  color: var(--muted);
+  line-height: 1.8;
+  text-align: right;
+  font-size: 13px;
+}
+
+.auth-form button {
+  width: 100%;
+  margin-top: 16px;
+}
+
+@media (max-width: 600px) {
+  .auth-card {
+    padding: 22px 18px;
+  }
+}
