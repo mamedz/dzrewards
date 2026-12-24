@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { supabase } from "../../lib/supabase";
+import { useLocale } from "../../components/LocaleProvider";
 
 export default function RegisterPage() {
+  const { t } = useLocale();
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -71,17 +73,17 @@ export default function RegisterPage() {
   return (
     <main className="container" style={{ paddingTop: "60px", maxWidth: "500px" }}>
       <div className="card auth-card">
-        <h1>إنشاء حساب جديد</h1>
-        <p>انضم إلى DZ Rewards وابدأ رحلتك.</p>
+        <h1>{t("إنشاء حساب جديد")}</h1>
+        <p>{t("انضم إلى DZ Rewards وابدأ رحلتك.")}</p>
 
         <form className="auth-form" onSubmit={handleRegister}>
           <div className="auth-field">
-            <label htmlFor="register-name">الاسم الكامل</label>
+            <label htmlFor="register-name">{t("الاسم الكامل")}</label>
             <input id="register-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="أدخل اسمك" required maxLength={80} autoComplete="name" />
           </div>
 
           <div className="auth-field">
-            <label htmlFor="register-username">اسم المستخدم</label>
+            <label htmlFor="register-username">{t("اسم المستخدم")}</label>
             <input
               id="register-username"
               type="text"
@@ -94,16 +96,16 @@ export default function RegisterPage() {
               pattern="[A-Za-z0-9_]{3,20}"
               autoComplete="username"
             />
-            <small>3 إلى 20 حرفاً: الإنجليزية والأرقام والشرطة السفلية فقط. لا يمكن تكراره.</small>
+            <small>{t("3 إلى 20 حرفاً: الإنجليزية والأرقام والشرطة السفلية فقط. لا يمكن تكراره.")}</small>
           </div>
 
           <div className="auth-field">
-            <label htmlFor="register-email">البريد الإلكتروني</label>
+            <label htmlFor="register-email">{t("البريد الإلكتروني")}</label>
             <input id="register-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="example@email.com" required autoComplete="email" />
           </div>
 
           <div className="auth-field">
-            <label htmlFor="register-password">كلمة المرور</label>
+            <label htmlFor="register-password">{t("كلمة المرور")}</label>
             <input id="register-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="6 أحرف على الأقل" minLength={6} required autoComplete="new-password" />
           </div>
 
@@ -114,8 +116,8 @@ export default function RegisterPage() {
 
         {message && <p role="status" aria-live="polite" style={{ marginTop: "20px" }}>{message}</p>}
 
-        <p style={{ marginTop: "20px" }}>لديك حساب بالفعل؟ <a href="/login">تسجيل الدخول</a></p>
-        <a href="/">العودة إلى الرئيسية</a>
+        <p style={{ marginTop: "20px" }}>لديك حساب بالفعل؟ <a href="/login">{t("تسجيل الدخول")}</a></p>
+        <a href="/">{t("العودة إلى الرئيسية")}</a>
       </div>
     </main>
   );
