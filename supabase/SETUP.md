@@ -8,8 +8,18 @@ Run these migrations in the Supabase SQL Editor for the existing project. Do not
 2. `migrations/20261224_withdrawals.sql`
 3. `migrations/20261224_admin_withdrawals.sql`
 4. `migrations/20261224_withdrawal_hardening.sql`
+5. `migrations/20261224_read_permissions.sql`
 
-Run one file at a time and confirm Supabase reports success before moving to the next. These files create referral tracking, withdrawal request storage, and admin-only withdrawal processing. Referral rewards are not credited automatically.
+Run one file at a time and confirm Supabase reports success before moving to the next. These files create referral tracking, withdrawal request storage, admin-only withdrawal processing, and the explicit read grants needed by the authenticated app pages. Referral rewards are not credited automatically.
+
+## Optional development-only test controls
+
+Only if you are intentionally testing the development preview, run these after the required migrations above:
+
+1. `migrations/20261224_test_credits.sql`
+2. `migrations/20261224_safe_test_controls.sql`
+
+These add a fixed 1000-point test credit that is excluded from spendable withdrawal balance, plus a simulated BaridiMob request. The simulated request is marked TEST ONLY and cannot be marked paid. Do not use these test controls as part of a public launch.
 
 ## Promote the first administrator
 
