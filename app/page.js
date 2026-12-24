@@ -2,30 +2,32 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { useLocale } from "../components/LocaleProvider";
 
 
 const activities = [
   {
     icon: "🎮",
-    title: "الألعاب",
-    description: "اكتشف ألعاباً جديدة وأكمل التحديات المتاحة.",
+    title: "{t("الألعاب")}",
+    description: "{t("اكتشف")} ألعاباً جديدة وأكمل التحديات المتاحة.",
     tag: "Gaming",
   },
   {
     icon: "📊",
-    title: "الاستطلاعات",
-    description: "شارك برأيك في استطلاعات الرأي المؤهلة.",
+    title: "{t("الاستطلاعات")}",
+    description: "{t("شارك برأيك في استطلاعات الرأي المؤهلة.")}",
     tag: "Surveys",
   },
   {
     icon: "🎁",
-    title: "العروض والمهام",
-    description: "اكتشف العروض والمهام من شركائنا.",
+    title: "{t("العروض والمهام")}",
+    description: "{t("اكتشف")} {t("العروض والمهام")} من شركائنا.",
     tag: "Offers",
   },
 ];
 
 export default function Home() {
+  const { t } = useLocale();
   const [sessionUser, setSessionUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
 
@@ -56,7 +58,7 @@ export default function Home() {
 
   return (
     <main>
-      <header className="site-header">
+      <header className="site-header home-local-header" hidden>
         <div className="container" style={{
           display: "flex",
           justifyContent: "space-between",
@@ -77,10 +79,10 @@ export default function Home() {
             gap:"20px",
             flexWrap:"wrap"
           }}>
-            <a href="#activities">اكتشف</a>
-            <a href="#how">كيف تعمل؟</a>
-            <a href="/about">من نحن</a>
-            <a href="/contact">تواصل معنا</a>
+            <a href="#activities">{t("اكتشف")}</a>
+            <a href="#how">{t("كيف تعمل؟")}</a>
+            <a href="/about">{t("من نحن")}</a>
+            <a href="/contact">{t("تواصل معنا")}</a>
           </nav>
 
           <div style={{display:"flex",gap:"10px"}}>
@@ -103,17 +105,17 @@ export default function Home() {
             padding:"8px 18px",
             marginBottom:"22px"
           }}>
-            ✦ منصة المكافآت الرقمية
+            {t("✦ منصة المكافآت الرقمية")}
           </div>
 
           <h1>
-            اكتشف. أنجز.
-            <span> واكسب المكافآت.</span>
+            {t("اكتشف")}. أنجز.
+            <span>{t(" واكسب المكافآت.")}</span>
           </h1>
 
           <p>
-            مرحباً بك في DZ Rewards، منصتك لاكتشاف الألعاب
-            والاستطلاعات والعروض الرقمية في مكان واحد.
+            {t("{t("مرحباً بك في")} DZ Rewards، منصتك لاكتشاف {t("الألعاب")}")}
+            {t("و{t("الاستطلاعات")} والعروض الرقمية في مكان واحد.")}
           </p>
 
           <div style={{
@@ -124,10 +126,10 @@ export default function Home() {
             marginTop:"30px"
           }}>
             <a href={sessionUser ? "/dashboard" : "/register"} className="btn">
-              {sessionUser ? "العودة إلى حسابي ←" : "ابدأ الآن ←"}
+              {sessionUser ? "{t("العودة إلى حسابي ←")}" : "{t("ابدأ الآن ←")}"}
             </a>
             <a href="#how" className="btn btn-outline">
-              اكتشف كيف تعمل المنصة
+              {t("اكتشف")} كيف تعمل المنصة
             </a>
           </div>
 
@@ -139,23 +141,23 @@ export default function Home() {
             flexWrap:"wrap",
             color:"var(--muted)"
           }}>
-            <span>🎮 ألعاب</span>
-            <span>📊 استطلاعات</span>
-            <span>🎁 عروض</span>
-            <span>💎 مكافآت</span>
+            <span>{t("🎮 ألعاب")}</span>
+            <span>{t("📊 استطلاعات")}</span>
+            <span>{t("🎁 عروض")}</span>
+            <span>{t("💎 مكافآت")}</span>
           </div>
         </div>
       </section>
 
       <section className="section" id="activities">
         <div className="container">
-          <h2 className="section-title">اكتشف طرق المشاركة</h2>
+          <h2 className="section-title">{t("اكتشف")} طرق المشاركة</h2>
 
           <p style={{
             color:"var(--muted)",
             marginBottom:"25px"
           }}>
-            اختر النشاط الذي يناسبك واكتشف الفرص المتاحة.
+            اختر النشاط الذي يناسبك و{t("اكتشف")} الفرص المتاحة.
           </p>
 
           <div className="cards">
@@ -188,22 +190,22 @@ export default function Home() {
 
       <section className="section" id="how">
         <div className="container">
-          <h2 className="section-title">كيف تعمل DZ Rewards؟</h2>
+          <h2 className="section-title">{t("كيف تعمل DZ Rewards؟")}</h2>
 
           <div className="cards">
             <article className="card">
-              <h3>01 — أنشئ حسابك</h3>
-              <p>أنشئ حسابك للوصول إلى خدمات المنصة.</p>
+              <h3>{t("01 — أنشئ حسابك")}</h3>
+              <p>{t("أنشئ حسابك للوصول إلى خدمات المنصة.")}</p>
             </article>
 
             <article className="card">
-              <h3>02 — اختر نشاطاً</h3>
-              <p>تصفح الأنشطة والعروض المتاحة لك.</p>
+              <h3>{t("02 — اختر نشاطاً")}</h3>
+              <p>{t("تصفح الأنشطة والعروض المتاحة لك.")}</p>
             </article>
 
             <article className="card">
-              <h3>03 — اجمع النقاط</h3>
-              <p>تُحتسب النقاط بعد التحقق من إتمام النشاط المؤهل.</p>
+              <h3>{t("03 — اجمع النقاط")}</h3>
+              <p>{t("تُحتسب النقاط بعد التحقق من إتمام النشاط المؤهل.")}</p>
             </article>
           </div>
         </div>
@@ -225,7 +227,7 @@ export default function Home() {
             </div>
 
             <h2 style={{fontSize:"27px"}}>
-              مرحباً بك في{" "}
+              {t("مرحباً بك في")}{" "}
               <span style={{color:"var(--gold)"}}>
                 DZ Rewards
               </span>
@@ -233,7 +235,7 @@ export default function Home() {
 
             <p style={{maxWidth:"650px",margin:"15px auto"}}>
               نعمل على بناء منصة مكافآت رقمية تهدف إلى جمع
-              الأنشطة والعروض في تجربة سهلة ومنظمة للمستخدمين.
+              {t("الأنشطة والعروض في تجربة سهلة ومنظمة للمستخدمين.")}
             </p>
 
             <a
@@ -241,7 +243,7 @@ export default function Home() {
               className="btn btn-outline"
               style={{marginTop:"15px",display:"inline-block"}}
             >
-              تعرف علينا أكثر
+              {t("تعرف علينا أكثر")}
             </a>
           </div>
         </div>
@@ -257,7 +259,7 @@ export default function Home() {
             DZ REWARDS
           </div>
 
-          <p>منصة المكافآت الجزائرية</p>
+          <p>{t("منصة المكافآت الجزائرية")}</p>
 
           <nav style={{
             display:"flex",
@@ -266,19 +268,19 @@ export default function Home() {
             flexWrap:"wrap",
             marginTop:"22px"
           }}>
-            <a href="/about">من نحن</a>
-            <a href="/contact">تواصل معنا</a>
-            <a href="/privacy">سياسة الخصوصية</a>
-            <a href="/terms">شروط الاستخدام</a>
+            <a href="/about">{t("من نحن")}</a>
+            <a href="/contact">{t("تواصل معنا")}</a>
+            <a href="/privacy">{t("سياسة الخصوصية")}</a>
+            <a href="/terms">{t("شروط الاستخدام")}</a>
           </nav>
 
           <p style={{fontSize:"12px",marginTop:"20px"}}>
-            © 2026 DZ Rewards — جميع الحقوق محفوظة
+            {t("© 2026 DZ Rewards — جميع الحقوق محفوظة")}
           </p>
 
           <p style={{fontSize:"11px",marginTop:"12px"}}>
-            المنصة في مرحلة التطوير. التسجيل والعروض والمكافآت والسحب
-            غير مفعّلة حالياً.
+            {t("المنصة في مرحلة التطوير. التسجيل والعروض والمكافآت والسحب")}
+            {t("غير مفعّلة حالياً.")}
           </p>
         </div>
       </footer>
