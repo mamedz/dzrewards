@@ -55,6 +55,22 @@ export default function AdminWithdrawalsPage() {
     window.alert("تمت إضافة 1000 نقطة اختبار غير قابلة للسحب إلى محفظتك.");
   }
 
+  async function createTestBaridiRequest() {
+    if (!window.confirm("إنشاء طلب بريدي موب تجريبي بقيمة 1000 نقطة؟ لن يتم أي تحويل مالي.")) return;
+    setTestCreditBusy(true);
+    setError("");
+    const { error: testError } = await supabase.rpc("admin_create_test_baridimob_request");
+    setTestCreditBusy(false);
+    if (testError) {
+      setError(testError.message.includes("already pending")
+        ? "يوجد طلب بريدي موب تجريبي قيد المراجعة بالفعل."
+        : "تعذر إنشاء الطلب التجريبي. تأكد من تنفيذ ترحيل safe_test_controls.");
+      return;
+    }
+    await load();
+    window.alert("تم إنشاء طلب بريدي موب تجريبي. لا يوجد أي تحويل مالي، ويجب رفض الطلب بعد مراجعته.");
+  }
+
   async function process(id, status) {
     const confirmText = status === "paid"
       ? "تأكيد أن الدفع تم فعلياً؟ سيُسجّل خصم النقاط من محفظة المستخدم."
@@ -99,8 +115,12 @@ export default function AdminWithdrawalsPage() {
         <h2>أدوات الاختبار</h2>
         <p>أضف 1000 نقطة تجريبية غير قابلة للسحب إلى محفظة حساب المدير الحالي لاختبار عرض الرصيد فقط.</p>
         <button className="btn" type="button" disabled={testCreditBusy} onClick={addTestCredit}>
-          {testCreditBusy ? "جارٍ إضافة النقاط..." : "إضافة 1000 نقطة اختبار"}
+          {testCreditBusy ? "جارٍ التنفيذ..." : "إضافة 1000 نقطة اختبار (مرة واحدة)"}
         </button>
+        <button className="btn btn-outline" type="button" disabled={testCreditBusy} onClick={createTestBaridiRequest} style={{ marginInlineStart: 10, marginTop: 10 }}>
+          إنشاء طلب بريدي موب تجريبي
+        </button>
+        <p>الطلبات التجريبية موسومة TEST ONLY ولا يمكن تأكيد دفعها؛ اختبر ظهورها ثم ارفضها.</p>
       </section>
 
       <section className="card">
