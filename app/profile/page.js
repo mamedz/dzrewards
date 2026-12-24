@@ -11,6 +11,8 @@ export default function ProfilePage() {
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
   const [phone, setPhone] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState("");
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -33,7 +35,7 @@ export default function ProfilePage() {
 
       const { data, error } = await supabase
         .from("profiles")
-        .select("username, full_name, phone")
+        .select("username, full_name, phone, avatar_url")
         .eq("id", currentUser.id)
         .maybeSingle();
 
@@ -45,12 +47,14 @@ export default function ProfilePage() {
         setUsername(data.username || currentUser.user_metadata?.username || "");
         setName(data.full_name || currentUser.user_metadata?.full_name || "");
         setPhone(data.phone || "");
+        setAvatarUrl(data.avatar_url || currentUser.user_metadata?.avatar_url || "");
       } else {
         // Create the missing profile row for accounts registered before profile provisioning.
         const { error: createError } = await supabase.from("profiles").upsert({
           id: currentUser.id,
           username: currentUser.user_metadata?.username || null,
-          full_name: currentUser.user_metadata?.full_name || null
+          full_name: currentUser.user_metadata?.full_name || null,
+          avatar_url: currentUser.user_metadata?.avatar_url || null
         }, { onConflict: "id" });
         if (createError) {
           setMessage("تم تحميل الحساب، لكن تعذر إنشاء سجل الملف الشخصي. طبّق تحديث صلاحيات الملف الشخصي في قاعدة البيانات.");
@@ -75,6 +79,42 @@ export default function ProfilePage() {
     }
   }
 
+  async function uploadAvatar(event) {
+    const file = event.target.files?.[0];
+    if (!file || !user) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 3 * 1024 * 1024) {
+      setMessage("اختر صورة JPG أو PNG أو WEBP بحجم لا يتجاوز 3MB.");
+      setMessageType("error");
+      event.target.value = "";
+      return;
+    }
+    setUploadingAvatar(true);
+    setMessage("");
+    const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+    const path = `${user.id}/avatar-${Date.now()}.${ext}`;
+    const { error: uploadError } = await supabase.storage.from("dz-avatars").upload(path, file, { upsert: true, contentType: file.type });
+    if (uploadError) {
+      setMessage("تعذر رفع الصورة. تأكد من تطبيق تحديث قاعدة البيانات.");
+      setMessageType("error");
+      setUploadingAvatar(false);
+      return;
+    }
+    const { data: publicData } = supabase.storage.from("dz-avatars").getPublicUrl(path);
+    const nextUrl = publicData?.publicUrl || "";
+    const { error: saveError } = await supabase.from("profiles").upsert({ id: user.id, avatar_url: nextUrl }, { onConflict: "id" });
+    if (saveError) {
+      setMessage("تم رفع الصورة لكن تعذر حفظ رابطها في الملف الشخصي.");
+      setMessageType("error");
+    } else {
+      setAvatarUrl(nextUrl);
+      await supabase.auth.updateUser({ data: { avatar_url: nextUrl } });
+      setMessage("تم تحديث صورتك الشخصية بنجاح.");
+      setMessageType("success");
+    }
+    setUploadingAvatar(false);
+    event.target.value = "";
+  }
+
   async function saveProfile(event) {
     event.preventDefault();
     if (!user) return;
@@ -91,7 +131,8 @@ export default function ProfilePage() {
       id: user.id,
       full_name: name.trim(),
       username: cleanUsername,
-      phone: phone.trim() || null
+      phone: phone.trim() || null,
+      avatar_url: avatarUrl || null
     }, { onConflict: "id" });
 
     if (error) {
@@ -104,7 +145,7 @@ export default function ProfilePage() {
     }
 
     const { error: authUpdateError } = await supabase.auth.updateUser({
-      data: { full_name: name.trim(), username: cleanUsername }
+      data: { full_name: name.trim(), username: cleanUsername, avatar_url: avatarUrl || null }
     });
     setSaving(false);
     setMessage(authUpdateError
@@ -129,7 +170,7 @@ export default function ProfilePage() {
       </section>
 
       <section className="profile-summary card">
-        <div className="profile-avatar">{(name || user?.email || "U").trim().charAt(0).toUpperCase()}</div>
+        <div className="profile-avatar">{avatarUrl ? <img src={avatarUrl} alt="الصورة الشخصية" /> : (name || user?.email || "U").trim().charAt(0).toUpperCase()}</div>
         <div className="profile-summary-copy">
           <h2>{name || "مستخدم DZ Rewards"}</h2>
           <p dir="ltr">{user?.email}</p>
@@ -149,6 +190,11 @@ export default function ProfilePage() {
         <div className="section-heading">
           <h2>المعلومات الشخصية</h2>
           <p>اسم المستخدم فريد ولا يمكن أن يستخدمه حساب آخر.</p>
+        </div>
+        <div className="profile-photo-editor">
+          <label htmlFor="profile-avatar-upload">الصورة الشخصية</label>
+          <input id="profile-avatar-upload" type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadAvatar} disabled={uploadingAvatar} />
+          <small>{uploadingAvatar ? "جارٍ رفع الصورة..." : "JPG أو PNG أو WEBP · 3MB كحد أقصى"}</small>
         </div>
         <form className="profile-form" onSubmit={saveProfile}>
           <div className="auth-field">
