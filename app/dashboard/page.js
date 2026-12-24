@@ -11,6 +11,7 @@ export default function DashboardPage() {
 
   const [user, setUser] = useState(null);
   const [balance, setBalance] = useState(0);
+  const [testBalance, setTestBalance] = useState(0);
   const [transactions, setTransactions] = useState([]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -46,17 +47,14 @@ export default function DashboardPage() {
       } else {
         const list = records || [];
 
-        const total = list.reduce((sum, item) => {
+        const testTotal = list.filter(item => String(item.description || "").startsWith("TEST ONLY:")).reduce((sum, item) => sum + (item.transaction_type === "credit" ? Number(item.amount) || 0 : -(Number(item.amount) || 0)), 0);
+        const total = list.filter(item => !String(item.description || "").startsWith("TEST ONLY:")).reduce((sum, item) => {
           const amount = Number(item.amount) || 0;
-
-          return sum + (
-            item.transaction_type === "credit"
-              ? amount
-              : -amount
-          );
+          return sum + (item.transaction_type === "credit" ? amount : -amount);
         }, 0);
 
         setBalance(total);
+        setTestBalance(testTotal);
         setTransactions(list);
       }
 
@@ -130,11 +128,12 @@ export default function DashboardPage() {
 
       <section className="cards">
         <div className="card">
-          <h3>رصيد المحفظة</h3>
+          <h3>الرصيد القابل للسحب</h3>
           <h1>
             {balance.toLocaleString("en-US")} نقطة
           </h1>
-          <p>رصيدك من العمليات المسجلة.</p>
+          <p>النقاط الحقيقية المتاحة للسحب بعد خصم الحجوزات.</p>
+          {testBalance > 0 ? <p className="test-points-note">لديك أيضاً {testBalance.toLocaleString("en-US")} نقطة تجريبية غير قابلة للسحب.</p> : null}
         </div>
 
         <div className="card">
