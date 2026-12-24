@@ -1,0 +1,41 @@
+# DZ Rewards — Supabase setup (development)
+
+Run these migrations in the Supabase SQL Editor for the existing project. Do not run them against a different Supabase project.
+
+## Required order
+
+1. `migrations/20261224_referrals.sql`
+2. `migrations/20261224_withdrawals.sql`
+3. `migrations/20261224_admin_withdrawals.sql`
+
+Run one file at a time and confirm Supabase reports success before moving to the next. These files create referral tracking, withdrawal request storage, and admin-only withdrawal processing. Referral rewards are not credited automatically.
+
+## Promote the first administrator
+
+1. In Supabase Dashboard, open Authentication → Users.
+2. Copy the exact UUID of the account that should administer the site.
+3. In SQL Editor, run the statement below after replacing the placeholder with that UUID:
+
+```sql
+insert into public.dz_admin_users (user_id)
+values ('REPLACE_WITH_AUTH_USER_UUID')
+on conflict (user_id) do nothing;
+```
+
+Do not use an email address in place of the UUID. Do not add a user you do not control.
+
+## Important operating rules
+
+- Keep the Supabase service-role key private. Never put it in a `NEXT_PUBLIC_*` variable or browser code.
+- The admin route is not protected by hiding its URL; the database checks the signed-in user's UUID against `dz_admin_users`.
+- Approve a request only after reviewing the destination details.
+- Use “paid” only after the manual BaridiMob/Flexy transfer is actually completed. That action records the points debit.
+- Rejected requests release their reserved points because only pending and approved requests count as reserved.
+- Do not announce withdrawals as live until migrations have been applied and end-to-end tests have passed.
+
+## Current limitations
+
+- This is a development branch, not the production deployment.
+- No automated payout integration exists.
+- No exchange rate between points and Algerian dinars is configured.
+- Offers and referral bonuses remain disabled until their real providers and verification rules are configured.
