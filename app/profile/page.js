@@ -55,6 +55,12 @@ export default function ProfilePage() {
     event.preventDefault();
     if (!user) return;
 
+    const cleanUsername = username.trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,20}$/.test(cleanUsername)) {
+      setMessage("اسم المستخدم مطلوب ويجب أن يكون من 3 إلى 20 حرفاً، باستخدام الإنجليزية أو الأرقام أو _ فقط.");
+      return;
+    }
+
     setSaving(true);
     setMessage("");
 
@@ -62,7 +68,7 @@ export default function ProfilePage() {
       .from("profiles")
       .update({
         full_name: name.trim(),
-        username: username.trim() || null,
+        username: cleanUsername,
         phone: phone.trim() || null
       })
       .eq("id", user.id)
@@ -70,7 +76,7 @@ export default function ProfilePage() {
       .maybeSingle();
 
     if (error || !data) {
-      setMessage(error ? "لم يتم حفظ التغييرات. تحقق من سياسات قاعدة البيانات." : "لم يُعثر على ملفك الشخصي لتحديثه.");
+      setMessage(error ? (error.code === "23505" ? "اسم المستخدم محجوز. اختر اسماً آخر." : "لم يتم حفظ التغييرات. تحقق من البيانات وحاول مجدداً.") : "لم يُعثر على ملفك الشخصي لتحديثه.");
       setSaving(false);
       return;
     }
@@ -105,9 +111,9 @@ export default function ProfilePage() {
           <input id="profile-name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} />
 
           <label htmlFor="profile-username" style={{ display: "block", marginTop: 16 }}>اسم المستخدم</label>
-          <input id="profile-username" value={username} onChange={(e) => setUsername(e.target.value)} maxLength={30} placeholder="اختياري" />
+          <input id="profile-username" value={username} onChange={(e) => setUsername(e.target.value)} maxLength={30} placeholder="مثال: ahmed_23" required minLength={3} pattern="[A-Za-z0-9_]{3,20}" />
 
-          <label htmlFor="profile-phone" style={{ display: "block", marginTop: 16 }}>رقم الهاتف</label>
+          <small>اسم المستخدم فريد ولا يمكن أن يستعمله حساب آخر. 3 إلى 20 حرفاً إنجليزياً أو أرقاماً أو _.</small>\n          <label htmlFor="profile-phone" style={{ display: "block", marginTop: 16 }}>رقم الهاتف</label>
           <input id="profile-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} placeholder="اختياري" />
 
           <button className="btn" type="submit" disabled={saving} style={{ width: "100%", marginTop: 22 }}>
