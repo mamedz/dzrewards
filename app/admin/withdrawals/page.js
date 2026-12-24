@@ -137,7 +137,7 @@ export default function AdminWithdrawalsPage() {
       ? "تأكيد أن الدفع تم فعلياً؟ سيُسجّل خصم النقاط من محفظة المستخدم."
       : status === "approved"
         ? "هل تريد الموافقة على هذا الطلب؟"
-        : "هل تريد رفض هذا الطلب؟";
+        : "سيتم رفض الطلب وإرجاع النقاط المحجوزة تلقائياً إلى رصيد المستخدم. هل تريد المتابعة؟";
     if (!window.confirm(confirmText)) return;
 
     setBusyId(id);
@@ -166,7 +166,7 @@ export default function AdminWithdrawalsPage() {
   if (loading && usersLoading) return <main className="container" style={{ paddingTop: 40 }}>جارٍ تحميل لوحة الإدارة...</main>;
 
   return (
-    <main className="container" style={{ paddingTop: 25, maxWidth: 1100 }}>
+    <main className="container admin-page" style={{ paddingTop: 25, maxWidth: 1100 }}>
       <header className="site-header admin-tools-header">
         <Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -233,12 +233,12 @@ export default function AdminWithdrawalsPage() {
       <section className="card">
         <h2>طلبات السحب ({items.length})</h2>
         {items.length === 0 ? <p>لا توجد طلبات ظاهرة حالياً.</p> : items.map((item) => (
-          <article key={item.id} style={{ padding: "18px 0", borderBottom: "1px solid var(--border)" }}>
+          <article key={item.id} className="admin-withdrawal-card">
             <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
-              <strong>{Number(item.amount_points).toLocaleString("en-US")} نقطة</strong>
+              <strong className="admin-request-amount">{Number(item.amount_points).toLocaleString("en-US")} نقطة</strong>
               <strong>{labels[item.status] || item.status}</strong>
             </div>
-            <p>معرف المستخدم: {item.user_id}</p>
+            <p className="admin-request-id">معرف المستخدم: <b dir="ltr">{item.user_id}</b></p>
             <p>طريقة الدفع: {item.payout_method === "baridimob" ? "بريدي موب" : "فليكسي"}</p>
             <p>بيانات الاستلام: {item.payout_details}</p>
             <small>{new Date(item.created_at).toLocaleString("ar-DZ")}</small>
