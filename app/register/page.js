@@ -21,7 +21,8 @@ export default function RegisterPage() {
       password,
       options: {
         data: {
-          full_name: name.trim()
+          full_name: name.trim(),
+          referral_code: typeof window !== "undefined" ? (new URLSearchParams(window.location.search).get("ref") || null) : null
         },
         emailRedirectTo:
           "https://affro.store/login"
