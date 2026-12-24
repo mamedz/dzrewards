@@ -14,6 +14,9 @@ const labels = {
 export default function AdminWithdrawalsPage() {
   const [items, setItems] = useState([]);
   const [users, setUsers] = useState([]);
+  const [admins, setAdmins] = useState([]);
+  const [bans, setBans] = useState([]);
+  const [isOwner, setIsOwner] = useState(false);
   const [loading, setLoading] = useState(true);
   const [usersLoading, setUsersLoading] = useState(true);
   const [error, setError] = useState("");
@@ -22,6 +25,7 @@ export default function AdminWithdrawalsPage() {
   const [notes, setNotes] = useState({});
   const [creditForms, setCreditForms] = useState({});
   const [search, setSearch] = useState("");
+  const [banReasons, setBanReasons] = useState({});
 
   async function loadWithdrawals() {
     const { data, error: rpcError } = await supabase.rpc("admin_list_withdrawal_requests");
@@ -46,9 +50,52 @@ export default function AdminWithdrawalsPage() {
     setUsersLoading(false);
   }
 
+  async function loadOwnerControls() {
+    const { data: authData } = await supabase.auth.getUser();
+    const owner = authData?.user?.id === "759cc57e-4808-4513-9bbe-7d3772cd03a3";
+    setIsOwner(owner);
+    const { data: banData, error: banError } = await supabase.rpc("admin_list_bans");
+    if (banError) setError("تعذر تحميل قائمة الحظر.");
+    else setBans(banData || []);
+    if (owner) {
+      const { data: adminData, error: adminError } = await supabase.rpc("admin_list_admins");
+      if (adminError) setError("تعذر تحميل المشرفين.");
+      else setAdmins(adminData || []);
+    }
+  }
+
   async function refreshAll() {
     setError("");
-    await Promise.all([loadWithdrawals(), loadUsers()]);
+    await Promise.all([loadWithdrawals(), loadUsers(), loadOwnerControls()]);
+  }
+
+  async function toggleBan(user) {
+    const banned = bans.some((entry) => entry.user_id === user.user_id);
+    const reason = (banReasons[user.user_id] || "").trim();
+    if (!banned && reason.length < 3) {
+      setError("اكتب سبب الحظر قبل تأكيده.");
+      return;
+    }
+    const action = banned ? "إلغاء الحظر عن" : "حظر";
+    if (!window.confirm(`هل تريد ${action} الحساب ${user.email || user.user_id}؟`)) return;
+    const { error: banError } = await supabase.rpc("admin_set_user_ban", {
+      input_user_id: user.user_id,
+      input_ban: !banned,
+      input_reason: banned ? null : reason
+    });
+    if (banError) { setError(banError.message || "تعذر تحديث حالة الحظر."); return; }
+    await loadOwnerControls();
+  }
+
+  async function toggleAdmin(user) {
+    const current = admins.some((entry) => entry.user_id === user.user_id);
+    if (!window.confirm(current ? "إزالة صلاحية المشرف من هذا الحساب؟" : "منح هذا الحساب صلاحية مشرف؟")) return;
+    const { error: adminError } = await supabase.rpc("owner_set_admin", {
+      input_user_id: user.user_id,
+      input_make_admin: !current
+    });
+    if (adminError) { setError(adminError.message || "تعذر تحديث صلاحيات المشرف."); return; }
+    await loadOwnerControls();
   }
 
   useEffect(() => { refreshAll(); }, []);
@@ -136,6 +183,14 @@ export default function AdminWithdrawalsPage() {
 
       {error ? <section className="card" role="alert"><p>{error}</p></section> : null}
 
+      {isOwner ? (
+        <section className="card" style={{ marginBottom: 22 }}>
+          <h2>إدارة المشرفين ({admins.length})</h2>
+          <p>هذه الصلاحية للمالك فقط. يمكنك منح مشرف أو إزالة صلاحياته من قائمة الحسابات أدناه.</p>
+          {admins.map((admin) => <p key={admin.user_id}>{admin.email || admin.user_id} {admin.is_owner ? "— مالك المشروع" : "— مشرف"}</p>)}
+        </section>
+      ) : null}
+
       <section className="card" style={{ marginBottom: 22 }}>
         <h2>الحسابات المسجلة ({users.length})</h2>
         <p>تظهر هنا حسابات المستخدمين المسجلين. إضافة الرصيد تُسجّل كعملية credit في سجل المحفظة، ولا تغيّر قاعدة الرصيد مباشرة.</p>
@@ -151,6 +206,13 @@ export default function AdminWithdrawalsPage() {
                   <p style={{ overflowWrap: "anywhere" }}>{user.email || "بلا بريد إلكتروني"}</p>
                   <p>الهاتف: {user.phone || "غير مسجل"}</p>
                   <p>معرف الحساب: <small>{user.user_id}</small></p>
+                  <p>الحالة: {bans.some((entry) => entry.user_id === user.user_id) ? "محظور داخل المنصة" : "نشط"}</p>
+                  <label htmlFor={"ban-reason-" + user.user_id}>سبب الحظر (عند الحظر)</label>
+                  <input id={"ban-reason-" + user.user_id} value={banReasons[user.user_id] || ""} maxLength={500} placeholder="سبب واضح للحظر" onChange={(e) => setBanReasons((old) => ({ ...old, [user.user_id]: e.target.value }))} />
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
+                    <button className="btn btn-outline" onClick={() => toggleBan(user)}>{bans.some((entry) => entry.user_id === user.user_id) ? "إلغاء الحظر" : "حظر المستخدم"}</button>
+                    {isOwner ? <button className="btn btn-outline" onClick={() => toggleAdmin(user)}>{admins.some((entry) => entry.user_id === user.user_id) ? "إزالة المشرف" : "تعيين مشرف"}</button> : null}
+                  </div>
                   <p>تاريخ التسجيل: {user.registered_at ? new Date(user.registered_at).toLocaleString("ar-DZ") : "غير متوفر"}</p>
                   <p><strong>الرصيد: {Number(user.balance_points || 0).toLocaleString("en-US")} نقطة</strong></p>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10 }}>
