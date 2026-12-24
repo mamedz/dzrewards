@@ -5,6 +5,10 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+// DZ Rewards conversion: 1 USD = 10,000 points.
+const POINTS_PER_USD = 10_000;
+const MAX_WALLET_TRANSACTION_POINTS = 2_147_483_647;
+
 function getValue(params, ...names) {
   for (const name of names) {
     const value = params.get(name);
@@ -20,6 +24,27 @@ function validSignature(userId, transactionId, amount, signature, secret) {
     .digest();
   const received = Buffer.from(signature, "hex");
   return received.length === expected.length && timingSafeEqual(received, expected);
+}
+
+// Convert a USD decimal string to integer points without floating-point rounding.
+function usdToPoints(amountText) {
+  const match = amountText.match(/^(-?)(?:(\d+)(?:\.(\d*))?|\.(\d+))$/);
+  if (!match) return null;
+
+  const sign = match[1] === "-" ? -1n : 1n;
+  const wholeText = match[2] || "0";
+  const fractionText = match[3] ?? match[4] ?? "";
+
+  // More than four meaningful decimal places cannot map to whole points.
+  if (fractionText.length > 4 && /[1-9]/.test(fractionText.slice(4))) return null;
+
+  const fraction = (fractionText.slice(0, 4) + "0000").slice(0, 4);
+  const points = (BigInt(wholeText) * BigInt(POINTS_PER_USD) + BigInt(fraction || "0")) * sign;
+
+  if (points === 0n || points > BigInt(MAX_WALLET_TRANSACTION_POINTS) ||
+      points < -BigInt(MAX_WALLET_TRANSACTION_POINTS)) return null;
+
+  return Number(points);
 }
 
 async function handle(params) {
@@ -46,9 +71,6 @@ async function handle(params) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)) {
     return NextResponse.json({ error: "Invalid userId" }, { status: 400 });
   }
-  if (!/^-?(?:\d+\.?\d*|\.\d+)$/.test(amountText)) {
-    return NextResponse.json({ error: "Invalid amount" }, { status: 400 });
-  }
   if (!validSignature(userId, transactionId, amountText, signature, secret)) {
     return new NextResponse("FORBIDDEN", { status: 403 });
   }
@@ -60,13 +82,13 @@ async function handle(params) {
     return NextResponse.json({ error: "Unsupported status" }, { status: 400 });
   }
 
-  const signedAmount = Number(amountText);
-  const absoluteAmount = Math.abs(signedAmount);
-  if (!Number.isSafeInteger(absoluteAmount) || absoluteAmount <= 0 ||
-      absoluteAmount > 2147483647 ||
-      (status === "credited" && signedAmount <= 0) ||
-      (status === "reversed" && signedAmount >= 0)) {
-    return NextResponse.json({ error: "Amount does not match postback status or wallet limits" }, { status: 400 });
+  const signedPoints = usdToPoints(amountText);
+  if (signedPoints === null ||
+      (status === "credited" && signedPoints <= 0) ||
+      (status === "reversed" && signedPoints >= 0)) {
+    return NextResponse.json({
+      error: "Amount is invalid, does not match postback status, or cannot be represented as whole points"
+    }, { status: 400 });
   }
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
@@ -77,8 +99,8 @@ async function handle(params) {
     p_user_id: userId,
     p_transaction_id: transactionId,
     p_status: status,
-    // SQL function uses the original credited amount for reversals.
-    p_amount: absoluteAmount,
+    // SQL expects a positive integer point amount; reversals use the original credit amount.
+    p_amount: Math.abs(signedPoints),
     p_offer_name: offerName
   });
 
