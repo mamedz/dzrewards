@@ -3,17 +3,37 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 
-export default function DashboardPage() {
+const categories = [
+  {
+    icon: "🎮",
+    title: "الألعاب",
+    description: "اكتشف ألعاباً جديدة وتحديات رقمية.",
+    status: "قريباً",
+  },
+  {
+    icon: "📊",
+    title: "الاستطلاعات",
+    description: "شارك برأيك في استطلاعات الرأي المتاحة.",
+    status: "قريباً",
+  },
+  {
+    icon: "🎁",
+    title: "العروض والمهام",
+    description: "اكتشف عروض شركائنا والمهام الرقمية.",
+    status: "قريباً",
+  },
+];
+
+export default function OffersPage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
-  const [balance, setBalance] = useState(0);
-  const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function loadDashboard() {
+    async function checkUser() {
       const { data, error } = await supabase.auth.getUser();
 
       if (error || !data.user) {
@@ -22,128 +42,137 @@ export default function DashboardPage() {
       }
 
       setUser(data.user);
-
-      const { data: records, error: recordsError } = await supabase
-        .from("wallet_transactions")
-        .select("id, transaction_type, amount, description, created_at")
-        .eq("user_id", data.user.id)
-        .order("created_at", { ascending: false });
-
-      if (recordsError) {
-        console.error("Wallet error:", recordsError.message);
-      } else {
-        const total = records.reduce((sum, item) => {
-          return sum + (
-            item.transaction_type === "credit"
-              ? item.amount
-              : -item.amount
-          );
-        }, 0);
-
-        setBalance(total);
-        setTransactions(records);
-      }
-
       setLoading(false);
     }
 
-    loadDashboard();
+    checkUser();
   }, [router]);
 
-  async function handleLogout() {
-    await supabase.auth.signOut();
-    router.replace("/login");
-  }
-
   if (loading) {
-    return <main className="container">جارٍ تحميل لوحة التحكم...</main>;
+    return (
+      <main className="container">
+        جارٍ تحميل صفحة العروض...
+      </main>
+    );
   }
 
   return (
-    <main className="container" style={{ paddingTop: "35px" }}>
+    <main className="container" style={{ paddingTop: "25px" }}>
+
       <header className="site-header">
-        <h2>DZ Rewards</h2>
-        <button className="btn btn-outline" onClick={handleLogout}>
-          تسجيل الخروج
-        </button>
+        <Link href="/" className="logo">
+          DZ <span style={{ color: "var(--gold)" }}>REWARDS</span>
+        </Link>
+
+        <Link href="/dashboard" className="btn btn-outline">
+          لوحة المستخدم
+        </Link>
       </header>
 
       <section className="hero">
-        <p>لوحة المستخدم</p>
+        <p style={{ color: "var(--gold)" }}>
+          🎁 مركز المكافآت
+        </p>
+
         <h1>
-          مرحباً {user?.user_metadata?.full_name || "بك"} 👋
+          اكتشف العروض
+          <span> واجمع النقاط.</span>
         </h1>
-        <p>تابع رصيدك واكتشف فرص المكافآت.</p>
+
+        <p>
+          مرحباً {user?.user_metadata?.full_name || "بك"}،
+          استكشف أنواع الأنشطة التي ستتوفر على DZ Rewards.
+        </p>
       </section>
 
-      <section className="cards">
-        <div className="card">
-          <h3>رصيد المحفظة</h3>
-          <h1>{balance.toLocaleString("en-US")} نقطة</h1>
-          <p>رصيدك من العمليات المسجلة.</p>
-        </div>
+      <section className="section">
+        <h2 className="section-title">
+          اختر نوع النشاط
+        </h2>
 
-        <div className="card">
-          <h3>عدد العمليات</h3>
-          <h1>{transactions.length}</h1>
-          <p>إجمالي معاملات المحفظة.</p>
+        <div className="cards">
+          {categories.map((item) => (
+            <article className="card" key={item.title}>
+              <div style={{
+                fontSize: "42px",
+                marginBottom: "15px"
+              }}>
+                {item.icon}
+              </div>
+
+              <h2>{item.title}</h2>
+
+              <p>{item.description}</p>
+
+              <div style={{
+                marginTop: "20px",
+                color: "var(--gold)",
+                fontWeight: "bold"
+              }}>
+                {item.status}
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
-      <section className="cards" style={{ marginTop: "25px" }}>
-        <div className="card">
-          <h2>🎁 العروض والمكافآت</h2>
-          <p>اكتشف الألعاب والاستطلاعات والمهام.</p>
-          <button
-            className="btn"
-            onClick={() => router.push("/offers")}
-          >
-            استكشاف العروض
-          </button>
-        </div>
+      <section className="section">
+        <div className="card" style={{
+          textAlign: "center",
+          padding: "35px 20px",
+          borderColor: "var(--gold)"
+        }}>
+          <div style={{ fontSize: "40px" }}>🚀</div>
 
-        <div className="card">
-          <h2>💰 محفظتي</h2>
-          <p>تابع رصيدك وسجل معاملاتك.</p>
-          <button
+          <h2 style={{ marginTop: "15px" }}>
+            نعمل على تجهيز العروض
+          </h2>
+
+          <p style={{ maxWidth: "600px", margin: "15px auto" }}>
+            نعمل على ربط المنصة بشركاء العروض والتحقق
+            من توفر الأنشطة للمستخدمين في الجزائر.
+            ستظهر العروض هنا بعد اكتمال الربط والاختبارات.
+          </p>
+
+          <p style={{
+            color: "var(--gold)",
+            fontWeight: "bold"
+          }}>
+            لا توجد عروض أو مكافآت مفعّلة حالياً.
+          </p>
+
+          <Link
+            href="/dashboard"
             className="btn btn-outline"
-            onClick={() => router.push("/dashboard")}
+            style={{ marginTop: "20px" }}
           >
-            عرض المحفظة
-          </button>
+            العودة إلى لوحة المستخدم
+          </Link>
         </div>
-      </section>
-
-      <section className="card" style={{ marginTop: "25px" }}>
-        <h2>سجل النقاط</h2>
-
-        {transactions.length === 0 ? (
-          <p>لا توجد معاملات حتى الآن.</p>
-        ) : (
-          transactions.map((item) => (
-            <div
-              key={item.id}
-              style={{
-                padding: "15px 0",
-                borderBottom: "1px solid #244238"
-              }}
-            >
-              <strong>{item.description}</strong>
-              <p>
-                {item.transaction_type === "credit" ? "+" : "-"}
-                {item.amount} نقطة
-              </p>
-              <small>
-                {new Date(item.created_at).toLocaleDateString("ar-DZ")}
-              </small>
-            </div>
-          ))
-        )}
       </section>
 
       <footer className="site-footer">
-        DZ Rewards © 2026
+        <p>DZ REWARDS</p>
+        <p>منصة المكافآت الجزائرية</p>
+
+        <div style={{
+          display: "flex",
+          justifyContent: "center",
+          flexWrap: "wrap",
+          gap: "15px",
+          marginTop: "15px"
+        }}>
+          <Link href="/about">من نحن</Link>
+          <Link href="/contact">اتصل بنا</Link>
+          <Link href="/privacy">الخصوصية</Link>
+          <Link href="/terms">الشروط</Link>
+        </div>
+
+        <p style={{ marginTop: "20px" }}>
+          DZ Rewards © 2026
+        </p>
       </footer>
+
     </main>
   );
 }
