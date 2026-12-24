@@ -1,3 +1,8 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { supabase } from "../lib/supabase";
+
 
 const activities = [
   {
@@ -21,6 +26,21 @@ const activities = [
 ];
 
 export default function Home() {
+  const [sessionUser, setSessionUser] = useState(null);
+  const [authChecked, setAuthChecked] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getUser().then(({ data }) => {
+      if (active) { setSessionUser(data?.user || null); setAuthChecked(true); }
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSessionUser(session?.user || null);
+      setAuthChecked(true);
+    });
+    return () => { active = false; listener.subscription.unsubscribe(); };
+  }, []);
+
   return (
     <main>
       <header className="site-header">
@@ -51,8 +71,11 @@ export default function Home() {
           </nav>
 
           <div style={{display:"flex",gap:"10px"}}>
-            <a href="/login" className="btn btn-outline">دخول</a>
-            <a href="/register" className="btn">إنشاء حساب</a>
+            {authChecked && sessionUser ? (
+              <a href="/dashboard" className="btn">لوحة المستخدم</a>
+            ) : (
+              <><a href="/login" className="btn btn-outline">دخول</a><a href="/register" className="btn">إنشاء حساب</a></>
+            )}
           </div>
         </div>
       </header>
@@ -87,8 +110,8 @@ export default function Home() {
             flexWrap:"wrap",
             marginTop:"30px"
           }}>
-            <a href="/register" className="btn">
-              ابدأ الآن ←
+            <a href={sessionUser ? "/dashboard" : "/register"} className="btn">
+              {sessionUser ? "العودة إلى حسابي ←" : "ابدأ الآن ←"}
             </a>
             <a href="#how" className="btn btn-outline">
               اكتشف كيف تعمل المنصة
