@@ -5,9 +5,11 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
+import { useLocale } from "../../components/LocaleProvider";
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { t } = useLocale();
 
   const [user, setUser] = useState(null);
   const [balance, setBalance] = useState(0);
@@ -106,8 +108,8 @@ export default function DashboardPage() {
       >
         <Link href="/">الرئيسية</Link>
         <Link href="/wallet">المحفظة</Link>
-        <Link href="/profile">ملفي الشخصي</Link>
-        <Link href="/community">غرفة المجتمع</Link>
+        <Link href="/profile">{t("ملفي الشخصي")}</Link>
+        <Link href="/community">{t("غرفة المجتمع")}</Link>
         <Link href="/referrals">الإحالات</Link>
         <Link href="/offers">العروض</Link>
         {isAdmin ? <Link href="/admin/withdrawals" className="btn">لوحة الإدارة</Link> : null}
@@ -118,18 +120,18 @@ export default function DashboardPage() {
       </nav>
 
       <section className="hero">
-        <p>لوحة المستخدم</p>
+        <p>{t("لوحة المستخدم")}</p>
 
         <h1>
           مرحباً {user?.user_metadata?.full_name || "بك"} 👋
         </h1>
 
-        <p>تابع رصيدك واكتشف فرص المكافآت.</p>
+        <p>{t("تابع رصيدك واكتشف فرص المكافآت.")}</p>
       </section>
 
       <section className="cards">
         <div className="card">
-          <h3>الرصيد القابل للسحب</h3>
+          <h3>{t("الرصيد القابل للسحب")}</h3>
           <h1>
             {balance.toLocaleString("en-US")} نقطة
           </h1>
@@ -138,9 +140,9 @@ export default function DashboardPage() {
         </div>
 
         <div className="card">
-          <h3>عدد العمليات</h3>
+          <h3>{t("عدد العمليات")}</h3>
           <h1>{transactions.length}</h1>
-          <p>إجمالي معاملات المحفظة.</p>
+          <p>{t("إجمالي معاملات المحفظة.")}</p>
         </div>
       </section>
 
@@ -159,19 +161,19 @@ export default function DashboardPage() {
         <div className="card">
           <h2>💰 محفظتي</h2>
           <p>تابع رصيدك وسجل معاملاتك.</p>
-          <Link href="/wallet" className="btn btn-outline">فتح المحفظة</Link>
+          <Link href="/wallet" className="btn btn-outline">{t("فتح المحفظة")}</Link>
         </div>
 
         <div className="card">
           <h2>💬 غرفة المجتمع</h2>
-          <p>تواصل مع أعضاء DZ Rewards في دردشة عامة.</p>
-          <Link href="/community" className="btn btn-outline">دخول الدردشة</Link>
+          <p>{t("تواصل مع أعضاء DZ Rewards في دردشة عامة.")}</p>
+          <Link href="/community" className="btn btn-outline">{t("دخول الدردشة")}</Link>
         </div>
 
         <div className="card">
           <h2>👤 ملفي الشخصي</h2>
           <p>حدّث اسمك وبيانات التواصل.</p>
-          <Link href="/profile" className="btn btn-outline">إدارة الحساب</Link>
+          <Link href="/profile" className="btn btn-outline">{t("إدارة الحساب")}</Link>
         </div>
         {isAdmin ? (
           <div className="card">
