@@ -5,8 +5,8 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// DZ Rewards conversion: 1 USD = 10,000 points.
-const POINTS_PER_USD = 10_000;
+// Configure the Offerwall.GG placement currency to 10,000 units per USD.
+// currencyAmount is already expressed in our currency (points), not USD.
 const MAX_WALLET_TRANSACTION_POINTS = 2_147_483_647;
 
 function getValue(params, ...names) {
@@ -26,25 +26,18 @@ function validSignature(userId, transactionId, amount, signature, secret) {
   return received.length === expected.length && timingSafeEqual(received, expected);
 }
 
-// Convert a USD decimal string to integer points without floating-point rounding.
-function usdToPoints(amountText) {
-  const match = amountText.match(/^(-?)(?:(\d+)(?:\.(\d*))?|\.(\d+))$/);
-  if (!match) return null;
-
-  const sign = match[1] === "-" ? -1n : 1n;
-  const wholeText = match[2] || "0";
-  const fractionText = match[3] ?? match[4] ?? "";
-
-  // More than four meaningful decimal places cannot map to whole points.
-  if (fractionText.length > 4 && /[1-9]/.test(fractionText.slice(4))) return null;
-
-  const fraction = (fractionText.slice(0, 4) + "0000").slice(0, 4);
-  const points = (BigInt(wholeText) * BigInt(POINTS_PER_USD) + BigInt(fraction || "0")) * sign;
-
-  if (points === 0n || points > BigInt(MAX_WALLET_TRANSACTION_POINTS) ||
-      points < -BigInt(MAX_WALLET_TRANSACTION_POINTS)) return null;
-
-  return Number(points);
+// currencyAmount is already denominated in DZ Rewards points.
+// The wallet ledger stores whole integer points, so reject fractional points
+// rather than rounding and silently changing the signed reward.
+function parsePoints(amountText) {
+  if (!/^-?\d+(?:\.0+)?$/.test(amountText)) return null;
+  const pointsBigInt = BigInt(amountText.split(".")[0]);
+  if (
+    pointsBigInt === 0n ||
+    pointsBigInt > BigInt(MAX_WALLET_TRANSACTION_POINTS) ||
+    pointsBigInt < -BigInt(MAX_WALLET_TRANSACTION_POINTS)
+  ) return null;
+  return Number(pointsBigInt);
 }
 
 async function handle(params) {
@@ -75,19 +68,21 @@ async function handle(params) {
     return new NextResponse("FORBIDDEN", { status: 403 });
   }
 
-  // Signed dashboard test callbacks must never change a user's balance.
+  // Dashboard test callbacks are signed but must never credit a balance.
   if (test === "1" || test === "true") return new NextResponse("OK", { status: 200 });
 
   if (status !== "credited" && status !== "reversed") {
     return NextResponse.json({ error: "Unsupported status" }, { status: 400 });
   }
 
-  const signedPoints = usdToPoints(amountText);
-  if (signedPoints === null ||
-      (status === "credited" && signedPoints <= 0) ||
-      (status === "reversed" && signedPoints >= 0)) {
+  const signedPoints = parsePoints(amountText);
+  if (
+    signedPoints === null ||
+    (status === "credited" && signedPoints <= 0) ||
+    (status === "reversed" && signedPoints >= 0)
+  ) {
     return NextResponse.json({
-      error: "Amount is invalid, does not match postback status, or cannot be represented as whole points"
+      error: "currencyAmount must be a whole-point amount whose sign matches the postback status"
     }, { status: 400 });
   }
 
@@ -99,7 +94,6 @@ async function handle(params) {
     p_user_id: userId,
     p_transaction_id: transactionId,
     p_status: status,
-    // SQL expects a positive integer point amount; reversals use the original credit amount.
     p_amount: Math.abs(signedPoints),
     p_offer_name: offerName
   });
