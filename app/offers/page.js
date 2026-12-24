@@ -10,21 +10,41 @@ const categories = [
   {
     icon: "🎮",
     title: "الألعاب",
-    description: "اكتشف ألعاباً جديدة وتحديات رقمية.",
-    status: "قريباً",
+    description: "اكتشف ألعاباً رقمية واختبر تجارب جديدة عند توفرها."
   },
   {
     icon: "📊",
     title: "الاستطلاعات",
-    description: "شارك برأيك في استطلاعات الرأي المتاحة.",
-    status: "قريباً",
+    description: "شارك في استطلاعات الرأي التي تناسب المستخدمين في الجزائر."
   },
   {
     icon: "🎁",
-    title: "العروض والمهام",
-    description: "اكتشف عروض شركائنا والمهام الرقمية.",
-    status: "قريباً",
+    title: "العروض الرقمية",
+    description: "استكشف عروض الشركاء والمهام الرقمية بعد تفعيلها."
+  }
+];
+
+const steps = [
+  {
+    number: "01",
+    title: "إنشاء حساب",
+    description: "أنشئ حسابك للوصول إلى خدمات DZ Rewards."
   },
+  {
+    number: "02",
+    title: "اختيار نشاط",
+    description: "تصفح الأنشطة المتاحة واقرأ شروط كل عرض."
+  },
+  {
+    number: "03",
+    title: "إكمال النشاط",
+    description: "اتبع تعليمات العرض وأكمل المتطلبات المطلوبة."
+  },
+  {
+    number: "04",
+    title: "التحقق من الإنجاز",
+    description: "تتم مراجعة الإنجاز قبل تسجيل أي نقاط مستحقة."
+  }
 ];
 
 export default function OffersPage() {
@@ -51,7 +71,7 @@ export default function OffersPage() {
   if (loading) {
     return (
       <main className="container">
-        جارٍ تحميل صفحة العروض...
+        جارٍ تحميل الصفحة...
       </main>
     );
   }
@@ -71,23 +91,24 @@ export default function OffersPage() {
 
       <section className="hero">
         <p style={{ color: "var(--gold)" }}>
-          🎁 مركز المكافآت
+          🎁 مركز الأنشطة والمكافآت
         </p>
 
         <h1>
-          اكتشف العروض
-          <span> واجمع النقاط.</span>
+          اكتشف الأنشطة.
+          <span> أنجز واجمع النقاط.</span>
         </h1>
 
         <p>
           مرحباً {user?.user_metadata?.full_name || "بك"}،
-          استكشف أنواع الأنشطة التي ستتوفر على DZ Rewards.
+          أهلاً بك في مركز الأنشطة الخاص بمنصة DZ Rewards.
+          نعمل على توفير فرص رقمية مناسبة للمستخدمين في الجزائر.
         </p>
       </section>
 
       <section className="section">
         <h2 className="section-title">
-          اختر نوع النشاط
+          أنواع الأنشطة
         </h2>
 
         <div className="cards">
@@ -104,13 +125,36 @@ export default function OffersPage() {
 
               <p>{item.description}</p>
 
-              <div style={{
-                marginTop: "20px",
+              <p style={{
                 color: "var(--gold)",
-                fontWeight: "bold"
+                fontWeight: "bold",
+                marginTop: "18px"
               }}>
-                {item.status}
-              </div>
+                قيد الإعداد
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="section">
+        <h2 className="section-title">
+          كيف تعمل DZ Rewards؟
+        </h2>
+
+        <div className="cards">
+          {steps.map((step) => (
+            <article className="card" key={step.number}>
+              <p style={{
+                color: "var(--gold)",
+                fontWeight: "bold",
+                fontSize: "22px"
+              }}>
+                {step.number}
+              </p>
+
+              <h2>{step.title}</h2>
+              <p>{step.description}</p>
             </article>
           ))}
         </div>
@@ -122,28 +166,36 @@ export default function OffersPage() {
           padding: "35px 20px",
           borderColor: "var(--gold)"
         }}>
-          <div style={{ fontSize: "40px" }}>🚀</div>
+          <div style={{ fontSize: "42px" }}>🚀</div>
 
           <h2 style={{ marginTop: "15px" }}>
-            نعمل على تجهيز العروض
+            إطلاق الخدمات قيد التحضير
           </h2>
 
-          <p style={{ maxWidth: "600px", margin: "15px auto" }}>
-            نعمل على ربط المنصة بشركاء العروض والتحقق
-            من توفر الأنشطة للمستخدمين في الجزائر.
-            ستظهر العروض هنا بعد اكتمال الربط والاختبارات.
+          <p style={{
+            maxWidth: "650px",
+            margin: "15px auto"
+          }}>
+            نعمل على استكمال التكامل التقني مع شركاء الأنشطة
+            واختبار توفر العروض وشروطها للمستخدمين في الجزائر.
+            سيتم نشر الأنشطة بعد التأكد من جاهزيتها.
           </p>
 
           <p style={{
             color: "var(--gold)",
             fontWeight: "bold"
           }}>
-            لا توجد عروض أو مكافآت مفعّلة حالياً.
+            لا توجد أنشطة مدفوعة أو مكافآت متاحة حالياً.
+          </p>
+
+          <p>
+            لن تتم إضافة نقاط إلى حسابك إلا بعد التحقق
+            من إنجاز نشاط مؤهل وتأكيده.
           </p>
 
           <Link
             href="/dashboard"
-            className="btn btn-outline"
+            className="btn"
             style={{ marginTop: "20px" }}
           >
             العودة إلى لوحة المستخدم
@@ -152,8 +204,8 @@ export default function OffersPage() {
       </section>
 
       <footer className="site-footer">
-        <p>DZ REWARDS</p>
-        <p>منصة المكافآت الجزائرية</p>
+        <h2>DZ REWARDS</h2>
+        <p>منصة المكافآت الرقمية الجزائرية</p>
 
         <div style={{
           display: "flex",
@@ -164,12 +216,12 @@ export default function OffersPage() {
         }}>
           <Link href="/about">من نحن</Link>
           <Link href="/contact">اتصل بنا</Link>
-          <Link href="/privacy">الخصوصية</Link>
-          <Link href="/terms">الشروط</Link>
+          <Link href="/privacy">سياسة الخصوصية</Link>
+          <Link href="/terms">شروط الاستخدام</Link>
         </div>
 
         <p style={{ marginTop: "20px" }}>
-          DZ Rewards © 2026
+          DZ Rewards © 2026 — جميع الحقوق محفوظة
         </p>
       </footer>
 
