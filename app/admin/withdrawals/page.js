@@ -177,8 +177,8 @@ export default function AdminWithdrawalsPage() {
 
       <section className="hero">
         <p>منطقة المالك والإدارة</p>
-        <h1>إدارة DZ Rewards</h1>
-        <p>الحسابات المسجلة، أرصدة النقاط، وطلبات السحب.</p>
+        <h1>مركز تحكم المالك — DZ Rewards</h1>
+        <p>إدارة الحسابات والصلاحيات والأرصدة وطلبات السحب من مكان واحد.</p>
       </section>
 
       {error ? <section className="card" role="alert"><p>{error}</p></section> : null}
@@ -194,18 +194,19 @@ export default function AdminWithdrawalsPage() {
       <section className="card" style={{ marginBottom: 22 }}>
         <h2>الحسابات المسجلة ({users.length})</h2>
         <p>تظهر هنا حسابات المستخدمين المسجلين. إضافة الرصيد تُسجّل كعملية credit في سجل المحفظة، ولا تغيّر قاعدة الرصيد مباشرة.</p>
-        <label htmlFor="admin-user-search">بحث بالبريد أو الاسم أو الهاتف أو معرف الحساب</label>
-        <input id="admin-user-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="اكتب للبحث..." />
+        <label htmlFor="admin-user-search">بحث باسم المستخدم أو البريد أو الهاتف أو UUID</label>
+        <input id="admin-user-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="اسم المستخدم أو البريد أو UUID..." />
         {usersLoading ? <p>جارٍ تحميل الحسابات...</p> : filteredUsers.length === 0 ? <p>لا توجد حسابات مطابقة.</p> : (
           <div style={{ overflowX: "auto" }}>
             {filteredUsers.map((user) => {
               const form = creditForms[user.user_id] || {};
               return (
-                <article key={user.user_id} style={{ padding: "18px 0", borderBottom: "1px solid var(--border)", minWidth: 280 }}>
-                  <strong>{user.full_name || user.username || "مستخدم دون اسم"}</strong>
+                <article key={user.user_id} style={{ padding: 18, marginTop: 14, border: "1px solid var(--border)", borderRadius: 14, background: "rgba(255,255,255,0.025)", minWidth: 280 }}>
+                  <strong style={{ fontSize: 18 }}>{user.full_name || user.username || "مستخدم دون اسم"}</strong>
+                  <p style={{ margin: "5px 0", color: "var(--gold)" }}>اسم المستخدم: @{user.username || "غير محدد"}</p>
                   <p style={{ overflowWrap: "anywhere" }}>{user.email || "بلا بريد إلكتروني"}</p>
                   <p>الهاتف: {user.phone || "غير مسجل"}</p>
-                  <p>معرف الحساب: <small>{user.user_id}</small></p>
+                  <div style={{ background: "#111a17", border: "1px solid var(--border)", borderRadius: 8, padding: 10, display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}><small style={{ overflowWrap: "anywhere" }}>ID: {user.user_id}</small><button className="btn btn-outline" type="button" onClick={() => { navigator.clipboard?.writeText(user.user_id); window.alert("تم نسخ معرف المستخدم"); }}>نسخ ID</button></div>
                   <p>الحالة: {bans.some((entry) => entry.user_id === user.user_id) ? "محظور داخل المنصة" : "نشط"}</p>
                   <label htmlFor={"ban-reason-" + user.user_id}>سبب الحظر (عند الحظر)</label>
                   <input id={"ban-reason-" + user.user_id} value={banReasons[user.user_id] || ""} maxLength={500} placeholder="سبب واضح للحظر" onChange={(e) => setBanReasons((old) => ({ ...old, [user.user_id]: e.target.value }))} />
