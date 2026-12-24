@@ -17,6 +17,7 @@ export default function AdminWithdrawalsPage() {
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState("");
   const [notes, setNotes] = useState({});
+  const [testCreditBusy, setTestCreditBusy] = useState(false);
 
   async function load() {
     setError("");
@@ -31,6 +32,28 @@ export default function AdminWithdrawalsPage() {
   }
 
   useEffect(() => { load(); }, []);
+
+  async function addTestCredit() {
+    if (!window.confirm("إضافة 1000 نقطة اختبار غير قابلة للسحب إلى حساب المدير الحالي؟")) return;
+    setTestCreditBusy(true);
+    setError("");
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData?.user) {
+      setError("تعذر التحقق من حساب المدير.");
+      setTestCreditBusy(false);
+      return;
+    }
+    const { error: creditError } = await supabase.rpc("admin_add_test_credit", {
+      input_user_id: authData.user.id,
+      input_amount: 1000
+    });
+    setTestCreditBusy(false);
+    if (creditError) {
+      setError("تعذرت إضافة رصيد الاختبار. تأكد من تنفيذ ترحيل test_credits وأن حسابك مدير.");
+      return;
+    }
+    window.alert("تمت إضافة 1000 نقطة اختبار غير قابلة للسحب إلى محفظتك.");
+  }
 
   async function process(id, status) {
     const confirmText = status === "paid"
