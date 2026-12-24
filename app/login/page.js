@@ -3,8 +3,10 @@
 
 import { useState } from "react";
 import { supabase } from "../../lib/supabase";
+import { useLocale } from "../../components/LocaleProvider";
 
 export default function LoginPage() {
+  const { t } = useLocale();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -35,16 +37,16 @@ export default function LoginPage() {
   return (
     <main className="container" style={{ paddingTop: "60px", maxWidth: "500px" }}>
       <div className="card auth-card">
-        <h1>تسجيل الدخول</h1>
-        <p>مرحباً بعودتك إلى DZ Rewards</p>
+        <h1>{t("تسجيل الدخول")}</h1>
+        <p>{t("مرحباً بعودتك إلى DZ Rewards")}</p>
 
         <form className="auth-form" onSubmit={handleLogin}>
           <div className="auth-field">
-            <label htmlFor="login-email">البريد الإلكتروني</label>
+            <label htmlFor="login-email">{t("البريد الإلكتروني")}</label>
             <input id="login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="example@email.com" required autoComplete="email" />
           </div>
           <div className="auth-field">
-            <label htmlFor="login-password">كلمة المرور</label>
+            <label htmlFor="login-password">{t("كلمة المرور")}</label>
             <input id="login-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="أدخل كلمة المرور" required autoComplete="current-password" />
           </div>
           <button className="btn" type="submit" disabled={loading} style={{ width: "100%", marginTop: "16px" }}>
@@ -57,10 +59,10 @@ export default function LoginPage() {
         )}
 
         <p style={{ marginTop: "20px" }}>
-          ليس لديك حساب؟ <a href="/register">إنشاء حساب</a>
+          ليس لديك حساب؟ <a href="/register">{t("إنشاء حساب")}</a>
         </p>
 
-        <a href="/">العودة إلى الرئيسية</a>
+        <a href="/">{t("العودة إلى الرئيسية")}</a>
       </div>
     </main>
   );
