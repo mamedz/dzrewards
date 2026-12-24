@@ -70,15 +70,15 @@ export default function RegisterPage() {
 
   return (
     <main className="container" style={{ paddingTop: "60px", maxWidth: "500px" }}>
-      <div className="card">
+      <div className="card auth-card">
         <h1>إنشاء حساب جديد</h1>
         <p>انضم إلى DZ Rewards وابدأ رحلتك.</p>
 
-        <form onSubmit={handleRegister}>
-          <label>الاسم الكامل</label>
-          <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="أدخل اسمك" required maxLength={80} />
+        <form className="auth-form" onSubmit={handleRegister}>
+          <label htmlFor="register-name">الاسم الكامل</label>
+          <input id="register-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="أدخل اسمك" required maxLength={80} />
 
-          <label>اسم المستخدم</label>
+          <label htmlFor="register-username">اسم المستخدم</label>
           <input
             type="text"
             value={username}
@@ -92,11 +92,11 @@ export default function RegisterPage() {
           />
           <small>3 إلى 20 حرفاً: الإنجليزية والأرقام والشرطة السفلية فقط. لا يمكن تكراره.</small>
 
-          <label>البريد الإلكتروني</label>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="example@email.com" required autoComplete="email" />
+          <label htmlFor="register-email">البريد الإلكتروني</label>
+          <input id="register-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="example@email.com" required autoComplete="email" />
 
-          <label>كلمة المرور</label>
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="6 أحرف على الأقل" minLength={6} required autoComplete="new-password" />
+          <label htmlFor="register-password">كلمة المرور</label>
+          <input id="register-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="6 أحرف على الأقل" minLength={6} required autoComplete="new-password" />
 
           <button className="btn" type="submit" disabled={loading} style={{ width: "100%", marginTop: "20px" }}>
             {loading ? "جارٍ إنشاء الحساب..." : "إنشاء الحساب"}
