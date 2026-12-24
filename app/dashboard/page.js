@@ -31,17 +31,23 @@ export default function DashboardPage() {
         .eq("user_id", data.user.id)
         .order("created_at", { ascending: false });
 
-      if (!recordsError && records) {
-        const total = records.reduce((sum, item) => {
+      if (recordsError) {
+        console.error("Wallet error:", recordsError.message);
+      } else {
+        const list = records || [];
+
+        const total = list.reduce((sum, item) => {
+          const amount = Number(item.amount) || 0;
+
           return sum + (
             item.transaction_type === "credit"
-              ? Number(item.amount)
-              : -Number(item.amount)
+              ? amount
+              : -amount
           );
         }, 0);
 
         setBalance(total);
-        setTransactions(records);
+        setTransactions(list);
       }
 
       setLoading(false);
@@ -58,16 +64,18 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <main className="container">
-        جارٍ تحميل لوحة المستخدم...
+        جارٍ تحميل لوحة التحكم...
       </main>
     );
   }
 
   return (
-    <main className="container" style={{ paddingTop: "35px" }}>
+    <main className="container" style={{ paddingTop: "25px" }}>
 
       <header className="site-header">
-        <h2>DZ Rewards</h2>
+        <Link href="/" className="logo">
+          DZ <span style={{ color: "var(--gold)" }}>REWARDS</span>
+        </Link>
 
         <button
           className="btn btn-outline"
@@ -77,6 +85,25 @@ export default function DashboardPage() {
         </button>
       </header>
 
+      <nav
+        className="card"
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "center",
+          gap: "18px",
+          marginTop: "20px",
+          padding: "20px"
+        }}
+      >
+        <Link href="/">الرئيسية</Link>
+        <Link href="/offers">العروض</Link>
+        <Link href="/about">من نحن</Link>
+        <Link href="/contact">اتصل بنا</Link>
+        <Link href="/privacy">الخصوصية</Link>
+        <Link href="/terms">الشروط</Link>
+      </nav>
+
       <section className="hero">
         <p>لوحة المستخدم</p>
 
@@ -84,68 +111,52 @@ export default function DashboardPage() {
           مرحباً {user?.user_metadata?.full_name || "بك"} 👋
         </h1>
 
-        <p>تابع رصيدك ومكافآتك.</p>
+        <p>تابع رصيدك واكتشف فرص المكافآت.</p>
       </section>
 
-      <section
-        className="card"
-        style={{
-          marginTop: "25px",
-          textAlign: "center",
-          borderColor: "var(--gold)",
-          padding: "30px 20px"
-        }}
-      >
-        <div style={{ fontSize: "38px" }}>🎁</div>
-
-        <h2>العروض والمكافآت</h2>
-
-        <p>
-          اكتشف الألعاب والاستطلاعات والعروض
-          المتاحة على منصة DZ Rewards.
-        </p>
-
-        <p style={{ color: "var(--muted)" }}>
-          العروض والمكافآت غير مفعلة حالياً
-          إلى حين ربط مصادر الإيرادات والتحقق منها.
-        </p>
-
-        <Link
-          href="/offers"
-          className="btn"
-          style={{
-            display: "inline-block",
-            marginTop: "15px",
-            textDecoration: "none"
-          }}
-        >
-          اكتشف العروض الآن ←
-        </Link>
-      </section>
-
-      <section className="cards" style={{ marginTop: "25px" }}>
-
+      <section className="cards">
         <div className="card">
           <h3>رصيد المحفظة</h3>
-
           <h1>
             {balance.toLocaleString("en-US")} نقطة
           </h1>
-
           <p>رصيدك من العمليات المسجلة.</p>
         </div>
 
         <div className="card">
           <h3>عدد العمليات</h3>
-
           <h1>{transactions.length}</h1>
-
           <p>إجمالي معاملات المحفظة.</p>
         </div>
-
       </section>
 
-      <section className="card" style={{ marginTop: "25px" }}>
+      <section className="cards" style={{ marginTop: "25px" }}>
+        <div className="card">
+          <h2>🎁 العروض والمكافآت</h2>
+          <p>
+            اكتشف الألعاب والاستطلاعات والمهام المتاحة.
+          </p>
+
+          <Link href="/offers" className="btn">
+            استكشاف العروض
+          </Link>
+        </div>
+
+        <div className="card">
+          <h2>💰 محفظتي</h2>
+          <p>تابع رصيدك وسجل معاملاتك.</p>
+
+          <a href="#transactions" className="btn btn-outline">
+            عرض سجل النقاط
+          </a>
+        </div>
+      </section>
+
+      <section
+        className="card"
+        id="transactions"
+        style={{ marginTop: "25px" }}
+      >
         <h2>سجل النقاط</h2>
 
         {transactions.length === 0 ? (
@@ -159,7 +170,9 @@ export default function DashboardPage() {
                 borderBottom: "1px solid #244238"
               }}
             >
-              <strong>{item.description}</strong>
+              <strong>
+                {item.description || "عملية محفظة"}
+              </strong>
 
               <p>
                 {item.transaction_type === "credit" ? "+" : "-"}
@@ -175,7 +188,28 @@ export default function DashboardPage() {
       </section>
 
       <footer className="site-footer">
-        DZ Rewards © 2026
+        <div className="logo" style={{ justifyContent: "center" }}>
+          DZ REWARDS
+        </div>
+
+        <p>منصة المكافآت الجزائرية</p>
+
+        <div style={{
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "center",
+          gap: "15px",
+          marginTop: "15px"
+        }}>
+          <Link href="/about">من نحن</Link>
+          <Link href="/contact">اتصل بنا</Link>
+          <Link href="/privacy">سياسة الخصوصية</Link>
+          <Link href="/terms">شروط الاستخدام</Link>
+        </div>
+
+        <p style={{ marginTop: "20px" }}>
+          DZ Rewards © 2026
+        </p>
       </footer>
 
     </main>
