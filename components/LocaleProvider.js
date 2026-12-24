@@ -230,7 +230,7 @@ const fr = {
   "تم تحديث صورتك الشخصية بنجاح.": "Votre photo de profil a été mise à jour.",
   "تم حفظ الملف الشخصي، لكن تعذر تحديث بيانات الاسم في الحساب.": "Le profil est enregistré, mais le nom du compte n’a pas pu être actualisé.",
   "تم حفظ التغييرات.": "Modifications enregistrées.",
-  "تعذر حفظ التغييرات. تحقق من تحديث قاعدة البيانات وحاول مجدداً.": "Impossible d’enregistrer. Vérifiez la mise à jour de la base de données et réessayez.",,
+  "تعذر حفظ التغييرات. تحقق من تحديث قاعدة البيانات وحاول مجدداً.": "Impossible d’enregistrer. Vérifiez la mise à jour de la base de données et réessayez.",
 
   "أنت": "Vous",
   "إرسال الرسالة": "Envoyer le message",
@@ -463,7 +463,7 @@ const en = {
   "تم تحديث صورتك الشخصية بنجاح.": "Your profile photo was updated.",
   "تم حفظ الملف الشخصي، لكن تعذر تحديث بيانات الاسم في الحساب.": "Profile saved, but account name details could not be updated.",
   "تم حفظ التغييرات.": "Changes saved.",
-  "تعذر حفظ التغييرات. تحقق من تحديث قاعدة البيانات وحاول مجدداً.": "Could not save changes. Check the database update and try again.",,
+  "تعذر حفظ التغييرات. تحقق من تحديث قاعدة البيانات وحاول مجدداً.": "Could not save changes. Check the database update and try again.",
 
   "أنت": "You",
   "إرسال الرسالة": "Send message",
