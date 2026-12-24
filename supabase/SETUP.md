@@ -7,6 +7,7 @@ Run these migrations in the Supabase SQL Editor for the existing project. Do not
 1. `migrations/20261224_referrals.sql`
 2. `migrations/20261224_withdrawals.sql`
 3. `migrations/20261224_admin_withdrawals.sql`
+4. `migrations/20261224_withdrawal_hardening.sql`
 
 Run one file at a time and confirm Supabase reports success before moving to the next. These files create referral tracking, withdrawal request storage, and admin-only withdrawal processing. Referral rewards are not credited automatically.
 
