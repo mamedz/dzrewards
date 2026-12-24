@@ -167,7 +167,7 @@ export default function AdminWithdrawalsPage() {
 
   return (
     <main className="container" style={{ paddingTop: 25, maxWidth: 1100 }}>
-      <header className="site-header">
+      <header className="site-header admin-tools-header">
         <Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <button className="btn btn-outline" onClick={refreshAll}>تحديث البيانات</button>
