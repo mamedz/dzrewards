@@ -1208,3 +1208,35 @@ main > nav.card { display: none !important; }
   .community-message { max-width: 96%; }
   .community-compose { padding: 13px; }
 }
+
+
+/* Language selector and LTR support */
+.language-select {
+  min-height: 40px;
+  max-width: 124px;
+  padding: 7px 10px;
+  border: 1px solid rgba(224,189,104,.35);
+  border-radius: 11px;
+  background: #101a15;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+.locale-ltr .global-menu { right: auto; left: max(16px, calc((100vw - 1160px) / 2)); }
+.locale-ltr .global-menu > a,
+.locale-ltr .global-menu-footer > a,
+.locale-ltr .global-menu-footer > button { text-align: left; }
+.locale-ltr .global-menu-heading { flex-direction: row-reverse; }
+.locale-ltr .page-heading { direction: ltr; }
+.locale-ltr .community-message { direction: ltr; }
+.locale-ltr .community-message-body { text-align: left; }
+.locale-ltr .community-message.mine { flex-direction: row; }
+.locale-ltr .community-message.mine .community-message-body { border-radius: 4px 15px 15px 15px; }
+.locale-ltr .community-message-body { border-radius: 15px 4px 15px 15px; }
+.locale-ltr .community-message-meta { flex-direction: row; }
+.locale-ltr .community-compose-footer { flex-direction: row; }
+.locale-ltr .profile-summary-copy p { text-align: left; }
+@media(max-width:600px) {
+  .language-select { max-width: 100px; min-height: 38px; padding: 5px 7px; font-size: 12px; }
+}
