@@ -39,30 +39,15 @@ export default function LoginPage() {
         <p>مرحباً بعودتك إلى DZ Rewards</p>
 
         <form className="auth-form" onSubmit={handleLogin}>
-          <div className="auth-field"><label htmlFor="login-email">البريد الإلكتروني</label>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="example@email.com"
-            required
-          />
-
-          <label>كلمة المرور</label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="أدخل كلمة المرور"
-            required
-          />
-
-          <button
-            className="btn"
-            type="submit"
-            disabled={loading}
-            style={{ width: "100%", marginTop: "20px" }}
-          >
+          <div className="auth-field">
+            <label htmlFor="login-email">البريد الإلكتروني</label>
+            <input id="login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="example@email.com" required autoComplete="email" />
+          </div>
+          <div className="auth-field">
+            <label htmlFor="login-password">كلمة المرور</label>
+            <input id="login-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="أدخل كلمة المرور" required autoComplete="current-password" />
+          </div>
+          <button className="btn" type="submit" disabled={loading} style={{ width: "100%", marginTop: "16px" }}>
             {loading ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
           </button>
         </form>
