@@ -912,3 +912,49 @@ main > nav.card { display: none !important; }
 .admin-menu-action.primary{border-color:rgba(22,199,132,.4);background:rgba(22,199,132,.13);color:#9df0c7}
 .admin-menu-action:hover{border-color:var(--green)}.admin-menu-action:disabled{opacity:.55}
 @media(max-width:650px){.admin-user-row{padding:12px}.admin-user-main{grid-template-columns:40px minmax(0,1fr) 38px;gap:9px}.admin-user-avatar{width:39px;height:39px;border-radius:12px}.admin-user-balance{grid-column:2;grid-row:2;align-items:flex-start;flex-direction:row;gap:5px;min-width:0}.admin-user-state{grid-column:2;grid-row:3;align-items:flex-start;flex-direction:row}.admin-user-menu-wrap{grid-column:3;grid-row:1/span 3;align-self:start}.admin-user-menu{left:0;right:auto}}
+
+
+/* Fix mobile user cards and make the three-dot actions expand cleanly below each row */
+.admin-user-list { width:100%; overflow:visible; }
+.admin-user-row { width:100%; overflow:visible; }
+.admin-user-main { min-width:0; }
+.admin-user-menu-wrap { grid-column:1 / -1; justify-content:stretch; align-items:stretch; }
+.admin-user-menu {
+  position:static;
+  width:100%;
+  max-height:none;
+  overflow:visible;
+  margin-top:4px;
+  box-shadow:none;
+  background:rgba(7,15,11,.72);
+  border-color:rgba(22,199,132,.22);
+}
+.admin-user-menu-title { font-size:14px; }
+.admin-action-form {
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  padding:12px;
+  border:1px solid rgba(125,165,143,.2);
+  border-radius:12px;
+  background:rgba(255,255,255,.025);
+}
+.admin-action-form label { margin:0!important; font-size:12px; color:#dce9e1; }
+.admin-action-form input {
+  width:100%; min-width:0; min-height:44px; margin:0!important;
+  padding:10px 12px; border:1px solid #d8e1dc; border-radius:10px;
+  background:#f8fbf9; color:#142019; font:inherit; font-size:14px;
+}
+.admin-menu-action.danger {
+  border-color:rgba(255,139,127,.25);
+  color:#ffb1a8;
+  background:rgba(160,45,35,.08);
+}
+.admin-action-hint { margin:0; color:var(--muted); font-size:12px; line-height:1.7; }
+@media(max-width:650px) {
+  .admin-user-main { grid-template-columns:40px minmax(0,1fr) 38px; }
+  .admin-user-menu-wrap { grid-column:1 / -1; grid-row:auto; }
+  .admin-user-menu { width:100%; margin-top:8px; padding:13px; }
+  .admin-user-row { padding:12px; }
+  .admin-user-email { max-width:100%; }
+}
