@@ -278,17 +278,13 @@ export default function AdminWithdrawalsPage() {
               <label htmlFor={"note-" + item.id} className="admin-withdrawal-note-label">ملاحظة إدارية</label>
               <input id={"note-" + item.id} value={notes[item.id] || ""} onChange={(e) => setNotes((old) => ({ ...old, [item.id]: e.target.value }))} maxLength={500} placeholder="أضف ملاحظة داخلية (اختياري)" />
             </div>
-            <div className="admin-withdrawal-menu-wrap">
-              <button type="button" className={openWithdrawalMenu === item.id ? "admin-kebab active" : "admin-kebab"} aria-label="إجراءات طلب السحب" aria-expanded={openWithdrawalMenu === item.id} onClick={() => setOpenWithdrawalMenu(openWithdrawalMenu === item.id ? "" : item.id)}><span>⋮</span></button>
-              {openWithdrawalMenu === item.id ? <div className="admin-withdrawal-menu">
-                <strong>إجراءات طلب السحب</strong>
-                {item.status === "pending" ? <button className="admin-menu-action primary" disabled={busyId === item.id} onClick={() => process(item.id, "approved")}>الموافقة على الطلب</button> : null}
-                {item.status === "pending" || item.status === "approved" ? <button className="admin-menu-action danger" disabled={busyId === item.id} onClick={() => process(item.id, "rejected")}>رفض الطلب وإرجاع النقاط</button> : null}
+            {item.status === "pending" || item.status === "approved" ? (
+              <div className="admin-withdrawal-actions">
+                {item.status === "pending" ? <button className="admin-menu-action primary" disabled={busyId === item.id} onClick={() => process(item.id, "approved")}>{busyId === item.id ? "جارٍ التنفيذ..." : "الموافقة على الطلب"}</button> : null}
+                <button className="admin-menu-action danger" disabled={busyId === item.id} onClick={() => process(item.id, "rejected")}>{busyId === item.id ? "جارٍ التنفيذ..." : "رفض الطلب وإرجاع النقاط"}</button>
                 {item.status === "approved" ? <button className="admin-menu-action primary" disabled={busyId === item.id} onClick={() => process(item.id, "paid")}>تأكيد الدفع الفعلي</button> : null}
-                {item.status === "rejected" ? <p className="admin-action-hint">تم رفض الطلب. يفترض أن النقاط أُعيدت إلى رصيد المستخدم.</p> : null}
-                {item.status === "paid" ? <p className="admin-action-hint">تم تأكيد دفع هذا الطلب.</p> : null}
-              </div> : null}
-            </div>
+              </div>
+            ) : <p className="admin-action-hint">{item.status === "rejected" ? "تم رفض الطلب وإرجاع النقاط إلى رصيد المستخدم." : "تم تأكيد دفع هذا الطلب."}</p>}
           </article>
         ))}
       </section>
