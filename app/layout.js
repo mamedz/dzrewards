@@ -1,5 +1,7 @@
 
 import "./globals.css";
+import SiteHeader from "../components/SiteHeader";
+import { LocaleProvider } from "../components/LocaleProvider";
 
 export const metadata = {
   title: "DZ Rewards",
@@ -12,7 +14,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="ar" dir="rtl">
-      <body>{children}</body>
+      <body><LocaleProvider><SiteHeader />{children}</LocaleProvider></body>
     </html>
   );
 }

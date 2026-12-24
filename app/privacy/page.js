@@ -8,10 +8,10 @@ export default function PrivacyPage() {
   return (
     <main dir="rtl" style={{
       minHeight: "100vh",
-      background: "#050b09",
+      background: "#070c0a",
       color: "#f5f5f5",
       padding: "35px 20px",
-      fontFamily: "Arial, sans-serif"
+      fontFamily: "'Cairo', sans-serif"
     }}>
       <div style={{ maxWidth: "800px", margin: "auto" }}>
         <a href="/" style={{
@@ -24,8 +24,8 @@ export default function PrivacyPage() {
         </a>
 
         <section style={{
-          background: "#101d17",
-          border: "1px solid #30483c",
+          background: "#101a15",
+          border: "1px solid rgba(125, 165, 143, .22)",
           borderRadius: "18px",
           padding: "30px",
           marginTop: "35px",

@@ -5,13 +5,17 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
+import { useLocale } from "../../components/LocaleProvider";
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { t } = useLocale();
 
   const [user, setUser] = useState(null);
   const [balance, setBalance] = useState(0);
+  const [testBalance, setTestBalance] = useState(0);
   const [transactions, setTransactions] = useState([]);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -25,6 +29,15 @@ export default function DashboardPage() {
 
       setUser(data.user);
 
+      const { data: adminStatus, error: adminStatusError } = await supabase.rpc("is_current_user_admin");
+      if (!adminStatusError) setIsAdmin(adminStatus === true);
+
+      const referralCode = data.user.user_metadata?.referral_code;
+      if (referralCode) {
+        const { error: referralError } = await supabase.rpc("claim_referral_code", { input_code: referralCode });
+        if (referralError) console.error("Referral attribution error:", referralError.message);
+      }
+
       const { data: records, error: recordsError } = await supabase
         .from("wallet_transactions")
         .select("id, transaction_type, amount, description, created_at")
@@ -36,17 +49,14 @@ export default function DashboardPage() {
       } else {
         const list = records || [];
 
-        const total = list.reduce((sum, item) => {
+        const testTotal = list.filter(item => String(item.description || "").startsWith("TEST ONLY:")).reduce((sum, item) => sum + (item.transaction_type === "credit" ? Number(item.amount) || 0 : -(Number(item.amount) || 0)), 0);
+        const total = list.filter(item => !String(item.description || "").startsWith("TEST ONLY:")).reduce((sum, item) => {
           const amount = Number(item.amount) || 0;
-
-          return sum + (
-            item.transaction_type === "credit"
-              ? amount
-              : -amount
-          );
+          return sum + (item.transaction_type === "credit" ? amount : -amount);
         }, 0);
 
         setBalance(total);
+        setTestBalance(testTotal);
         setTransactions(list);
       }
 
@@ -64,7 +74,7 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <main className="container">
-        جارٍ تحميل لوحة التحكم...
+        {t("جارٍ تحميل لوحة التحكم...")}
       </main>
     );
   }
@@ -81,7 +91,7 @@ export default function DashboardPage() {
           className="btn btn-outline"
           onClick={handleLogout}
         >
-          تسجيل الخروج
+          {t("تسجيل الخروج")}
         </button>
       </header>
 
@@ -96,60 +106,82 @@ export default function DashboardPage() {
           padding: "20px"
         }}
       >
-        <Link href="/">الرئيسية</Link>
-        <Link href="/offers">العروض</Link>
-        <Link href="/about">من نحن</Link>
-        <Link href="/contact">اتصل بنا</Link>
-        <Link href="/privacy">الخصوصية</Link>
-        <Link href="/terms">الشروط</Link>
+        <Link href="/">{t("الرئيسية")}</Link>
+        <Link href="/wallet">{t("المحفظة")}</Link>
+        <Link href="/profile">{t("ملفي الشخصي")}</Link>
+        <Link href="/community">{t("غرفة المجتمع")}</Link>
+        <Link href="/referrals">{t("الإحالات")}</Link>
+        <Link href="/offers">{t("العروض")}</Link>
+        {isAdmin ? <Link href="/admin/withdrawals" className="btn">{t("لوحة الإدارة")}</Link> : null}
+        <Link href="/about">{t("من نحن")}</Link>
+        <Link href="/contact">{t("اتصل بنا")}</Link>
+        <Link href="/privacy">{t("الخصوصية")}</Link>
+        <Link href="/terms">{t("الشروط")}</Link>
       </nav>
 
       <section className="hero">
-        <p>لوحة المستخدم</p>
+        <p>{t("لوحة المستخدم")}</p>
 
         <h1>
-          مرحباً {user?.user_metadata?.full_name || "بك"} 👋
+          {t("مرحباً")} {user?.user_metadata?.full_name || t("بك")} 👋
         </h1>
 
-        <p>تابع رصيدك واكتشف فرص المكافآت.</p>
+        <p>{t("تابع رصيدك واكتشف فرص المكافآت.")}</p>
       </section>
 
       <section className="cards">
         <div className="card">
-          <h3>رصيد المحفظة</h3>
+          <h3>{t("الرصيد القابل للسحب")}</h3>
           <h1>
-            {balance.toLocaleString("en-US")} نقطة
+            {balance.toLocaleString("en-US")} {t("نقطة")}
           </h1>
-          <p>رصيدك من العمليات المسجلة.</p>
+          <p>{t("النقاط الحقيقية المتاحة للسحب بعد خصم الحجوزات.")}</p>
+          {testBalance > 0 ? <p className="test-points-note">{t("لديك أيضاً")} {testBalance.toLocaleString("en-US")} {t("نقطة")} تجريبية غير قابلة للسحب.</p> : null}
         </div>
 
         <div className="card">
-          <h3>عدد العمليات</h3>
+          <h3>{t("عدد العمليات")}</h3>
           <h1>{transactions.length}</h1>
-          <p>إجمالي معاملات المحفظة.</p>
+          <p>{t("إجمالي معاملات المحفظة.")}</p>
         </div>
       </section>
 
       <section className="cards" style={{ marginTop: "25px" }}>
         <div className="card">
-          <h2>🎁 العروض والمكافآت</h2>
+          <h2>🎁 {t("العروض والمكافآت")}</h2>
           <p>
-            اكتشف الألعاب والاستطلاعات والمهام المتاحة.
+            {t("اكتشف الألعاب والاستطلاعات والمهام المتاحة.")}
           </p>
 
           <Link href="/offers" className="btn">
-            استكشاف العروض
+            {t("استكشاف العروض")}
           </Link>
         </div>
 
         <div className="card">
-          <h2>💰 محفظتي</h2>
-          <p>تابع رصيدك وسجل معاملاتك.</p>
-
-          <a href="#transactions" className="btn btn-outline">
-            عرض سجل النقاط
-          </a>
+          <h2>💰 {t("محفظتي")}</h2>
+          <p>{t("تابع رصيدك وسجل معاملاتك.")}</p>
+          <Link href="/wallet" className="btn btn-outline">{t("فتح المحفظة")}</Link>
         </div>
+
+        <div className="card">
+          <h2>💬 {t("غرفة المجتمع")}</h2>
+          <p>{t("تواصل مع أعضاء DZ Rewards في دردشة عامة.")}</p>
+          <Link href="/community" className="btn btn-outline">{t("دخول الدردشة")}</Link>
+        </div>
+
+        <div className="card">
+          <h2>👤 {t("ملفي الشخصي")}</h2>
+          <p>{t("حدّث اسمك وبيانات التواصل.")}</p>
+          <Link href="/profile" className="btn btn-outline">{t("إدارة الحساب")}</Link>
+        </div>
+        {isAdmin ? (
+          <div className="card">
+            <h2>🛡️ إدارة المنصة</h2>
+            <p>مراجعة طلبات السحب وإدارة العمليات الإدارية.</p>
+            <Link href="/admin/withdrawals" className="btn">فتح {t("لوحة الإدارة")}</Link>
+          </div>
+        ) : null}
       </section>
 
       <section
@@ -157,10 +189,10 @@ export default function DashboardPage() {
         id="transactions"
         style={{ marginTop: "25px" }}
       >
-        <h2>سجل النقاط</h2>
+        <h2>{t("سجل النقاط")}</h2>
 
         {transactions.length === 0 ? (
-          <p>لا توجد معاملات حتى الآن.</p>
+          <p>{t("لا توجد معاملات حتى الآن.")}</p>
         ) : (
           transactions.map((item) => (
             <div
@@ -171,12 +203,12 @@ export default function DashboardPage() {
               }}
             >
               <strong>
-                {item.description || "عملية محفظة"}
+                {item.description || t("عملية محفظة")}
               </strong>
 
               <p>
                 {item.transaction_type === "credit" ? "+" : "-"}
-                {item.amount} نقطة
+                {item.amount} {t("نقطة")}
               </p>
 
               <small>
@@ -192,7 +224,7 @@ export default function DashboardPage() {
           DZ REWARDS
         </div>
 
-        <p>منصة المكافآت الجزائرية</p>
+        <p>{t("منصة المكافآت الجزائرية")}</p>
 
         <div style={{
           display: "flex",
@@ -201,10 +233,10 @@ export default function DashboardPage() {
           gap: "15px",
           marginTop: "15px"
         }}>
-          <Link href="/about">من نحن</Link>
-          <Link href="/contact">اتصل بنا</Link>
-          <Link href="/privacy">سياسة الخصوصية</Link>
-          <Link href="/terms">شروط الاستخدام</Link>
+          <Link href="/about">{t("من نحن")}</Link>
+          <Link href="/contact">{t("اتصل بنا")}</Link>
+          <Link href="/privacy">{t("سياسة الخصوصية")}</Link>
+          <Link href="/terms">{t("شروط الاستخدام")}</Link>
         </div>
 
         <p style={{ marginTop: "20px" }}>
