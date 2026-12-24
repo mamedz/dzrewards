@@ -192,6 +192,22 @@ const fr = {
   "تم النسخ": "Copié",
   "نسخ رابط الإحالة": "Copier le lien",
   "لن يظهر رابط حتى يتم تجهيز قاعدة بيانات الإحالات.": "Le lien sera disponible lorsque la base de parrainage sera prête.",
+  "بريدي موب": "BaridiMob",
+
+  "فليكسي": "Flexy",
+
+  "تم تسجيل طلبك. حالته الآن قيد المراجعة، وهذا لا يعني أن الدفع تم.": "Votre demande est enregistrée et en cours d’examen. Le paiement n’a pas encore été effectué.",
+
+  "رصيدك المتاح غير كافٍ لهذا الطلب.": "Votre solde disponible est insuffisant.",
+
+  "أدخل مبلغاً صحيحاً بالنقاط.": "Saisissez un montant valide en points.",
+
+  "أدخل رقم هاتف جزائرياً صحيحاً من 10 أرقام يبدأ بـ 05 أو 06 أو 07.": "Saisissez un numéro algérien valide de 10 chiffres commençant par 05, 06 ou 07.",
+
+  "تعذر تحميل سجل المحفظة. حاول تحديث الصفحة.": "Impossible de charger l’historique. Actualisez la page.",
+
+  "نقاط": "points",
+
 };
 
 const en = {
@@ -378,6 +394,14 @@ const en = {
   "تم النسخ": "Copied",
   "نسخ رابط الإحالة": "Copy referral link",
   "لن يظهر رابط حتى يتم تجهيز قاعدة بيانات الإحالات.": "The link will appear once the referral database is ready.",
+  "بريدي موب": "BaridiMob",
+  "فليكسي": "Flexy",
+  "تم تسجيل طلبك. حالته الآن قيد المراجعة، وهذا لا يعني أن الدفع تم.": "Your request is recorded and under review. This does not mean payment has been made.",
+  "رصيدك المتاح غير كافٍ لهذا الطلب.": "Your available balance is insufficient.",
+  "أدخل مبلغاً صحيحاً بالنقاط.": "Enter a valid amount in points.",
+  "أدخل رقم هاتف جزائرياً صحيحاً من 10 أرقام يبدأ بـ 05 أو 06 أو 07.": "Enter a valid 10-digit Algerian phone number starting with 05, 06, or 07.",
+  "تعذر تحميل سجل المحفظة. حاول تحديث الصفحة.": "Could not load wallet history. Refresh the page.",
+  "نقاط": "points",
 };
 
 const dictionaries = { fr, en };
