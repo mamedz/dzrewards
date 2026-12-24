@@ -1163,3 +1163,48 @@ main > nav.card { display: none !important; }
   .admin-withdrawal-actions { flex-direction:row;gap:8px; }
   .admin-withdrawal-actions .admin-menu-action { font-size:12px;padding:10px 7px; }
 }
+
+
+/* Community chat and profile photo */
+.profile-avatar { overflow: hidden; }
+.profile-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.profile-photo-editor { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 22px; }
+.profile-photo-editor label { font-weight: 800; }
+.profile-photo-editor input { width: 100%; min-height: 48px; padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface2); color: var(--text); }
+.profile-photo-editor small { color: var(--muted); }
+.community-page { max-width: 920px; padding-top: 24px; padding-bottom: 70px; }
+.community-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.community-profile-link { color: var(--gold); font-weight: 800; }
+.community-card { padding: 0; overflow: hidden; }
+.community-room-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px; border-bottom: 1px solid var(--border); background: rgba(22,199,132,.045); }
+.community-room-heading > div { display: flex; align-items: center; gap: 10px; }
+.community-room-heading small { color: var(--muted); }
+.community-live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 5px rgba(22,199,132,.12); }
+.community-messages { height: min(58vh, 560px); min-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 22px; }
+.community-message { display: flex; align-items: flex-start; gap: 11px; max-width: 88%; }
+.community-message.mine { align-self: flex-end; flex-direction: row-reverse; }
+.community-avatar { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 13px; object-fit: cover; }
+.community-avatar-fallback { display: grid; place-items: center; color: #07130c; font-weight: 900; background: linear-gradient(135deg,var(--gold),#b98e37); }
+.community-message-body { min-width: 0; padding: 10px 13px; border: 1px solid var(--border); border-radius: 4px 15px 15px 15px; background: rgba(255,255,255,.035); }
+.community-message.mine .community-message-body { border-color: rgba(22,199,132,.25); background: rgba(22,199,132,.08); border-radius: 15px 4px 15px 15px; }
+.community-message-meta { display: flex; align-items: center; gap: 12px; margin-bottom: 5px; }
+.community-message-meta strong { color: var(--gold); font-size: 13px; }
+.community-message-meta time { color: var(--muted); font-size: 11px; }
+.community-message-body p { margin: 0; color: var(--text); line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.community-empty { margin: auto; text-align: center; color: var(--muted); }
+.community-empty span { display: block; color: var(--gold); font-size: 32px; margin-bottom: 10px; }
+.community-empty strong { color: var(--text); }
+.community-notice { margin: 0 20px 12px; color: #ffc0b7; }
+.community-compose { padding: 16px 20px 20px; border-top: 1px solid var(--border); background: rgba(0,0,0,.12); }
+.community-compose textarea { width: 100%; resize: vertical; min-height: 58px; max-height: 150px; padding: 13px 15px; color: var(--text); background: #0a120d; border: 1px solid var(--border); border-radius: 12px; outline: none; font: inherit; }
+.community-compose textarea:focus { border-color: var(--green); }
+.community-compose-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.community-compose-footer small, .community-guideline { color: var(--muted); }
+.community-compose-footer .btn { min-width: 145px; }
+.community-guideline { text-align: center; font-size: 13px; margin-top: 16px; line-height: 1.8; }
+@media(max-width:600px) {
+  .community-room-heading { align-items: flex-start; flex-direction: column; padding: 15px; }
+  .community-messages { padding: 15px; min-height: 300px; height: 55vh; }
+  .community-message { max-width: 96%; }
+  .community-compose { padding: 13px; }
+}
