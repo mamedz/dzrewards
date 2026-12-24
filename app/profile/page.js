@@ -171,7 +171,7 @@ export default function ProfilePage() {
       </section>
 
       <section className="profile-summary card">
-        <div className="profile-avatar">{avatarUrl ? <img src={avatarUrl} alt=t("الصورة الشخصية") /> : (name || user?.email || "U").trim().charAt(0).toUpperCase()}</div>
+        <div className="profile-avatar">{avatarUrl ? <img src={avatarUrl} alt={t("الصورة الشخصية")} /> : (name || user?.email || "U").trim().charAt(0).toUpperCase()}</div>
         <div className="profile-summary-copy">
           <h2>{name || "مستخدم DZ Rewards"}</h2>
           <p dir="ltr">{user?.email}</p>
@@ -193,9 +193,9 @@ export default function ProfilePage() {
           <p>{t("اسم المستخدم فريد ولا يمكن أن يستخدمه حساب آخر.")}</p>
         </div>
         <div className="profile-photo-editor">
-          <label htmlFor="profile-avatar-upload">{t(t("الصورة الشخصية"))}</label>
+          <label htmlFor="profile-avatar-upload">{t("الصورة الشخصية")}</label>
           <input id="profile-avatar-upload" type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadAvatar} disabled={uploadingAvatar} />
-          <small>{uploadingAvatar ? t("جارٍ رفع الصورة...") : "JPG أو PNG أو WEBP · 3MB كحد أقصى"}</small>
+          <small>{uploadingAvatar ? t("جارٍ رفع الصورة...") : t("JPG أو PNG أو WEBP · 3MB كحد أقصى")}</small>
         </div>
         <form className="profile-form" onSubmit={saveProfile}>
           <div className="auth-field">
@@ -208,7 +208,7 @@ export default function ProfilePage() {
             <small>{t("3 إلى 20 حرفاً إنجليزياً أو أرقاماً أو _ فقط.")}</small>
           </div>
           <div className="auth-field">
-            <label htmlFor="profile-phone">رقم الهاتف <span>(اختياري)</span></label>
+            <label htmlFor="profile-phone">{t("رقم الهاتف")} <span>({t("اختياري")})</span></label>
             <input id="profile-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} placeholder={t("أدخل رقم هاتفك")} />
           </div>
           <button className="btn profile-save-btn" type="submit" disabled={saving}>{saving ? t("جارٍ الحفظ...") : t("حفظ التغييرات")}</button>
