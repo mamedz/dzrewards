@@ -250,3 +250,54 @@ button {
     padding: 22px 18px;
   }
 }
+
+
+.auth-form {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 16px !important;
+  width: 100% !important;
+}
+
+.auth-form .auth-field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+}
+
+.auth-form .auth-field label,
+.auth-form .auth-field input,
+.auth-form .auth-field small {
+  display: block;
+  position: static;
+  float: none;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+}
+
+.auth-form .auth-field label {
+  text-align: right;
+  line-height: 1.7;
+}
+
+.auth-form .auth-field input {
+  min-height: 52px;
+  direction: ltr;
+  text-align: left;
+}
+
+.auth-form .auth-field small {
+  text-align: right;
+  line-height: 1.8;
+}
+
+.auth-form > button {
+  display: flex;
+  width: 100%;
+  margin-top: 8px !important;
+}
