@@ -171,7 +171,7 @@ export default function ProfilePage() {
       </section>
 
       <section className="profile-summary card">
-        <div className="profile-avatar">{avatarUrl ? <img src={avatarUrl} alt="الصورة الشخصية" /> : (name || user?.email || "U").trim().charAt(0).toUpperCase()}</div>
+        <div className="profile-avatar">{avatarUrl ? <img src={avatarUrl} alt=t("الصورة الشخصية") /> : (name || user?.email || "U").trim().charAt(0).toUpperCase()}</div>
         <div className="profile-summary-copy">
           <h2>{name || "مستخدم DZ Rewards"}</h2>
           <p dir="ltr">{user?.email}</p>
@@ -184,7 +184,7 @@ export default function ProfilePage() {
           <span className="eyebrow">{t("المعرّف الفريد للحساب")}</span>
           <p className="account-id" dir="ltr">{user?.id}</p>
         </div>
-        <button type="button" className="btn btn-outline copy-id-btn" onClick={copyId}>{copied ? "تم النسخ ✓" : "نسخ ID"}</button>
+        <button type="button" className="btn btn-outline copy-id-btn" onClick={copyId}>{copied ? t("تم النسخ ✓") : t("نسخ ID")}</button>
       </section>
 
       <section className="card profile-form-card">
@@ -193,9 +193,9 @@ export default function ProfilePage() {
           <p>{t("اسم المستخدم فريد ولا يمكن أن يستخدمه حساب آخر.")}</p>
         </div>
         <div className="profile-photo-editor">
-          <label htmlFor="profile-avatar-upload">{t("الصورة الشخصية")}</label>
+          <label htmlFor="profile-avatar-upload">{t(t("الصورة الشخصية"))}</label>
           <input id="profile-avatar-upload" type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadAvatar} disabled={uploadingAvatar} />
-          <small>{uploadingAvatar ? "جارٍ رفع الصورة..." : "JPG أو PNG أو WEBP · 3MB كحد أقصى"}</small>
+          <small>{uploadingAvatar ? t("جارٍ رفع الصورة...") : "JPG أو PNG أو WEBP · 3MB كحد أقصى"}</small>
         </div>
         <form className="profile-form" onSubmit={saveProfile}>
           <div className="auth-field">
@@ -209,9 +209,9 @@ export default function ProfilePage() {
           </div>
           <div className="auth-field">
             <label htmlFor="profile-phone">رقم الهاتف <span>(اختياري)</span></label>
-            <input id="profile-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} placeholder="أدخل رقم هاتفك" />
+            <input id="profile-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} placeholder={t("أدخل رقم هاتفك")} />
           </div>
-          <button className="btn profile-save-btn" type="submit" disabled={saving}>{saving ? "جارٍ الحفظ..." : "حفظ التغييرات"}</button>
+          <button className="btn profile-save-btn" type="submit" disabled={saving}>{saving ? t("جارٍ الحفظ...") : t("حفظ التغييرات")}</button>
         </form>
         {message ? <p className={`form-message ${messageType}`} role="status" aria-live="polite">{message}</p> : null}
       </section>
