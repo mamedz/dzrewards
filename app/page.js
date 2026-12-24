@@ -197,10 +197,24 @@ export default function Home() {
             <span className="logo-mark">DZ</span>
             DZ REWARDS
           </div>
+
           <p>منصة المكافآت الجزائرية</p>
-          <p style={{fontSize:"12px",marginTop:"15px"}}>
+
+          <nav style={{
+            display:"flex",
+            justifyContent:"center",
+            gap:"22px",
+            flexWrap:"wrap",
+            marginTop:"22px"
+          }}>
+            <a href="/privacy">سياسة الخصوصية</a>
+            <a href="/terms">شروط الاستخدام</a>
+          </nav>
+
+          <p style={{fontSize:"12px",marginTop:"20px"}}>
             © 2026 DZ Rewards — جميع الحقوق محفوظة
           </p>
+
           <p style={{fontSize:"11px",marginTop:"12px"}}>
             المنصة في مرحلة التطوير. التسجيل والعروض والمكافآت والسحب
             غير مفعّلة حالياً.
