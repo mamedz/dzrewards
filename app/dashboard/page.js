@@ -25,6 +25,12 @@ export default function DashboardPage() {
 
       setUser(data.user);
 
+      const referralCode = data.user.user_metadata?.referral_code;
+      if (referralCode) {
+        const { error: referralError } = await supabase.rpc("claim_referral_code", { input_code: referralCode });
+        if (referralError) console.error("Referral attribution error:", referralError.message);
+      }
+
       const { data: records, error: recordsError } = await supabase
         .from("wallet_transactions")
         .select("id, transaction_type, amount, description, created_at")
@@ -99,6 +105,7 @@ export default function DashboardPage() {
         <Link href="/">الرئيسية</Link>
         <Link href="/wallet">المحفظة</Link>
         <Link href="/profile">ملفي الشخصي</Link>
+        <Link href="/referrals">الإحالات</Link>
         <Link href="/offers">العروض</Link>
         <Link href="/about">من نحن</Link>
         <Link href="/contact">اتصل بنا</Link>
