@@ -142,26 +142,26 @@ export default function DashboardPage() {
         <div className="card">
           <h3>{t("عدد العمليات")}</h3>
           <h1>{transactions.length}</h1>
-          <p>{t("إجمالي معاملات {t("المحفظة")}.")}</p>
+          <p>{t("إجمالي معاملات المحفظة.")}</p>
         </div>
       </section>
 
       <section className="cards" style={{ marginTop: "25px" }}>
         <div className="card">
-          <h2>🎁 {t("العروض")} والمكافآت</h2>
+          <h2>🎁 {t("العروض والمكافآت")}</h2>
           <p>
             {t("اكتشف الألعاب والاستطلاعات والمهام المتاحة.")}
           </p>
 
           <Link href="/offers" className="btn">
-            استكشاف {t("العروض")}
+            {t("استكشاف العروض")}
           </Link>
         </div>
 
         <div className="card">
           <h2>💰 {t("محفظتي")}</h2>
           <p>{t("تابع رصيدك وسجل معاملاتك.")}</p>
-          <Link href="/wallet" className="btn btn-outline">{t("فتح {t("المحفظة")}")}</Link>
+          <Link href="/wallet" className="btn btn-outline">{t("فتح المحفظة")}</Link>
         </div>
 
         <div className="card">
@@ -203,7 +203,7 @@ export default function DashboardPage() {
               }}
             >
               <strong>
-                {item.description || "{t("عملية محفظة")}"}
+                {item.description || t("عملية محفظة")}
               </strong>
 
               <p>
@@ -224,7 +224,7 @@ export default function DashboardPage() {
           DZ REWARDS
         </div>
 
-        <p>منصة المكافآت الجزائرية</p>
+        <p>{t("منصة المكافآت الجزائرية")}</p>
 
         <div style={{
           display: "flex",
@@ -235,8 +235,8 @@ export default function DashboardPage() {
         }}>
           <Link href="/about">{t("من نحن")}</Link>
           <Link href="/contact">{t("اتصل بنا")}</Link>
-          <Link href="/privacy">سياسة {t("الخصوصية")}</Link>
-          <Link href="/terms">شروط الاستخدام</Link>
+          <Link href="/privacy">{t("سياسة الخصوصية")}</Link>
+          <Link href="/terms">{t("شروط الاستخدام")}</Link>
         </div>
 
         <p style={{ marginTop: "20px" }}>
