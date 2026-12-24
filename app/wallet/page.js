@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
+import { useLocale } from "../../components/LocaleProvider";
 
 export default function WalletPage() {
+  const { t } = useLocale();
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [transactions, setTransactions] = useState([]);
@@ -70,47 +72,47 @@ export default function WalletPage() {
   }
 
   if (loading) {
-    return <main className="container" style={{ paddingTop: 40 }}>جارٍ تحميل المحفظة...</main>;
+    return <main className="container" style={{ paddingTop: 40 }}>{t("جارٍ تحميل المحفظة...")}</main>;
   }
 
   return (
     <main className="container" style={{ paddingTop: 25 }}>
       <header className="site-header">
         <Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
-        <button className="btn btn-outline" onClick={logout}>تسجيل الخروج</button>
+        <button className="btn btn-outline" onClick={logout}>{t("تسجيل الخروج")}</button>
       </header>
 
       <nav className="card" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 18, marginTop: 20, padding: 20 }}>
-        <Link href="/dashboard">لوحة التحكم</Link>
-        <Link href="/wallet">المحفظة</Link>
-        <Link href="/offers">العروض</Link>
-        <Link href="/about">من نحن</Link>
+        <Link href="/dashboard">{t("لوحة التحكم")}</Link>
+        <Link href="/wallet">{t("المحفظة")}</Link>
+        <Link href="/offers">{t("العروض")}</Link>
+        <Link href="/about">{t("من نحن")}</Link>
       </nav>
 
       <section className="hero">
-        <p>المحفظة الشخصية</p>
+        <p>{t("المحفظة الشخصية")}</p>
         <h1>مرحباً {user?.user_metadata?.full_name || "بك"}</h1>
-        <p>هنا يمكنك متابعة رصيدك وجميع حركات النقاط المسجلة.</p>
+        <p>{t("هنا يمكنك متابعة رصيدك وجميع حركات النقاط المسجلة.")}</p>
       </section>
 
       <section className="cards">
         <div className="card">
-          <h3>الرصيد القابل للسحب</h3>
+          <h3>{t("الرصيد القابل للسحب")}</h3>
           <h1>{balance.toLocaleString("en-US")} نقطة</h1>
           <p>النقاط الحقيقية المتاحة للسحب.</p>
           {testBalance > 0 ? <p className="test-points-note">النقاط التجريبية غير القابلة للسحب: {testBalance.toLocaleString("en-US")} نقطة.</p> : null}
         </div>
         <div className="card">
-          <h3>عدد المعاملات</h3>
+          <h3>{t("عدد المعاملات")}</h3>
           <h1>{transactions.length}</h1>
-          <p>إجمالي الحركات الظاهرة في السجل.</p>
+          <p>{t("إجمالي الحركات الظاهرة في السجل.")}</p>
         </div>
       </section>
 
       <section className="card" style={{ marginTop: 25 }}>
-        <h2>سجل المحفظة</h2>
+        <h2>{t("سجل المحفظة")}</h2>
         {error ? <p role="alert">{error}</p> : null}
-        {!error && transactions.length === 0 ? <p>لا توجد معاملات مسجلة في محفظتك حالياً.</p> : null}
+        {!error && transactions.length === 0 ? <p>{t("لا توجد معاملات مسجلة في محفظتك حالياً.")}</p> : null}
         {transactions.map((item) => {
           const credit = item.transaction_type === "credit";
           const debit = item.transaction_type === "debit";
@@ -128,9 +130,9 @@ export default function WalletPage() {
       </section>
 
       <section className="card" style={{ marginTop: 25 }}>
-        <h2>السحب</h2>
+        <h2>{t("السحب")}</h2>
         <p>يمكنك تقديم طلب سحب يدوي بعد تفعيل إعداد قاعدة البيانات.</p>
-        <Link href="/withdrawals" className="btn" style={{ marginTop: 15 }}>إدارة طلبات السحب</Link>
+        <Link href="/withdrawals" className="btn" style={{ marginTop: 15 }}>{t("إدارة طلبات السحب")}</Link>
       </section>
     </main>
   );
