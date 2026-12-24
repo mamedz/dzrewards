@@ -27,6 +27,7 @@ export default function AdminWithdrawalsPage() {
   const [search, setSearch] = useState("");
   const [banReasons, setBanReasons] = useState({});
   const [withdrawalFilter, setWithdrawalFilter] = useState("all");
+  const [openUserMenu, setOpenUserMenu] = useState("");
 
   async function loadWithdrawals() {
     const { data, error: rpcError } = await supabase.rpc("admin_list_withdrawal_requests");
@@ -208,34 +209,49 @@ export default function AdminWithdrawalsPage() {
         <input id="admin-user-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="اسم المستخدم أو البريد أو UUID..." />
         {usersLoading ? <p>جارٍ تحميل الحسابات...</p> : filteredUsers.length === 0 ? <p>لا توجد حسابات مطابقة.</p> : (
           <div style={{ overflowX: "auto" }}>
+            <div className="admin-user-list">
             {filteredUsers.map((user) => {
               const form = creditForms[user.user_id] || {};
+              const banned = bans.some((entry) => entry.user_id === user.user_id);
+              const admin = admins.some((entry) => entry.user_id === user.user_id);
+              const menuOpen = openUserMenu === user.user_id;
               return (
-                <article key={user.user_id} style={{ padding: 18, marginTop: 14, border: "1px solid var(--border)", borderRadius: 14, background: "rgba(255,255,255,0.025)", minWidth: 280 }}>
-                  <strong style={{ fontSize: 18 }}>{user.full_name || user.username || "مستخدم دون اسم"}</strong>
-                  <p style={{ margin: "5px 0", color: "var(--gold)" }}>اسم المستخدم: @{user.username || "غير محدد"}</p>
-                  <p style={{ overflowWrap: "anywhere" }}>{user.email || "بلا بريد إلكتروني"}</p>
-                  <p>الهاتف: {user.phone || "غير مسجل"}</p>
-                  <div style={{ background: "#111a17", border: "1px solid var(--border)", borderRadius: 8, padding: 10, display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}><small style={{ overflowWrap: "anywhere" }}>ID: {user.user_id}</small><button className="btn btn-outline" type="button" onClick={() => { navigator.clipboard?.writeText(user.user_id); window.alert("تم نسخ معرف المستخدم"); }}>نسخ ID</button></div>
-                  <p>الحالة: {bans.some((entry) => entry.user_id === user.user_id) ? "محظور داخل المنصة" : "نشط"}</p>
-                  <label htmlFor={"ban-reason-" + user.user_id}>سبب الحظر (عند الحظر)</label>
-                  <input id={"ban-reason-" + user.user_id} value={banReasons[user.user_id] || ""} maxLength={500} placeholder="سبب واضح للحظر" onChange={(e) => setBanReasons((old) => ({ ...old, [user.user_id]: e.target.value }))} />
-                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
-                    <button className="btn btn-outline" onClick={() => toggleBan(user)}>{bans.some((entry) => entry.user_id === user.user_id) ? "إلغاء الحظر" : "حظر المستخدم"}</button>
-                    {isOwner ? <button className="btn btn-outline" onClick={() => toggleAdmin(user)}>{admins.some((entry) => entry.user_id === user.user_id) ? "إزالة المشرف" : "تعيين مشرف"}</button> : null}
-                  </div>
-                  <p>تاريخ التسجيل: {user.registered_at ? new Date(user.registered_at).toLocaleString("ar-DZ") : "غير متوفر"}</p>
-                  <p><strong>الرصيد: {Number(user.balance_points || 0).toLocaleString("en-US")} نقطة</strong></p>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10 }}>
-                    <input type="number" min="1" max="1000000" step="1" value={form.amount || ""} placeholder="عدد النقاط" onChange={(e) => setCreditForms((old) => ({ ...old, [user.user_id]: { ...old[user.user_id], amount: e.target.value } }))} />
-                    <input value={form.reason || ""} maxLength={200} placeholder="سبب إضافة الرصيد" onChange={(e) => setCreditForms((old) => ({ ...old, [user.user_id]: { ...old[user.user_id], reason: e.target.value } }))} />
-                    <button className="btn" disabled={creditBusyId === user.user_id} onClick={() => addCredit(user)}>
-                      {creditBusyId === user.user_id ? "جارٍ الإضافة..." : "إضافة رصيد"}
-                    </button>
+                <article key={user.user_id} className="admin-user-row">
+                  <div className="admin-user-main">
+                    <div className="admin-user-avatar">{String(user.full_name || user.username || user.email || "U").trim().charAt(0).toUpperCase()}</div>
+                    <div className="admin-user-identity">
+                      <strong>{user.full_name || user.username || "مستخدم دون اسم"}</strong>
+                      <span className="admin-user-handle">@{user.username || "غير محدد"}</span>
+                      <span className="admin-user-email" dir="ltr">{user.email || "بلا بريد إلكتروني"}</span>
+                    </div>
+                    <div className="admin-user-balance"><strong>{Number(user.balance_points || 0).toLocaleString("en-US")}</strong><span>نقطة</span></div>
+                    <div className="admin-user-state"><span className={banned ? "admin-user-badge banned" : "admin-user-badge"}>{banned ? "محظور" : "نشط"}</span>{admin ? <span className="admin-user-role">مشرف</span> : null}</div>
+                    <div className="admin-user-menu-wrap">
+                      <button type="button" className={menuOpen ? "admin-kebab active" : "admin-kebab"} aria-label="إعدادات المستخدم" aria-expanded={menuOpen} onClick={() => setOpenUserMenu(menuOpen ? "" : user.user_id)}><span>⋮</span></button>
+                      {menuOpen ? (
+                        <div className="admin-user-menu">
+                          <div className="admin-user-menu-title">إعدادات الحساب</div>
+                          <div className="admin-user-meta"><span>الهاتف</span><b dir="ltr">{user.phone || "غير مسجل"}</b></div>
+                          <div className="admin-user-meta"><span>تاريخ التسجيل</span><b>{user.registered_at ? new Date(user.registered_at).toLocaleDateString("ar-DZ") : "غير متوفر"}</b></div>
+                          <div className="admin-user-id"><small>معرف الحساب UUID</small><code dir="ltr">{user.user_id}</code><button type="button" onClick={() => { navigator.clipboard?.writeText(user.user_id); window.alert("تم نسخ معرف المستخدم"); }}>نسخ المعرف</button></div>
+                          <div className="admin-user-menu-divider"></div>
+                          <label htmlFor={"credit-amount-" + user.user_id}>إضافة نقاط</label>
+                          <input id={"credit-amount-" + user.user_id} type="number" min="1" max="1000000" step="1" value={form.amount || ""} placeholder="عدد النقاط" onChange={(e) => setCreditForms((old) => ({ ...old, [user.user_id]: { ...old[user.user_id], amount: e.target.value } }))} />
+                          <input aria-label="سبب إضافة الرصيد" value={form.reason || ""} maxLength={200} placeholder="سبب إضافة الرصيد" onChange={(e) => setCreditForms((old) => ({ ...old, [user.user_id]: { ...old[user.user_id], reason: e.target.value } }))} />
+                          <button className="admin-menu-action primary" disabled={creditBusyId === user.user_id} onClick={() => addCredit(user)}>{creditBusyId === user.user_id ? "جارٍ الإضافة..." : "تأكيد إضافة الرصيد"}</button>
+                          <div className="admin-user-menu-divider"></div>
+                          <label htmlFor={"ban-reason-" + user.user_id}>سبب الحظر</label>
+                          <input id={"ban-reason-" + user.user_id} value={banReasons[user.user_id] || ""} maxLength={500} placeholder="سبب واضح للحظر" onChange={(e) => setBanReasons((old) => ({ ...old, [user.user_id]: e.target.value }))} />
+                          <button className="admin-menu-action" onClick={() => toggleBan(user)}>{banned ? "إلغاء الحظر" : "حظر المستخدم"}</button>
+                          {isOwner ? <button className="admin-menu-action" onClick={() => toggleAdmin(user)}>{admin ? "إزالة صلاحية المشرف" : "تعيين مشرف"}</button> : null}
+                        </div>
+                      ) : null}
+                    </div>
                   </div>
                 </article>
               );
             })}
+            </div>
           </div>
         )}
       </section>
