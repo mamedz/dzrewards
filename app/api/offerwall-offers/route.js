@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { createHmac } from "node:crypto";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -45,13 +46,27 @@ export async function GET(request) {
     }
 
     const offers = Array.isArray(payload?.data?.offers) ? payload.data.offers : [];
-    const safeOffers = offers.filter((offer) =>
-      offer &&
-      typeof offer.id !== "undefined" &&
-      typeof offer.name === "string" &&
-      typeof offer.clickUrl === "string" &&
-      new URL(offer.clickUrl).hostname === "offerwall.gg"
-    );
+    const expires = Math.floor(Date.now() / 1000) + 600;
+    const safeOffers = offers.filter((offer) => {
+      try {
+        return offer &&
+          Number.isSafeInteger(Number(offer.id)) &&
+          typeof offer.name === "string" &&
+          typeof offer.clickUrl === "string" &&
+          new URL(offer.clickUrl).hostname === "offerwall.gg";
+      } catch {
+        return false;
+      }
+    }).map((offer) => {
+      const offerId = String(Number(offer.id));
+      const signature = createHmac("sha256", secretKey)
+        .update(data.user.id + ":" + offerId + ":" + expires)
+        .digest("hex");
+      return {
+        ...offer,
+        launchUrl: "/api/offerwall-click?offerId=" + encodeURIComponent(offerId) + "&expires=" + expires + "&signature=" + signature
+      };
+    });
 
     return NextResponse.json({
       offers: safeOffers,
