@@ -1,12 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { supabase } from "../lib/supabase";
 
-const BAIT_SELECTORS = ["adsbox", "ad-banner", "ad-placement", "ad-unit", "advertisement", "adsbygoogle"];
+const BAIT_SELECTORS = [
+  "adsbox",
+  "ad-banner",
+  "ad-placement",
+  "ad-unit",
+  "advertisement",
+  "adsbygoogle",
+];
 
 export default function AdBlockGuard() {
+  const [userId, setUserId] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
   const [blocked, setBlocked] = useState(false);
-  const [checking, setChecking] = useState(true);
+  const [checking, setChecking] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   const checkAgain = useCallback(() => {
@@ -15,8 +25,43 @@ export default function AdBlockGuard() {
     setAttempt((value) => value + 1);
   }, []);
 
+  // Only activate the ad-block check after Supabase confirms an authenticated user.
   useEffect(() => {
     let active = true;
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) console.error("AdBlockGuard session check:", error.message);
+      setUserId(data?.session?.user?.id || null);
+      setAuthReady(true);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      setUserId(session?.user?.id || null);
+      setAuthReady(true);
+      setBlocked(false);
+      setChecking(false);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!authReady || !userId) {
+      setBlocked(false);
+      setChecking(false);
+      return;
+    }
+
+    let active = true;
+    setChecking(true);
+
     const baits = BAIT_SELECTORS.map((name) => {
       const element = document.createElement("div");
       element.className = name;
@@ -31,21 +76,24 @@ export default function AdBlockGuard() {
       const detected = baits.some((element) => {
         const style = window.getComputedStyle(element);
         const rect = element.getBoundingClientRect();
-        return style.display === "none" || style.visibility === "hidden" ||
-          Number(style.opacity) === 0 || rect.width === 0 || rect.height === 0;
+        return style.display === "none" ||
+          style.visibility === "hidden" ||
+          Number(style.opacity) === 0 ||
+          rect.width === 0 ||
+          rect.height === 0;
       });
       setBlocked(detected);
       setChecking(false);
-    }, 900);
+    }, 1200);
 
     return () => {
       active = false;
       window.clearTimeout(timer);
       baits.forEach((element) => element.remove());
     };
-  }, [attempt]);
+  }, [authReady, userId, attempt]);
 
-  if (checking || !blocked) return null;
+  if (!authReady || !userId || checking || !blocked) return null;
 
   return (
     <div className="adblock-gate" role="alertdialog" aria-modal="true" aria-labelledby="adblock-title">
@@ -59,7 +107,7 @@ export default function AdBlockGuard() {
           ثم أعد الفحص.
         </p>
         <button type="button" className="adblock-retry" onClick={checkAgain}>أعد الفحص</button>
-        <small>إذا كنت قد عطّلت المانع بالفعل، أعد تحميل الصفحة ثم اضغط «أعد الفحص».</small>
+        <small>بعد تعطيل المانع، اضغط «أعد الفحص» لإعادة التحقق دون تسجيل الخروج.</small>
       </section>
     </div>
   );
