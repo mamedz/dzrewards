@@ -70,14 +70,20 @@ export async function GET(request) {
       const signature = createHmac("sha256", secretKey)
         .update(userToken + ":" + offerId + ":" + expires)
         .digest("hex");
-      // The partner prices offers at 100% of our revenue; send only the user's share.
-      const { rewardFormatted, ...details } = offer;
+
+      // Return only fields used by the DZ Rewards UI. Never expose the
+      // partner's original reward, currency amount, or formatted full value.
       return {
-        ...details,
+        id: offerId,
+        name: offer.name,
+        category: typeof offer.category === "string" ? offer.category : null,
+        type: typeof offer.type === "string" ? offer.type : null,
+        requirements: typeof offer.requirements === "string" ? offer.requirements : null,
+        rewardIsVariable: Boolean(offer.rewardIsVariable),
         reward: userPointsForOffer(offer, payload.data.currency?.perUsd),
         launchUrl: "/api/offerwall-click?offerId=" + encodeURIComponent(offerId) + "&expires=" + expires + "&user=" + userToken + "&signature=" + signature
       };
-    });
+    });;
 
     return NextResponse.json({
       offers: safeOffers,
