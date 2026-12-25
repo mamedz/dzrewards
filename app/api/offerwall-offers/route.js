@@ -59,12 +59,13 @@ export async function GET(request) {
       }
     }).map((offer) => {
       const offerId = String(Number(offer.id));
+      const userToken = Buffer.from(data.user.id).toString("base64url");
       const signature = createHmac("sha256", secretKey)
-        .update(data.user.id + ":" + offerId + ":" + expires)
+        .update(userToken + ":" + offerId + ":" + expires)
         .digest("hex");
       return {
         ...offer,
-        launchUrl: "/api/offerwall-click?offerId=" + encodeURIComponent(offerId) + "&expires=" + expires + "&signature=" + signature
+        launchUrl: "/api/offerwall-click?offerId=" + encodeURIComponent(offerId) + "&expires=" + expires + "&user=" + userToken + "&signature=" + signature
       };
     });
 
