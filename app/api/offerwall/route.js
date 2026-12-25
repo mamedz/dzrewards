@@ -106,6 +106,20 @@ async function handle(params) {
   if (result?.result === "reversal_without_credit") {
     return NextResponse.json({ error: "Original credit not found" }, { status: 409 });
   }
+
+  // Notify the user only after a newly credited task. Notification failure must
+  // never make the partner retry a credit that has already been processed.
+  if (result?.result === "credited" && status === "credited") {
+    const { error: notificationError } = await supabase.rpc("create_task_completed_notification", {
+      p_user_id: userId,
+      p_offer_name: offerName,
+      p_reference: transactionId
+    });
+    if (notificationError) {
+      console.error("Offerwall completion notification error:", notificationError.message);
+    }
+  }
+
   return new NextResponse("OK", { status: 200 });
 }
 
