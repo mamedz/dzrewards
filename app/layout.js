@@ -9,11 +9,15 @@ export const metadata = {
   other: {
     "offerwall-verification": "ow-330157190d784e7d1988",
   },
+  ...(process.env.NEXT_PUBLIC_ADSENSE_CLIENT ? {} : {}),
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="ar" dir="rtl">
+      <head>
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6248505352568833" crossOrigin="anonymous"></script>
+      </head>
       <body><LocaleProvider><SiteHeader />{children}</LocaleProvider></body>
     </html>
   );
