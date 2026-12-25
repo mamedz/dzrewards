@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -7,199 +6,119 @@ import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
 
-const categories = [
-  {
-    icon: "🎮",
-    title: "الألعاب",
-    description: "اكتشف ألعاباً رقمية واختبر تجارب جديدة عند توفرها."
-  },
-  {
-    icon: "📊",
-    title: "الاستطلاعات",
-    description: "شارك في استطلاعات الرأي التي تناسب المستخدمين في الجزائر."
-  },
-  {
-    icon: "🎁",
-    title: "العروض الرقمية",
-    description: "استكشف عروض الشركاء والمهام الرقمية بعد تفعيلها."
-  }
-];
-
-const steps = [
-  {
-    number: "01",
-    title: "إنشاء حساب",
-    description: "أنشئ حسابك للوصول إلى خدمات DZ Rewards."
-  },
-  {
-    number: "02",
-    title: "اختيار نشاط",
-    description: "تصفح الأنشطة المتاحة واقرأ شروط كل عرض."
-  },
-  {
-    number: "03",
-    title: "إكمال النشاط",
-    description: "اتبع تعليمات العرض وأكمل المتطلبات المطلوبة."
-  },
-  {
-    number: "04",
-    title: "التحقق من الإنجاز",
-    description: "تتم مراجعة الإنجاز قبل تسجيل أي نقاط مستحقة."
-  }
-];
-
 export default function OffersPage() {
   const { t } = useLocale();
   const router = useRouter();
   const [user, setUser] = useState(null);
+  const [wallUrl, setWallUrl] = useState("");
   const [loading, setLoading] = useState(true);
+  const [wallError, setWallError] = useState("");
 
   useEffect(() => {
-    async function checkUser() {
-      const { data, error } = await supabase.auth.getUser();
+    let active = true;
 
-      if (error || !data.user) {
+    async function loadWall() {
+      const { data, error } = await supabase.auth.getSession();
+      const session = data?.session;
+
+      if (error || !session?.user || !session?.access_token) {
         router.replace("/login");
         return;
       }
 
-      setUser(data.user);
-      setLoading(false);
+      if (!active) return;
+      setUser(session.user);
+
+      try {
+        const response = await fetch("/api/offerwall-link", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${session.access_token}`
+          },
+          cache: "no-store"
+        });
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result?.error || "تعذر تجهيز جدار العروض حالياً.");
+        }
+
+        if (active) setWallUrl(result.wallUrl);
+      } catch (error) {
+        if (active) setWallError(error.message || "حدث خطأ أثناء تحميل العروض.");
+      } finally {
+        if (active) setLoading(false);
+      }
     }
 
-    checkUser();
+    loadWall();
+    return () => { active = false; };
   }, [router]);
-
-  if (loading) {
-    return (
-      <main className="container">
-        جارٍ تحميل الصفحة...
-      </main>
-    );
-  }
 
   return (
     <main className="container" style={{ paddingTop: "25px" }}>
-
       <header className="site-header">
         <Link href="/" className="logo">
           DZ <span style={{ color: "var(--gold)" }}>REWARDS</span>
         </Link>
-
         <Link href="/dashboard" className="btn btn-outline">
           لوحة المستخدم
         </Link>
       </header>
 
       <section className="hero">
-        <p style={{ color: "var(--gold)" }}>
-          🎁 مركز الأنشطة والمكافآت
-        </p>
-
-        <h1>
-          اكتشف الأنشطة.
-          <span> أنجز واجمع النقاط.</span>
-        </h1>
-
+        <p style={{ color: "var(--gold)" }}>🎁 مركز الأنشطة والمكافآت</p>
+        <h1>اكتشف الأنشطة.<span> أنجز واجمع النقاط.</span></h1>
         <p>
           مرحباً {user?.user_metadata?.full_name || "بك"}،
-          أهلاً بك في مركز الأنشطة الخاص بمنصة DZ Rewards.
-          نعمل على توفير فرص رقمية مناسبة للمستخدمين في الجزائر.
+          اختر العروض المتاحة وأكمل شروطها. تُضاف المكافآت بعد تأكيد الإنجاز من الشريك.
         </p>
       </section>
 
       <section className="section">
-        <h2 className="section-title">
-          أنواع الأنشطة
-        </h2>
+        <div className="card" style={{ borderColor: "var(--gold)", padding: "18px" }}>
+          <h2 className="section-title">عروض Offerwall.GG</h2>
+          <p>العروض التي تظهر هنا مقدمة من الشريك، وقد تختلف حسب البلد والجهاز وشروط كل عرض.</p>
 
-        <div className="cards">
-          {categories.map((item) => (
-            <article className="card" key={item.title}>
-              <div style={{
-                fontSize: "42px",
-                marginBottom: "15px"
-              }}>
-                {item.icon}
-              </div>
+          {loading && <p role="status">جارٍ تجهيز جدار العروض الآمن...</p>}
 
-              <h2>{item.title}</h2>
+          {!loading && wallError && (
+            <div role="alert" style={{ marginTop: "16px" }}>
+              <p>{wallError}</p>
+              <p>إذا استمرت المشكلة، تواصل مع دعم DZ Rewards.</p>
+            </div>
+          )}
 
-              <p>{item.description}</p>
-
-              <p style={{
-                color: "var(--gold)",
-                fontWeight: "bold",
+          {!loading && wallUrl && (
+            <iframe
+              title="DZ Rewards Offerwall"
+              src={wallUrl}
+              style={{
+                width: "100%",
+                height: "850px",
+                border: "0",
+                borderRadius: "12px",
+                background: "#fff",
                 marginTop: "18px"
-              }}>
-                قيد الإعداد
-              </p>
-            </article>
-          ))}
+              }}
+              allow="clipboard-write"
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          )}
         </div>
       </section>
 
       <section className="section">
-        <h2 className="section-title">
-          كيف تعمل DZ Rewards؟
-        </h2>
-
-        <div className="cards">
-          {steps.map((step) => (
-            <article className="card" key={step.number}>
-              <p style={{
-                color: "var(--gold)",
-                fontWeight: "bold",
-                fontSize: "22px"
-              }}>
-                {step.number}
-              </p>
-
-              <h2>{step.title}</h2>
-              <p>{step.description}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="card" style={{
-          textAlign: "center",
-          padding: "35px 20px",
-          borderColor: "var(--gold)"
-        }}>
-          <div style={{ fontSize: "42px" }}>🚀</div>
-
-          <h2 style={{ marginTop: "15px" }}>
-            إطلاق الخدمات قيد التحضير
-          </h2>
-
-          <p style={{
-            maxWidth: "650px",
-            margin: "15px auto"
-          }}>
-            نعمل على استكمال التكامل التقني مع شركاء الأنشطة
-            واختبار توفر العروض وشروطها للمستخدمين في الجزائر.
-            سيتم نشر الأنشطة بعد التأكد من جاهزيتها.
-          </p>
-
-          <p style={{
-            color: "var(--gold)",
-            fontWeight: "bold"
-          }}>
-            لا توجد أنشطة مدفوعة أو مكافآت متاحة حالياً.
-          </p>
-
-          <p>
-            لن تتم إضافة نقاط إلى حسابك إلا بعد التحقق
-            من إنجاز نشاط مؤهل وتأكيده.
-          </p>
-
-          <Link
-            href="/dashboard"
-            className="btn"
-            style={{ marginTop: "20px" }}
-          >
+        <div className="card">
+          <h2>قبل إكمال أي عرض</h2>
+          <ul>
+            <li>اقرأ شروط العرض كاملة قبل البدء.</li>
+            <li>استخدم حسابك الشخصي نفسه على الجهاز المطلوب.</li>
+            <li>لا تستخدم VPN أو أكثر من حساب للتحايل على شروط الشريك.</li>
+            <li>قد يستغرق تأكيد المكافأة بعض الوقت بعد إكمال العرض.</li>
+            <li>لا تُضاف النقاط إلا بعد وصول تأكيد موثّق إلى DZ Rewards.</li>
+          </ul>
+          <Link href="/dashboard" className="btn" style={{ marginTop: "18px" }}>
             العودة إلى لوحة المستخدم
           </Link>
         </div>
@@ -208,25 +127,14 @@ export default function OffersPage() {
       <footer className="site-footer">
         <h2>DZ REWARDS</h2>
         <p>{t("منصة المكافآت الرقمية الجزائرية")}</p>
-
-        <div style={{
-          display: "flex",
-          justifyContent: "center",
-          flexWrap: "wrap",
-          gap: "15px",
-          marginTop: "15px"
-        }}>
+        <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "15px", marginTop: "15px" }}>
           <Link href="/about">{t("من نحن")}</Link>
           <Link href="/contact">{t("اتصل بنا")}</Link>
           <Link href="/privacy">{t("سياسة الخصوصية")}</Link>
           <Link href="/terms">{t("شروط الاستخدام")}</Link>
         </div>
-
-        <p style={{ marginTop: "20px" }}>
-          DZ Rewards © 2026 — جميع الحقوق محفوظة
-        </p>
+        <p style={{ marginTop: "20px" }}>DZ Rewards © 2026 — جميع الحقوق محفوظة</p>
       </footer>
-
     </main>
   );
 }
