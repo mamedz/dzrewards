@@ -25,6 +25,9 @@ export default function SiteHeader() {
   const [balance, setBalance] = useState(0);
   const [isAdmin, setIsAdmin] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [notificationOpen, setNotificationOpen] = useState(false);
+  const [recentNotifications, setRecentNotifications] = useState([]);
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const pathname = usePathname();
@@ -66,7 +69,40 @@ export default function SiteHeader() {
     };
   }, [pathname]);
 
-  useEffect(() => { setMenuOpen(false); }, [pathname]);
+  useEffect(() => { setMenuOpen(false); setNotificationOpen(false); }, [pathname]);
+
+  async function toggleNotifications() {
+    const next = !notificationOpen;
+    setNotificationOpen(next);
+    if (!next || !user) return;
+    setNotificationsLoading(true);
+    const { data, error } = await supabase.from("user_notifications")
+      .select("id,title,message,notification_type,is_read,created_at")
+      .eq("user_id", user.id).order("created_at", { ascending: false }).limit(6);
+    if (!error) setRecentNotifications(data || []);
+    setNotificationsLoading(false);
+  }
+
+  async function openNotification(item) {
+    if (!item.is_read) {
+      const { error } = await supabase.from("user_notifications").update({ is_read: true }).eq("id", item.id);
+      if (!error) {
+        setRecentNotifications(old => old.map(n => n.id === item.id ? { ...n, is_read: true } : n));
+        setUnreadNotifications(count => Math.max(0, count - 1));
+      }
+    }
+    setNotificationOpen(false);
+    router.push("/notifications");
+  }
+
+  async function markAllNotificationsRead() {
+    if (!user) return;
+    const { error } = await supabase.from("user_notifications").update({ is_read: true }).eq("user_id", user.id).eq("is_read", false);
+    if (!error) {
+      setRecentNotifications(old => old.map(n => ({ ...n, is_read: true })));
+      setUnreadNotifications(0);
+    }
+  }
 
   async function logout() {
     await supabase.auth.signOut();
