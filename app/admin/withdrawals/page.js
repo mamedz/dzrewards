@@ -226,7 +226,7 @@ export default function AdminWithdrawalsPage() {
                       <span className="admin-user-handle">@{user.username || "غير محدد"}</span>
                       <span className="admin-user-email" dir="ltr">{user.email || "بلا بريد إلكتروني"}</span>
                     </div>
-                    <div className="admin-user-balance"><strong>{Number(user.balance_points || 0).toLocaleString("en-US")}</strong><span>نقطة</span></div>
+                    <div className="admin-user-balance"><strong>{Number(user.balance_points || 0).toLocaleString("en-US", { maximumFractionDigits: 4 })}</strong><span>نقطة</span></div>
                     <div className="admin-user-state"><span className={banned ? "admin-user-badge banned" : "admin-user-badge"}>{banned ? "محظور" : "نشط"}</span>{admin ? <span className="admin-user-role">مشرف</span> : null}</div>
                     <div className="admin-user-menu-wrap">
                       <button type="button" className={menuOpen ? "admin-kebab active" : "admin-kebab"} aria-label="إعدادات المستخدم" aria-expanded={menuOpen} onClick={() => { setOpenUserMenu(menuOpen ? "" : user.user_id); setActiveUserAction(""); }}><span>⋮</span></button>
