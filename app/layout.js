@@ -9,7 +9,6 @@ export const metadata = {
   other: {
     "offerwall-verification": "ow-330157190d784e7d1988",
   },
-  ...(process.env.NEXT_PUBLIC_ADSENSE_CLIENT ? {} : {}),
 };
 
 export default function RootLayout({ children }) {
