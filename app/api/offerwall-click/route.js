@@ -30,6 +30,11 @@ export async function GET(request) {
     offersUrl.searchParams.set("userId", userId);
     offersUrl.searchParams.set("limit", "50");
     offersUrl.searchParams.set("page", "1");
+    // Re-resolve the offer for the same user and visitor device before redirect.
+    const clientIp = request.headers.get("x-nf-client-connection-ip")?.trim();
+    const userAgent = request.headers.get("user-agent")?.trim();
+    if (clientIp) offersUrl.searchParams.set("ip", clientIp);
+    if (userAgent) offersUrl.searchParams.set("userAgent", userAgent.slice(0, 512));
     const response = await fetch(offersUrl, { headers: { "X-Api-Key": secretKey, Accept: "application/json" }, cache: "no-store" });
     const payload = await response.json();
     if (!response.ok || payload?.success !== true) return new NextResponse("تعذر التحقق من العرض حالياً. حاول مرة أخرى.", { status: 502 });

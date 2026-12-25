@@ -34,6 +34,12 @@ export async function GET(request) {
   url.searchParams.set("limit", "50");
   url.searchParams.set("page", "1");
 
+  // Use Netlify's trusted client-connection IP, never the function's own IP.
+  const clientIp = request.headers.get("x-nf-client-connection-ip")?.trim();
+  const userAgent = request.headers.get("user-agent")?.trim();
+  if (clientIp) url.searchParams.set("ip", clientIp);
+  if (userAgent) url.searchParams.set("userAgent", userAgent.slice(0, 512));
+
   try {
     const response = await fetch(url, {
       headers: { "X-Api-Key": secretKey, Accept: "application/json" },
