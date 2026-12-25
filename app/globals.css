@@ -1372,3 +1372,10 @@ main > nav.card { display: none !important; }
  .offers-steps { grid-template-columns:1fr;gap:15px; }.offers-steps article { display:grid;grid-template-columns:34px 1fr;column-gap:10px; }.offers-steps article b { grid-row:span 2; }.offers-steps article p { grid-column:2; }
  .offers-how { padding:21px; }
 }
+
+/* Arabic offer labels while preserving advertiser's exact requirements */
+.offer-requirements-wrap { min-height:105px; }
+.offer-requirements-label { display:block; margin-top:9px; color:var(--gold); font-size:11px; font-weight:800; }
+.offer-requirements { min-height:0; margin-top:5px; direction:auto; unicode-bidi:plaintext; }
+.offer-requirements-hint { display:block; margin-top:7px; color:var(--muted); font-size:10px; line-height:1.7; }
+.offer-card h3 { direction:auto; unicode-bidi:plaintext; }
