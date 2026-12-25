@@ -1,137 +1,170 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
 
+const categories = [
+  { id: "all", label: "الكل", icon: "✦" },
+  { id: "games", label: "الألعاب", icon: "🎮" },
+  { id: "surveys", label: "الاستطلاعات", icon: "📝" },
+  { id: "apps", label: "التطبيقات", icon: "📱" },
+  { id: "other", label: "مهام أخرى", icon: "⚡" }
+];
+
+function categoryFor(offer) {
+  const value = `${offer.category || ""} ${offer.type || ""} ${offer.name || ""}`.toLowerCase();
+  if (/game|لعب|ألعاب/.test(value)) return "games";
+  if (/survey|استطلاع/.test(value)) return "surveys";
+  if (/app|install|تطبيق/.test(value)) return "apps";
+  return "other";
+}
+
+function formatPoints(value) {
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return "—";
+  return amount.toLocaleString("en-US", { maximumFractionDigits: 4 });
+}
+
 export default function OffersPage() {
   const { t } = useLocale();
   const router = useRouter();
-  const [user, setUser] = useState(null);
-  const [wallUrl, setWallUrl] = useState("");
+  const [offers, setOffers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [wallError, setWallError] = useState("");
+  const [error, setError] = useState("");
+  const [activeCategory, setActiveCategory] = useState("all");
+  const [search, setSearch] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-
-    async function loadWall() {
-      const { data, error } = await supabase.auth.getSession();
+  const loadOffers = useCallback(async (manual = false) => {
+    if (manual) setRefreshing(true);
+    else setLoading(true);
+    setError("");
+    try {
+      const { data, error: sessionError } = await supabase.auth.getSession();
       const session = data?.session;
-
-      if (error || !session?.user || !session?.access_token) {
+      if (sessionError || !session?.user || !session?.access_token) {
         router.replace("/login");
         return;
       }
-
-      if (!active) return;
-      setUser(session.user);
-
-      try {
-        const response = await fetch("/api/offerwall-link", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${session.access_token}`
-          },
-          cache: "no-store"
-        });
-        const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error(result?.error || "تعذر تجهيز جدار العروض حالياً.");
-        }
-
-        if (active) setWallUrl(result.wallUrl);
-      } catch (error) {
-        if (active) setWallError(error.message || "حدث خطأ أثناء تحميل العروض.");
-      } finally {
-        if (active) setLoading(false);
+      const response = await fetch("/api/offerwall-offers", {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+        cache: "no-store"
+      });
+      const result = await response.json();
+      if (response.status === 401) {
+        router.replace("/login");
+        return;
       }
+      if (!response.ok) throw new Error(result?.error || "تعذر تحميل العروض.");
+      setOffers(Array.isArray(result.offers) ? result.offers : []);
+    } catch (err) {
+      setError(err.message || "حدث خطأ أثناء تحميل العروض.");
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
     }
-
-    loadWall();
-    return () => { active = false; };
   }, [router]);
 
+  useEffect(() => { loadOffers(); }, [loadOffers]);
+
+  const visibleOffers = useMemo(() => offers.filter((offer) => {
+    const categoryMatch = activeCategory === "all" || categoryFor(offer) === activeCategory;
+    const query = search.trim().toLowerCase();
+    const searchMatch = !query || `${offer.name || ""} ${offer.requirements || ""}`.toLowerCase().includes(query);
+    return categoryMatch && searchMatch;
+  }), [offers, activeCategory, search]);
+
   return (
-    <main className="container" style={{ paddingTop: "25px" }}>
-      <header className="site-header">
-        <Link href="/" className="logo">
-          DZ <span style={{ color: "var(--gold)" }}>REWARDS</span>
-        </Link>
-        <Link href="/dashboard" className="btn btn-outline">
-          لوحة المستخدم
-        </Link>
-      </header>
+    <main className="container offers-page" style={{ paddingTop: "22px" }}>
+      <div className="offers-topline">
+        <Link href="/dashboard" className="offers-back">← لوحة المستخدم</Link>
+        <span className="offers-live"><i /> عروض متاحة الآن</span>
+      </div>
 
-      <section className="hero">
-        <p style={{ color: "var(--gold)" }}>🎁 مركز الأنشطة والمكافآت</p>
-        <h1>اكتشف الأنشطة.<span> أنجز واجمع النقاط.</span></h1>
-        <p>
-          مرحباً {user?.user_metadata?.full_name || "بك"}،
-          اختر العروض المتاحة وأكمل شروطها. تُضاف المكافآت بعد تأكيد الإنجاز من الشريك.
-        </p>
-      </section>
-
-      <section className="section">
-        <div className="card" style={{ borderColor: "var(--gold)", padding: "18px" }}>
-          <h2 className="section-title">عروض Offerwall.GG</h2>
-          <p>العروض التي تظهر هنا مقدمة من الشريك، وقد تختلف حسب البلد والجهاز وشروط كل عرض.</p>
-
-          {loading && <p role="status">جارٍ تجهيز جدار العروض الآمن...</p>}
-
-          {!loading && wallError && (
-            <div role="alert" style={{ marginTop: "16px" }}>
-              <p>{wallError}</p>
-              <p>إذا استمرت المشكلة، تواصل مع دعم DZ Rewards.</p>
-            </div>
-          )}
-
-          {!loading && wallUrl && (
-            <iframe
-              title="DZ Rewards Offerwall"
-              src={wallUrl}
-              style={{
-                width: "100%",
-                height: "850px",
-                border: "0",
-                borderRadius: "12px",
-                background: "#fff",
-                marginTop: "18px"
-              }}
-              allow="clipboard-write"
-              referrerPolicy="strict-origin-when-cross-origin"
-            />
-          )}
+      <section className="offers-hero">
+        <div className="offers-hero-copy">
+          <span className="offers-eyebrow">DZ REWARDS · مركز المكافآت</span>
+          <h1>اكتشف العروض،<br /><em>واجمع نقاطك.</em></h1>
+          <p>اختر المهمة المناسبة لك، اقرأ شروطها، وأكملها لتحصل على نقاط تُضاف إلى محفظتك بعد تأكيد الشريك.</p>
+          <div className="offers-trust"><span>✓</span> مكافآتك تُسجّل مباشرة في رصيد DZ Rewards بعد التحقق</div>
+        </div>
+        <div className="offers-hero-art" aria-hidden="true">
+          <div className="offers-orbit orbit-one" />
+          <div className="offers-orbit orbit-two" />
+          <div className="offers-gift">✦</div>
+          <span className="offers-spark spark-one">✧</span>
+          <span className="offers-spark spark-two">✦</span>
         </div>
       </section>
 
-      <section className="section">
-        <div className="card">
-          <h2>قبل إكمال أي عرض</h2>
-          <ul>
-            <li>اقرأ شروط العرض كاملة قبل البدء.</li>
-            <li>استخدم حسابك الشخصي نفسه على الجهاز المطلوب.</li>
-            <li>لا تستخدم VPN أو أكثر من حساب للتحايل على شروط الشريك.</li>
-            <li>قد يستغرق تأكيد المكافأة بعض الوقت بعد إكمال العرض.</li>
-            <li>لا تُضاف النقاط إلا بعد وصول تأكيد موثّق إلى DZ Rewards.</li>
-          </ul>
-          <Link href="/dashboard" className="btn" style={{ marginTop: "18px" }}>
-            العودة إلى لوحة المستخدم
-          </Link>
+      <section className="offers-content">
+        <div className="offers-section-head">
+          <div><span className="offers-eyebrow">اختر فرصتك</span><h2>العروض المتاحة</h2><p>العروض والمكافآت تختلف حسب بلدك وجهازك وشروط كل مهمة.</p></div>
+          <button className="offers-refresh" onClick={() => loadOffers(true)} disabled={loading || refreshing}>
+            {refreshing ? "جارٍ التحديث..." : "↻ تحديث العروض"}
+          </button>
+        </div>
+
+        <div className="offers-toolbar">
+          <div className="offers-tabs" role="tablist" aria-label="تصنيف العروض">
+            {categories.map((category) => (
+              <button key={category.id} type="button" className={activeCategory === category.id ? "active" : ""} onClick={() => setActiveCategory(category.id)}>
+                <span>{category.icon}</span>{category.label}
+              </button>
+            ))}
+          </div>
+          <label className="offers-search">
+            <span>⌕</span>
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ابحث عن عرض..." aria-label="ابحث عن عرض" />
+          </label>
+        </div>
+
+        {loading ? (
+          <div className="offers-state"><div className="offers-loader" /><strong>نجهّز أفضل العروض لك</strong><p>لحظات فقط، نقوم بجلب المهام المتاحة لجهازك وبلدك.</p></div>
+        ) : error ? (
+          <div className="offers-state offers-error"><strong>لم نتمكن من تحميل العروض</strong><p>{error}</p><button className="btn" onClick={() => loadOffers()}>إعادة المحاولة</button></div>
+        ) : visibleOffers.length === 0 ? (
+          <div className="offers-state"><div className="offers-empty-icon">✧</div><strong>{offers.length ? "لا توجد نتائج مطابقة" : "لا توجد عروض متاحة حالياً"}</strong><p>{offers.length ? "جرّب تصنيفاً آخر أو غيّر عبارة البحث." : "قد تتغير العروض حسب البلد والجهاز. عُد لاحقاً للتحقق من الجديد."}</p></div>
+        ) : (
+          <div className="offers-grid">
+            {visibleOffers.map((offer) => (
+              <article className="offer-card" key={offer.id}>
+                <div className="offer-card-top">
+                  <div className="offer-icon">{categoryFor(offer) === "games" ? "🎮" : categoryFor(offer) === "surveys" ? "📝" : categoryFor(offer) === "apps" ? "📱" : "⚡"}</div>
+                  <span className="offer-available"><i /> متاح</span>
+                </div>
+                <h3>{offer.name}</h3>
+                <p className="offer-requirements">{offer.requirements || "اطّلع على تفاصيل العرض وشروط إكماله لدى الشريك."}</p>
+                <div className="offer-card-bottom">
+                  <div className="offer-reward"><strong>+{formatPoints(offer.reward)}</strong><span>نقطة</span></div>
+                  <a className="offer-start" href={offer.clickUrl} target="_blank" rel="noopener noreferrer">اكتشف العرض <span>↗</span></a>
+                </div>
+                {offer.rewardIsVariable ? <small className="offer-variable-note">قد تختلف المكافأة حسب مراحل الإنجاز.</small> : null}
+              </article>
+            ))}
+          </div>
+        )}
+        {!loading && !error && offers.length > 0 ? <p className="offers-count">تعرض DZ Rewards {visibleOffers.length} من أصل {offers.length} عرض متاح لحسابك.</p> : null}
+      </section>
+
+      <section className="offers-how">
+        <div><span className="offers-eyebrow">كيف تعمل المكافآت؟</span><h2>ثلاث خطوات بسيطة</h2></div>
+        <div className="offers-steps">
+          <article><b>01</b><strong>اختر العرض</strong><p>اقرأ المتطلبات والمدة والشروط قبل البدء.</p></article>
+          <article><b>02</b><strong>أكمل المهمة</strong><p>استخدم نفس الجهاز والحساب واتبع تعليمات المعلن.</p></article>
+          <article><b>03</b><strong>استلم نقاطك</strong><p>بعد تأكيد الشريك، تُضاف المكافأة إلى محفظتك في DZ Rewards.</p></article>
         </div>
       </section>
+
+      <div className="offers-note"><span>ⓘ</span><p>لا تستخدم VPN أو حسابات متعددة للتحايل على شروط العروض. قد يتأخر تأكيد بعض المهام، ولا تُضاف المكافآت إلا بعد وصول إشعار موثّق من الشريك.</p></div>
 
       <footer className="site-footer">
-        <h2>DZ REWARDS</h2>
-        <p>{t("منصة المكافآت الرقمية الجزائرية")}</p>
+        <h2>DZ REWARDS</h2><p>{t("منصة المكافآت الرقمية الجزائرية")}</p>
         <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "15px", marginTop: "15px" }}>
-          <Link href="/about">{t("من نحن")}</Link>
-          <Link href="/contact">{t("اتصل بنا")}</Link>
-          <Link href="/privacy">{t("سياسة الخصوصية")}</Link>
-          <Link href="/terms">{t("شروط الاستخدام")}</Link>
+          <Link href="/about">{t("من نحن")}</Link><Link href="/contact">{t("اتصل بنا")}</Link><Link href="/privacy">{t("سياسة الخصوصية")}</Link><Link href="/terms">{t("شروط الاستخدام")}</Link>
         </div>
         <p style={{ marginTop: "20px" }}>DZ Rewards © 2026 — جميع الحقوق محفوظة</p>
       </footer>
