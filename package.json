@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "test": "node --test tests/*.test.mjs",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
@@ -19,6 +20,7 @@
     "@opennextjs/cloudflare": "latest"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "wrangler": "latest"
   }
 }

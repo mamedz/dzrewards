@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { createHmac } from "node:crypto";
 import { NextResponse } from "next/server";
+import { userPointsForOffer } from "../../../lib/reward-policy.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -69,16 +70,18 @@ export async function GET(request) {
       const signature = createHmac("sha256", secretKey)
         .update(userToken + ":" + offerId + ":" + expires)
         .digest("hex");
+      // The partner prices offers at 100% of our revenue; send only the user's share.
+      const { rewardFormatted, ...details } = offer;
       return {
-        ...offer,
+        ...details,
+        reward: userPointsForOffer(offer, payload.data.currency?.perUsd),
         launchUrl: "/api/offerwall-click?offerId=" + encodeURIComponent(offerId) + "&expires=" + expires + "&user=" + userToken + "&signature=" + signature
       };
     });
 
     return NextResponse.json({
       offers: safeOffers,
-      pagination: payload.data.pagination || null,
-      currency: payload.data.currency || null
+      pagination: payload.data.pagination || null
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (fetchError) {
     console.error("Offerwall offers fetch failed:", fetchError.message);

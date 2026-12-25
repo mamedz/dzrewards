@@ -15,8 +15,12 @@ Run these migrations in the Supabase SQL Editor for the existing project. Do not
 9. `migrations/20261224_admin_users_and_credits.sql`
 10. `migrations/20261224_owner_admin_ban_controls.sql`
 11. `migrations/20261224_withdrawal_hold_refund.sql`
+12. `migrations/202612240001_offerwall_postbacks.sql`
+13. `migrations/202612250001_fractional_offerwall_points.sql`
 
-Run one file at a time and confirm Supabase reports success before moving to the next. These files create referral tracking, withdrawal request storage, admin-only withdrawal processing, and the explicit read grants needed by the authenticated app pages. The final migration exposes only a boolean admin-status check so the dashboard can show the admin link to verified administrators. The account/credit migration adds an admin-only account directory and an audited manual credit RPC. Credits are ledger entries and are limited to 1,000,000 points per operation. The owner-controls migration allows only the fixed project-owner UUID to grant or revoke admin roles, and adds account suspension records managed by admins. Referral rewards are not credited automatically.
+Follow this list, not the alphabetical order of the files. Do not re-run step 4, 5, 6 or 11 on its own later: each contains an older version of a withdrawal function that a later step replaces.
+
+Run one file at a time and confirm Supabase reports success before moving to the next. These files create referral tracking, withdrawal request storage, admin-only withdrawal processing, and the explicit read grants needed by the authenticated app pages. The admin-status migration exposes only a boolean admin-status check so the dashboard can show the admin link to verified administrators. The account/credit migration adds an admin-only account directory and an audited manual credit RPC. Credits are ledger entries and are limited to 1,000,000 points per operation. The owner-controls migration allows only the fixed project-owner UUID to grant or revoke admin roles, and adds account suspension records managed by admins. Referral rewards are not credited automatically.
 
 ## Optional development-only test controls
 
@@ -25,7 +29,7 @@ Only if you are intentionally testing the development preview, run these after t
 1. `migrations/20261224_test_credits.sql`
 2. `migrations/20261224_safe_test_controls.sql`
 
-These add a fixed 1000-point test credit that is excluded from spendable withdrawal balance, plus a simulated BaridiMob request. The simulated request is marked TEST ONLY and cannot be marked paid. Do not use these test controls as part of a public launch.
+These add a fixed 1000-point test credit that is excluded from spendable withdrawal balance, plus a simulated BaridiMob request. The simulated request is marked TEST ONLY and cannot be marked paid. They do not replace the withdrawal functions, so requests keep the hold and refund behavior from step 11. Do not use these test controls as part of a public launch.
 
 ## Promote the first administrator
 
@@ -46,9 +50,17 @@ Do not use an email address in place of the UUID. Do not add a user you do not c
 - Keep the Supabase service-role key private. Never put it in a `NEXT_PUBLIC_*` variable or browser code.
 - The admin route is not protected by hiding its URL; the database checks the signed-in user's UUID against `dz_admin_users`.
 - Approve a request only after reviewing the destination details.
-- Use “paid” only after the manual BaridiMob/Flexy transfer is actually completed. That action records the points debit.
-- Rejected requests release their reserved points because only pending and approved requests count as reserved.
+- Use “paid” only after the manual BaridiMob/Flexy transfer is actually completed. The points were already debited as a hold when the request was created, so no second debit is recorded. Only older requests without a hold are debited at this point.
+- Rejecting a request refunds its hold exactly once. Older requests without a hold were never debited, so rejecting them only releases the reservation.
 - Do not announce withdrawals as live until migrations have been applied and end-to-end tests have passed.
+
+## Offerwall.GG reward policy
+
+- Rate: 10,000 points = 1 USD. The user receives 40% of `payoutUsd`, rounded down to a whole point; the platform keeps 60% before costs. Example: `payoutUsd` 0.084 credits 336 points.
+- The constants live in `lib/reward-policy.js` and apply only to Offerwall.GG conversions credited after deployment. Existing balances, admin credits, and withdrawals are not affected.
+- `payoutUsd` is read from the partner's authenticated conversions API because the callback signature does not cover it. If that lookup fails, the callback answers with an error and the partner retries. `currencyAmount` is used only to verify the callback.
+- Reversals debit the exact points stored with the original credit in `offerwall_postbacks`, whatever the current policy is.
+- No migration is needed for this policy. It requires steps 12 and 13 above to be applied already.
 
 ## Current limitations
 
