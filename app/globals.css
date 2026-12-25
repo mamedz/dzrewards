@@ -1438,3 +1438,51 @@ main > nav.card { display: none !important; }
   padding:0 6px; border-radius:999px; background:var(--green); color:#06150d; font-size:11px; font-weight:900;
 }
 .admin-notifications-shortcut { display:inline-flex; align-items:center; gap:8px; }
+
+
+/* Professional top-bar notification bell and dropdown */
+.global-header-actions { position:relative; }
+.notification-bell-wrap { position:relative; display:flex; align-items:center; }
+.notification-bell {
+  position:relative; display:grid; place-items:center; width:44px; height:44px;
+  border:1px solid var(--border); border-radius:14px; background:rgba(22,199,132,.07);
+  color:var(--text); font-size:20px; transition:background .2s,border-color .2s,transform .2s;
+}
+.notification-bell:hover,.notification-bell.is-open { border-color:rgba(22,199,132,.55); background:rgba(22,199,132,.15); transform:translateY(-1px); }
+.notification-bell-badge {
+  position:absolute; top:-5px; inset-inline-end:-5px; min-width:19px; height:19px; padding:0 5px;
+  display:grid; place-items:center; border:2px solid #080e0b; border-radius:20px;
+  background:#ef4444; color:#fff; font-size:10px; line-height:1; font-weight:900;
+}
+.notification-popover-backdrop { position:fixed; inset:0; z-index:1001; border:0; background:transparent; cursor:default; }
+.notification-popover {
+  position:absolute; top:calc(100% + 13px); inset-inline-end:0; z-index:1002;
+  width:min(390px,calc(100vw - 24px)); overflow:hidden; border:1px solid rgba(125,165,143,.28);
+  border-radius:18px; background:linear-gradient(155deg,#14221a,#0b120e 78%);
+  box-shadow:0 22px 65px rgba(0,0,0,.55); animation:notification-pop-in .16s ease-out;
+}
+@keyframes notification-pop-in { from { opacity:0; transform:translateY(-6px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+.notification-popover-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:17px 18px; border-bottom:1px solid var(--border); }
+.notification-popover-head strong { font-size:16px; }.notification-popover-head span { color:var(--muted); font-size:11px; }
+.notification-popover-list { max-height:370px; overflow:auto; }
+.notification-popover-item {
+  position:relative; display:flex; align-items:flex-start; gap:11px; width:100%; padding:14px 16px;
+  border:0; border-bottom:1px solid rgba(125,165,143,.12); background:transparent; color:var(--text);
+  text-align:right; font:inherit; cursor:pointer; transition:background .15s;
+}
+.notification-popover-item:hover { background:rgba(22,199,132,.08); }
+.notification-popover-item.unread { background:rgba(22,199,132,.065); }
+.notification-item-icon { flex:0 0 35px; display:grid; place-items:center; width:35px; height:35px; border-radius:11px; background:rgba(224,189,104,.10); font-size:17px; }
+.notification-item-copy { display:grid; gap:4px; min-width:0; flex:1; }
+.notification-item-copy strong { font-size:12px; line-height:1.6; }
+.notification-item-copy small { color:#b2c0b7; font-size:11px; line-height:1.7; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.notification-item-copy time { color:#829187; font-size:10px; }
+.notification-popover-item > i { flex:0 0 7px; width:7px; height:7px; margin-top:7px; border-radius:50%; background:#ef4444; }
+.notification-popover-state { padding:28px 15px; color:var(--muted); font-size:12px; text-align:center; }
+.notification-popover-footer { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 16px; background:rgba(0,0,0,.15); }
+.notification-popover-footer a { color:var(--gold); font-size:11px; font-weight:800; }
+.notification-popover-footer button { border:0; background:transparent; color:var(--green); font:inherit; font-size:11px; font-weight:800; cursor:pointer; }
+@media(max-width:600px) {
+  .notification-bell { width:36px; height:36px; border-radius:11px; font-size:17px; }
+  .notification-popover { position:fixed; top:70px; inset-inline:12px; width:auto; }
+}
