@@ -110,3 +110,123 @@ $$;
 
 revoke all on function public.process_offerwall_postback(uuid, text, text, numeric, text) from public;
 grant execute on function public.process_offerwall_postback(uuid, text, text, numeric, text) to service_role;
+
+
+-- Preserve fractional balances in the admin directory instead of truncating them.
+-- The return type changes from bigint to numeric, so recreate the function.
+drop function if exists public.admin_list_users();
+
+create function public.admin_list_users()
+returns table (
+  user_id uuid,
+  email text,
+  registered_at timestamptz,
+  full_name text,
+  username text,
+  phone text,
+  balance_points numeric(20,4)
+)
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+begin
+  if auth.uid() is null or not exists (
+    select 1 from public.dz_admin_users a where a.user_id = auth.uid()
+  ) then
+    raise exception 'Admin access required';
+  end if;
+
+  return query
+    select
+      u.id,
+      u.email::text,
+      u.created_at,
+      p.full_name::text,
+      p.username::text,
+      p.phone::text,
+      coalesce(sum(
+        case
+          when wt.transaction_type = 'credit' then wt.amount
+          when wt.transaction_type = 'debit' then -wt.amount
+          else 0
+        end
+      ), 0)::numeric(20,4) as balance_points
+    from auth.users u
+    left join public.profiles p on p.id = u.id
+    left join public.wallet_transactions wt on wt.user_id = u.id
+    group by u.id, u.email, u.created_at, p.full_name, p.username, p.phone
+    order by u.created_at desc;
+end;
+$$;
+
+revoke all on function public.admin_list_users() from public;
+grant execute on function public.admin_list_users() to authenticated;
+
+-- Withdrawal requests remain whole-point amounts, but available-balance
+-- calculations must retain the fractional remainder to prevent over-withdrawal.
+create or replace function public.request_withdrawal(
+  input_amount_points bigint,
+  input_payout_method text,
+  input_payout_details text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  current_user_id uuid := auth.uid();
+  spendable_balance numeric(20,4);
+  legacy_reserved numeric(20,4);
+  request_id uuid;
+begin
+  if current_user_id is null then raise exception 'Authentication required'; end if;
+  if input_amount_points is null or input_amount_points <= 0 then raise exception 'Invalid withdrawal amount'; end if;
+  if input_payout_method not in ('baridimob', 'flexy') then raise exception 'Unsupported payout method'; end if;
+  if input_payout_details is null or length(trim(input_payout_details)) < 5 or length(trim(input_payout_details)) > 120 then
+    raise exception 'Invalid payout details';
+  end if;
+
+  perform 1 from public.wallets where user_id = current_user_id for update;
+  if not found then raise exception 'Wallet not found'; end if;
+
+  select coalesce(sum(
+    case when transaction_type = 'credit' then amount
+         when transaction_type = 'debit' then -amount
+         else 0 end
+  ), 0)::numeric(20,4)
+  into spendable_balance
+  from public.wallet_transactions
+  where user_id = current_user_id
+    and coalesce(description, '') not like 'TEST ONLY:%';
+
+  -- Legacy requests were reserved but not debited at submission time.
+  select coalesce(sum(w.amount_points), 0)::numeric(20,4)
+  into legacy_reserved
+  from public.withdrawal_requests w
+  where w.user_id = current_user_id
+    and w.status in ('pending', 'approved')
+    and not exists (
+      select 1 from public.wallet_transactions t
+      where t.user_id = w.user_id
+        and t.description = 'Withdrawal hold - request ' || w.id::text
+    );
+
+  if input_amount_points::numeric > spendable_balance - legacy_reserved then
+    raise exception 'Insufficient available balance';
+  end if;
+
+  insert into public.withdrawal_requests(user_id, amount_points, payout_method, payout_details)
+  values (current_user_id, input_amount_points, input_payout_method, trim(input_payout_details))
+  returning id into request_id;
+
+  insert into public.wallet_transactions(user_id, transaction_type, amount, description)
+  values (current_user_id, 'debit', input_amount_points, 'Withdrawal hold - request ' || request_id::text);
+
+  return request_id;
+end;
+$$;
+
+revoke all on function public.request_withdrawal(bigint, text, text) from public;
+grant execute on function public.request_withdrawal(bigint, text, text) to authenticated;
