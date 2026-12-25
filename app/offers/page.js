@@ -22,6 +22,14 @@ function categoryFor(offer) {
   return "other";
 }
 
+const arabicOfferNames = {
+  "ClickTray: Auto Clicker & AFK Tool": "ClickTray: أداة النقر التلقائي والعمل في الخلفية",
+};
+
+function displayOfferName(name) {
+  return arabicOfferNames[name] || name;
+}
+
 function formatPoints(value) {
   const amount = Number(value);
   if (!Number.isFinite(amount)) return "—";
@@ -136,8 +144,8 @@ export default function OffersPage() {
                   <div className="offer-icon">{categoryFor(offer) === "games" ? "🎮" : categoryFor(offer) === "surveys" ? "📝" : categoryFor(offer) === "apps" ? "📱" : "⚡"}</div>
                   <span className="offer-available"><i /> متاح</span>
                 </div>
-                <h3>{offer.name}</h3>
-                <p className="offer-requirements">{offer.requirements || "اطّلع على تفاصيل العرض وشروط إكماله لدى الشريك."}</p>
+                <h3 dir="auto">{displayOfferName(offer.name)}</h3>
+                <div className="offer-requirements-wrap"><span className="offer-requirements-label">شروط المعلن (باللغة الأصلية)</span><p className="offer-requirements" dir="auto">{offer.requirements || "اطّلع على تفاصيل العرض وشروط إكماله لدى الشريك."}</p><small className="offer-requirements-hint">يُرجى قراءة الشروط كما كتبها المعلن قبل بدء العرض لضمان احتساب المكافأة.</small></div>
                 <div className="offer-card-bottom">
                   <div className="offer-reward"><strong>+{formatPoints(offer.reward)}</strong><span>نقطة</span></div>
                   <a className="offer-start" href={offer.clickUrl} target="_blank" rel="noopener noreferrer">اكتشف العرض <span>↗</span></a>
