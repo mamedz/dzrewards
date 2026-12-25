@@ -49,11 +49,12 @@ export default function DashboardPage() {
       } else {
         const list = records || [];
 
-        const testTotal = list.filter(item => String(item.description || "").startsWith("TEST ONLY:")).reduce((sum, item) => sum + (item.transaction_type === "credit" ? Number(item.amount) || 0 : -(Number(item.amount) || 0)), 0);
+        const toScaled = (value) => Math.round((Number(value) || 0) * 10000);
+        const testTotal = list.filter(item => String(item.description || "").startsWith("TEST ONLY:")).reduce((sum, item) => sum + (item.transaction_type === "credit" ? toScaled(item.amount) : -toScaled(item.amount)), 0) / 10000;
         const total = list.filter(item => !String(item.description || "").startsWith("TEST ONLY:")).reduce((sum, item) => {
-          const amount = Number(item.amount) || 0;
+          const amount = toScaled(item.amount);
           return sum + (item.transaction_type === "credit" ? amount : -amount);
-        }, 0);
+        }, 0) / 10000;
 
         setBalance(total);
         setTestBalance(testTotal);
@@ -133,10 +134,10 @@ export default function DashboardPage() {
         <div className="card">
           <h3>{t("الرصيد القابل للسحب")}</h3>
           <h1>
-            {balance.toLocaleString("en-US")} {t("نقطة")}
+            {balance.toLocaleString("en-US", { maximumFractionDigits: 4 })} {t("نقطة")}
           </h1>
           <p>{t("النقاط الحقيقية المتاحة للسحب بعد خصم الحجوزات.")}</p>
-          {testBalance > 0 ? <p className="test-points-note">{t("لديك أيضاً")} {testBalance.toLocaleString("en-US")} {t("نقطة")} تجريبية غير قابلة للسحب.</p> : null}
+          {testBalance > 0 ? <p className="test-points-note">{t("لديك أيضاً")} {testBalance.toLocaleString("en-US", { maximumFractionDigits: 4 })} {t("نقطة")} تجريبية غير قابلة للسحب.</p> : null}
         </div>
 
         <div className="card">
@@ -208,7 +209,7 @@ export default function DashboardPage() {
 
               <p>
                 {item.transaction_type === "credit" ? "+" : "-"}
-                {item.amount} {t("نقطة")}
+                {Number(item.amount).toLocaleString("en-US", { maximumFractionDigits: 4 })} {t("نقطة")}
               </p>
 
               <small>
