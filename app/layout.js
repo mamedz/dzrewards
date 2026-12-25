@@ -4,6 +4,12 @@ import SiteHeader from "../components/SiteHeader";
 import AdBlockGuard from "../components/AdBlockGuard";
 import { LocaleProvider } from "../components/LocaleProvider";
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export const metadata = {
   title: "DZ Rewards",
   description: "منصة المكافآت الجزائرية",
