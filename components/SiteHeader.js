@@ -24,6 +24,7 @@ export default function SiteHeader() {
   const [user, setUser] = useState(null);
   const [balance, setBalance] = useState(0);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const pathname = usePathname();
@@ -48,9 +49,12 @@ export default function SiteHeader() {
         }, 0);
         setBalance(total);
         setIsAdmin(admin === true);
+        const { count } = await supabase.from("user_notifications").select("id", { count: "exact", head: true }).eq("user_id", current.id).eq("is_read", false);
+        if (active) setUnreadNotifications(count || 0);
       } else {
         setBalance(0);
         setIsAdmin(false);
+        setUnreadNotifications(0);
       }
       setLoading(false);
     }
@@ -108,7 +112,7 @@ export default function SiteHeader() {
             {links.map((item) => (
               <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}>{t(item.label)}</Link>
             ))}
-            {isAdmin ? <Link href="/admin/withdrawals" className="admin-menu-link">لوحة الإدارة</Link> : null}
+            {user ? <Link href="/notifications">الإشعارات {unreadNotifications ? `(${unreadNotifications})` : ""}</Link> : null}\n            {isAdmin ? <><Link href="/admin/withdrawals" className="admin-menu-link">لوحة الإدارة</Link><Link href="/admin/notifications" className="admin-menu-link">إرسال الإشعارات</Link></> : null}
             <div className="global-menu-footer">
               {user ? <button type="button" onClick={logout}>{t("تسجيل الخروج")}</button> : <Link href="/register">{t("إنشاء حساب جديد")}</Link>}
             </div>
