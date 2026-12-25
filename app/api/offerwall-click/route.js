@@ -15,7 +15,7 @@ export async function GET(request) {
   const signature = url.searchParams.get("signature") || "";
   const expires = Number(expiresText);
   const now = Math.floor(Date.now() / 1000);
-  if (!/^\\d{1,12}$/.test(offerId) || !Number.isSafeInteger(Number(offerId)) || !/^\\d{10}$/.test(expiresText) || !Number.isSafeInteger(expires) || expires < now || expires > now + 600 || !/^[A-Za-z0-9_-]{8,128}$/.test(userToken) || !/^[a-f0-9]{64}$/i.test(signature)) {
+  if (!/^\d{1,12}$/.test(offerId) || !Number.isSafeInteger(Number(offerId)) || !/^\d{10}$/.test(expiresText) || !Number.isSafeInteger(expires) || expires < now || expires > now + 600 || !/^[A-Za-z0-9_-]{8,128}$/.test(userToken) || !/^[a-f0-9]{64}$/i.test(signature)) {
     return new NextResponse("رابط العرض غير صالح أو انتهت صلاحيته. حدّث صفحة العروض.", { status: 403 });
   }
   let userId;
