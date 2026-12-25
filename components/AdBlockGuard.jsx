@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-const ADSENSE_SRC = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6248505352568833";
+const BAIT_SELECTORS = ["adsbox", "ad-banner", "ad-placement", "ad-unit", "advertisement", "adsbygoogle"];
 
 export default function AdBlockGuard() {
   const [blocked, setBlocked] = useState(false);
@@ -17,39 +17,32 @@ export default function AdBlockGuard() {
 
   useEffect(() => {
     let active = true;
-    let settled = false;
-    let timeoutId;
+    const baits = BAIT_SELECTORS.map((name) => {
+      const element = document.createElement("div");
+      element.className = name;
+      element.setAttribute("aria-hidden", "true");
+      element.textContent = " ";
+      document.body.appendChild(element);
+      return element;
+    });
 
-    const bait = document.createElement("div");
-    bait.className = "adsbox ad-banner ad-unit";
-    bait.setAttribute("aria-hidden", "true");
-    bait.textContent = " ";
-    document.body.appendChild(bait);
-
-    const finish = (isBlocked) => {
-      if (!active || settled) return;
-      settled = true;
-      window.clearTimeout(timeoutId);
-      const baitBlocked = bait.offsetHeight === 0 || getComputedStyle(bait).display === "none";
-      setBlocked(Boolean(isBlocked || baitBlocked));
+    const timer = window.setTimeout(() => {
+      if (!active) return;
+      const detected = baits.some((element) => {
+        const style = window.getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+        return style.display === "none" || style.visibility === "hidden" ||
+          Number(style.opacity) === 0 || rect.width === 0 || rect.height === 0 ||
+          element.offsetParent === null;
+      });
+      setBlocked(detected);
       setChecking(false);
-    };
-
-    const script = document.createElement("script");
-    script.async = true;
-    script.src = ADSENSE_SRC;
-    script.crossOrigin = "anonymous";
-    script.onload = () => window.setTimeout(() => finish(false), 250);
-    script.onerror = () => finish(true);
-    document.head.appendChild(script);
-
-    timeoutId = window.setTimeout(() => finish(true), 7000);
+    }, 900);
 
     return () => {
       active = false;
-      window.clearTimeout(timeoutId);
-      bait.remove();
-      // Keep the AdSense script in the document; it is shared by the whole site.
+      window.clearTimeout(timer);
+      baits.forEach((element) => element.remove());
     };
   }, [attempt]);
 
@@ -62,15 +55,12 @@ export default function AdBlockGuard() {
         <span className="adblock-eyebrow">DZ REWARDS</span>
         <h2 id="adblock-title">يرجى تعطيل مانع الإعلانات</h2>
         <p>
-          يعتمد استمرار DZ Rewards على الإعلانات للمساعدة في تمويل المكافآت.
-          لاحظنا أن مانع الإعلانات يمنع تحميلها. عطّله لهذا الموقع أو أضف
-          <strong dir="ltr"> affro.store </strong>
-          إلى قائمة المواقع المسموح بها، ثم أعد الفحص.
+          اكتشفنا أن مانع الإعلانات مفعّل وقد يمنع تحميل العروض وتتبع إكمالها.
+          عطّله لهذا الموقع أو أضف <strong dir="ltr">affro.store</strong> إلى المواقع المسموح بها،
+          ثم أعد الفحص.
         </p>
-        <button type="button" className="adblock-retry" onClick={checkAgain}>
-          أعد الفحص
-        </button>
-        <small>إذا لم تستخدم مانع إعلانات، تحقق من إعدادات الحماية أو DNS في المتصفح ثم أعد المحاولة.</small>
+        <button type="button" className="adblock-retry" onClick={checkAgain}>أعد الفحص</button>
+        <small>إذا كنت قد عطّلت المانع بالفعل، أعد تحميل الصفحة ثم اضغط «أعد الفحص».</small>
       </section>
     </div>
   );
