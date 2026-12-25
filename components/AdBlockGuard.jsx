@@ -56,11 +56,13 @@ export default function AdBlockGuard() {
       element.textContent = "ad";
       Object.assign(element.style, {
         position: "absolute",
-        left: "-10000px",
+        left: "0",
         top: "0",
         width: "12px",
         height: "12px",
         overflow: "hidden",
+        clipPath: "inset(50%)",
+        pointerEvents: "none",
       });
       document.body.appendChild(element);
       return element;
