@@ -3,14 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 
-const BAIT_SELECTORS = [
-  "adsbox",
-  "ad-banner",
-  "ad-placement",
-  "ad-unit",
-  "advertisement",
-  "adsbygoogle",
-];
+const BAIT_CLASSES = ["adsbox", "ad-banner", "ad-placement", "ad-unit", "advertisement", "adsbygoogle", "ad-container", "ad-slot", "google-ad"];
 
 export default function AdBlockGuard() {
   const [userId, setUserId] = useState(null);
@@ -25,27 +18,21 @@ export default function AdBlockGuard() {
     setAttempt((value) => value + 1);
   }, []);
 
-  // Only activate the ad-block check after Supabase confirms an authenticated user.
   useEffect(() => {
     let active = true;
-
     supabase.auth.getSession().then(({ data, error }) => {
       if (!active) return;
       if (error) console.error("AdBlockGuard session check:", error.message);
       setUserId(data?.session?.user?.id || null);
       setAuthReady(true);
     });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
       setUserId(session?.user?.id || null);
       setAuthReady(true);
       setBlocked(false);
       setChecking(false);
     });
-
     return () => {
       active = false;
       subscription.unsubscribe();
@@ -58,15 +45,23 @@ export default function AdBlockGuard() {
       setChecking(false);
       return;
     }
-
     let active = true;
     setChecking(true);
 
-    const baits = BAIT_SELECTORS.map((name) => {
+    // Do not force display/visibility: extensions must be able to hide these bait elements.
+    const baits = BAIT_CLASSES.map((className) => {
       const element = document.createElement("div");
-      element.className = name;
+      element.className = className;
       element.setAttribute("aria-hidden", "true");
-      element.textContent = " ";
+      element.textContent = "ad";
+      Object.assign(element.style, {
+        position: "absolute",
+        left: "-10000px",
+        top: "0",
+        width: "12px",
+        height: "12px",
+        overflow: "hidden",
+      });
       document.body.appendChild(element);
       return element;
     });
@@ -76,15 +71,12 @@ export default function AdBlockGuard() {
       const detected = baits.some((element) => {
         const style = window.getComputedStyle(element);
         const rect = element.getBoundingClientRect();
-        return style.display === "none" ||
-          style.visibility === "hidden" ||
-          Number(style.opacity) === 0 ||
-          rect.width === 0 ||
-          rect.height === 0;
+        return style.display === "none" || style.visibility === "hidden" ||
+          Number(style.opacity) === 0 || rect.width === 0 || rect.height === 0;
       });
       setBlocked(detected);
       setChecking(false);
-    }, 1200);
+    }, 1500);
 
     return () => {
       active = false;
@@ -94,7 +86,6 @@ export default function AdBlockGuard() {
   }, [authReady, userId, attempt]);
 
   if (!authReady || !userId || checking || !blocked) return null;
-
   return (
     <div className="adblock-gate" role="alertdialog" aria-modal="true" aria-labelledby="adblock-title">
       <section className="adblock-card">

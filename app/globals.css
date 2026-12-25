@@ -1536,15 +1536,4 @@ main > nav.card { display: none !important; }
   font-weight: 900;
 }
 .adblock-card small { display: block; color: var(--muted); line-height: 1.8; }
-.adsbox, .ad-banner, .ad-placement, .ad-unit, .advertisement, .adsbygoogle {
-  position: fixed !important;
-  top: -10000px !important;
-  left: -10000px !important;
-  display: block !important;
-  width: 12px !important;
-  height: 12px !important;
-  min-width: 12px !important;
-  min-height: 12px !important;
-  overflow: hidden !important;
-  visibility: visible;
-}
+/* Ad-block bait elements are styled inline so extensions can hide them. */
