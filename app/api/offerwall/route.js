@@ -5,9 +5,8 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Configure the Offerwall.GG placement currency to 10,000 units per USD.
-// currencyAmount is already expressed in our currency (points), not USD.
-const MAX_WALLET_TRANSACTION_POINTS = 2_147_483_647;
+const MAX_POINTS = 2_147_483_647;
+const POINT_SCALE = 10_000;
 
 function getValue(params, ...names) {
   for (const name of names) {
@@ -17,24 +16,26 @@ function getValue(params, ...names) {
   return "";
 }
 
-function validSignature(userId, transactionId, amount, signature, secret) {
+function validSignature(userId, transactionId, amountText, signature, secret) {
   if (!signature || !/^[a-f0-9]{64}$/i.test(signature)) return false;
   const expected = createHmac("sha256", secret)
-    .update(`${userId}:${transactionId}:${amount}`, "utf8")
+    .update(`${userId}:${transactionId}:${amountText}`, "utf8")
     .digest();
   const received = Buffer.from(signature, "hex");
   return received.length === expected.length && timingSafeEqual(received, expected);
 }
 
-function parsePoints(amountText) {
-  if (!/^-?\d+(?:\.0+)?$/.test(amountText)) return null;
-  const pointsBigInt = BigInt(amountText.split(".")[0]);
-  if (
-    pointsBigInt === 0n ||
-    pointsBigInt > BigInt(MAX_WALLET_TRANSACTION_POINTS) ||
-    pointsBigInt < -BigInt(MAX_WALLET_TRANSACTION_POINTS)
-  ) return null;
-  return Number(pointsBigInt);
+// Parse the exact signed decimal without rounding it. Four decimal places are
+// supported by Offerwall.GG; converting to scaled integer avoids float drift.
+function parseScaledPoints(amountText) {
+  if (!/^-?\d+(?:\.\d{1,4})?$/.test(amountText)) return null;
+  const negative = amountText.startsWith("-");
+  const unsigned = negative ? amountText.slice(1) : amountText;
+  const [whole, fraction = ""] = unsigned.split(".");
+  const scaled = BigInt(whole) * BigInt(POINT_SCALE) +
+    BigInt((fraction + "0000").slice(0, 4));
+  if (scaled === 0n || scaled > BigInt(MAX_POINTS) * BigInt(POINT_SCALE)) return null;
+  return negative ? -scaled : scaled;
 }
 
 async function handle(params) {
@@ -54,37 +55,37 @@ async function handle(params) {
     console.error("Offerwall callback environment is not configured.");
     return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
   }
-
   if (!userId || !transactionId || !amountText || !signature) {
     return NextResponse.json({ error: "Missing required postback fields" }, { status: 400 });
   }
+
+  // Verify the original text exactly as received; never normalize before HMAC.
   if (!validSignature(userId, transactionId, amountText, signature, secret)) {
     return new NextResponse("FORBIDDEN", { status: 403 });
   }
 
-  // Offerwall.GG dashboard tests use a synthetic user ID, not a Supabase UUID.
-  // Verify their signature, then acknowledge them without touching any wallet.
+  // Dashboard test callbacks use synthetic IDs and must never touch wallets.
   if (test === "1" || test === "true") return new NextResponse("OK", { status: 200 });
 
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)) {
     return NextResponse.json({ error: "Invalid userId" }, { status: 400 });
   }
-
   if (status !== "credited" && status !== "reversed") {
     return NextResponse.json({ error: "Unsupported status" }, { status: 400 });
   }
 
-  const signedPoints = parsePoints(amountText);
+  const scaledAmount = parseScaledPoints(amountText);
   if (
-    signedPoints === null ||
-    (status === "credited" && signedPoints <= 0) ||
-    (status === "reversed" && signedPoints >= 0)
+    scaledAmount === null ||
+    (status === "credited" && scaledAmount <= 0n) ||
+    (status === "reversed" && scaledAmount >= 0n)
   ) {
     return NextResponse.json({
-      error: "currencyAmount must be a whole-point amount whose sign matches the postback status"
+      error: "currencyAmount must be a non-zero amount with up to 4 decimals and a sign matching status"
     }, { status: 400 });
   }
 
+  const amount = (Number(scaledAmount < 0n ? -scaledAmount : scaledAmount) / POINT_SCALE).toFixed(4);
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false }
   });
@@ -93,7 +94,7 @@ async function handle(params) {
     p_user_id: userId,
     p_transaction_id: transactionId,
     p_status: status,
-    p_amount: Math.abs(signedPoints),
+    p_amount: amount,
     p_offer_name: offerName
   });
 
@@ -101,12 +102,10 @@ async function handle(params) {
     console.error("Offerwall postback database error:", error.message);
     return NextResponse.json({ error: "Could not process postback" }, { status: 500 });
   }
-
   const result = Array.isArray(data) ? data[0] : data;
   if (result?.result === "reversal_without_credit") {
     return NextResponse.json({ error: "Original credit not found" }, { status: 409 });
   }
-
   return new NextResponse("OK", { status: 200 });
 }
 
