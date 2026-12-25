@@ -45,6 +45,7 @@ export default function OffersPage() {
   const [activeCategory, setActiveCategory] = useState("all");
   const [search, setSearch] = useState("");
   const [refreshing, setRefreshing] = useState(false);
+  const [selectedOffer, setSelectedOffer] = useState(null);
 
   const loadOffers = useCallback(async (manual = false) => {
     if (manual) setRefreshing(true);
@@ -148,7 +149,7 @@ export default function OffersPage() {
                 <div className="offer-requirements-wrap"><span className="offer-requirements-label">شروط المعلن (باللغة الأصلية)</span><p className="offer-requirements" dir="auto">{offer.requirements || "اطّلع على تفاصيل العرض وشروط إكماله لدى الشريك."}</p><small className="offer-requirements-hint">يُرجى قراءة الشروط كما كتبها المعلن قبل بدء العرض لضمان احتساب المكافأة.</small></div>
                 <div className="offer-card-bottom">
                   <div className="offer-reward"><strong>+{formatPoints(offer.reward)}</strong><span>نقطة</span></div>
-                  <a className="offer-start" href={offer.launchUrl || offer.clickUrl} target="_blank" rel="noopener noreferrer">اكتشف العرض <span>↗</span></a>
+                  <button className="offer-start" type="button" onClick={() => setSelectedOffer(offer)}>عرض التفاصيل <span>＋</span></button>
                 </div>
                 {offer.rewardIsVariable ? <small className="offer-variable-note">قد تختلف المكافأة حسب مراحل الإنجاز.</small> : null}
               </article>
@@ -157,6 +158,37 @@ export default function OffersPage() {
         )}
         {!loading && !error && offers.length > 0 ? <p className="offers-count">تعرض DZ Rewards {visibleOffers.length} من أصل {offers.length} عرض متاح لحسابك.</p> : null}
       </section>
+
+
+      {selectedOffer ? (
+        <div className="offer-modal-backdrop" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setSelectedOffer(null);
+        }}>
+          <section className="offer-modal" role="dialog" aria-modal="true" aria-labelledby="offer-modal-title">
+            <button className="offer-modal-close" type="button" onClick={() => setSelectedOffer(null)} aria-label="إغلاق">×</button>
+            <div className="offer-modal-brand">
+              <div className="offer-modal-icon">{categoryFor(selectedOffer) === "games" ? "🎮" : categoryFor(selectedOffer) === "surveys" ? "📝" : categoryFor(selectedOffer) === "apps" ? "📱" : "⚡"}</div>
+              <span className="offers-live"><i /> عرض متاح</span>
+            </div>
+            <h2 id="offer-modal-title" dir="auto">{displayOfferName(selectedOffer.name)}</h2>
+            <p className="offer-modal-intro">أكمل متطلبات العرض لدى الشريك لتحصل على مكافأتك بعد التحقق من الإنجاز.</p>
+            <div className="offer-modal-reward"><span>مكافأتك</span><strong>+{formatPoints(selectedOffer.reward)} نقطة</strong></div>
+            <div className="offer-modal-section">
+              <h3>متطلبات وشروط العرض</h3>
+              <p dir="auto">{selectedOffer.requirements || "راجع تعليمات المعلن بعد فتح العرض، وتأكد من استيفاء جميع شروط الأهلية."}</p>
+            </div>
+            <div className="offer-modal-steps">
+              <h3>كيف تحصل على المكافأة؟</h3>
+              <div><b>1</b><span>اقرأ شروط المعلن وتأكد من أن العرض متاح لك.</span></div>
+              <div><b>2</b><span>اضغط «ابدأ العرض» واتبع التعليمات لدى الشريك.</span></div>
+              <div><b>3</b><span>انتظر تأكيد الشريك؛ بعدها تُضاف النقاط إلى محفظتك.</span></div>
+            </div>
+            {selectedOffer.rewardIsVariable ? <p className="offer-modal-note">قد تختلف المكافأة حسب مراحل الإنجاز التي يعتمدها الشريك.</p> : null}
+            <a className="offer-modal-launch" href={selectedOffer.launchUrl || selectedOffer.clickUrl} target="_blank" rel="noopener noreferrer">ابدأ العرض <span>↗</span></a>
+            <p className="offer-modal-footnote">لا تُضاف المكافأة لمجرد فتح الرابط. يجب إكمال المهمة وقبولها من الشريك.</p>
+          </section>
+        </div>
+      ) : null}
 
       <section className="offers-how">
         <div><span className="offers-eyebrow">كيف تعمل المكافآت؟</span><h2>ثلاث خطوات بسيطة</h2></div>
