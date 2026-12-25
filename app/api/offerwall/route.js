@@ -58,15 +58,17 @@ async function handle(params) {
   if (!userId || !transactionId || !amountText || !signature) {
     return NextResponse.json({ error: "Missing required postback fields" }, { status: 400 });
   }
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)) {
-    return NextResponse.json({ error: "Invalid userId" }, { status: 400 });
-  }
   if (!validSignature(userId, transactionId, amountText, signature, secret)) {
     return new NextResponse("FORBIDDEN", { status: 403 });
   }
 
-  // Dashboard test callbacks are signed but must never credit a balance.
+  // Offerwall.GG dashboard tests use a synthetic user ID, not a Supabase UUID.
+  // Verify their signature, then acknowledge them without touching any wallet.
   if (test === "1" || test === "true") return new NextResponse("OK", { status: 200 });
+
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)) {
+    return NextResponse.json({ error: "Invalid userId" }, { status: 400 });
+  }
 
   if (status !== "credited" && status !== "reversed") {
     return NextResponse.json({ error: "Unsupported status" }, { status: 400 });
