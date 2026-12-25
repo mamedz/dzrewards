@@ -123,6 +123,35 @@ export default function SiteHeader() {
         <div className="global-header-actions">
           <select className="language-select" aria-label="Language" value={locale} onChange={(e) => setLocale(e.target.value)}><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select>
           {user ? (
+            <div className="notification-bell-wrap">
+              <button type="button" className={`notification-bell ${notificationOpen ? "is-open" : ""}`} onClick={toggleNotifications} aria-label="الإشعارات" aria-expanded={notificationOpen}>
+                <span aria-hidden="true">🔔</span>
+                {unreadNotifications > 0 ? <span className="notification-bell-badge">{unreadNotifications > 99 ? "99+" : unreadNotifications}</span> : null}
+              </button>
+              {notificationOpen ? (
+                <>
+                  <button className="notification-popover-backdrop" aria-label="إغلاق الإشعارات" onClick={() => setNotificationOpen(false)} />
+                  <section className="notification-popover" aria-label="أحدث الإشعارات">
+                    <div className="notification-popover-head"><strong>الإشعارات</strong><span>{unreadNotifications ? `${unreadNotifications} غير مقروء` : "كل شيء محدّث"}</span></div>
+                    {notificationsLoading ? <p className="notification-popover-state">جارٍ تحميل الإشعارات...</p> : recentNotifications.length ? <div className="notification-popover-list">
+                      {recentNotifications.map(item => (
+                        <button type="button" key={item.id} className={`notification-popover-item ${item.is_read ? "" : "unread"}`} onClick={() => openNotification(item)}>
+                          <span className="notification-item-icon">{item.notification_type === "task_completed" ? "🎉" : "🔔"}</span>
+                          <span className="notification-item-copy"><strong>{item.title}</strong><small>{item.message}</small><time>{new Date(item.created_at).toLocaleString("ar-DZ")}</time></span>
+                          {!item.is_read ? <i aria-label="غير مقروءة" /> : null}
+                        </button>
+                      ))}
+                    </div> : <p className="notification-popover-state">لا توجد إشعارات حتى الآن.</p>}
+                    <div className="notification-popover-footer">
+                      {unreadNotifications > 0 ? <button type="button" onClick={markAllNotificationsRead}>تحديد الكل كمقروء</button> : <span />}
+                      <Link href="/notifications" onClick={() => setNotificationOpen(false)}>عرض كل الإشعارات ←</Link>
+                    </div>
+                  </section>
+                </>
+              ) : null}
+            </div>
+          ) : null}
+          {user ? (
             <Link href="/wallet" className="global-balance" aria-label="رصيد النقاط في المحفظة">
               <span className="balance-icon">✦</span>
               <span className="balance-copy"><small>رصيدك</small><strong>{loading ? "..." : balance.toLocaleString("en-US")} <small>{t("نقطة")}</small></strong></span>
