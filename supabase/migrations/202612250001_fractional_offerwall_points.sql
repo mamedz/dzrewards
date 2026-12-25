@@ -1,6 +1,9 @@
 -- Preserve existing balances while allowing Offerwall.GG's fractional currencyAmount.
 -- Four decimal places are supported; historical whole-point values remain unchanged.
 
+-- Recreate the dependent balance view around the column type change.
+drop view public.wallet_balances;
+
 alter table public.wallets
   alter column points type numeric(20,4) using points::numeric(20,4);
 
@@ -9,6 +12,18 @@ alter table public.wallet_transactions
 
 alter table public.offerwall_postbacks
   alter column amount type numeric(20,4) using amount::numeric(20,4);
+
+create view public.wallet_balances with (security_invoker=true) as
+select user_id,
+  coalesce(sum(case
+    when transaction_type = 'credit' then amount
+    when transaction_type = 'debit' then -amount
+    else null::numeric
+  end), 0::numeric) as balance
+from public.wallet_transactions
+group by user_id;
+
+grant select on public.wallet_balances to authenticated;
 
 create or replace function public.process_offerwall_postback(
   p_user_id uuid,
