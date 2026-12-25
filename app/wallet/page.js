@@ -42,18 +42,19 @@ export default function WalletPage() {
         setError("تعذر تحميل سجل المحفظة. حاول تحديث الصفحة.");
       } else {
         const items = rows || [];
+        const toScaled = (value) => Math.round((Number(value) || 0) * 10000);
         const testTotal = items.filter(item => String(item.description || "").startsWith("TEST ONLY:")).reduce((sum, item) => {
-          const amount = Number(item.amount) || 0;
+          const amount = toScaled(item.amount);
           if (item.transaction_type === "credit") return sum + amount;
           if (item.transaction_type === "debit") return sum - amount;
           return sum;
-        }, 0);
+        }, 0) / 10000;
         const total = items.filter(item => !String(item.description || "").startsWith("TEST ONLY:")).reduce((sum, item) => {
-          const amount = Number(item.amount) || 0;
+          const amount = toScaled(item.amount);
           if (item.transaction_type === "credit") return sum + amount;
           if (item.transaction_type === "debit") return sum - amount;
           return sum;
-        }, 0);
+        }, 0) / 10000;
         setTransactions(items);
         setBalance(total);
         setTestBalance(testTotal);
@@ -98,9 +99,9 @@ export default function WalletPage() {
       <section className="cards">
         <div className="card">
           <h3>{t("الرصيد القابل للسحب")}</h3>
-          <h1>{balance.toLocaleString("en-US")} نقطة</h1>
+          <h1>{balance.toLocaleString("en-US", { maximumFractionDigits: 4 })} نقطة</h1>
           <p>النقاط الحقيقية المتاحة للسحب.</p>
-          {testBalance > 0 ? <p className="test-points-note">النقاط التجريبية غير القابلة للسحب: {testBalance.toLocaleString("en-US")} نقطة.</p> : null}
+          {testBalance > 0 ? <p className="test-points-note">النقاط التجريبية غير القابلة للسحب: {testBalance.toLocaleString("en-US", { maximumFractionDigits: 4 })} نقطة.</p> : null}
         </div>
         <div className="card">
           <h3>{t("عدد المعاملات")}</h3>
@@ -122,7 +123,7 @@ export default function WalletPage() {
                 <strong>{item.description || (credit ? "إضافة نقاط" : debit ? "خصم نقاط" : "معاملة")}</strong>
                 <p style={{ margin: "6px 0 0" }}>{new Date(item.created_at).toLocaleString("ar-DZ")}</p>
               </div>
-              <strong>{credit ? "+" : debit ? "-" : ""}{Number(item.amount || 0).toLocaleString("en-US")} نقطة</strong>
+              <strong>{credit ? "+" : debit ? "-" : ""}{Number(item.amount || 0).toLocaleString("en-US", { maximumFractionDigits: 4 })} نقطة</strong>
               {String(item.description || "").startsWith("TEST ONLY:") ? <small className="test-transaction-label">نقاط تجريبية — غير قابلة للسحب</small> : null}
             </div>
           );
