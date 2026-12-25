@@ -32,8 +32,7 @@ export default function AdBlockGuard() {
         const style = window.getComputedStyle(element);
         const rect = element.getBoundingClientRect();
         return style.display === "none" || style.visibility === "hidden" ||
-          Number(style.opacity) === 0 || rect.width === 0 || rect.height === 0 ||
-          element.offsetParent === null;
+          Number(style.opacity) === 0 || rect.width === 0 || rect.height === 0;
       });
       setBlocked(detected);
       setChecking(false);
