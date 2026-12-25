@@ -1486,3 +1486,62 @@ main > nav.card { display: none !important; }
   .notification-bell { width:36px; height:36px; border-radius:11px; font-size:17px; }
   .notification-popover { position:fixed; top:70px; inset-inline:12px; width:auto; }
 }
+
+
+/* Site access notice when an ad blocker prevents AdSense from loading. */
+.adblock-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(3, 8, 5, .96);
+  backdrop-filter: blur(12px);
+}
+.adblock-card {
+  width: min(100%, 520px);
+  padding: clamp(24px, 5vw, 38px);
+  border: 1px solid rgba(224,189,104,.34);
+  border-radius: 22px;
+  background: linear-gradient(145deg, #14231b, #0b120e);
+  box-shadow: 0 24px 80px rgba(0,0,0,.55);
+  text-align: center;
+}
+.adblock-icon {
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 16px;
+  border: 1px solid rgba(224,189,104,.4);
+  border-radius: 18px;
+  color: var(--gold);
+  background: rgba(224,189,104,.09);
+  font-size: 28px;
+}
+.adblock-eyebrow { color: var(--gold); font-size: 12px; font-weight: 900; letter-spacing: 1.5px; }
+.adblock-card h2 { margin: 10px 0 12px; font-size: clamp(22px, 5vw, 29px); line-height: 1.5; }
+.adblock-card p { color: var(--muted); line-height: 2; }
+.adblock-card p strong { color: var(--gold); white-space: nowrap; }
+.adblock-retry {
+  width: 100%;
+  min-height: 49px;
+  margin: 22px 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--green);
+  color: #06130d;
+  font: inherit;
+  font-weight: 900;
+}
+.adblock-card small { display: block; color: var(--muted); line-height: 1.8; }
+.adsbox.ad-banner.ad-unit {
+  position: absolute !important;
+  top: -10000px !important;
+  left: -10000px !important;
+  display: block !important;
+  width: 10px !important;
+  height: 10px !important;
+  overflow: hidden !important;
+}
