@@ -148,7 +148,7 @@ export default function OffersPage() {
                 <div className="offer-requirements-wrap"><span className="offer-requirements-label">شروط المعلن (باللغة الأصلية)</span><p className="offer-requirements" dir="auto">{offer.requirements || "اطّلع على تفاصيل العرض وشروط إكماله لدى الشريك."}</p><small className="offer-requirements-hint">يُرجى قراءة الشروط كما كتبها المعلن قبل بدء العرض لضمان احتساب المكافأة.</small></div>
                 <div className="offer-card-bottom">
                   <div className="offer-reward"><strong>+{formatPoints(offer.reward)}</strong><span>نقطة</span></div>
-                  <a className="offer-start" href={offer.clickUrl} target="_blank" rel="noopener noreferrer">اكتشف العرض <span>↗</span></a>
+                  <a className="offer-start" href={offer.launchUrl || offer.clickUrl} target="_blank" rel="noopener noreferrer">اكتشف العرض <span>↗</span></a>
                 </div>
                 {offer.rewardIsVariable ? <small className="offer-variable-note">قد تختلف المكافأة حسب مراحل الإنجاز.</small> : null}
               </article>
