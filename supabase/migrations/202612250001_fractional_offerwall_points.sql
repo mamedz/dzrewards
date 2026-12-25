@@ -154,7 +154,9 @@ begin
       ), 0)::numeric(20,4) as balance_points
     from auth.users u
     left join public.profiles p on p.id = u.id
-    left join public.wallet_transactions wt on wt.user_id = u.id
+    left join public.wallet_transactions wt
+      on wt.user_id = u.id
+     and coalesce(wt.description, '') not like 'TEST ONLY:%'
     group by u.id, u.email, u.created_at, p.full_name, p.username, p.phone
     order by u.created_at desc;
 end;
