@@ -245,7 +245,7 @@ const fr = {
   "رقم الهاتف": "Téléphone",
   "أدخل رقم هاتفك": "Saisissez votre numéro de téléphone",
   "حفظ التغييرات": "Enregistrer les modifications",
-  "احترام الأعضاء وعدم مشاركة معلوماتك السرية أو بيانات الدفع في الدردشة.": "Respectez les membres et ne partagez aucune information confidentielle ou de paiement dans le chat."
+  "احترام الأعضاء وعدم مشاركة معلوماتك السرية أو بيانات الدفع في الدردشة.": "Respectez les membres et ne partagez aucune information confidentielle ou de paiement dans le chat.",
 
   "إظهار": "Afficher",
   "إخفاء": "Masquer",
