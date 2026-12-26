@@ -19,7 +19,7 @@ export default function SupportPage() {
     const { data, error: queryError } = await supabase.from("admin_messages")
       .select("id,user_id,sender_id,message,created_at,read_at")
       .eq("user_id", auth.user.id).order("created_at", { ascending: true }).limit(200);
-    if (queryError) setError("تعذر تحميل المحادثة. تحقق من تحديث قاعدة البيانات.");
+    if (queryError) setError("تعذر تحميل المحادثة: " + queryError.message);
     else {
       setMessages(data || []);
       const unread = (data || []).filter(x => x.sender_id !== auth.user.id && !x.read_at).map(x => x.id);
@@ -39,7 +39,7 @@ export default function SupportPage() {
       user_id: user.id, sender_id: user.id, message
     });
     setSending(false);
-    if (sendError) { setError("تعذر إرسال الرسالة. حاول مجدداً."); return; }
+    if (sendError) { setError("تعذر إرسال الرسالة: " + sendError.message); return; }
     setDraft("");
     await load();
   }
