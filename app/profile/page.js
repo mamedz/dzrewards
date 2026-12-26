@@ -101,7 +101,7 @@ export default function ProfilePage() {
     const path = `${user.id}/avatar-${Date.now()}.${ext}`;
     const { error: uploadError } = await supabase.storage.from("dz-avatars").upload(path, file, { upsert: true, contentType: file.type });
     if (uploadError) {
-      setMessage("تعذر رفع الصورة. تأكد من تطبيق تحديث قاعدة البيانات.");
+      setMessage("تعذر رفع الصورة: " + uploadError.message);
       setMessageType("error");
       setUploadingAvatar(false);
       return;
