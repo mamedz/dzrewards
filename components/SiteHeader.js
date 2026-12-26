@@ -137,7 +137,7 @@ export default function SiteHeader() {
                     {notificationsLoading ? <p className="notification-popover-state">جارٍ تحميل الإشعارات...</p> : recentNotifications.length ? <div className="notification-popover-list">
                       {recentNotifications.map(item => (
                         <button type="button" key={item.id} className={`notification-popover-item ${item.is_read ? "" : "unread"}`} onClick={() => openNotification(item)}>
-                          <span className="notification-item-icon">{item.notification_type === "task_completed" ? "🎉" : "🔔"}</span>
+                          <span className="notification-item-icon">{item.notification_type === "task_completed" ? "🎉" : item.notification_type === "withdrawal_new" ? "💸" : item.notification_type === "withdrawal_update" ? "🏦" : item.notification_type === "admin_message" ? "🛡️" : "🔔"}</span>
                           <span className="notification-item-copy"><strong>{item.title}</strong><small>{item.message}</small><time>{new Date(item.created_at).toLocaleString("ar-DZ")}</time></span>
                           {!item.is_read ? <i aria-label="غير مقروءة" /> : null}
                         </button>
