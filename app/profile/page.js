@@ -20,6 +20,11 @@ export default function ProfilePage() {
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("info");
   const [copied, setCopied] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordBusy, setPasswordBusy] = useState(false);
+  const [showPasswords, setShowPasswords] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -115,6 +120,35 @@ export default function ProfilePage() {
     }
     setUploadingAvatar(false);
     event.target.value = "";
+  }
+
+
+  async function changePassword(event) {
+    event.preventDefault();
+    setMessage("");
+    if (!currentPassword || newPassword.length < 8 || newPassword !== confirmPassword) {
+      setMessage(newPassword.length < 8 ? "كلمة المرور الجديدة يجب ألا تقل عن 8 أحرف." : "تأكد من كلمة المرور القديمة وتطابق كلمة المرور الجديدة مع التأكيد.");
+      setMessageType("error");
+      return;
+    }
+    setPasswordBusy(true);
+    const { error: verifyError } = await supabase.auth.signInWithPassword({ email: user.email, password: currentPassword });
+    if (verifyError) {
+      setPasswordBusy(false);
+      setMessage("كلمة المرور القديمة غير صحيحة.");
+      setMessageType("error");
+      return;
+    }
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    setPasswordBusy(false);
+    if (error) {
+      setMessage("تعذر تغيير كلمة المرور: " + error.message);
+      setMessageType("error");
+      return;
+    }
+    setCurrentPassword(""); setNewPassword(""); setConfirmPassword("");
+    setMessage("تم تغيير كلمة المرور بنجاح.");
+    setMessageType("success");
   }
 
   async function saveProfile(event) {
@@ -213,7 +247,17 @@ export default function ProfilePage() {
           </div>
           <button className="btn profile-save-btn" type="submit" disabled={saving}>{saving ? t("جارٍ الحفظ...") : t("حفظ التغييرات")}</button>
         </form>
-        {message ? <p className={`form-message ${messageType}`} role="status" aria-live="polite">{message}</p> : null}
+        {message ? <p className={'form-message ' + messageType} role="status" aria-live="polite">{message}</p> : null}
+      </section>
+      <section className="card profile-form-card" style={{ marginTop: 20 }}>
+        <div className="section-heading"><h2>أمان الحساب وتغيير كلمة المرور</h2><p>أدخل كلمة المرور الحالية ثم اختر كلمة مرور جديدة.</p></div>
+        <form className="profile-form" onSubmit={changePassword}>
+          <div className="auth-field"><label htmlFor="current-password">كلمة المرور القديمة</label><input id="current-password" type={showPasswords ? "text" : "password"} value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)} autoComplete="current-password" required /></div>
+          <div className="auth-field"><label htmlFor="new-password">كلمة المرور الجديدة</label><input id="new-password" type={showPasswords ? "text" : "password"} value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={8} autoComplete="new-password" required /></div>
+          <div className="auth-field"><label htmlFor="confirm-new-password">تأكيد كلمة المرور الجديدة</label><input id="confirm-new-password" type={showPasswords ? "text" : "password"} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} minLength={8} autoComplete="new-password" required /></div>
+          <button type="button" className="btn btn-outline" onClick={()=>setShowPasswords(v=>!v)}>{showPasswords ? "إخفاء كلمات المرور" : "إظهار كلمات المرور"}</button>
+          <button className="btn profile-save-btn" type="submit" disabled={passwordBusy}>{passwordBusy ? "جارٍ تغيير كلمة المرور..." : "تغيير كلمة المرور"}</button>
+        </form>
       </section>
     </main>
   );
