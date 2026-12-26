@@ -112,6 +112,7 @@ export default function DashboardPage() {
         <Link href="/profile">{t("ملفي الشخصي")}</Link>
         <Link href="/settings">{t("إعدادات")}</Link>
         <Link href="/community">{t("غرفة المجتمع")}</Link>
+        <Link href="/support">مراسلة الإدارة</Link>
         <Link href="/referrals">{t("الإحالات")}</Link>
         <Link href="/offers">{t("العروض")}</Link>
         {isAdmin ? <Link href="/admin/withdrawals" className="btn">{t("لوحة الإدارة")}</Link> : null}
@@ -164,6 +165,12 @@ export default function DashboardPage() {
           <h2>💰 {t("محفظتي")}</h2>
           <p>{t("تابع رصيدك وسجل معاملاتك.")}</p>
           <Link href="/wallet" className="btn btn-outline">{t("فتح المحفظة")}</Link>
+        </div>
+
+        <div className="card">
+          <h2>🛡️ الدعم الرسمي</h2>
+          <p>تواصل بشكل خاص مع إدارة DZ Rewards وتابع الردود من داخل حسابك.</p>
+          <Link href="/support" className="btn btn-outline">مراسلة الإدارة</Link>
         </div>
 
         <div className="card">
