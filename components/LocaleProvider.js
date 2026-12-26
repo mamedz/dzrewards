@@ -247,6 +247,20 @@ const fr = {
   "حفظ التغييرات": "Enregistrer les modifications",
   "احترام الأعضاء وعدم مشاركة معلوماتك السرية أو بيانات الدفع في الدردشة.": "Respectez les membres et ne partagez aucune information confidentielle ou de paiement dans le chat."
 
+  "إظهار": "Afficher",
+  "إخفاء": "Masquer",
+  "رمز الإحالة": "Code de parrainage",
+  "أدخل رمز الإحالة إن وجد": "Saisissez un code de parrainage si vous en avez un",
+  "إعدادات الحساب": "Paramètres du compte",
+  "إعدادات": "Paramètres",
+  "تعذر تسجيل الدخول: ": "Connexion impossible : ",
+  "تعذر إنشاء الحساب: ": "Création du compte impossible : ",
+  "اسم المستخدم حُجز للتو. اختر اسماً آخر.": "Ce nom d’utilisateur vient d’être réservé. Choisissez-en un autre.",
+  "تعذر التحقق من اسم المستخدم. تأكد من تطبيق تحديث قاعدة البيانات ثم أعد المحاولة.": "Impossible de vérifier le nom d’utilisateur. Vérifiez la mise à jour de la base de données puis réessayez.",
+  "اسم المستخدم محجوز. اختر اسماً آخر.": "Ce nom d’utilisateur est déjà pris. Choisissez-en un autre.",
+  "تم إنشاء حسابك بنجاح!": "Votre compte a été créé avec succès !",
+  "تم التسجيل بنجاح. افتح بريدك الإلكتروني واضغط على رابط التأكيد.": "Inscription réussie. Ouvrez votre e-mail et cliquez sur le lien de confirmation."
+
 };
 
 const en = {
@@ -479,6 +493,20 @@ const en = {
   "أدخل رقم هاتفك": "Enter your phone number",
   "حفظ التغييرات": "Save changes",
   "يرجى احترام الأعضاء وعدم مشاركة معلوماتك السرية أو بيانات الدفع في الدردشة.": "Please respect members and do not share confidential or payment information in chat."
+
+  "إظهار": "Show",
+  "إخفاء": "Hide",
+  "رمز الإحالة": "Referral code",
+  "أدخل رمز الإحالة إن وجد": "Enter a referral code if you have one",
+  "إعدادات الحساب": "Account settings",
+  "إعدادات": "Settings",
+  "تعذر تسجيل الدخول: ": "Unable to sign in: ",
+  "تعذر إنشاء الحساب: ": "Unable to create account: ",
+  "اسم المستخدم حُجز للتو. اختر اسماً آخر.": "That username was just taken. Choose another.",
+  "تعذر التحقق من اسم المستخدم. تأكد من تطبيق تحديث قاعدة البيانات ثم أعد المحاولة.": "Unable to verify the username. Check the database update and try again.",
+  "اسم المستخدم محجوز. اختر اسماً آخر.": "That username is already taken. Choose another.",
+  "تم إنشاء حسابك بنجاح!": "Your account was created successfully!",
+  "تم التسجيل بنجاح. افتح بريدك الإلكتروني واضغط على رابط التأكيد.": "Registration successful. Open your email and click the confirmation link."
 
 };
 
