@@ -81,6 +81,7 @@ export default function LoginPage() {
           </button>
         </form>
         {message && <p role="status" style={{ marginTop: "20px" }}>{message}</p>}
+        <p style={{ marginTop: "12px" }}><a href="/forgot-password">هل نسيت كلمة المرور؟</a></p>
         <p style={{ marginTop: "20px" }}>{t("ليس لديك حساب؟")} <a href="/register">{t("إنشاء حساب")}</a></p>
         <a href="/">{t("العودة إلى الرئيسية")}</a>
       </div>
