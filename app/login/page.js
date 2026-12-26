@@ -42,13 +42,36 @@ export default function LoginPage() {
           </div>
           <div className="auth-field">
             <label htmlFor="login-password">{t("كلمة المرور")}</label>
-            <div style={{ display: "flex", gap: 8 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <input style={{ flex: 1, minWidth: 0 }} id="login-password"
                 type={showPassword ? "text" : "password"} value={password}
                 onChange={(e) => setPassword(e.target.value)} placeholder={t("أدخل كلمة المرور")}
                 required autoComplete="current-password" />
-              <button className="btn btn-outline" type="button" onClick={() => setShowPassword((v) => !v)}>
-                {showPassword ? t("إخفاء") : t("إظهار")}
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? t("إخفاء كلمة المرور") : t("إظهار كلمة المرور")}
+                title={showPassword ? t("إخفاء كلمة المرور") : t("إظهار كلمة المرور")}
+                style={{
+                  width: 52, minWidth: 52, height: 52, padding: 0, flexShrink: 0,
+                  display: "grid", placeItems: "center", cursor: "pointer",
+                  color: "#d8bd68", background: "transparent",
+                  border: "1px solid #d8bd68", borderRadius: 12
+                }}
+              >
+                {showPassword ? (
+                  <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M3 3l18 18" />
+                    <path d="M10.6 10.6a2 2 0 002.8 2.8" />
+                    <path d="M9.9 5.2A10.8 10.8 0 0112 5c5 0 9 5 9 7a10.5 10.5 0 01-3 4.1" />
+                    <path d="M6.2 6.2C3.8 7.7 2 10.2 2 12c0 2 4 7 10 7a10 10 0 004-.8" />
+                  </svg>
+                ) : (
+                  <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                )}
               </button>
             </div>
           </div>
