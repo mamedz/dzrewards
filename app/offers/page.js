@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
+import AdBlockGuard from "../../components/AdBlockGuard";
 
 const categories = [
   { id: "all", label: "الكل", icon: "✦" },
@@ -110,6 +111,7 @@ export default function OffersPage() {
       </section>
 
       <section className="offers-content">
+        <AdBlockGuard />
         <div className="offers-section-head">
           <div><span className="offers-eyebrow">اختر فرصتك</span><h2>العروض المتاحة</h2><p>العروض والمكافآت تختلف حسب بلدك وجهازك وشروط كل مهمة.</p></div>
           <button className="offers-refresh" onClick={() => loadOffers(true)} disabled={loading || refreshing}>

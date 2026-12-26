@@ -15,6 +15,7 @@ const links = [
   { href: "/dashboard", label: "لوحة التحكم" },
   { href: "/profile", label: "الملف الشخصي" },
   { href: "/community", label: "غرفة المجتمع" },
+  { href: "/support", label: "مراسلة الإدارة" },
   { href: "/about", label: "من نحن" },
   { href: "/contact", label: "اتصل بنا" },
 ];
@@ -136,7 +137,7 @@ export default function SiteHeader() {
                     {notificationsLoading ? <p className="notification-popover-state">جارٍ تحميل الإشعارات...</p> : recentNotifications.length ? <div className="notification-popover-list">
                       {recentNotifications.map(item => (
                         <button type="button" key={item.id} className={`notification-popover-item ${item.is_read ? "" : "unread"}`} onClick={() => openNotification(item)}>
-                          <span className="notification-item-icon">{item.notification_type === "task_completed" ? "🎉" : "🔔"}</span>
+                          <span className="notification-item-icon">{item.notification_type === "task_completed" ? "🎉" : item.notification_type === "withdrawal_new" ? "💸" : item.notification_type === "withdrawal_update" ? "🏦" : item.notification_type === "admin_message" ? "🛡️" : "🔔"}</span>
                           <span className="notification-item-copy"><strong>{item.title}</strong><small>{item.message}</small><time>{new Date(item.created_at).toLocaleString("ar-DZ")}</time></span>
                           {!item.is_read ? <i aria-label="غير مقروءة" /> : null}
                         </button>
@@ -178,7 +179,7 @@ export default function SiteHeader() {
               <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}>{t(item.label)}</Link>
             ))}
             {user ? <Link href="/notifications" className="global-notifications-link">الإشعارات {unreadNotifications > 0 ? <span className="global-notifications-count">{unreadNotifications > 99 ? "99+" : unreadNotifications}</span> : null}</Link> : null}
-            {isAdmin ? <><Link href="/admin/withdrawals" className="admin-menu-link">لوحة الإدارة</Link><Link href="/admin/notifications" className="admin-menu-link">إرسال الإشعارات</Link></> : null}
+            {isAdmin ? <><Link href="/admin/withdrawals" className="admin-menu-link">لوحة الإدارة · DZ Rewards ✓</Link><Link href="/admin/messages" className="admin-menu-link">رسائل المستخدمين</Link><Link href="/admin/notifications" className="admin-menu-link">إرسال الإشعارات</Link></> : null}
             <div className="global-menu-footer">
               {user ? <button type="button" onClick={logout}>{t("تسجيل الخروج")}</button> : <Link href="/register">{t("إنشاء حساب جديد")}</Link>}
             </div>

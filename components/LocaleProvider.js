@@ -245,7 +245,21 @@ const fr = {
   "رقم الهاتف": "Téléphone",
   "أدخل رقم هاتفك": "Saisissez votre numéro de téléphone",
   "حفظ التغييرات": "Enregistrer les modifications",
-  "احترام الأعضاء وعدم مشاركة معلوماتك السرية أو بيانات الدفع في الدردشة.": "Respectez les membres et ne partagez aucune information confidentielle ou de paiement dans le chat."
+  "احترام الأعضاء وعدم مشاركة معلوماتك السرية أو بيانات الدفع في الدردشة.": "Respectez les membres et ne partagez aucune information confidentielle ou de paiement dans le chat.",
+
+  "إظهار": "Afficher",
+  "إخفاء": "Masquer",
+  "رمز الإحالة": "Code de parrainage",
+  "أدخل رمز الإحالة إن وجد": "Saisissez un code de parrainage si vous en avez un",
+  "إعدادات الحساب": "Paramètres du compte",
+  "إعدادات": "Paramètres",
+  "تعذر تسجيل الدخول: ": "Connexion impossible : ",
+  "تعذر إنشاء الحساب: ": "Création du compte impossible : ",
+  "اسم المستخدم حُجز للتو. اختر اسماً آخر.": "Ce nom d’utilisateur vient d’être réservé. Choisissez-en un autre.",
+  "تعذر التحقق من اسم المستخدم. تأكد من تطبيق تحديث قاعدة البيانات ثم أعد المحاولة.": "Impossible de vérifier le nom d’utilisateur. Vérifiez la mise à jour de la base de données puis réessayez.",
+  "اسم المستخدم محجوز. اختر اسماً آخر.": "Ce nom d’utilisateur est déjà pris. Choisissez-en un autre.",
+  "تم إنشاء حسابك بنجاح!": "Votre compte a été créé avec succès !",
+  "تم التسجيل بنجاح. افتح بريدك الإلكتروني واضغط على رابط التأكيد.": "Inscription réussie. Ouvrez votre e-mail et cliquez sur le lien de confirmation."
 
 };
 
@@ -478,7 +492,47 @@ const en = {
   "رقم الهاتف": "Phone number",
   "أدخل رقم هاتفك": "Enter your phone number",
   "حفظ التغييرات": "Save changes",
-  "يرجى احترام الأعضاء وعدم مشاركة معلوماتك السرية أو بيانات الدفع في الدردشة.": "Please respect members and do not share confidential or payment information in chat."
+  "يرجى احترام الأعضاء وعدم مشاركة معلوماتك السرية أو بيانات الدفع في الدردشة.": "Please respect members and do not share confidential or payment information in chat.",
+
+  "إظهار": "Show",
+  "إخفاء": "Hide",
+  "رمز الإحالة": "Referral code",
+  "أدخل رمز الإحالة إن وجد": "Enter a referral code if you have one",
+  "إعدادات الحساب": "Account settings",
+  "إعدادات": "Settings",
+  "لوحة الحساب": "Dashboard",
+  "الحساب": "Account",
+  "إدارة أمان حسابك وكلمة المرور.": "Manage your account security and password.",
+  "تغيير كلمة المرور": "Change password",
+  "كلمة المرور الجديدة": "New password",
+  "تأكيد كلمة المرور": "Confirm password",
+  "إخفاء كلمة المرور": "Hide password",
+  "إظهار كلمة المرور": "Show password",
+  "حفظ كلمة المرور الجديدة": "Save new password",
+  "كلمة المرور يجب ألا تقل عن 6 أحرف.": "Password must be at least 6 characters.",
+  "كلمتا المرور غير متطابقتين.": "Passwords do not match.",
+  "تعذر تغيير كلمة المرور: ": "Unable to change password: ",
+  "تم تغيير كلمة المرور بنجاح.": "Password changed successfully.",
+  "لوحة الحساب": "Tableau de bord",
+  "الحساب": "Compte",
+  "إدارة أمان حسابك وكلمة المرور.": "Gérez la sécurité et le mot de passe de votre compte.",
+  "تغيير كلمة المرور": "Changer le mot de passe",
+  "كلمة المرور الجديدة": "Nouveau mot de passe",
+  "تأكيد كلمة المرور": "Confirmer le mot de passe",
+  "إخفاء كلمة المرور": "Masquer le mot de passe",
+  "إظهار كلمة المرور": "Afficher le mot de passe",
+  "حفظ كلمة المرور الجديدة": "Enregistrer le nouveau mot de passe",
+  "كلمة المرور يجب ألا تقل عن 6 أحرف.": "Le mot de passe doit contenir au moins 6 caractères.",
+  "كلمتا المرور غير متطابقتين.": "Les mots de passe ne correspondent pas.",
+  "تعذر تغيير كلمة المرور: ": "Impossible de changer le mot de passe : ",
+  "تم تغيير كلمة المرور بنجاح.": "Le mot de passe a été modifié avec succès.",
+  "تعذر تسجيل الدخول: ": "Unable to sign in: ",
+  "تعذر إنشاء الحساب: ": "Unable to create account: ",
+  "اسم المستخدم حُجز للتو. اختر اسماً آخر.": "That username was just taken. Choose another.",
+  "تعذر التحقق من اسم المستخدم. تأكد من تطبيق تحديث قاعدة البيانات ثم أعد المحاولة.": "Unable to verify the username. Check the database update and try again.",
+  "اسم المستخدم محجوز. اختر اسماً آخر.": "That username is already taken. Choose another.",
+  "تم إنشاء حسابك بنجاح!": "Your account was created successfully!",
+  "تم التسجيل بنجاح. افتح بريدك الإلكتروني واضغط على رابط التأكيد.": "Registration successful. Open your email and click the confirmation link."
 
 };
 

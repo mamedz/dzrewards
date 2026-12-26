@@ -1,7 +1,5 @@
-
 import "./globals.css";
 import SiteHeader from "../components/SiteHeader";
-import AdBlockGuard from "../components/AdBlockGuard";
 import { LocaleProvider } from "../components/LocaleProvider";
 
 export const viewport = {
@@ -24,7 +22,7 @@ export default function RootLayout({ children }) {
       <head>
         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6248505352568833" crossOrigin="anonymous"></script>
       </head>
-      <body><LocaleProvider><AdBlockGuard /><SiteHeader />{children}</LocaleProvider></body>
+      <body><LocaleProvider><SiteHeader />{children}</LocaleProvider></body>
     </html>
   );
 }
