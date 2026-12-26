@@ -15,6 +15,7 @@ const links = [
   { href: "/dashboard", label: "لوحة التحكم" },
   { href: "/profile", label: "الملف الشخصي" },
   { href: "/community", label: "غرفة المجتمع" },
+  { href: "/support", label: "مراسلة الإدارة" },
   { href: "/about", label: "من نحن" },
   { href: "/contact", label: "اتصل بنا" },
 ];
@@ -178,7 +179,7 @@ export default function SiteHeader() {
               <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}>{t(item.label)}</Link>
             ))}
             {user ? <Link href="/notifications" className="global-notifications-link">الإشعارات {unreadNotifications > 0 ? <span className="global-notifications-count">{unreadNotifications > 99 ? "99+" : unreadNotifications}</span> : null}</Link> : null}
-            {isAdmin ? <><Link href="/admin/withdrawals" className="admin-menu-link">لوحة الإدارة</Link><Link href="/admin/notifications" className="admin-menu-link">إرسال الإشعارات</Link></> : null}
+            {isAdmin ? <><Link href="/admin/withdrawals" className="admin-menu-link">لوحة الإدارة · DZ Rewards ✓</Link><Link href="/admin/messages" className="admin-menu-link">رسائل المستخدمين</Link><Link href="/admin/notifications" className="admin-menu-link">إرسال الإشعارات</Link></> : null}
             <div className="global-menu-footer">
               {user ? <button type="button" onClick={logout}>{t("تسجيل الخروج")}</button> : <Link href="/register">{t("إنشاء حساب جديد")}</Link>}
             </div>
