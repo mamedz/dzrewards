@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
 
@@ -11,9 +11,7 @@ export default function RegisterPage() {
   const [referralCode,setReferralCode]=useState("");
   const [loading,setLoading]=useState(false); const [message,setMessage]=useState("");
 
-  useState(() => {
-    if (typeof window !== "undefined") setReferralCode(new URLSearchParams(window.location.search).get("ref") || "");
-  });
+  useEffect(() => { setReferralCode(new URLSearchParams(window.location.search).get("ref") || ""); }, []);
 
   async function handleRegister(e) {
     e.preventDefault(); setLoading(true); setMessage("");
