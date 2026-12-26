@@ -6,6 +6,8 @@ import { supabase } from "../../../lib/supabase";
 
 export default function AdminMessagesPage() {
   const [threads, setThreads] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [userSearch, setUserSearch] = useState("");
   const [selected, setSelected] = useState("");
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState("");
@@ -16,18 +18,20 @@ export default function AdminMessagesPage() {
   async function loadThreads() {
     const { data: admin } = await supabase.rpc("is_current_user_admin");
     if (admin !== true) { window.location.href = "/dashboard"; return; }
-    const [{ data, error: queryError }, { data: users }] = await Promise.all([
+    const [{ data, error: queryError }, { data: userRows, error: usersError }] = await Promise.all([
       supabase.from("admin_messages").select("user_id,sender_id,message,created_at,read_at").order("created_at", { ascending: false }).limit(1000),
       supabase.rpc("admin_list_users")
     ]);
-    if (queryError) { setError("تعذر تحميل الرسائل. تأكد من تطبيق تحديث قاعدة البيانات."); setLoading(false); return; }
+    if (queryError) { setError("تعذر تحميل الرسائل: " + queryError.message); setLoading(false); return; }
+    if (usersError) { setError("تعذر تحميل قائمة المستخدمين: " + usersError.message); setLoading(false); return; }
+    setUsers(userRows || []);
     const map = new Map();
     for (const row of data || []) {
       const old = map.get(row.user_id);
       if (!old || new Date(row.created_at) > new Date(old.created_at)) map.set(row.user_id, row);
     }
     const list = Array.from(map.entries()).map(([user_id, last]) => {
-      const profile = (users || []).find(u => u.user_id === user_id);
+      const profile = (userRows || []).find(u => u.user_id === user_id);
       return { user_id, ...last, display_name: profile?.full_name || profile?.username || profile?.email || user_id };
     });
     setThreads(list);
@@ -62,7 +66,7 @@ export default function AdminMessagesPage() {
       user_id: selected, sender_id: auth.user.id, message
     });
     setSending(false);
-    if (sendError) { setError("تعذر إرسال الرد."); return; }
+    if (sendError) { setError("تعذر إرسال الرد: " + sendError.message); return; }
     setDraft("");
     await loadMessages(selected);
     await loadThreads();
@@ -74,10 +78,19 @@ export default function AdminMessagesPage() {
     {error ? <p role="alert">{error}</p> : null}
     <section className="card" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 18, marginTop: 20 }}>
       <aside>
-        <h2>المحادثات ({threads.length})</h2>
-        {loading ? <p>جارٍ تحميل المحادثات...</p> : threads.length === 0 ? <p>لا توجد رسائل واردة.</p> : threads.map(t => <button key={t.user_id} type="button" onClick={() => setSelected(t.user_id)} className="btn btn-outline" style={{ display: "block", width: "100%", textAlign: "right", marginBottom: 8, borderColor: selected === t.user_id ? "var(--gold)" : undefined }}>
-          <strong style={{ display: "block", overflowWrap: "anywhere" }}>{t.display_name}</strong><small dir="ltr">{t.user_id.slice(0, 12)}…</small><small style={{ display: "block" }}>{t.message.slice(0, 65)}</small>
-        </button>)}
+        <h2>مراسلة المستخدمين ({users.length})</h2>
+        <p>اختر أي مستخدم لفتح محادثة خاصة معه، حتى لو لم يرسل رسالة من قبل.</p>
+        <input value={userSearch} onChange={e=>setUserSearch(e.target.value)} placeholder="ابحث بالاسم أو البريد أو اسم المستخدم..." aria-label="البحث عن مستخدم" style={{ width: "100%", marginBottom: 12 }} />
+        {loading ? <p>جارٍ تحميل المستخدمين...</p> : users.filter(u => [u.full_name,u.username,u.email,u.phone,u.user_id].some(v => String(v || "").toLowerCase().includes(userSearch.trim().toLowerCase()))).map(u => {
+          const thread = threads.find(t => t.user_id === u.user_id);
+          const label = u.full_name || u.username || u.email || u.user_id;
+          return <button key={u.user_id} type="button" onClick={() => { setSelected(u.user_id); setError(""); }} className="btn btn-outline" style={{ display: "block", width: "100%", textAlign: "right", marginBottom: 8, borderColor: selected === u.user_id ? "var(--gold)" : undefined }}>
+            <strong style={{ display: "block", overflowWrap: "anywhere" }}>{label}</strong>
+            <small dir="ltr">{u.email || u.user_id.slice(0, 12) + "…"}</small>
+            <small style={{ display: "block" }}>{thread ? "آخر رسالة: " + String(thread.message || "").slice(0, 55) : "لا توجد محادثة بعد · بدء مراسلة"}</small>
+          </button>;
+        })}
+        {!loading && users.filter(u => [u.full_name,u.username,u.email,u.phone,u.user_id].some(v => String(v || "").toLowerCase().includes(userSearch.trim().toLowerCase()))).length === 0 ? <p>لا يوجد مستخدم مطابق للبحث.</p> : null}
       </aside>
       <div>
         <h2>المحادثة</h2>
