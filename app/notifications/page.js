@@ -38,7 +38,7 @@ export default function NotificationsPage() {
       {error?<p role="alert">{error}</p>:null}
       {loading?<p>جارٍ تحميل الإشعارات...</p>:items.length===0?<p>لا توجد إشعارات حتى الآن. ستظهر هنا تحديثات حسابك عند ورودها.</p>:<div style={{display:"grid",gap:12,marginTop:16}}>
         {items.map(item=><article key={item.id} onClick={()=>markRead(item)} style={{padding:16,borderRadius:14,border:"1px solid var(--border, #294438)",background:item.is_read?"transparent":"rgba(35,190,115,.09)",cursor:"pointer"}}>
-          <div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}><strong>{item.notification_type==="task_completed"?"✅ ":"🔔 "}{item.title}</strong><small>{new Date(item.created_at).toLocaleString("ar-DZ")}</small></div>
+          <div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}><strong>{item.notification_type==="task_completed"?"✅ ":item.notification_type==="withdrawal_new"?"💸 ":item.notification_type==="withdrawal_update"?"🏦 ":item.notification_type==="admin_message"?"🛡️ ":"🔔 "}{item.title}</strong><small>{new Date(item.created_at).toLocaleString("ar-DZ")}</small></div>
           <p style={{margin:"10px 0 0",lineHeight:1.9}}>{item.message}</p>
           {!item.is_read?<small style={{color:"#35c982"}}>جديد · اضغط لتحديده كمقروء</small>:null}
         </article>)}
