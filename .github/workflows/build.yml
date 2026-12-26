@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [dzrewards-development, cloudflare-preview, fix/adblock-notifications-safe]
+    branches: [dzrewards-development, cloudflare-preview, 'fix/**']
 
 jobs:
   build:
