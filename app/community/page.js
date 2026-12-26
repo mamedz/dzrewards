@@ -101,7 +101,7 @@ export default function CommunityPage() {
             return (
               <article key={item.id} className={`community-message ${mine ? "mine" : ""}`}>
                 {item.avatar_url
-                  ? <img className="community-avatar" src={item.author_avatar_url} alt="" />
+                  ? <img className="community-avatar" src={item.avatar_url} alt="" />
                   : <div className="community-avatar community-avatar-fallback">{(item.author_name || "D").slice(0,1).toUpperCase()}</div>}
                 <div className="community-message-body">
                   <div className="community-message-meta">
