@@ -47,11 +47,9 @@ async function createDatabase(files) {
       name text not null
     );
     create function storage.foldername(name text) returns text[]
-      language sql immutable as $
-        select case when array_length(string_to_array(name, '/'), 1) > 1
-          then (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1)-1]
-          else array[]::text[] end
-      $;
+      language sql immutable as 'select case when array_length(string_to_array(name, ''/''), 1) > 1
+        then (string_to_array(name, ''/''))[1:array_length(string_to_array(name, ''/''), 1)-1]
+        else array[]::text[] end';
     create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb, created_at timestamptz default now());
     create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
     create table public.profiles (id uuid primary key, username text, full_name text, phone text);
