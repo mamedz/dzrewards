@@ -5,6 +5,12 @@
   "upload_source_maps": true,
   "compatibility_date": "2026-12-24",
   "compatibility_flags": ["nodejs_compat"],
+  "preview_urls": true,
+  "previews": {
+    "vars": {
+      "ENVIRONMENT": "preview"
+    }
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
