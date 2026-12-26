@@ -110,7 +110,6 @@ export default function DashboardPage() {
         <Link href="/">{t("الرئيسية")}</Link>
         <Link href="/wallet">{t("المحفظة")}</Link>
         <Link href="/profile">{t("ملفي الشخصي")}</Link>
-        <Link href="/settings">{t("إعدادات")}</Link>
         <Link href="/community">{t("غرفة المجتمع")}</Link>
         <Link href="/support">مراسلة الإدارة</Link>
         <Link href="/referrals">{t("الإحالات")}</Link>
@@ -183,7 +182,6 @@ export default function DashboardPage() {
           <h2>👤 {t("ملفي الشخصي")}</h2>
           <p>{t("حدّث اسمك وبيانات التواصل.")}</p>
           <Link href="/profile" className="btn btn-outline">{t("إدارة الحساب")}</Link>
-          <Link href="/settings" className="btn btn-outline">{t("إعدادات الحساب")}</Link>
         </div>
         {isAdmin ? (
           <div className="card">
