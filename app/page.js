@@ -13,16 +13,20 @@ const activities = [
 export default function Home() {
   const { t } = useLocale();
   const [sessionUser, setSessionUser] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
   useEffect(() => {
     let active = true;
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (active) setSessionUser(session?.user || null);
+      if (active) { setSessionUser(session?.user || null); setAuthReady(true); }
     });
     supabase.auth.getSession().then(({ data }) => {
-      if (active) setSessionUser(data?.session?.user || null);
+      if (active) { setSessionUser(data?.session?.user || null); setAuthReady(true); }
     });
     return () => { active = false; listener.subscription.unsubscribe(); };
   }, []);
+
+  if (!authReady) return <main className="container"><div className="loading-panel">جارٍ تحميل الصفحة...</div></main>;
+  if (sessionUser) { if (typeof window !== "undefined") window.location.replace("/dashboard"); return <main className="container"><div className="loading-panel">جارٍ فتح حسابك...</div></main>; }
 
   return (
     <main>
