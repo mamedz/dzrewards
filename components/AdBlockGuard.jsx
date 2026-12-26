@@ -47,8 +47,6 @@ export default function AdBlockGuard() {
     }
     let active = true;
     setChecking(true);
-
-    // Do not force display/visibility: extensions must be able to hide these bait elements.
     const baits = BAIT_CLASSES.map((className) => {
       const element = document.createElement("div");
       element.className = className;
@@ -89,19 +87,14 @@ export default function AdBlockGuard() {
 
   if (!authReady || !userId || checking || !blocked) return null;
   return (
-    <div className="adblock-gate" role="alertdialog" aria-modal="true" aria-labelledby="adblock-title">
-      <section className="adblock-card">
-        <div className="adblock-icon" aria-hidden="true">▣</div>
-        <span className="adblock-eyebrow">DZ REWARDS</span>
-        <h2 id="adblock-title">يرجى تعطيل مانع الإعلانات</h2>
-        <p>
-          اكتشفنا أن مانع الإعلانات مفعّل وقد يمنع تحميل العروض وتتبع إكمالها.
-          عطّله لهذا الموقع أو أضف <strong dir="ltr">affro.store</strong> إلى المواقع المسموح بها،
-          ثم أعد الفحص.
-        </p>
-        <button type="button" className="adblock-retry" onClick={checkAgain}>أعد الفحص</button>
-        <small>بعد تعطيل المانع، اضغط «أعد الفحص» لإعادة التحقق دون تسجيل الخروج.</small>
-      </section>
-    </div>
+    <section className="offers-adblock-notice" role="alert" aria-live="assertive">
+      <div className="adblock-icon" aria-hidden="true">▣</div>
+      <div className="offers-adblock-copy">
+        <strong>يرجى تعطيل مانع الإعلانات لعرض المهام</strong>
+        <p>قد يمنع مانع الإعلانات تحميل العروض أو تتبّع إكمالها. عطّله لهذا الموقع أو أضف <b dir="ltr">affro.store</b> إلى المواقع المسموح بها.</p>
+        <small>بعد تعطيله اضغط «إعادة الفحص». لن تحتاج إلى تسجيل الخروج.</small>
+      </div>
+      <button type="button" className="adblock-retry" onClick={checkAgain}>إعادة الفحص</button>
+    </section>
   );
 }
