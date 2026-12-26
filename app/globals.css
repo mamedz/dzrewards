@@ -175,3 +175,35 @@ button {
     padding: 35px 0;
   }
 }
+
+
+/* Offers-page ad-block status notice */
+.offers-adblock-notice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 22px;
+  padding: 16px 18px;
+  border: 1px solid rgba(218, 165, 32, .42);
+  border-radius: 14px;
+  background: rgba(218, 165, 32, .08);
+  color: inherit;
+}
+.adblock-icon { flex: 0 0 auto; font-size: 24px; color: var(--gold, #d6ad45); }
+.offers-adblock-copy { flex: 1; min-width: 0; }
+.offers-adblock-copy strong { display: block; margin-bottom: 5px; }
+.offers-adblock-copy p { margin: 0 0 5px; line-height: 1.7; }
+.offers-adblock-copy small { opacity: .78; line-height: 1.6; }
+.adblock-retry {
+  flex: 0 0 auto;
+  border: 1px solid var(--gold, #d6ad45);
+  border-radius: 9px;
+  padding: 9px 13px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .offers-adblock-notice { align-items: flex-start; flex-wrap: wrap; }
+  .adblock-retry { margin-inline-start: 38px; }
+}
