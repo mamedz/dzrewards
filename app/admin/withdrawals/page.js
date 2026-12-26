@@ -177,6 +177,7 @@ export default function AdminWithdrawalsPage() {
         <Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <button className="btn btn-outline" onClick={refreshAll}>تحديث البيانات</button>
+          <Link href="/admin/messages" className="btn btn-outline">رسائل المستخدمين</Link>
           <Link href="/admin/notifications" className="btn btn-outline admin-notifications-shortcut">إرسال الإشعارات</Link>
           <Link href="/dashboard" className="btn btn-outline">لوحة المستخدم</Link>
         </div>
@@ -184,7 +185,7 @@ export default function AdminWithdrawalsPage() {
 
       <section className="admin-hero">
         <p className="admin-kicker">DZ REWARDS / ADMINISTRATION</p>
-        <h1>لوحة الإدارة</h1>
+        <h1>DZ Rewards · الإدارة الرسمية ✓</h1>
         <p>مركز موحد لإدارة المستخدمين والأرصدة وطلبات السحب والصلاحيات.</p>
       </section>
 
