@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
+import AdBlockGuard from "../../components/AdBlockGuard";
 
 const categories = [
   {
@@ -107,6 +108,7 @@ export default function OffersPage() {
       </section>
 
       <section className="section">
+        <AdBlockGuard />
         <h2 className="section-title">
           أنواع الأنشطة
         </h2>
