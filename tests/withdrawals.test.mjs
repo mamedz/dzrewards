@@ -40,6 +40,11 @@ async function createDatabase(files) {
     create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb, created_at timestamptz default now());
     create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
     create table public.profiles (id uuid primary key, username text, full_name text, phone text);
+    create table public.user_notifications (
+      id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade,
+      title text not null, message text not null, notification_type text not null default 'general',
+      related_reference text, is_read boolean not null default false, created_at timestamptz not null default now()
+    );
     create table public.wallets (user_id uuid primary key, points bigint not null default 0, updated_at timestamptz default now());
     create table public.wallet_transactions (
       id bigint generated always as identity, user_id uuid not null, transaction_type text not null,
