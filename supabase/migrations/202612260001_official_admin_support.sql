@@ -15,7 +15,8 @@ create index if not exists admin_messages_user_created_idx
 
 alter table public.admin_messages enable row level security;
 revoke all on public.admin_messages from anon, authenticated;
-grant select, insert, update on public.admin_messages to authenticated;
+grant select, insert on public.admin_messages to authenticated;
+grant update (read_at) on public.admin_messages to authenticated;
 
 drop policy if exists "Support participants read messages" on public.admin_messages;
 create policy "Support participants read messages"
@@ -135,33 +136,26 @@ security definer
 set search_path = public, auth
 as $$
 declare
-  recipient_id uuid;
-  sender_label text;
+  admin_record record;
 begin
   if public.is_current_user_admin() then
-    recipient_id := new.user_id;
-    sender_label := 'إدارة DZ Rewards';
-  else
-    select user_id into recipient_id
-    from public.dz_admin_users
-    order by created_at asc
-    limit 1;
-    sender_label := 'مستخدم';
-  end if;
-
-  if recipient_id is not null then
     insert into public.user_notifications(
       user_id, title, message, notification_type, related_reference
     ) values (
-      recipient_id,
-      case when public.is_current_user_admin() then 'رد جديد من الإدارة' else 'رسالة دعم جديدة' end,
-      case when public.is_current_user_admin()
-        then 'وصلتك رسالة جديدة من ' || sender_label || '. افتح مركز الرسائل.'
-        else 'وصلت رسالة دعم جديدة من أحد المستخدمين. افتح مركز الرسائل.'
-      end,
-      'admin_message',
-      new.user_id::text
+      new.user_id, 'رد جديد من الإدارة',
+      'وصلتك رسالة جديدة من إدارة DZ Rewards. افتح مركز الرسائل.',
+      'admin_message', new.user_id::text
     );
+  else
+    for admin_record in select user_id from public.dz_admin_users loop
+      insert into public.user_notifications(
+        user_id, title, message, notification_type, related_reference
+      ) values (
+        admin_record.user_id, 'رسالة دعم جديدة',
+        'وصلت رسالة دعم جديدة من أحد المستخدمين. افتح مركز الرسائل.',
+        'admin_message', new.user_id::text
+      );
+    end loop;
   end if;
   return new;
 end;
