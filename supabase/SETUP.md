@@ -19,6 +19,7 @@ Run these migrations in the Supabase SQL Editor for the existing project. Do not
 13. `migrations/202612250001_fractional_offerwall_points.sql`
 14. `migrations/202612260001_official_admin_support.sql`
 15. `migrations/202612260002_avatar_storage_bucket.sql`
+16. `migrations/202612260003_fix_support_message_insert_policy.sql`
 
 Follow this list, not the alphabetical order of the files. Do not re-run step 4, 5, 6 or 11 on its own later: each contains an older version of a withdrawal function that a later step replaces.
 
@@ -68,6 +69,6 @@ Do not use an email address in place of the UUID. Do not add a user you do not c
 
 - This is a development branch, not the production deployment.
 - No automated payout integration exists.
-- The private support inbox and withdrawal alerts require migration `202612260001_official_admin_support.sql` to be applied before they work. Avatar uploads require `202612260002_avatar_storage_bucket.sql`; this creates the `dz-avatars` bucket and public avatar reads with authenticated user-scoped uploads.
+- The private support inbox and withdrawal alerts require migration `202612260001_official_admin_support.sql` and policy correction `202612260003_fix_support_message_insert_policy.sql` to be applied before they work. Avatar uploads require `202612260002_avatar_storage_bucket.sql`; this creates the `dz-avatars` bucket and public avatar reads with authenticated user-scoped uploads.
 - No exchange rate between points and Algerian dinars is configured.
 - Offers and referral bonuses remain disabled until their real providers and verification rules are configured.
