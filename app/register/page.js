@@ -107,8 +107,8 @@ export default function RegisterPage() {
             <div style={{ display: "flex", gap: 8 }}>
               <input style={{ flex: 1, minWidth: 0 }} id="register-password"
                 type={showPassword ? "text" : "password"} value={password}
-                onChange={(e) => setPassword(e.target.value)} placeholder={t("6 أحرف على الأقل")}
-                minLength={6} required autoComplete="new-password" />
+                onChange={(e) => setPassword(e.target.value)} placeholder={t("8 أحرف على الأقل")}
+                minLength={8} required autoComplete="new-password" />
               <button className="btn btn-outline" type="button" onClick={() => setShowPassword((v) => !v)}>
                 {showPassword ? t("إخفاء") : t("إظهار")}
               </button>
