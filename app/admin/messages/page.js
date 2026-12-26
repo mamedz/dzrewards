@@ -32,12 +32,14 @@ export default function AdminMessagesPage() {
 
   async function loadMessages(userId) {
     if (!userId) { setMessages([]); return; }
+    const { data: auth } = await supabase.auth.getUser();
+    const currentAdminId = auth?.user?.id;
     const { data, error: queryError } = await supabase.from("admin_messages")
       .select("id,user_id,sender_id,message,created_at,read_at").eq("user_id", userId)
       .order("created_at", { ascending: true }).limit(200);
     if (queryError) { setError("تعذر فتح المحادثة."); return; }
     setMessages(data || []);
-    const unread = (data || []).filter(x => x.sender_id !== userId && !x.read_at).map(x => x.id);
+    const unread = (data || []).filter(x => x.sender_id !== currentAdminId && !x.read_at).map(x => x.id);
     if (unread.length) await supabase.from("admin_messages").update({ read_at: new Date().toISOString() }).in("id", unread);
   }
 
