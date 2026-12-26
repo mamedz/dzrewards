@@ -31,7 +31,8 @@ export async function GET(request) {
     offersUrl.searchParams.set("limit", "50");
     offersUrl.searchParams.set("page", "1");
     // Re-resolve the offer for the same user and visitor device before redirect.
-    const clientIp = request.headers.get("x-nf-client-connection-ip")?.trim();
+    // Prefer Cloudflare's visitor IP; retain Netlify compatibility for the existing deployment.
+    const clientIp = request.headers.get("cf-connecting-ip")?.trim() || request.headers.get("x-nf-client-connection-ip")?.trim();
     const userAgent = request.headers.get("user-agent")?.trim();
     if (clientIp) offersUrl.searchParams.set("ip", clientIp);
     if (userAgent) offersUrl.searchParams.set("userAgent", userAgent.slice(0, 512));
