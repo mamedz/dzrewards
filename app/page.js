@@ -25,8 +25,11 @@ export default function Home() {
     return () => { active = false; listener.subscription.unsubscribe(); };
   }, []);
 
-  if (!authReady) return <main className="container"><div className="loading-panel">جارٍ تحميل الصفحة...</div></main>;
-  if (sessionUser) { if (typeof window !== "undefined") window.location.replace("/dashboard"); return <main className="container"><div className="loading-panel">جارٍ فتح حسابك...</div></main>; }
+  useEffect(() => {
+    if (authReady && sessionUser) window.location.replace("/dashboard");
+  }, [authReady, sessionUser]);
+
+  if (!authReady || sessionUser) return <main className="container"><div className="loading-panel">جارٍ تحميل حسابك...</div></main>;
 
   return (
     <main>
