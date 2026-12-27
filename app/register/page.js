@@ -10,6 +10,10 @@ export default function RegisterPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [referralCode, setReferralCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -17,6 +21,12 @@ export default function RegisterPage() {
     e.preventDefault();
     setLoading(true);
     setMessage("");
+
+    if (password !== confirmPassword) {
+      setLoading(false);
+      setMessage("كلمتا المرور غير متطابقتين.");
+      return;
+    }
 
     const cleanUsername = username.trim().toLowerCase();
     if (!/^[a-z0-9_]{3,20}$/.test(cleanUsername)) {
@@ -41,6 +51,11 @@ export default function RegisterPage() {
       return;
     }
 
+    const queryReferral = typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("ref") || ""
+      : "";
+    const chosenReferral = referralCode.trim() || queryReferral.trim() || null;
+
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
@@ -48,9 +63,9 @@ export default function RegisterPage() {
         data: {
           full_name: name.trim(),
           username: cleanUsername,
-          referral_code: typeof window !== "undefined" ? (new URLSearchParams(window.location.search).get("ref") || null) : null
+          referral_code: chosenReferral
         },
-        emailRedirectTo: "https://affro.store/login"
+        emailRedirectTo: "https://dzrewards.soufainedz48.workers.dev/login"
       }
     });
 
@@ -84,18 +99,7 @@ export default function RegisterPage() {
 
           <div className="auth-field">
             <label htmlFor="register-username">{t("اسم المستخدم")}</label>
-            <input
-              id="register-username"
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value.replace(/\s/g, ""))}
-              placeholder="ahmed_23"
-              required
-              minLength={3}
-              maxLength={20}
-              pattern="[A-Za-z0-9_]{3,20}"
-              autoComplete="username"
-            />
+            <input id="register-username" type="text" value={username} onChange={(e) => setUsername(e.target.value.replace(/\s/g, ""))} placeholder="ahmed_23" required minLength={3} maxLength={20} pattern="[A-Za-z0-9_]{3,20}" autoComplete="username" />
             <small>{t("3 إلى 20 حرفاً: الإنجليزية والأرقام والشرطة السفلية فقط. لا يمكن تكراره.")}</small>
           </div>
 
@@ -106,7 +110,24 @@ export default function RegisterPage() {
 
           <div className="auth-field">
             <label htmlFor="register-password">{t("كلمة المرور")}</label>
-            <input id="register-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("6 أحرف على الأقل")} minLength={6} required autoComplete="new-password" />
+            <div className="auth-password-wrap">
+              <input id="register-password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("6 أحرف على الأقل")} minLength={6} required autoComplete="new-password" />
+              <button className="auth-password-toggle" type="button" onClick={() => setShowPassword(v => !v)}>{showPassword ? "إخفاء" : "إظهار"}</button>
+            </div>
+          </div>
+
+          <div className="auth-field">
+            <label htmlFor="register-confirm-password">تأكيد كلمة المرور</label>
+            <div className="auth-password-wrap">
+              <input id="register-confirm-password" type={showConfirmPassword ? "text" : "password"} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="أعد كتابة كلمة المرور" minLength={6} required autoComplete="new-password" />
+              <button className="auth-password-toggle" type="button" onClick={() => setShowConfirmPassword(v => !v)}>{showConfirmPassword ? "إخفاء" : "إظهار"}</button>
+            </div>
+          </div>
+
+          <div className="auth-field">
+            <label htmlFor="register-referral">كود الإحالة <span>(اختياري)</span></label>
+            <input id="register-referral" type="text" value={referralCode} onChange={(e) => setReferralCode(e.target.value.trim())} placeholder="أدخل كود الإحالة إن وجد" autoComplete="off" />
+            <small>إذا دخلت من رابط دعوة، سيُستخدم الكود الموجود في الرابط تلقائياً عند ترك هذا الحقل فارغاً.</small>
           </div>
 
           <button className="btn" type="submit" disabled={loading} style={{ width: "100%", marginTop: "20px" }}>
@@ -115,7 +136,6 @@ export default function RegisterPage() {
         </form>
 
         {message && <p role="status" aria-live="polite" style={{ marginTop: "20px" }}>{message}</p>}
-
         <p style={{ marginTop: "20px" }}>{t("لديك حساب بالفعل؟")} <a href="/login">{t("تسجيل الدخول")}</a></p>
         <a href="/">{t("العودة إلى الرئيسية")}</a>
       </div>
