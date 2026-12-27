@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "../lib/supabase";
+import { supabase, isPreviewAuthDisabled } from "../lib/supabase";
 
 const BAIT_CLASSES = [
   "adsbox", "ad-banner", "ad_banner", "ad-placement", "ad-unit",
@@ -23,6 +23,7 @@ export default function AdBlockGuard() {
   }, []);
 
   useEffect(() => {
+    if (isPreviewAuthDisabled) { setAuthReady(true); setUserId(null); return; }
     let active = true;
     supabase.auth.getSession().then(({ data, error }) => {
       if (!active) return;
