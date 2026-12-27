@@ -206,7 +206,7 @@ export default function AdminWithdrawalsPage() {
         <a href="/admin/withdrawals?view=rejected" className="admin-stat" style={{ display: "block", width: "100%", textAlign: "right", font: "inherit", cursor: "pointer", color: "inherit", textDecoration: "none" }}><span>طلبات مرفوضة</span><strong>{items.filter((x) => x.status === "rejected").length.toLocaleString("en-US")}</strong><small>طلبات تم رفضها</small></a>
       </section> : null}
 
-      {pageView === "all" && isOwner ? (
+      {pageView === "users" && isOwner ? (
         <section className="card" style={{ marginBottom: 22 }}>
           <h2>إدارة المشرفين ({admins.length})</h2>
           <p>هذه الصلاحية للمالك فقط. يمكنك منح مشرف أو إزالة صلاحياته من قائمة الحسابات أدناه.</p>
@@ -214,7 +214,7 @@ export default function AdminWithdrawalsPage() {
         </section>
       ) : null}
 
-      {pageView === "all" || pageView === "users" ? <section className="card" id="admin-users-list" style={{ marginBottom: 22, scrollMarginTop: 24 }}>
+      {pageView === "users" ? <section className="card" id="admin-users-list" style={{ marginBottom: 22, scrollMarginTop: 24 }}>
         <h2>الحسابات المسجلة ({users.length})</h2>
         <p>تظهر هنا حسابات المستخدمين المسجلين. إضافة الرصيد تُسجّل كعملية credit في سجل المحفظة، ولا تغيّر قاعدة الرصيد مباشرة.</p>
         <label htmlFor="admin-user-search">بحث باسم المستخدم أو البريد أو الهاتف أو UUID</label>
@@ -272,10 +272,10 @@ export default function AdminWithdrawalsPage() {
         )}
       </section> : null}
 
-      {pageView === "all" || labels[pageView] ? <section className="card" id="admin-withdrawal-list" style={{ scrollMarginTop: 24 }}>
+      {labels[pageView] ? <section className="card" id="admin-withdrawal-list" style={{ scrollMarginTop: 24 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <h2>طلبات السحب ({filteredWithdrawals.length})</h2>
-          {pageView === "all" ? <a href="/admin/withdrawals?view=pending" className="btn btn-outline">عرض الطلبات قيد المراجعة</a> : null}
+          
         </div>
         {filteredWithdrawals.length === 0 ? <p>{withdrawalFilter === "pending" ? "لا توجد طلبات قيد المراجعة حالياً." : "لا توجد طلبات ضمن هذه الحالة."}</p> : filteredWithdrawals.map((item) => (
           <article key={item.id} className="admin-withdrawal-card">
