@@ -153,9 +153,48 @@ export default function AdminMessagesPage() {
         <p>هنا تظهر الحسابات التي تواصلت مع الدعم، مع آخر رسالة وحالة كل محادثة.</p>
       </section>
 
-      <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 12, marginTop: 16 }}>
-        <button type="button" onClick={() => setInboxFilter("pending")} aria-pressed={inboxFilter === "pending"} className="card" style={{ padding: 16, textAlign: "right", color: "var(--text)", font: "inherit", cursor: "pointer", border: inboxFilter === "pending" ? "2px solid #e5b84b" : undefined }}><small style={{ color: "#f4f7f5" }}>محادثات بانتظار الرد</small><h2 style={{ margin: "6px 0 0", color: "#e5b84b" }}>{unreadConversations}</h2></button>
-        <button type="button" onClick={() => setInboxFilter("contacted")} aria-pressed={inboxFilter === "contacted"} className="card" style={{ padding: 16, textAlign: "right", color: "var(--text)", font: "inherit", cursor: "pointer", border: inboxFilter === "contacted" ? "2px solid #e5b84b" : undefined }}><small style={{ color: "#f4f7f5" }}>حسابات تواصلت مع الدعم</small><h2 style={{ margin: "6px 0 0", color: "#f4f7f5" }}>{totalRequests}</h2></button>
+      <section aria-label="ملخص طلبات الدعم" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 230px), 1fr))", gap: 14, marginTop: 18 }}>
+        <button
+          type="button"
+          onClick={() => setInboxFilter("pending")}
+          aria-pressed={inboxFilter === "pending"}
+          aria-label={`عرض المحادثات بانتظار الرد: ${unreadConversations}`}
+          style={{
+            minWidth: 0, minHeight: 112, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14,
+            padding: "20px 22px", textAlign: "right", font: "inherit", cursor: "pointer",
+            color: "#f4f7f5", background: inboxFilter === "pending" ? "linear-gradient(135deg, rgba(229,184,75,.16), rgba(16,35,26,.98))" : "linear-gradient(135deg, #14271e, #0d1913)",
+            border: inboxFilter === "pending" ? "2px solid #e5b84b" : "1px solid rgba(180,205,190,.2)",
+            borderRadius: 22, boxShadow: inboxFilter === "pending" ? "0 8px 26px rgba(229,184,75,.09)" : "0 8px 22px rgba(0,0,0,.12)",
+            transition: "border-color .2s ease, background .2s ease, transform .2s ease"
+          }}
+        >
+          <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8, minWidth: 0 }}>
+            <span style={{ color: "#f4f7f5", fontSize: 15, fontWeight: 800, lineHeight: 1.6 }}>محادثات بانتظار الرد</span>
+            <span style={{ color: "#aabbb0", fontSize: 12, lineHeight: 1.5 }}>رسائل تحتاج مراجعتك</span>
+          </span>
+          <span style={{ flex: "0 0 58px", width: 58, height: 58, display: "grid", placeItems: "center", borderRadius: 18, color: "#e5b84b", background: "rgba(229,184,75,.13)", border: "1px solid rgba(229,184,75,.25)", fontSize: 25, fontWeight: 900, fontVariantNumeric: "tabular-nums" }}>{unreadConversations}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setInboxFilter("contacted")}
+          aria-pressed={inboxFilter === "contacted"}
+          aria-label={`عرض الحسابات التي تواصلت مع الدعم: ${totalRequests}`}
+          style={{
+            minWidth: 0, minHeight: 112, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14,
+            padding: "20px 22px", textAlign: "right", font: "inherit", cursor: "pointer",
+            color: "#f4f7f5", background: inboxFilter === "contacted" ? "linear-gradient(135deg, rgba(22,199,132,.15), rgba(16,35,26,.98))" : "linear-gradient(135deg, #14271e, #0d1913)",
+            border: inboxFilter === "contacted" ? "2px solid #16c784" : "1px solid rgba(180,205,190,.2)",
+            borderRadius: 22, boxShadow: inboxFilter === "contacted" ? "0 8px 26px rgba(22,199,132,.08)" : "0 8px 22px rgba(0,0,0,.12)",
+            transition: "border-color .2s ease, background .2s ease, transform .2s ease"
+          }}
+        >
+          <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8, minWidth: 0 }}>
+            <span style={{ color: "#f4f7f5", fontSize: 15, fontWeight: 800, lineHeight: 1.6 }}>حسابات تواصلت مع الدعم</span>
+            <span style={{ color: "#aabbb0", fontSize: 12, lineHeight: 1.5 }}>جميع طلبات الدعم الواردة</span>
+          </span>
+          <span style={{ flex: "0 0 58px", width: 58, height: 58, display: "grid", placeItems: "center", borderRadius: 18, color: "#7ce0b4", background: "rgba(22,199,132,.13)", border: "1px solid rgba(22,199,132,.25)", fontSize: 25, fontWeight: 900, fontVariantNumeric: "tabular-nums" }}>{totalRequests}</span>
+        </button>
       </section>
 
       {error ? <p role="alert" style={{ color: "#ffaaa0", marginTop: 14 }}>{error}</p> : null}
