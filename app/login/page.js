@@ -47,7 +47,7 @@ export default function LoginPage() {
             <label htmlFor="login-password">{t("كلمة المرور")}</label>
             <div className="auth-password-wrap">
               <input id="login-password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("أدخل كلمة المرور")} required autoComplete="current-password" />
-              <button className="auth-password-toggle" type="button" onClick={() => setShowPassword(v => !v)}>{showPassword ? "إخفاء" : "إظهار"}</button>
+              <button className="auth-password-toggle" type="button" aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"} title={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"} onClick={() => setShowPassword(v => !v)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
             </div>
           </div>
           <div className="auth-forgot-link"><a href="/forgot-password">نسيت كلمة المرور؟</a></div>
