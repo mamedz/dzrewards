@@ -246,6 +246,36 @@ const fr = {
   "أدخل رقم هاتفك": "Saisissez votre numéro de téléphone",
   "حفظ التغييرات": "Enregistrer les modifications",
   "احترام الأعضاء وعدم مشاركة معلوماتك السرية أو بيانات الدفع في الدردشة.": "Respectez les membres et ne partagez aucune information confidentielle ou de paiement dans le chat."
+  "كلمتا المرور غير متطابقتين.": "Les mots de passe ne correspondent pas.",
+  "اسم المستخدم يجب أن يكون من 3 إلى 20 حرفاً، ويحتوي على أحرف إنجليزية أو أرقام أو _ فقط.": "Le nom d’utilisateur doit contenir 3 à 20 caractères : lettres anglaises, chiffres ou _ uniquement.",
+  "تعذر التحقق من اسم المستخدم. تأكد من تطبيق تحديث قاعدة البيانات ثم أعد المحاولة.": "Impossible de vérifier le nom d’utilisateur. Vérifiez la mise à jour de la base de données puis réessayez.",
+  "اسم المستخدم محجوز. اختر اسماً آخر.": "Ce nom d’utilisateur est déjà pris. Choisissez-en un autre.",
+  "اسم المستخدم حُجز للتو. اختر اسماً آخر.": "Ce nom d’utilisateur vient d’être réservé. Choisissez-en un autre.",
+  "تعذر إنشاء الحساب: ": "Impossible de créer le compte : ",
+  "تم إنشاء حسابك بنجاح!": "Votre compte a été créé avec succès !",
+  "تم التسجيل بنجاح. افتح بريدك الإلكتروني واضغط على رابط التأكيد.": "Inscription réussie. Ouvrez votre e-mail et cliquez sur le lien de confirmation.",
+  "تأكيد كلمة المرور": "Confirmer le mot de passe",
+  "إخفاء": "Masquer",
+  "إظهار": "Afficher",
+  "كود الإحالة": "Code de parrainage",
+  "أدخل كود الإحالة إن وجد": "Saisissez un code de parrainage si vous en avez un",
+  "إذا دخلت من رابط دعوة، سيُستخدم الكود الموجود في الرابط تلقائياً عند ترك هذا الحقل فارغاً.": "Si vous arrivez via un lien d’invitation, son code sera utilisé automatiquement si ce champ reste vide.",
+  "تعذر إرسال رابط الاستعادة: ": "Impossible d’envoyer le lien de réinitialisation : ",
+  "إذا كان البريد مسجلاً، فستصلك رسالة تحتوي على رابط إعادة تعيين كلمة المرور. تحقق من البريد الوارد والرسائل غير المرغوب فيها.": "Si cette adresse est enregistrée, vous recevrez un lien de réinitialisation. Vérifiez votre boîte de réception et vos courriers indésirables.",
+  "استعادة كلمة المرور": "Récupérer le mot de passe",
+  "أدخل بريدك الإلكتروني لإرسال رابط آمن لإعادة تعيين كلمة المرور.": "Saisissez votre adresse e-mail pour recevoir un lien sécurisé de réinitialisation.",
+  "إرسال رابط الاستعادة": "Envoyer le lien de réinitialisation",
+  "العودة إلى تسجيل الدخول": "Retour à la connexion",
+  "كلمة المرور يجب أن تتكون من 6 أحرف على الأقل.": "Le mot de passe doit contenir au moins 6 caractères.",
+  "تعذر تحديث كلمة المرور. افتح رابط الاستعادة الأحدث من بريدك الإلكتروني ثم حاول مجدداً.": "Impossible de modifier le mot de passe. Ouvrez le lien de réinitialisation le plus récent puis réessayez.",
+  "تم تحديث كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.": "Mot de passe mis à jour. Vous pouvez maintenant vous connecter.",
+  "تعيين كلمة مرور جديدة": "Définir un nouveau mot de passe",
+  "اختر كلمة مرور جديدة لحسابك.": "Choisissez un nouveau mot de passe pour votre compte.",
+  "كلمة المرور الجديدة": "Nouveau mot de passe",
+  "إخفاء كلمة المرور": "Masquer le mot de passe",
+  "إظهار كلمة المرور": "Afficher le mot de passe",
+  "جارٍ التحديث...": "Mise à jour…",
+  "حفظ كلمة المرور الجديدة": "Enregistrer le nouveau mot de passe",
 
 };
 
@@ -479,6 +509,7 @@ const en = {
   "أدخل رقم هاتفك": "Enter your phone number",
   "حفظ التغييرات": "Save changes",
   "يرجى احترام الأعضاء وعدم مشاركة معلوماتك السرية أو بيانات الدفع في الدردشة.": "Please respect members and do not share confidential or payment information in chat."
+
 
 };
 
