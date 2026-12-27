@@ -30,6 +30,7 @@ export default function WithdrawalsPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
+  const [qualifiedReferrals, setQualifiedReferrals] = useState(0);
 
   async function loadRequests() {
     const { data: auth, error: authError } = await supabase.auth.getUser();
@@ -37,6 +38,13 @@ export default function WithdrawalsPage() {
       router.replace("/login");
       return;
     }
+
+    const { count: qualified, error: referralError } = await supabase
+      .from("referrals")
+      .select("id", { count: "exact", head: true })
+      .eq("referrer_user_id", auth.user.id)
+      .eq("status", "qualified");
+    if (!referralError) setQualifiedReferrals(qualified || 0);
 
     const { data, error } = await supabase
       .from("withdrawal_requests")
@@ -59,6 +67,11 @@ export default function WithdrawalsPage() {
   async function submitRequest(event) {
     event.preventDefault();
     setMessage("");
+
+    if (qualifiedReferrals < 5) {
+      setMessage(`للسحب يجب إكمال 5 إحالات مؤهلة. لديك ${qualifiedReferrals} وتحتاج ${5 - qualifiedReferrals} أخرى.`);
+      return;
+    }
 
     const numericAmount = Number(amount);
     if (!Number.isSafeInteger(numericAmount) || numericAmount <= 0) {
@@ -114,6 +127,7 @@ export default function WithdrawalsPage() {
         <p>{t("السحب اليدوي")}</p>
         <h1>{t("طلبات السحب")}</h1>
         <p>يمكنك تقديم طلب عبر بريدي موب أو فليكسي. تتم مراجعة الطلبات يدوياً، ولا يعتبر إرسال الطلب دليلاً على تنفيذ الدفع.</p>
+        <p><strong>شرط السحب:</strong> 5 إحالات مؤهلة على الأقل. إحالاتك المؤهلة حالياً: {qualifiedReferrals} من 5. {qualifiedReferrals < 5 ? `باقي لك ${5 - qualifiedReferrals} إحالات مؤهلة.` : "أصبحت مؤهلاً لتقديم طلب سحب."}</p>
       </section>
 
       <section className="card">
