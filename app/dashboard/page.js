@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { supabase } from "../../lib/supabase";
+import { supabase, isPreviewAuthDisabled } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
 
 export default function DashboardPage() {
@@ -20,6 +20,21 @@ export default function DashboardPage() {
 
   useEffect(() => {
     async function loadDashboard() {
+      if (isPreviewAuthDisabled) {
+        const now = new Date();
+        setUser({ user_metadata: { full_name: "زائر المعاينة" } });
+        setBalance(1250);
+        setTestBalance(0);
+        setIsAdmin(false);
+        setTransactions([
+          { id: "demo-1", transaction_type: "credit", amount: 500, description: "مهمة تجريبية مكتملة", created_at: now.toISOString() },
+          { id: "demo-2", transaction_type: "credit", amount: 350, description: "مكافأة استطلاع تجريبي", created_at: new Date(now.getTime() - 86400000).toISOString() },
+          { id: "demo-3", transaction_type: "credit", amount: 400, description: "مكافأة تسجيل تجريبية", created_at: new Date(now.getTime() - 2 * 86400000).toISOString() }
+        ]);
+        setLoading(false);
+        return;
+      }
+
       const { data, error } = await supabase.auth.getUser();
 
       if (error || !data.user) {
@@ -83,17 +98,25 @@ export default function DashboardPage() {
   return (
     <main className="container" style={{ paddingTop: "25px" }}>
 
+      {isPreviewAuthDisabled ? (
+        <div className="card" role="status" style={{ marginTop: "12px", border: "1px solid var(--gold)", textAlign: "center" }}>
+          <strong>وضع معاينة — بيانات تجريبية فقط</strong>
+          <p style={{ marginBottom: 0 }}>الأرصدة والمعاملات المعروضة للتصميم فقط، وليست أموالاً أو نقاطاً حقيقية. لا يتم الاتصال بقاعدة بيانات المستخدمين في هذه النسخة.</p>
+        </div>
+      ) : null}
+
       <header className="site-header">
         <Link href="/" className="logo">
           DZ <span style={{ color: "var(--gold)" }}>REWARDS</span>
         </Link>
 
-        <button
-          className="btn btn-outline"
-          onClick={handleLogout}
-        >
-          {t("تسجيل الخروج")}
-        </button>
+        {isPreviewAuthDisabled ? (
+          <Link href="/login" className="btn btn-outline">إنهاء المعاينة</Link>
+        ) : (
+          <button className="btn btn-outline" onClick={handleLogout}>
+            {t("تسجيل الخروج")}
+          </button>
+        )}
       </header>
 
       <nav
