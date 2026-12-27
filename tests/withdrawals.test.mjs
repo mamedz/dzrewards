@@ -132,12 +132,12 @@ for (const [name, files] of Object.entries(ORDERS)) {
       const referralGateFile = await read(`migrations/${REFERRAL_GATE}`);
       const body = (sql, fn) => {
         const definition = sql.split(`function public.${fn}(`)[1];
-        const match = definition?.match(/\\bas\\s+(\\$[a-z_]*\\$)([\\s\\S]*?)\\1/i);
+        const match = definition?.match(/\bas\s+(\$[a-z_]*\$)([\s\S]*?)\1/i);
         assert.ok(match, `Could not extract function body for ${fn}`);
         return match[2].trim();
       };
       const actualBody = (definition) => {
-        const match = definition.match(/\\bas\\s+(\\$[a-z_]*\\$)([\\s\\S]*?)\\1/i);
+        const match = definition.match(/\bas\s+(\$[a-z_]*\$)([\s\S]*?)\1/i);
         assert.ok(match, "Could not extract PostgreSQL function body");
         return match[2].trim();
       };
