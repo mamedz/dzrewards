@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { supabase } from "../../lib/supabase";
+import { supabase, isPreviewAuthDisabled } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
 
 export default function ReferralsPage() {
@@ -19,6 +19,13 @@ export default function ReferralsPage() {
     let active = true;
 
     async function loadReferrals() {
+      if (isPreviewAuthDisabled) {
+        setCode("DZ-DEMO-2026");
+        setCount(3);
+        setLoading(false);
+        return;
+      }
+
       const { data: auth, error: authError } = await supabase.auth.getUser();
       if (authError || !auth?.user) {
         router.replace("/login");
@@ -53,7 +60,7 @@ export default function ReferralsPage() {
   }, [router]);
 
   const referralLink = code
-    ? `https://affro.store/register?ref=${encodeURIComponent(code)}`
+    ? `${typeof window !== "undefined" ? window.location.origin : "https://affro.store"}/register?ref=${encodeURIComponent(code)}`
     : "";
 
   async function copyLink() {
@@ -71,6 +78,7 @@ export default function ReferralsPage() {
 
   return (
     <main className="container" style={{ paddingTop: 25, maxWidth: 900 }}>
+      {isPreviewAuthDisabled ? <div className="card" role="status" style={{ marginTop: 12, border: "1px solid var(--gold)", textAlign: "center" }}><strong>وضع معاينة — بيانات تجريبية فقط</strong><p>رمز الإحالة وعدد الإحالات للعرض فقط، ولا يسجلان إحالات حقيقية.</p></div> : null}
       <header className="site-header">
         <Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
         <Link href="/dashboard" className="btn btn-outline">{t("لوحة التحكم")}</Link>
