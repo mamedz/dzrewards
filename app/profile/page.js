@@ -260,16 +260,16 @@ export default function ProfilePage() {
         <form className="profile-form" onSubmit={saveProfile}>
           <div className="auth-field">
             <label htmlFor="profile-name">{t("الاسم الكامل")}</label>
-            <input id="profile-name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} autoComplete="name" />
+            <input id="profile-name" disabled={isPreviewAuthDisabled} value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} autoComplete="name" />
           </div>
           <div className="auth-field">
             <label htmlFor="profile-username">{t("اسم المستخدم")}</label>
-            <input id="profile-username" value={username} onChange={(e) => setUsername(e.target.value.replace(/\\s/g, ""))} maxLength={20} minLength={3} pattern="[A-Za-z0-9_]{3,20}" placeholder="مثال: ahmed_23" required autoComplete="username" />
+            <input id="profile-username" disabled={isPreviewAuthDisabled} value={username} onChange={(e) => setUsername(e.target.value.replace(/\\s/g, ""))} maxLength={20} minLength={3} pattern="[A-Za-z0-9_]{3,20}" placeholder="مثال: ahmed_23" required autoComplete="username" />
             <small>{t("3 إلى 20 حرفاً إنجليزياً أو أرقاماً أو _ فقط.")}</small>
           </div>
           <div className="auth-field">
             <label htmlFor="profile-phone">{t("رقم الهاتف")} <span>({t("اختياري")})</span></label>
-            <input id="profile-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} placeholder={t("أدخل رقم هاتفك")} />
+            <input id="profile-phone" type="tel" disabled={isPreviewAuthDisabled} value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} placeholder={t("أدخل رقم هاتفك")} />
           </div>
           <button className="btn profile-save-btn" type="submit" disabled={saving || isPreviewAuthDisabled}>{saving ? t("جارٍ الحفظ...") : t("حفظ التغييرات")}</button>
         </form>
