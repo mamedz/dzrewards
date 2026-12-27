@@ -87,7 +87,7 @@ export default function WalletPage() {
   }
 
   if (loading) {
-    return <main className="container" style={{ paddingTop: 40 }}>{t("جارٍ تحميل المحفظة...")}</main>;
+    return <main className={`container ${cls}`} style={{ paddingTop: 40 }}>{t("جارٍ تحميل المحفظة...")}</main>;
   }
 
   return (
