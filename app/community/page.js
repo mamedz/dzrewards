@@ -40,6 +40,8 @@ export default function CommunityPage() {
       }
       if (!active) return;
       setUser(data.user);
+      const { data: ownerProfile } = await supabase.from("profiles").select("avatar_url").eq("id", OWNER_ID).maybeSingle();
+      if (active) setOwnerAvatar(ownerProfile?.avatar_url || "");
       await loadMessages();
       if (active) setLoading(false);
     }
