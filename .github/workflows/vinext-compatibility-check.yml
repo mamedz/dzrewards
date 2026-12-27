@@ -5,7 +5,7 @@ on:
     branches: [chore/vinext-compat-check]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   vinext-check:
@@ -22,11 +22,36 @@ jobs:
         run: npx --yes vinext check 2>&1 | tee vinext-check.txt
       - name: Initialize Vinext for Cloudflare (non-deploying)
         run: npx --yes vinext init --platform=cloudflare --name=dzrewards --cdn-cache=none --data-cache=none --image-optimization=none
+      - name: Keep Supabase URL available at Worker runtime
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("cloudflare.config.ts")
+          s = p.read_text()
+          marker = '      ASSETS: bindings.assets(),'
+          replacement = marker + '\n      NEXT_PUBLIC_SUPABASE_URL: bindings.text("https://gihqteuezcehflcvjwaf.supabase.co"),'
+          if marker not in s:
+              raise SystemExit("Expected ASSETS binding not found in cloudflare.config.ts")
+          if "NEXT_PUBLIC_SUPABASE_URL:" not in s:
+              p.write_text(s.replace(marker, replacement))
+          PY
+      - name: Audit installed dependencies
+        run: npm audit --json > npm-audit.json || true
       - name: Build with Vinext (no deployment)
         env:
-          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_URL: https://gihqteuezcehflcvjwaf.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: build-check-placeholder-key
         run: npm run build:vinext
+      - name: Commit the tested migration configuration
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json vite.config.ts cloudflare.config.ts
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: add verified Vinext Cloudflare configuration"
+            git push origin HEAD
+          fi
       - name: Upload compatibility report and generated configuration
         if: always()
         uses: actions/upload-artifact@v4
@@ -35,6 +60,7 @@ jobs:
           if-no-files-found: warn
           path: |
             vinext-check.txt
+            npm-audit.json
             package.json
             package-lock.json
             vite.config.ts
