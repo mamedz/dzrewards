@@ -5,12 +5,21 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const EXPECTED_REWARD_VALUE = 1000;
+const USER_POINTS_PER_USD = 400; // 1000 points/USD gross policy × 40% user share
+const DECIMAL_SCALE = 1_000_000n;
 
 function safeEqualHex(a, b) {
   if (!/^[a-f0-9]{32}$/i.test(a) || !/^[a-f0-9]{32}$/i.test(b)) return false;
   const left = Buffer.from(a, "hex");
   const right = Buffer.from(b, "hex");
   return left.length === right.length && timingSafeEqual(left, right);
+}
+
+function parseRewardUnits(value) {
+  if (typeof value !== "string" || !/^\d{1,9}(?:\.\d{1,6})?$/.test(value)) return null;
+  const [whole, fraction = ""] = value.split(".");
+  return BigInt(whole) * DECIMAL_SCALE + BigInt(fraction.padEnd(6, "0"));
 }
 
 async function readParams(request) {
@@ -45,6 +54,7 @@ export async function POST(request) {
     const signature = params.get("signature") || "";
     const status = params.get("status") || "1";
     const offerName = (params.get("offer_name") || "Offerwall.me task").slice(0, 180);
+    const rewardValueText = params.get("reward_value");
 
     if (!subId || !transId || !rewardText || !signature) {
       return new Response("missing parameters", { status: 400 });
@@ -55,19 +65,31 @@ export async function POST(request) {
       return new Response("invalid signature", { status: 403 });
     }
 
-    // Dashboard test callbacks may use synthetic IDs. A valid test callback
-    // must never credit or debit a real wallet.
+    // Integration-test callbacks and synthetic IDs must never affect real wallets.
     if (params.get("debug") === "1" || params.get("test") === "1" || !UUID_RE.test(subId)) {
       return new Response("ok", { status: 200 });
     }
 
     if (!/^[1-2]$/.test(status)) return new Response("unsupported status", { status: 400 });
-    if (!/^\d{1,10}(?:\.0+)?$/.test(rewardText)) {
+
+    // Placement is configured as 1,000 virtual currency units per USD.
+    // Reject missing/mismatched rates rather than silently mis-crediting users.
+    if (rewardValueText !== String(EXPECTED_REWARD_VALUE)) {
+      console.error("Offerwall.me reward_value mismatch:", rewardValueText);
+      return new Response("reward value mismatch", { status: 400 });
+    }
+
+    const rewardScaled = parseRewardUnits(rewardText);
+    if (rewardScaled === null || rewardScaled <= 0n) {
       return new Response("invalid reward", { status: 400 });
     }
-    const rewardNumber = Number(rewardText);
-    if (!Number.isSafeInteger(rewardNumber) || rewardNumber <= 0 || rewardNumber > 2147483647) {
-      return new Response("invalid reward", { status: 400 });
+
+    // reward / 1000 units per USD × 400 user points per USD.
+    // Integer wallet points are rounded down; reversals replay the original credit amount in the DB.
+    const points = (rewardScaled * BigInt(USER_POINTS_PER_USD)) /
+      (BigInt(EXPECTED_REWARD_VALUE) * DECIMAL_SCALE);
+    if (points <= 0n || points > 2_147_483_647n) {
+      return new Response("reward below one point or above wallet limit", { status: 400 });
     }
 
     const supabase = createClient(supabaseUrl, serviceRoleKey, {
@@ -77,7 +99,7 @@ export async function POST(request) {
       p_user_id: subId,
       p_transaction_id: "offerwallme:" + transId,
       p_status: status === "2" ? "reversed" : "credited",
-      p_amount: rewardNumber,
+      p_amount: Number(points),
       p_offer_name: offerName
     });
     if (error) {
