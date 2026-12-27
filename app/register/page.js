@@ -112,7 +112,7 @@ export default function RegisterPage() {
             <label htmlFor="register-password">{t("كلمة المرور")}</label>
             <div className="auth-password-wrap">
               <input id="register-password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("6 أحرف على الأقل")} minLength={6} required autoComplete="new-password" />
-              <button className="auth-password-toggle" type="button" aria-label={showPassword ? t("إخفاء كلمة المرور") : t("إظهار كلمة المرور")} title={showPassword ? t("إخفاء كلمة المرور") : t("إظهار كلمة المرور")} onClick={() => setShowPassword(v => !v)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              <button className="auth-password-toggle" type="button" aria-label={showPassword ? t("إخفاء كلمة المرور") : t("إظهار كلمة المرور")} title={showPassword ? t("إخفاء كلمة المرور") : t("إظهار كلمة المرور")} onClick={() => setShowPassword(v => !v)}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#e0bd68" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3" fill="#e0bd68" stroke="#e0bd68"/>{!showPassword && <path d="m3 3 18 18" stroke="#e0bd68" strokeWidth="2.2"/>}</svg></button>
             </div>
           </div>
 
