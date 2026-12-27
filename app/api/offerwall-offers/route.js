@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { createHmac } from "node:crypto";
 import { NextResponse } from "next/server";
-import { userPointsForOffer } from "../../../lib/reward-policy.js";
+import { userPointsForOffer, userUsdForOffer } from "../../../lib/reward-policy.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -81,6 +81,7 @@ export async function GET(request) {
         requirements: typeof offer.requirements === "string" ? offer.requirements : null,
         rewardIsVariable: Boolean(offer.rewardIsVariable),
         reward: userPointsForOffer(offer, payload.data.currency?.perUsd),
+        rewardUsd: userUsdForOffer(offer, payload.data.currency?.perUsd),
         launchUrl: "/api/offerwall-click?offerId=" + encodeURIComponent(offerId) + "&expires=" + expires + "&user=" + userToken + "&signature=" + signature
       };
     });;
