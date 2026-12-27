@@ -3,6 +3,7 @@ name: Vinext compatibility and Cloudflare preview build
 on:
   push:
     branches: [chore/vinext-compat-check]
+  workflow_dispatch:
 
 permissions:
   contents: write
