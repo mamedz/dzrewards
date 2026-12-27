@@ -59,6 +59,12 @@ export default function OffersPage() {
     if (manual) setRefreshing(true);
     else setLoading(true);
     setError("");
+    if (isPreview) {
+      setOffers(previewOffers);
+      setLoading(false);
+      setRefreshing(false);
+      return;
+    }
     try {
       const { data, error: sessionError } = await supabase.auth.getSession();
       const session = data?.session;
