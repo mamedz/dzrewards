@@ -9,6 +9,7 @@ export default function ResetPasswordPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -43,13 +44,13 @@ export default function ResetPasswordPage() {
         <form className="auth-form" onSubmit={handleSubmit}>
           <div className="auth-field">
             <label htmlFor="reset-password">{t("كلمة المرور الجديدة")}</label>
-            <input id="reset-password" type={showPassword ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} required minLength={6} autoComplete="new-password" />
+            <div className="auth-password-wrap"><input id="reset-password" type={showPassword ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} required minLength={6} autoComplete="new-password" /><button className="auth-password-toggle" type="button" aria-label={showPassword ? t("إخفاء كلمة المرور") : t("إظهار كلمة المرور")} title={showPassword ? t("إخفاء كلمة المرور") : t("إظهار كلمة المرور")} onClick={() => setShowPassword(v => !v)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
           </div>
           <div className="auth-field">
             <label htmlFor="reset-confirm">{t("تأكيد كلمة المرور")}</label>
-            <input id="reset-confirm" type={showPassword ? "text" : "password"} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required minLength={6} autoComplete="new-password" />
+            <div className="auth-password-wrap"><input id="reset-confirm" type={showConfirmPassword ? "text" : "password"} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required minLength={6} autoComplete="new-password" /><button className="auth-password-toggle" type="button" aria-label={showConfirmPassword ? t("إخفاء كلمة المرور") : t("إظهار كلمة المرور")} title={showConfirmPassword ? t("إخفاء كلمة المرور") : t("إظهار كلمة المرور")} onClick={() => setShowConfirmPassword(v => !v)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
           </div>
-          <button className="auth-password-toggle reset-toggle" type="button" onClick={() => setShowPassword(v => !v)}>{showPassword ? t("إخفاء كلمة المرور") : t("إظهار كلمة المرور")}</button>
+          
           <button className="btn" type="submit" disabled={loading}>{loading ? t("جارٍ التحديث...") : t("حفظ كلمة المرور الجديدة")}</button>
         </form>
         {message && <p role="status" aria-live="polite" className="form-message">{message}</p>}
