@@ -98,14 +98,16 @@ export default function CommunityPage() {
             <div className="community-empty"><span>✦</span><strong>{t("كن أول من يرسل رسالة")}</strong><p>{t("ابدأ الحديث مع مجتمع DZ Rewards.")}</p></div>
           ) : messages.map((item) => {
             const mine = item.user_id === user?.id;
+            const ownerMessage = item.user_id === OWNER_ID;
+            const avatar = ownerMessage ? ownerAvatar : item.avatar_url;
             return (
-              <article key={item.id} className={`community-message ${mine ? "mine" : ""}`}>
-                {item.avatar_url
-                  ? <img className="community-avatar" src={item.author_avatar_url} alt="" />
-                  : <div className="community-avatar community-avatar-fallback">{(item.author_name || "D").slice(0,1).toUpperCase()}</div>}
+              <article key={item.id} className={`community-message ${mine ? "mine" : ""} ${ownerMessage ? "owner-message" : ""}`}>
+                {avatar
+                  ? <img className={`community-avatar ${ownerMessage ? "community-owner-avatar" : ""}`} src={avatar} alt={ownerMessage ? "DZ Rewards Owner" : ""} />
+                  : <div className={`community-avatar community-avatar-fallback ${ownerMessage ? "community-owner-avatar" : ""}`}>{(ownerMessage ? "D" : item.author_name || "D").slice(0,1).toUpperCase()}</div>}
                 <div className="community-message-body">
                   <div className="community-message-meta">
-                    <strong>{mine ? t("أنت") : item.author_name}</strong>
+                    <strong>{ownerMessage ? "DZ Rewards" : mine ? t("أنت") : item.author_name}{ownerMessage ? <span className="community-owner-badge">✦ OWNER</span> : null}</strong>
                     <time dateTime={item.created_at}>{new Date(item.created_at).toLocaleTimeString("ar-DZ", { hour: "2-digit", minute: "2-digit" })}</time>
                   </div>
                   <p>{item.message}</p>
