@@ -52,7 +52,8 @@ export default function OffersPage() {
   const [activeCategory, setActiveCategory] = useState("all");
   const [search, setSearch] = useState("");
   const [refreshing, setRefreshing] = useState(false);
-  const [selectedOffer, setSelectedOffer] = useState(null);\n  const isPreview = isPreviewAuthDisabled;
+  const [selectedOffer, setSelectedOffer] = useState(null);
+  const isPreview = isPreviewAuthDisabled;
 
   const loadOffers = useCallback(async (manual = false) => {
     if (manual) setRefreshing(true);
