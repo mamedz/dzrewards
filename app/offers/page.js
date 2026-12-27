@@ -24,9 +24,9 @@ function categoryFor(offer) {
 }
 
 const previewOffers = [
-  { id: "demo-game", name: "لعبة تجريبية — اجمع النقاط", category: "games", requirements: "هذا عرض تجريبي لتوضيح شكل المهام فقط. لا توجد مهمة حقيقية ولا مكافأة فعلية.", reward: 500 },
-  { id: "demo-survey", name: "استطلاع تجريبي", category: "surveys", requirements: "مثال توضيحي لاستطلاع رأي. لا ترسل أي بيانات شخصية؛ هذا العرض غير قابل للإكمال.", reward: 250 },
-  { id: "demo-app", name: "تطبيق تجريبي", category: "apps", requirements: "بطاقة تجريبية لعرض طريقة ظهور عروض التطبيقات. لا يوجد رابط تثبيت أو تتبع.", reward: 350 }
+  { id: "demo-app", name: "تجربة تطبيق تجريبي", category: "apps", requirements: "مثال توضيحي لطريقة عرض مهام التطبيقات. لا يوجد تثبيت أو تتبع أو مكافأة فعلية.", reward: 500 },
+  { id: "demo-game", name: "تجربة لعبة تجريبية", category: "games", requirements: "بطاقة تجريبية لشرح خطوات مهام الألعاب. لا توجد لعبة مرتبطة بهذا العرض.", reward: 1500 },
+  { id: "demo-survey", name: "إكمال استطلاع قصير", category: "surveys", requirements: "مثال توضيحي لاستطلاع رأي. لا ترسل أي بيانات شخصية؛ العرض غير قابل للإكمال.", reward: 300 }
 ];
 
 const arabicOfferNames = {
@@ -95,23 +95,23 @@ export default function OffersPage() {
   }), [offers, activeCategory, search]);
 
   return (
-    <main className="container offers-page" style={{ paddingTop: "22px" }}>
+    <main className="container offers-page offers-showcase" style={{ paddingTop: "22px" }}>
       <div className="offers-topline">
         <Link href="/dashboard" className="offers-back">← لوحة المستخدم</Link>
         <span className="offers-live"><i /> {isPreview ? "معاينة تجريبية" : "عروض متاحة الآن"}</span>
       </div>
 
-      <section className="offers-hero">
+      <section className="offers-hero offers-hero-showcase">
         <div className="offers-hero-copy">
           <span className="offers-eyebrow">DZ REWARDS · مركز المكافآت</span>
-          <h1>اكتشف العروض،<br /><em>واجمع نقاطك.</em></h1>
+          <h1>العروض<br /><em>واجمع نقاطك مجاناً.</em></h1>
           <p>{isPreview ? "استكشف شكل مركز العروض. جميع البطاقات أدناه تجريبية ولا تمنح نقاطاً." : "اختر المهمة المناسبة لك، اقرأ شروطها، وأكملها لتحصل على نقاط تُضاف إلى محفظتك بعد تأكيد الشريك."}</p>
           <div className="offers-trust"><span>✓</span> مكافآتك تُسجّل مباشرة في رصيد DZ Rewards بعد التحقق</div>
         </div>
         <div className="offers-hero-art" aria-hidden="true">
           <div className="offers-orbit orbit-one" />
           <div className="offers-orbit orbit-two" />
-          <div className="offers-gift">✦</div>
+          <div className="offers-gift">🏆</div>
           <span className="offers-spark spark-one">✧</span>
           <span className="offers-spark spark-two">✦</span>
         </div>
@@ -147,10 +147,10 @@ export default function OffersPage() {
         ) : visibleOffers.length === 0 ? (
           <div className="offers-state"><div className="offers-empty-icon">✧</div><strong>{offers.length ? "لا توجد نتائج مطابقة" : "لا توجد عروض متاحة حالياً"}</strong><p>{offers.length ? "جرّب تصنيفاً آخر أو غيّر عبارة البحث." : "قد تتغير العروض حسب البلد والجهاز. عُد لاحقاً للتحقق من الجديد."}</p></div>
         ) : (
-          <div className="offers-grid">
+          <div className="offers-grid offers-list-showcase">
             {visibleOffers.map((offer) => (
-              <article className="offer-card" key={offer.id}>
-                <div className="offer-card-top">
+              <article className="offer-card offer-card-showcase" key={offer.id}>
+                <div className="offer-card-top offer-card-top-showcase">
                   <div className="offer-icon">{categoryFor(offer) === "games" ? "🎮" : categoryFor(offer) === "surveys" ? "📝" : categoryFor(offer) === "apps" ? "📱" : "⚡"}</div>
                   <span className="offer-available"><i /> {isPreview ? "تجريبي" : "متاح"}</span>
                 </div>
@@ -158,7 +158,7 @@ export default function OffersPage() {
                 <div className="offer-requirements-wrap"><span className="offer-requirements-label">شروط المعلن (باللغة الأصلية)</span><p className="offer-requirements" dir="auto">{offer.requirements || "اطّلع على تفاصيل العرض وشروط إكماله لدى الشريك."}</p><small className="offer-requirements-hint">يُرجى قراءة الشروط كما كتبها المعلن قبل بدء العرض لضمان احتساب المكافأة.</small></div>
                 <div className="offer-card-bottom">
                   <div className="offer-reward"><strong>{formatPoints(offer.reward)}</strong><span>نقطة</span></div>
-                  <button className="offer-start" type="button" onClick={() => setSelectedOffer(offer)}>{isPreview ? "عرض توضيحي" : "عرض التفاصيل"} <span>＋</span></button>
+                  <button className="offer-start" type="button" onClick={() => setSelectedOffer(offer)}>{isPreview ? "بدء العرض (معاينة فقط)" : "عرض التفاصيل"} <span>{isPreview ? "🔒" : "＋"}</span></button>
                 </div>
                 {offer.rewardIsVariable ? <small className="offer-variable-note">قد تختلف المكافأة حسب مراحل الإنجاز.</small> : null}
               </article>
