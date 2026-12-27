@@ -1,5 +1,12 @@
-
 import "./globals.css";
+import SiteHeader from "../components/SiteHeader";
+import { LocaleProvider } from "../components/LocaleProvider";
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata = {
   title: "DZ Rewards",
@@ -12,7 +19,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="ar" dir="rtl">
-      <body>{children}</body>
+      <head>
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6248505352568833" crossOrigin="anonymous"></script>
+      </head>
+      <body><LocaleProvider><SiteHeader />{children}</LocaleProvider></body>
     </html>
   );
 }
