@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -9,6 +8,7 @@ export default function LoginPage() {
   const { t } = useLocale();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -29,9 +29,7 @@ export default function LoginPage() {
       return;
     }
 
-    if (data.user) {
-      window.location.href = "/dashboard";
-    }
+    if (data.user) window.location.href = "/dashboard";
   }
 
   return (
@@ -47,21 +45,19 @@ export default function LoginPage() {
           </div>
           <div className="auth-field">
             <label htmlFor="login-password">{t("كلمة المرور")}</label>
-            <input id="login-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("أدخل كلمة المرور")} required autoComplete="current-password" />
+            <div className="auth-password-wrap">
+              <input id="login-password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("أدخل كلمة المرور")} required autoComplete="current-password" />
+              <button className="auth-password-toggle" type="button" onClick={() => setShowPassword(v => !v)}>{showPassword ? "إخفاء" : "إظهار"}</button>
+            </div>
           </div>
+          <div className="auth-forgot-link"><a href="/forgot-password">نسيت كلمة المرور؟</a></div>
           <button className="btn" type="submit" disabled={loading} style={{ width: "100%", marginTop: "16px" }}>
             {loading ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
           </button>
         </form>
 
-        {message && (
-          <p style={{ marginTop: "20px" }}>{message}</p>
-        )}
-
-        <p style={{ marginTop: "20px" }}>
-          {t("ليس لديك حساب؟")} <a href="/register">{t("إنشاء حساب")}</a>
-        </p>
-
+        {message && <p role="status" aria-live="polite" style={{ marginTop: "20px" }}>{message}</p>}
+        <p style={{ marginTop: "20px" }}>{t("ليس لديك حساب؟")} <a href="/register">{t("إنشاء حساب")}</a></p>
         <a href="/">{t("العودة إلى الرئيسية")}</a>
       </div>
     </main>
