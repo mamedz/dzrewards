@@ -96,7 +96,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <main className="container" style={{ paddingTop: "25px" }}>
+    <main className="container dashboard-showcase" style={{ paddingTop: "25px" }}>
 
       {isPreviewAuthDisabled ? (
         <div className="card" role="status" style={{ marginTop: "12px", border: "1px solid var(--gold)", textAlign: "center" }}>
@@ -105,7 +105,7 @@ export default function DashboardPage() {
         </div>
       ) : null}
 
-      <header className="site-header">
+      <header className="site-header dashboard-showcase-head">
         <Link href="/" className="logo">
           DZ <span style={{ color: "var(--gold)" }}>REWARDS</span>
         </Link>
@@ -120,7 +120,7 @@ export default function DashboardPage() {
       </header>
 
       <nav
-        className="card"
+        className="card dashboard-showcase-nav"
         style={{
           display: "flex",
           flexWrap: "wrap",
@@ -144,7 +144,7 @@ export default function DashboardPage() {
         <Link href="/terms">{t("الشروط")}</Link>
       </nav>
 
-      <section className="hero">
+      <section className="hero dashboard-showcase-hero">
         <p>{t("لوحة المستخدم")}</p>
 
         <h1>
@@ -154,8 +154,8 @@ export default function DashboardPage() {
         <p>{t("تابع رصيدك واكتشف فرص المكافآت.")}</p>
       </section>
 
-      <section className="cards">
-        <div className="card">
+      <section className="cards dashboard-showcase-stats">
+        <div className="card dashboard-showcase-card">
           <h3>{t("الرصيد القابل للسحب")}</h3>
           <h1>
             {balance.toLocaleString("en-US", { maximumFractionDigits: 4 })} {t("نقطة")}
@@ -171,7 +171,7 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      <section className="cards" style={{ marginTop: "25px" }}>
+      <section className="cards dashboard-showcase-links" style={{ marginTop: "25px" }}>
         <div className="card">
           <h2>🎁 {t("العروض والمكافآت")}</h2>
           <p>
@@ -216,7 +216,7 @@ export default function DashboardPage() {
       </section>
 
       <section
-        className="card"
+        className="card dashboard-showcase-transactions"
         id="transactions"
         style={{ marginTop: "25px" }}
       >
