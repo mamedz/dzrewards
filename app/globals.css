@@ -1663,3 +1663,58 @@ body {
   background: rgba(224,189,104,.1);
   color: var(--gold);
 }
+
+
+/* Offers showcase layout inspired by the approved DZ Rewards visual direction */
+.offers-showcase { width:min(1200px,94%); }
+.offers-hero-showcase {
+  min-height:190px; margin-top:18px; padding:30px 38px;
+  border:1px solid rgba(22,199,132,.22);
+  background:radial-gradient(ellipse at 78% 50%,rgba(0,110,58,.24),transparent 42%),linear-gradient(110deg,#07100b,#0d1b12 70%,#07100b);
+}
+.offers-hero-showcase h1 { font-size:clamp(32px,4vw,46px); }
+.offers-hero-showcase .offers-hero-art { flex-basis:270px; }
+.offers-hero-showcase .offers-gift {
+  width:132px;height:132px;border-radius:36px;font-size:76px;
+  background:radial-gradient(circle at 35% 25%,#ffe9a2,#c18b24 72%);
+  box-shadow:0 12px 55px rgba(224,189,104,.2),0 0 70px rgba(22,199,132,.12);
+}
+.offers-showcase .offers-note:first-child { border-color:rgba(224,189,104,.6);background:linear-gradient(100deg,rgba(224,189,104,.1),rgba(35,29,12,.5)); }
+.offers-list-showcase { grid-template-columns:1fr; gap:13px; }
+.offer-card-showcase {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,190px) minmax(155px,205px);
+  align-items:center;gap:18px;padding:16px 20px;border-radius:22px;
+  background:linear-gradient(100deg,rgba(14,23,18,.98),rgba(8,14,11,.98));
+}
+.offer-card-showcase .offer-card-top-showcase { justify-content:flex-start;gap:18px; }
+.offer-card-showcase .offer-icon { width:82px;height:82px;flex:0 0 82px;border-radius:20px;font-size:38px;background:linear-gradient(145deg,#182820,#080e0b); }
+.offer-card-showcase h3 { margin:0 0 4px;font-size:18px; }
+.offer-card-showcase .offer-available { margin-inline-start:auto; }
+.offer-card-showcase .offer-requirements-wrap { min-height:0; }
+.offer-card-showcase .offer-requirements-label,.offer-card-showcase .offer-requirements-hint { display:none; }
+.offer-card-showcase .offer-requirements { min-height:0;margin:0;font-size:12px; }
+.offer-card-showcase .offer-card-bottom {
+  display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:10px;
+  margin:0;padding:0;border:0;
+}
+.offer-card-showcase .offer-reward { justify-content:center;align-items:center;gap:8px; }
+.offer-card-showcase .offer-reward strong { font-size:27px; }
+.offer-card-showcase .offer-start { justify-content:center;width:100%;min-height:48px;border:1px solid rgba(224,189,104,.22);border-radius:13px;background:linear-gradient(135deg,#303a40,#20292d);color:#f5f8f6; }
+.offer-card-showcase .offer-start:disabled { opacity:.7; }
+.offers-showcase .offers-tabs button { border:1px solid rgba(125,165,143,.16);border-radius:999px;background:#0d1511;color:#e1e9e4;padding:10px 17px; }
+.offers-showcase .offers-tabs button.active { border-color:var(--green);background:rgba(22,199,132,.15);color:#fff; }
+.offers-showcase .offers-search { width:min(100%,500px); }
+.offers-showcase .offers-section-head h2 { font-size:28px; }
+@media(max-width:760px) {
+ .offer-card-showcase { grid-template-columns:minmax(0,1fr) 115px;gap:12px; }
+ .offer-card-showcase .offer-card-top-showcase { grid-column:1/-1; }
+ .offer-card-showcase .offer-card-bottom { grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:center; }
+ .offer-card-showcase .offer-reward { justify-content:flex-start; }
+}
+@media(max-width:560px) {
+ .offers-hero-showcase { padding:24px 19px; }
+ .offer-card-showcase { display:flex;flex-direction:column;align-items:stretch; }
+ .offer-card-showcase .offer-card-top-showcase { width:100%; }
+ .offer-card-showcase .offer-card-bottom { display:grid;width:100%;grid-template-columns:1fr 1fr; }
+ .offer-card-showcase .offer-start { white-space:normal;padding:9px; }
+}
