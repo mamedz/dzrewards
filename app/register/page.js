@@ -23,8 +23,7 @@ export default function RegisterPage() {
         data: {
           full_name: name.trim()
         },
-        emailRedirectTo:
-          "https://fluffy-cuchufli-4bd502.netlify.app/login"
+        emailRedirectTo: `${window.location.origin}/login`
       }
     });
 
