@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { supabase } from "../../../lib/supabase";
+import { supabase, isPreviewAuthDisabled } from "../../../lib/supabase";
 
 export default function AdminMessagesPage() {
   const [threads, setThreads] = useState([]);
@@ -16,6 +16,7 @@ export default function AdminMessagesPage() {
   const [error, setError] = useState("");
 
   async function loadThreads() {
+    if (isPreviewAuthDisabled) { setThreads([]); setUsers([]); setLoading(false); return; }
     const { data: admin } = await supabase.rpc("is_current_user_admin");
     if (admin !== true) { window.location.href = "/dashboard"; return; }
     const [{ data, error: queryError }, { data: userRows, error: usersError }] = await Promise.all([
@@ -40,6 +41,7 @@ export default function AdminMessagesPage() {
   }
 
   async function loadMessages(userId) {
+    if (isPreviewAuthDisabled) { setMessages([]); return; }
     if (!userId) { setMessages([]); return; }
     const { data: auth } = await supabase.auth.getUser();
     const currentAdminId = auth?.user?.id;
@@ -52,10 +54,11 @@ export default function AdminMessagesPage() {
     if (unread.length) await supabase.from("admin_messages").update({ read_at: new Date().toISOString() }).in("id", unread);
   }
 
-  useEffect(() => { loadThreads(); }, []);
+  useEffect(() => { if (isPreviewAuthDisabled) { setLoading(false); return; } loadThreads(); }, []);
   useEffect(() => { loadMessages(selected); }, [selected]);
 
   async function send(event) {
+    if (isPreviewAuthDisabled) { event.preventDefault(); setError("إرسال الرسائل معطّل في وضع المعاينة."); return; }
     event.preventDefault();
     const message = draft.trim();
     if (!selected || !message || sending) return;
@@ -72,8 +75,9 @@ export default function AdminMessagesPage() {
     await loadThreads();
   }
 
-  return <main className="container" style={{ maxWidth: 1100, paddingTop: 28, minHeight: "70vh" }}>
+  return <main className="container admin-showcase" style={{ maxWidth: 1100, paddingTop: 28, minHeight: "70vh" }}>
     <header className="site-header"><Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link><Link href="/admin/withdrawals" className="btn btn-outline">لوحة الإدارة</Link></header>
+    {isPreviewAuthDisabled ? <div className="preview-notice" role="status">وضع معاينة — أدوات الإدارة والعمليات الحقيقية غير متاحة.</div> : null}
     <section className="admin-hero"><p className="admin-kicker">DZ REWARDS / OFFICIAL SUPPORT</p><h1>DZ Rewards · الإدارة الرسمية ✓</h1><p>محادثات خاصة مع المستخدمين. لا يستطيع المستخدم رؤية محادثات الآخرين.</p></section>
     {error ? <p role="alert">{error}</p> : null}
     <section className="card" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 18, marginTop: 20 }}>
