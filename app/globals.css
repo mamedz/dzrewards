@@ -1979,3 +1979,42 @@ body {
   .offer-translation-controls { align-items: stretch; }
   .offer-translation-controls button { width: 100%; }
 }
+
+
+/* Strong visual hierarchy for advertiser completion requirements. */
+.offer-terms-group { margin: 18px 0 22px; }
+.offer-terms-group h4 {
+  display:flex; align-items:center; gap:9px;
+  margin:0 0 10px; padding-inline-start:11px;
+  border-inline-start:3px solid #16c784;
+  color:#f4f8f5; font-size:15px; font-weight:900; line-height:1.7;
+}
+.offer-terms-group .offer-terms-copy {
+  margin-bottom:0; background:rgba(4,12,8,.72);
+  border-color:rgba(22,199,132,.24);
+  font-size:15px; line-height:2.15;
+}
+.offer-modal-section > h3 {
+  padding-bottom:12px; border-bottom:1px solid rgba(160,190,172,.18);
+  font-size:20px;
+}
+.offer-goals-list { padding-inline-start:0; list-style:none; counter-reset:offer-step; }
+.offer-goals-list li {
+  position:relative; padding:15px 16px 15px 52px;
+  background:linear-gradient(110deg,rgba(22,199,132,.075),rgba(255,255,255,.025));
+  border-color:rgba(22,199,132,.22);
+  counter-increment:offer-step;
+}
+.offer-goals-list li::before {
+  content:counter(offer-step);
+  position:absolute; inset-inline-start:13px; top:14px;
+  display:grid; place-items:center; width:27px; height:27px;
+  border-radius:9px; background:#16c784; color:#06130d;
+  font-size:13px; font-weight:950;
+}
+@media(max-width:560px) {
+  .offer-terms-group { margin:15px 0 19px; }
+  .offer-terms-group h4 { font-size:14px; }
+  .offer-terms-group .offer-terms-copy { font-size:14px; line-height:2.1; }
+  .offer-goals-list li { padding:13px 13px 13px 48px; }
+}
