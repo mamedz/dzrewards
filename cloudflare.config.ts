@@ -13,6 +13,8 @@ export default defineConfig({
     env: {
       ASSETS: bindings.assets(),
       NEXT_PUBLIC_SUPABASE_URL: bindings.text("https://gihqteuezcehflcvjwaf.supabase.co"),
+      SUPABASE_SERVICE_ROLE_KEY: bindings.secret(),
+      OFFERWALL_SECRET_KEY: bindings.secret(),
     },
   }),
 });
