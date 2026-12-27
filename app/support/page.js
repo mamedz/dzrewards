@@ -95,30 +95,32 @@ export default function SupportPage() {
       </section>
       {error ? <p role="alert" style={{ color: "#ffaaa0", margin: "12px 0" }}>{error}</p> : null}
       {notice ? <p role="status" style={{ color: "#35c982", margin: "12px 0" }}>{notice}</p> : null}
-      <section className="card" style={{ padding: 18, marginTop: 18 }}>
+      <section className="card support-chat-card" style={{ padding: 18, marginTop: 18 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", borderBottom: "1px solid var(--border)", paddingBottom: 12 }}>
           <div><h2 style={{ margin: 0 }}>محادثتك مع فريق الدعم</h2><small style={{ color: "var(--muted)" }}>تظهر الردود الجديدة تلقائياً كل 12 ثانية.</small></div>
           <button className="btn btn-outline" type="button" onClick={() => user && loadMessages(user.id)}>تحديث</button>
         </div>
-        <div aria-live="polite" style={{ display: "flex", flexDirection: "column", gap: 12, minHeight: 260, maxHeight: 520, overflowY: "auto", padding: "18px 2px" }}>
-          {loading ? <p style={{ textAlign: "center", margin: "auto" }}>جارٍ تحميل المحادثة...</p> : messages.length ? messages.map((item) => {
+        <div className="support-chat-messages" aria-live="polite">
+          {loading ? <p className="support-chat-state">جارٍ تحميل المحادثة...</p> : messages.length ? messages.map((item) => {
             const mine = item.sender_id === user?.id;
             const ownerMessage = item.sender_id === OWNER_ID;
-            return <article key={item.id} style={{ alignSelf: mine ? "flex-end" : "flex-start", width: "min(90%, 600px)", padding: 13, borderRadius: 16, background: ownerMessage ? "linear-gradient(135deg,rgba(224,189,104,.20),rgba(22,199,132,.12))" : mine ? "rgba(22,199,132,.10)" : "rgba(224,189,104,.12)", border: ownerMessage ? "1px solid #d9b85f" : "1px solid var(--border)", boxShadow: ownerMessage ? "0 0 16px rgba(224,189,104,.16)" : "none" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-                {ownerMessage && ownerAvatar ? <img src={ownerAvatar} alt="صورة مالك DZ Rewards" style={{ width: 32, height: 32, borderRadius: "50%", objectFit: "cover", border: "2px solid #e0bd68" }} /> : null}
-                <strong style={{ color: ownerMessage ? "#e0bd68" : "inherit" }}>{mine ? "أنت" : ownerMessage ? "DZ Rewards" : "دعم DZ Rewards"}</strong>
-                {ownerMessage ? <span style={{ color: "#17130a", background: "linear-gradient(90deg,#e0bd68,#f5df9b)", borderRadius: 20, padding: "2px 8px", fontSize: 11, fontWeight: 900 }}>✦ OWNER</span> : null}
+            return <article key={item.id} className={`support-chat-message ${mine ? "mine" : "received"} ${ownerMessage ? "owner-message" : ""}`}>
+              <div className="support-chat-bubble">
+                <div className="support-chat-meta">
+                  {ownerMessage && ownerAvatar ? <img className="support-owner-avatar" src={ownerAvatar} alt="صورة مالك DZ Rewards" /> : null}
+                  <strong>{mine ? "أنت" : ownerMessage ? "DZ Rewards" : "دعم DZ Rewards"}</strong>
+                  {ownerMessage ? <span className="support-owner-badge">✦ OWNER</span> : null}
+                  <time>{new Date(item.created_at).toLocaleTimeString("ar-DZ", { hour: "2-digit", minute: "2-digit" })}</time>
+                </div>
+                <p>{item.message}</p>
               </div>
-              <small style={{ color: "var(--muted)" }}>{new Date(item.created_at).toLocaleString("ar-DZ")}</small>
-              <p style={{ margin: "7px 0 0", whiteSpace: "pre-wrap", overflowWrap: "anywhere", lineHeight: 1.9 }}>{item.message}</p>
             </article>;
-          }) : <p style={{ textAlign: "center", margin: "auto", color: "var(--muted)" }}>لا توجد رسائل بعد. اكتب رسالتك الأولى وسنساعدك.</p>}
+          }) : <p className="support-chat-state">لا توجد رسائل بعد. اكتب رسالتك الأولى وسنساعدك.</p>}
         </div>
-        <form onSubmit={sendMessage} style={{ borderTop: "1px solid var(--border)", paddingTop: 15 }}>
-          <label htmlFor="support-message" style={{ display: "block", marginBottom: 8, fontWeight: 800 }}>رسالتك إلى الدعم</label>
-          <textarea id="support-message" value={draft} onChange={(e) => setDraft(e.target.value)} rows={4} maxLength={2000} placeholder="اشرح لنا المشكلة أو اكتب استفسارك..." required style={{ width: "100%", resize: "vertical" }} />
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: 10 }}>
+        <form className="support-chat-compose" onSubmit={sendMessage}>
+          <label htmlFor="support-message">رسالتك إلى الدعم</label>
+          <textarea id="support-message" value={draft} onChange={(e) => setDraft(e.target.value)} rows={4} maxLength={2000} placeholder="اشرح لنا المشكلة أو اكتب استفسارك..." required />
+          <div className="support-chat-compose-footer">
             <small style={{ color: "var(--muted)" }}>{draft.length}/2000 حرف</small>
             <button className="btn" type="submit" disabled={sending || !draft.trim()}>{sending ? "جارٍ الإرسال..." : "إرسال إلى الدعم"}</button>
           </div>
