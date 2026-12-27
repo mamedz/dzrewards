@@ -42,6 +42,37 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://gihqteuezcehflcvjwaf.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: build-check-placeholder-key
         run: npm run build:vinext
+      - name: Smoke-test pages and Offerwall crypto in the Cloudflare dev runtime
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://gihqteuezcehflcvjwaf.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: build-check-placeholder-key
+          SUPABASE_SERVICE_ROLE_KEY: smoke-test-placeholder
+          OFFERWALL_SECRET_KEY: smoke-test-secret
+        run: |
+          set -euo pipefail
+          npm run dev:vinext -- --host 127.0.0.1 > /tmp/dzrewards-vinext-dev.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3001/ -o /tmp/dzrewards-home.html; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            cat /tmp/dzrewards-vinext-dev.log
+            exit 1
+          fi
+          for route in /login /register /about /contact /privacy /terms /offers /dashboard /notifications; do
+            status=$(curl -sS -o /tmp/dzrewards-route.html -w "%{http_code}" "http://127.0.0.1:3001$route")
+            echo "$route -> $status"
+            test "$status" = "200"
+          done
+          status=$(curl -sS -o /tmp/dzrewards-api-response.txt -w "%{http_code}" "http://127.0.0.1:3001/api/offerwall?userId=00000000-0000-4000-8000-000000000001&transactionId=smoke-test-1&currencyAmount=10&signature=0000000000000000000000000000000000000000000000000000000000000000")
+          echo "Offerwall invalid-signature check -> $status (expected 403)"
+          test "$status" = "403"
       - name: Commit the tested migration configuration
         if: success()
         run: |
