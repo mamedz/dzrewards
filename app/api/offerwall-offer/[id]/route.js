@@ -61,7 +61,7 @@ export async function GET(request, { params }) {
       if (typeof value !== "string" || !value.trim() || !targetLanguage) {
         return { text: value, translated: false };
       }
-      const chunks = value.match(/[\\s\\S]{1,280}/g) || [];
+      const chunks = value.match(/[\s\S]{1,280}/g) || [];
       const translatedChunks = [];
       for (const chunk of chunks) {
         try {
