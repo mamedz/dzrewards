@@ -52,17 +52,62 @@ export async function GET(request, { params }) {
     }
 
     const offer = payload.data.offer;
+    const locale = new URL(request.url).searchParams.get("locale");
+    const targetLanguage = ["ar", "fr", "en"].includes(locale) ? locale : null;
+
+    // Translate public partner copy only. Keep every original string alongside it.
+    // If the free translation provider is unavailable or rate-limited, originals remain usable.
+    async function translateText(value) {
+      if (typeof value !== "string" || !value.trim() || !targetLanguage) return value;
+      const chunks = value.match(/[\\s\\S]{1,450}/g) || [];
+      const translatedChunks = [];
+      for (const chunk of chunks) {
+        try {
+          const endpoint = new URL("https://api.mymemory.translated.net/get");
+          endpoint.searchParams.set("q", chunk);
+          endpoint.searchParams.set("langpair", `autodetect|${targetLanguage}`);
+          const translatedResponse = await fetch(endpoint, {
+            headers: { Accept: "application/json" },
+            signal: AbortSignal.timeout(7000),
+            cache: "no-store"
+          });
+          if (!translatedResponse.ok) return value;
+          const translatedPayload = await translatedResponse.json();
+          const translated = translatedPayload?.responseData?.translatedText;
+          if (typeof translated !== "string" || !translated.trim() ||
+              Number(translatedPayload?.responseStatus) !== 200) return value;
+          translatedChunks.push(translated);
+        } catch {
+          return value;
+        }
+      }
+      return translatedChunks.join("");
+    }
+
+    const original = {
+      description: typeof offer.description === "string" ? offer.description : null,
+      requirements: typeof offer.requirements === "string" ? offer.requirements : null,
+      goals: Array.isArray(offer.goals) ? offer.goals.map((goal) => ({
+        goalId: typeof goal.goalId === "string" ? goal.goalId : null,
+        description: typeof goal.description === "string" ? goal.description : null,
+        optional: Boolean(goal.optional)
+      })) : []
+    };
+    const translated = targetLanguage ? {
+      description: await translateText(original.description),
+      requirements: await translateText(original.requirements),
+      goals: await Promise.all(original.goals.map(async (goal) => ({
+        ...goal,
+        description: await translateText(goal.description)
+      })))
+    } : null;
+
     return NextResponse.json({
       offer: {
         id: String(offer.id ?? id),
         name: typeof offer.name === "string" ? offer.name : null,
-        description: typeof offer.description === "string" ? offer.description : null,
-        requirements: typeof offer.requirements === "string" ? offer.requirements : null,
-        goals: Array.isArray(offer.goals) ? offer.goals.map((goal) => ({
-          goalId: typeof goal.goalId === "string" ? goal.goalId : null,
-          description: typeof goal.description === "string" ? goal.description : null,
-          optional: Boolean(goal.optional)
-        })) : []
+        ...original,
+        translated
       }
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (fetchError) {
