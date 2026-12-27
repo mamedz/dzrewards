@@ -1811,3 +1811,29 @@ body {
 }
 .auth-showcase .password-toggle { border-radius:10px; }
 .auth-showcase a { color:var(--gold);font-weight:750; }
+
+
+/* Manual withdrawals — preview-safe presentation */
+.withdrawals-showcase { padding-bottom:48px; }
+.withdrawals-showcase .site-header { display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px; }
+.withdrawals-showcase .hero {
+  padding:clamp(24px,5vw,38px);border:1px solid rgba(22,199,132,.2);border-radius:22px;
+  background:radial-gradient(ellipse at 85% 0%,rgba(15,135,78,.2),transparent 48%),linear-gradient(140deg,#14231a,#080e0b);
+}
+.withdrawals-showcase .hero h1 { color:var(--gold);margin:8px 0; }
+.withdrawals-showcase .card {
+  margin-top:22px;padding:clamp(20px,4vw,30px);border:1px solid rgba(22,199,132,.18);
+  border-radius:20px;background:linear-gradient(145deg,rgba(18,34,25,.98),rgba(8,14,11,.98));
+}
+.withdrawals-showcase .card h2 { color:var(--gold);margin-top:0; }
+.withdrawals-showcase .card label { display:block;margin-top:14px;color:#e4eee7;font-weight:750; }
+.withdrawals-showcase .card input,.withdrawals-showcase .card select {
+  width:100%;min-height:48px;padding:12px 14px;margin-top:8px;border-radius:11px;
+  border:1px solid rgba(125,165,143,.25);background:#08110c;color:#f5f8f6;
+}
+.withdrawals-showcase .card input:disabled,.withdrawals-showcase .card select:disabled { opacity:.58;cursor:not-allowed; }
+.withdrawals-showcase .card button { min-height:48px;border-radius:12px;font-weight:850; }
+.withdrawals-showcase .preview-notice {
+  margin:14px 0;padding:13px 16px;border:1px solid rgba(221,176,70,.4);border-radius:12px;
+  background:rgba(221,176,70,.08);color:#f2d58a;font-weight:750;
+}
