@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { supabase } from "../../lib/supabase";
+import { supabase, isPreviewAuthDisabled } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
 import AdBlockGuard from "../../components/AdBlockGuard";
 
@@ -22,6 +22,12 @@ function categoryFor(offer) {
   if (/app|install|تطبيق/.test(value)) return "apps";
   return "other";
 }
+
+const previewOffers = [
+  { id: "demo-game", name: "لعبة تجريبية — اجمع النقاط", category: "games", requirements: "هذا عرض تجريبي لتوضيح شكل المهام فقط. لا توجد مهمة حقيقية ولا مكافأة فعلية.", reward: 500 },
+  { id: "demo-survey", name: "استطلاع تجريبي", category: "surveys", requirements: "مثال توضيحي لاستطلاع رأي. لا ترسل أي بيانات شخصية؛ هذا العرض غير قابل للإكمال.", reward: 250 },
+  { id: "demo-app", name: "تطبيق تجريبي", category: "apps", requirements: "بطاقة تجريبية لعرض طريقة ظهور عروض التطبيقات. لا يوجد رابط تثبيت أو تتبع.", reward: 350 }
+];
 
 const arabicOfferNames = {
   "ClickTray: Auto Clicker & AFK Tool": "ClickTray: أداة النقر التلقائي والعمل في الخلفية",
@@ -46,7 +52,7 @@ export default function OffersPage() {
   const [activeCategory, setActiveCategory] = useState("all");
   const [search, setSearch] = useState("");
   const [refreshing, setRefreshing] = useState(false);
-  const [selectedOffer, setSelectedOffer] = useState(null);
+  const [selectedOffer, setSelectedOffer] = useState(null);\n  const isPreview = isPreviewAuthDisabled;
 
   const loadOffers = useCallback(async (manual = false) => {
     if (manual) setRefreshing(true);
@@ -76,7 +82,7 @@ export default function OffersPage() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [router]);
+  }, [router, isPreview]);
 
   useEffect(() => { loadOffers(); }, [loadOffers]);
 
@@ -91,14 +97,14 @@ export default function OffersPage() {
     <main className="container offers-page" style={{ paddingTop: "22px" }}>
       <div className="offers-topline">
         <Link href="/dashboard" className="offers-back">← لوحة المستخدم</Link>
-        <span className="offers-live"><i /> عروض متاحة الآن</span>
+        <span className="offers-live"><i /> {isPreview ? "معاينة تجريبية" : "عروض متاحة الآن"}</span>
       </div>
 
       <section className="offers-hero">
         <div className="offers-hero-copy">
           <span className="offers-eyebrow">DZ REWARDS · مركز المكافآت</span>
           <h1>اكتشف العروض،<br /><em>واجمع نقاطك.</em></h1>
-          <p>اختر المهمة المناسبة لك، اقرأ شروطها، وأكملها لتحصل على نقاط تُضاف إلى محفظتك بعد تأكيد الشريك.</p>
+          <p>{isPreview ? "استكشف شكل مركز العروض. جميع البطاقات أدناه تجريبية ولا تمنح نقاطاً." : "اختر المهمة المناسبة لك، اقرأ شروطها، وأكملها لتحصل على نقاط تُضاف إلى محفظتك بعد تأكيد الشريك."}</p>
           <div className="offers-trust"><span>✓</span> مكافآتك تُسجّل مباشرة في رصيد DZ Rewards بعد التحقق</div>
         </div>
         <div className="offers-hero-art" aria-hidden="true">
@@ -111,7 +117,7 @@ export default function OffersPage() {
       </section>
 
       <section className="offers-content">
-        <AdBlockGuard />
+        {!isPreview ? <AdBlockGuard /> : <div className="offers-note" role="status"><span>ⓘ</span><p>وضع معاينة — هذه عروض وهمية للعرض فقط. لا توجد مهام حقيقية، ولا تُضاف نقاط، ولا يتم الاتصال بالشركاء.</p></div> }
         <div className="offers-section-head">
           <div><span className="offers-eyebrow">اختر فرصتك</span><h2>العروض المتاحة</h2><p>العروض والمكافآت تختلف حسب بلدك وجهازك وشروط كل مهمة.</p></div>
           <button className="offers-refresh" onClick={() => loadOffers(true)} disabled={loading || refreshing}>
@@ -145,13 +151,13 @@ export default function OffersPage() {
               <article className="offer-card" key={offer.id}>
                 <div className="offer-card-top">
                   <div className="offer-icon">{categoryFor(offer) === "games" ? "🎮" : categoryFor(offer) === "surveys" ? "📝" : categoryFor(offer) === "apps" ? "📱" : "⚡"}</div>
-                  <span className="offer-available"><i /> متاح</span>
+                  <span className="offer-available"><i /> {isPreview ? "تجريبي" : "متاح"}</span>
                 </div>
                 <h3 dir="auto">{displayOfferName(offer.name)}</h3>
                 <div className="offer-requirements-wrap"><span className="offer-requirements-label">شروط المعلن (باللغة الأصلية)</span><p className="offer-requirements" dir="auto">{offer.requirements || "اطّلع على تفاصيل العرض وشروط إكماله لدى الشريك."}</p><small className="offer-requirements-hint">يُرجى قراءة الشروط كما كتبها المعلن قبل بدء العرض لضمان احتساب المكافأة.</small></div>
                 <div className="offer-card-bottom">
                   <div className="offer-reward"><strong>{formatPoints(offer.reward)}</strong><span>نقطة</span></div>
-                  <button className="offer-start" type="button" onClick={() => setSelectedOffer(offer)}>عرض التفاصيل <span>＋</span></button>
+                  <button className="offer-start" type="button" onClick={() => setSelectedOffer(offer)}>{isPreview ? "عرض توضيحي" : "عرض التفاصيل"} <span>＋</span></button>
                 </div>
                 {offer.rewardIsVariable ? <small className="offer-variable-note">قد تختلف المكافأة حسب مراحل الإنجاز.</small> : null}
               </article>
@@ -173,7 +179,7 @@ export default function OffersPage() {
               <span className="offers-live"><i /> عرض متاح</span>
             </div>
             <h2 id="offer-modal-title" dir="auto">{displayOfferName(selectedOffer.name)}</h2>
-            <p className="offer-modal-intro">أكمل متطلبات العرض لدى الشريك لتحصل على مكافأتك بعد التحقق من الإنجاز.</p>
+            <p className="offer-modal-intro">{isPreview ? "هذه بطاقة تجريبية فقط، ولا يمكن إكمالها أو الحصول على نقاط منها." : "أكمل متطلبات العرض لدى الشريك لتحصل على مكافأتك بعد التحقق من الإنجاز."}</p>
             <div className="offer-modal-reward"><span>مكافأتك</span><strong>{formatPoints(selectedOffer.reward)} نقطة</strong></div>
             <div className="offer-modal-section">
               <h3>متطلبات وشروط العرض</h3>
@@ -186,8 +192,8 @@ export default function OffersPage() {
               <div><b>3</b><span>انتظر تأكيد الشريك؛ بعدها تُضاف النقاط إلى محفظتك.</span></div>
             </div>
             {selectedOffer.rewardIsVariable ? <p className="offer-modal-note">قد تختلف المكافأة حسب مراحل الإنجاز التي يعتمدها الشريك.</p> : null}
-            <a className="offer-modal-launch" href={selectedOffer.launchUrl || selectedOffer.clickUrl} target="_blank" rel="noopener noreferrer">ابدأ العرض <span>↗</span></a>
-            <p className="offer-modal-footnote">لا تُضاف المكافأة لمجرد فتح الرابط. يجب إكمال المهمة وقبولها من الشريك.</p>
+            {isPreview ? <button className="offer-modal-launch" type="button" disabled aria-disabled="true">غير متاح في المعاينة</button> : <a className="offer-modal-launch" href={selectedOffer.launchUrl || selectedOffer.clickUrl} target="_blank" rel="noopener noreferrer">ابدأ العرض <span>↗</span></a>}
+            <p className="offer-modal-footnote">{isPreview ? "بيانات تجريبية محلية فقط؛ لا يوجد رابط شريك أو تتبع أو مكافأة." : "لا تُضاف المكافأة لمجرد فتح الرابط. يجب إكمال المهمة وقبولها من الشريك."}</p>
           </section>
         </div>
       ) : null}
