@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { supabase } from "../../lib/supabase";
+import { supabase, isPreviewAuthDisabled } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
 
 export default function WalletPage() {
@@ -20,6 +20,20 @@ export default function WalletPage() {
     let active = true;
 
     async function loadWallet() {
+      if (isPreviewAuthDisabled) {
+        const now = new Date();
+        setUser({ user_metadata: { full_name: "زائر المعاينة" } });
+        setTransactions([
+          { id: "wallet-demo-1", transaction_type: "credit", amount: 500, description: "مهمة تجريبية مكتملة", created_at: now.toISOString() },
+          { id: "wallet-demo-2", transaction_type: "credit", amount: 350, description: "مكافأة استطلاع تجريبي", created_at: new Date(now.getTime() - 86400000).toISOString() },
+          { id: "wallet-demo-3", transaction_type: "credit", amount: 400, description: "مكافأة تسجيل تجريبية", created_at: new Date(now.getTime() - 2 * 86400000).toISOString() }
+        ]);
+        setBalance(1250);
+        setTestBalance(0);
+        setLoading(false);
+        return;
+      }
+
       const { data, error: authError } = await supabase.auth.getUser();
 
       if (authError || !data?.user) {
@@ -78,9 +92,10 @@ export default function WalletPage() {
 
   return (
     <main className="container" style={{ paddingTop: 25 }}>
+      {isPreviewAuthDisabled ? <div className="card" role="status" style={{ marginTop: 12, border: "1px solid var(--gold)", textAlign: "center" }}><strong>وضع معاينة — بيانات تجريبية فقط</strong><p>الرصيد والمعاملات للعرض التصميمي فقط، ولا تمثل نقاطاً حقيقية أو قابلة للسحب. لا يتم الاتصال بقاعدة البيانات في هذه النسخة.</p></div> : null}
       <header className="site-header">
         <Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
-        <button className="btn btn-outline" onClick={logout}>{t("تسجيل الخروج")}</button>
+        {isPreviewAuthDisabled ? <Link href="/dashboard" className="btn btn-outline">العودة للوحة التحكم</Link> : <button className="btn btn-outline" onClick={logout}>{t("تسجيل الخروج")}</button>}
       </header>
 
       <nav className="card" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 18, marginTop: 20, padding: 20 }}>
@@ -130,11 +145,7 @@ export default function WalletPage() {
         })}
       </section>
 
-      <section className="card" style={{ marginTop: 25 }}>
-        <h2>{t("السحب")}</h2>
-        <p>يمكنك تقديم طلب سحب يدوي بعد تفعيل إعداد قاعدة البيانات.</p>
-        <Link href="/withdrawals" className="btn" style={{ marginTop: 15 }}>{t("إدارة طلبات السحب")}</Link>
-      </section>
+      {isPreviewAuthDisabled ? <section className="card" style={{ marginTop: 25 }}><h2>السحب غير متاح في المعاينة</h2><p>لن يتم إنشاء أي طلب سحب أو إجراء مالي من بيانات العرض التجريبية.</p></section> : <section className="card" style={{ marginTop: 25 }}><h2>{t("السحب")}</h2><p>يمكنك تقديم طلب سحب يدوي بعد تفعيل إعداد قاعدة البيانات.</p><Link href="/withdrawals" className="btn" style={{ marginTop: 15 }}>{t("إدارة طلبات السحب")}</Link></section>}
     </main>
   );
 }
