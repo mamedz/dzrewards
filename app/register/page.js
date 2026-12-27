@@ -125,7 +125,18 @@ export default function RegisterPage() {
               maxLength={32} placeholder={t("أدخل رمز الإحالة إن وجد")} autoComplete="off" />
           </div>
           <button className="btn" type="submit" disabled={loading || isPreviewAuthDisabled}
-            style={{ width: "100%", marginTop: "20px" }}>
+            style={{
+              width: "100%",
+              marginTop: "20px",
+              ...(isPreviewAuthDisabled ? {
+                background: "#26352e",
+                borderColor: "#52645a",
+                color: "#aab6ae",
+                boxShadow: "none",
+                cursor: "not-allowed",
+                opacity: 1
+              } : {})
+            }}>
             {loading ? t("جارٍ إنشاء الحساب...") : t("إنشاء الحساب")}
           </button>
         </form>
