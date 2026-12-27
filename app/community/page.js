@@ -6,6 +6,8 @@ import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
 
+const OWNER_ID = "759cc57e-4808-4513-9bbe-7d3772cd03a3";
+
 export default function CommunityPage() {
   const router = useRouter();
   const { t } = useLocale();
@@ -15,6 +17,7 @@ export default function CommunityPage() {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState("");
+  const [ownerAvatar, setOwnerAvatar] = useState("");
   const bottomRef = useRef(null);
 
   const loadMessages = useCallback(async () => {
