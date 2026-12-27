@@ -11,6 +11,7 @@ export default function ReferralsPage() {
   const router = useRouter();
   const [code, setCode] = useState("");
   const [count, setCount] = useState(0);
+  const [qualifiedCount, setQualifiedCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [origin, setOrigin] = useState("");
@@ -46,6 +47,14 @@ export default function ReferralsPage() {
       if (!active) return;
       if (!countError) setCount(referralCount || 0);
       else setError("تعذر تحميل عدد الإحالات حالياً.");
+
+      const { count: qualified, error: qualifiedError } = await supabase
+        .from("referrals")
+        .select("id", { count: "exact", head: true })
+        .eq("referrer_user_id", auth.user.id)
+        .eq("status", "qualified");
+      if (!active) return;
+      if (!qualifiedError) setQualifiedCount(qualified || 0);
 
       setLoading(false);
     }
@@ -88,11 +97,12 @@ export default function ReferralsPage() {
         <div className="card">
           <h3>{t("إجمالي الإحالات المسجلة")}</h3>
           <h1>{count}</h1>
-          <p>هذا عدد الحسابات المرتبطة برمزك، وليس عدد المكافآت المدفوعة.</p>
+          <p>الإحالات المؤهلة: <strong>{qualifiedCount}</strong>. كل إحالة مؤهلة تمنحك 1000 نقطة.</p>
         </div>
         <div className="card">
           <h3>{t("مكافآت الإحالة")}</h3>
           <h1>1000 {t("نقطة")}</h1>
+          <p>مكافآت مؤهلة حتى الآن: <strong>{qualifiedCount * 1000}</strong> نقطة.</p>
           <p>تُضاف 1000 نقطة لكل إحالة مؤهلة بعد تأكيد أول عرض مكتمل ومقبول، ولا تُحتسب الحسابات الوهمية أو الإحالات المكررة.</p>
         </div>
       </section>
