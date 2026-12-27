@@ -16,6 +16,8 @@ export default function AdminWithdrawalsPage() {
   const [pageView, setPageView] = useState("all");
   const [users, setUsers] = useState([]);
   const [admins, setAdmins] = useState([]);
+  const [withdrawalExemptions, setWithdrawalExemptions] = useState([]);
+  const [exemptionReasons, setExemptionReasons] = useState({});
   const [bans, setBans] = useState([]);
   const [isOwner, setIsOwner] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -59,6 +61,9 @@ export default function AdminWithdrawalsPage() {
     const { data: authData } = await supabase.auth.getUser();
     const owner = authData?.user?.id === "759cc57e-4808-4513-9bbe-7d3772cd03a3";
     setIsOwner(owner);
+    const { data: exemptionData, error: exemptionError } = await supabase.rpc("admin_list_withdrawal_referral_exemptions");
+    if (exemptionError) setError("تعذر تحميل استثناءات شرط الإحالات.");
+    else setWithdrawalExemptions(exemptionData || []);
     const { data: banData, error: banError } = await supabase.rpc("admin_list_bans");
     if (banError) setError("تعذر تحميل قائمة الحظر.");
     else setBans(banData || []);
@@ -89,6 +94,19 @@ export default function AdminWithdrawalsPage() {
       input_reason: banned ? null : reason
     });
     if (banError) { setError(banError.message || "تعذر تحديث حالة الحظر."); return; }
+    await loadOwnerControls();
+  }
+
+  async function toggleWithdrawalExemption(user) {
+    const current = withdrawalExemptions.some((entry) => entry.user_id === user.user_id);
+    const reason = (exemptionReasons[user.user_id] || "").trim();
+    if (!current && reason.length < 3) { setError("اكتب سبب منح استثناء شرط الإحالات (3 أحرف على الأقل)."); return; }
+    if (!window.confirm(current ? "إلغاء استثناء شرط 5 إحالات لهذا المستخدم؟" : "منح هذا المستخدم حق تقديم طلب سحب دون شرط 5 إحالات؟")) return;
+    const { error: actionError } = await supabase.rpc("admin_set_withdrawal_referral_exemption", {
+      input_user_id: user.user_id, input_enabled: !current, input_reason: current ? null : reason
+    });
+    if (actionError) { setError(actionError.message || "تعذر تحديث استثناء السحب."); return; }
+    setExemptionReasons((old) => ({ ...old, [user.user_id]: "" }));
     await loadOwnerControls();
   }
 
@@ -226,6 +244,7 @@ export default function AdminWithdrawalsPage() {
               const form = creditForms[user.user_id] || {};
               const banned = bans.some((entry) => entry.user_id === user.user_id);
               const admin = admins.some((entry) => entry.user_id === user.user_id);
+              const withdrawalExempt = withdrawalExemptions.some((entry) => entry.user_id === user.user_id);
               const menuOpen = openUserMenu === user.user_id;
               return (
                 <article key={user.user_id} className="admin-user-row">
@@ -237,7 +256,7 @@ export default function AdminWithdrawalsPage() {
                       <span className="admin-user-email" dir="ltr">{user.email || "بلا بريد إلكتروني"}</span>
                     </div>
                     <div className="admin-user-balance"><strong>{Number(user.balance_points || 0).toLocaleString("en-US", { maximumFractionDigits: 4 })}</strong><span>نقطة</span></div>
-                    <div className="admin-user-state"><span className={banned ? "admin-user-badge banned" : "admin-user-badge"}>{banned ? "محظور" : "نشط"}</span>{admin ? <span className="admin-user-role">مشرف</span> : null}</div>
+                    <div className="admin-user-state"><span className={banned ? "admin-user-badge banned" : "admin-user-badge"}>{banned ? "محظور" : "نشط"}</span>{admin ? <span className="admin-user-role">مشرف</span> : null}{withdrawalExempt ? <span className="admin-user-role">مستثنى من شرط الإحالات</span> : null}</div>
                     <div className="admin-user-menu-wrap">
                       <button type="button" className={menuOpen ? "admin-kebab active" : "admin-kebab"} aria-label="إعدادات المستخدم" aria-expanded={menuOpen} onClick={() => { setOpenUserMenu(menuOpen ? "" : user.user_id); setActiveUserAction(""); }}><span>⋮</span></button>
                       {menuOpen ? (
@@ -248,6 +267,11 @@ export default function AdminWithdrawalsPage() {
                           <div className="admin-user-id"><small>معرف الحساب UUID</small><code dir="ltr">{user.user_id}</code><button type="button" onClick={() => { navigator.clipboard?.writeText(user.user_id); window.alert("تم نسخ معرف المستخدم"); }}>نسخ المعرف</button></div>
                           <div className="admin-user-menu-divider"></div>
                           <button type="button" className="admin-menu-action primary" onClick={() => setActiveUserAction(activeUserAction === user.user_id + ":credit" ? "" : user.user_id + ":credit")}>＋ زيادة نقاط المستخدم</button>
+                          <button type="button" className="admin-menu-action" onClick={() => setActiveUserAction(activeUserAction === user.user_id + ":withdrawal-exemption" ? "" : user.user_id + ":withdrawal-exemption")}>{withdrawalExempt ? "إلغاء استثناء شرط 5 إحالات" : "منح السحب دون 5 إحالات"}</button>
+                          {activeUserAction === user.user_id + ":withdrawal-exemption" ? <div className="admin-action-form">
+                            {!withdrawalExempt ? <><label htmlFor={"exemption-reason-" + user.user_id}>سبب الاستثناء</label><input id={"exemption-reason-" + user.user_id} value={exemptionReasons[user.user_id] || ""} maxLength={500} placeholder="اكتب سبب منح الاستثناء" onChange={(e) => setExemptionReasons((old) => ({ ...old, [user.user_id]: e.target.value }))} /></> : <p className="admin-action-hint">سيعود شرط 5 إحالات لهذا المستخدم.</p>}
+                            <button className="admin-menu-action primary" onClick={() => toggleWithdrawalExemption(user)}>{withdrawalExempt ? "تأكيد إلغاء الاستثناء" : "تأكيد منح الاستثناء"}</button>
+                          </div> : null}
                           {activeUserAction === user.user_id + ":credit" ? <div className="admin-action-form">
                             <label htmlFor={"credit-amount-" + user.user_id}>عدد النقاط</label>
                             <input id={"credit-amount-" + user.user_id} type="number" min="1" max="1000000" step="1" value={form.amount || ""} placeholder="مثال: 500" onChange={(e) => setCreditForms((old) => ({ ...old, [user.user_id]: { ...old[user.user_id], amount: e.target.value } }))} />
