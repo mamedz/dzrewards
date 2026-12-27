@@ -193,10 +193,11 @@ export default function AdminWithdrawalsPage() {
       {error ? <section className="admin-alert" role="alert"><strong>تنبيه</strong><p>{error}</p></section> : null}
 
       <section className="admin-stats-grid" aria-label="ملخص طلبات السحب">
-        <article className="admin-stat"><span>إجمالي المستخدمين</span><strong>{users.length.toLocaleString("en-US")}</strong><small>حساب مسجل</small></article>
+        <button type="button" className="admin-stat" onClick={() => { setSearch(""); document.getElementById("admin-users-list")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} style={{ width: "100%", textAlign: "right", font: "inherit", cursor: "pointer", color: "inherit" }}><span>إجمالي المستخدمين</span><strong>{users.length.toLocaleString("en-US")}</strong><small>اضغط لعرض الحسابات</small></button>
         <button type="button" aria-pressed={withdrawalFilter === "pending"} onClick={() => { setWithdrawalFilter("pending"); document.getElementById("admin-withdrawal-list")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="admin-stat" style={{ width: "100%", textAlign: "right", font: "inherit", cursor: "pointer", border: withdrawalFilter === "pending" ? "2px solid var(--gold)" : undefined, color: "inherit" }}><span>طلبات قيد المراجعة</span><strong>{items.filter((x) => x.status === "pending").length.toLocaleString("en-US")}</strong><small>اضغط لعرض الطلبات</small></button>
         <button type="button" aria-pressed={withdrawalFilter === "approved"} onClick={() => { setWithdrawalFilter("approved"); document.getElementById("admin-withdrawal-list")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="admin-stat" style={{ width: "100%", textAlign: "right", font: "inherit", cursor: "pointer", border: withdrawalFilter === "approved" ? "2px solid var(--gold)" : undefined, color: "inherit" }}><span>طلبات تمت الموافقة</span><strong>{items.filter((x) => x.status === "approved").length.toLocaleString("en-US")}</strong><small>بانتظار تأكيد الدفع</small></button>
         <button type="button" aria-pressed={withdrawalFilter === "paid"} onClick={() => { setWithdrawalFilter("paid"); document.getElementById("admin-withdrawal-list")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="admin-stat" style={{ width: "100%", textAlign: "right", font: "inherit", cursor: "pointer", border: withdrawalFilter === "paid" ? "2px solid var(--gold)" : undefined, color: "inherit" }}><span>طلبات مكتملة</span><strong>{items.filter((x) => x.status === "paid").length.toLocaleString("en-US")}</strong><small>تم تأكيد الدفع</small></button>
+        <button type="button" aria-pressed={withdrawalFilter === "rejected"} onClick={() => { setWithdrawalFilter("rejected"); document.getElementById("admin-withdrawal-list")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="admin-stat" style={{ width: "100%", textAlign: "right", font: "inherit", cursor: "pointer", border: withdrawalFilter === "rejected" ? "2px solid var(--gold)" : undefined, color: "inherit" }}><span>طلبات مرفوضة</span><strong>{items.filter((x) => x.status === "rejected").length.toLocaleString("en-US")}</strong><small>طلبات تم رفضها</small></button>
       </section>
 
       {isOwner ? (
@@ -207,7 +208,7 @@ export default function AdminWithdrawalsPage() {
         </section>
       ) : null}
 
-      <section className="card" style={{ marginBottom: 22 }}>
+      <section className="card" id="admin-users-list" style={{ marginBottom: 22, scrollMarginTop: 24 }}>
         <h2>الحسابات المسجلة ({users.length})</h2>
         <p>تظهر هنا حسابات المستخدمين المسجلين. إضافة الرصيد تُسجّل كعملية credit في سجل المحفظة، ولا تغيّر قاعدة الرصيد مباشرة.</p>
         <label htmlFor="admin-user-search">بحث باسم المستخدم أو البريد أو الهاتف أو UUID</label>
