@@ -92,22 +92,22 @@ function send({ tx = "tx1", amount = "840", user = USER, status = "credited", si
   });
 }
 
-test("payoutUsd 0.084 credits 336 points, not currencyAmount, and leaves history alone", async () => {
+test("payoutUsd 0.084 credits 33 points, not currencyAmount, and leaves history alone", async () => {
   const before = await ledger();
   convert("tx1", 0.084);
   assert.equal((await send()).status, 200);
   const after = await ledger();
   assert.deepEqual(after.slice(0, before.length), before);
-  assert.deepEqual(after.slice(before.length), [{ type: "credit", amount: "336.0000", ref: "offerwall:tx1" }]);
-  assert.equal(await balance(), 840 + 336);
-  assert.equal(await walletPoints(), 840 + 336);
+  assert.deepEqual(after.slice(before.length), [{ type: "credit", amount: "33.0000", ref: "offerwall:tx1" }]);
+  assert.equal(await balance(), 840 + 33);
+  assert.equal(await walletPoints(), 840 + 33);
   assert.equal(notifications.length, 1);
 });
 
 test("ignores the unsigned payoutUsd in the callback", async () => {
   convert("tx1", 0.084);
   assert.equal((await send({ payoutUsd: "999" })).status, 200);
-  assert.equal(await balance(), 840 + 336);
+  assert.equal(await balance(), 840 + 33);
 });
 
 test("retries and simultaneous deliveries credit once", async () => {
@@ -115,7 +115,7 @@ test("retries and simultaneous deliveries credit once", async () => {
   const replies = await Promise.all([send(), send(), send()]);
   replies.push(await send());
   assert.ok(replies.every((reply) => reply.status === 200));
-  assert.equal(await balance(), 840 + 336);
+  assert.equal(await balance(), 840 + 33);
   assert.equal(notifications.length, 1);
 });
 
@@ -153,7 +153,7 @@ test("unverifiable conversions ask for a retry and then credit once", async () =
   assert.equal(await balance(), 840);
   apiStatus = 200;
   assert.equal((await send()).status, 200);
-  assert.equal(await balance(), 840 + 336);
+  assert.equal(await balance(), 840 + 33);
 });
 
 test("does not credit another user's or an already reversed conversion", async () => {
@@ -184,7 +184,7 @@ test("reversal debits exactly the stored points, once, without a lookup", async 
     assert.equal((await send({ amount: "-999.5", status: "reversed", payoutUsd: "-5" })).status, 200);
   }
   assert.equal(apiCalls, 0);
-  assert.deepEqual((await ledger()).at(-1), { type: "debit", amount: "336.0000", ref: "offerwall-reversal:tx1" });
+  assert.deepEqual((await ledger()).at(-1), { type: "debit", amount: "33.0000", ref: "offerwall-reversal:tx1" });
   assert.equal(await balance(), 840);
   assert.equal(await walletPoints(), 840);
   assert.equal(notifications.length, 1);
@@ -206,7 +206,7 @@ test("credited points can be withdrawn in full and not beyond", async () => {
   await send();
   await db.exec(`set test.uid = '${USER}'`);
   const withdraw = (points) => db.query("select request_withdrawal($1, 'baridimob', 'account 123')", [points]);
-  await assert.rejects(withdraw(1177), /Insufficient available balance/);
-  await withdraw(1176);
+  await assert.rejects(withdraw(874), /Insufficient available balance/);
+  await withdraw(873);
   assert.equal(await balance(), 0);
 });
