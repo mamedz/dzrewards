@@ -205,7 +205,7 @@ export default function OffersPage() {
               <h3>{t("متطلبات وشروط العرض")}</h3>
               {detailLoading ? <p>{t("جارٍ تحميل المتطلبات الأصلية من مزود العرض...")}</p> : detailError ? <p role="alert">{detailError}</p> : (
                 <>
-                  {selectedOfferDetails?.translated ? (
+                  {selectedOfferDetails?.translated?.available ? (
                     <div className="offer-translation-controls">
                       <span>{t("ترجمة آلية للمساعدة؛ النص الأصلي هو المرجع عند تنفيذ العرض.")}</span>
                       <button type="button" onClick={() => setShowOriginalTerms((value) => !value)}>
@@ -213,11 +213,16 @@ export default function OffersPage() {
                       </button>
                     </div>
                   ) : null}
+                  {!selectedOfferDetails?.translated?.available && locale !== "en" ? (
+                    <div className="offer-translation-fallback" role="status">
+                      تعذرت ترجمة نص المعلن حالياً؛ المعروض أدناه هو النص الأصلي. لا تبدأ العرض قبل فهم جميع الشروط.
+                    </div>
+                  ) : null}
                   {(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails)?.description ? (
-                    <p dir="auto">{(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails).description}</p>
+                    <div className="offer-terms-copy" dir="auto">{(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails).description}</div>
                   ) : null}
                   {(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails)?.requirements ? (
-                    <p dir="auto">{(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails).requirements}</p>
+                    <div className="offer-terms-copy" dir="auto">{(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails).requirements}</div>
                   ) : null}
                   {Array.isArray((showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails)?.goals) &&
                    (showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails).goals.length > 0 ? (
