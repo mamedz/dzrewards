@@ -61,12 +61,12 @@ async function createDatabase(files) {
     await db.exec(await read(`migrations/${file}`));
   }
   await db.exec(`
-    insert into auth.users(id) values
-      ('44444444-4444-4444-8444-444444444441'),
-      ('44444444-4444-4444-8444-444444444442'),
-      ('44444444-4444-4444-8444-444444444443'),
-      ('44444444-4444-4444-8444-444444444444'),
-      ('44444444-4444-4444-8444-444444444445');
+    insert into auth.users(id, raw_user_meta_data) values
+      ('44444444-4444-4444-8444-444444444441', '{"username":"ref_test_1"}'),
+      ('44444444-4444-4444-8444-444444444442', '{"username":"ref_test_2"}'),
+      ('44444444-4444-4444-8444-444444444443', '{"username":"ref_test_3"}'),
+      ('44444444-4444-4444-8444-444444444444', '{"username":"ref_test_4"}'),
+      ('44444444-4444-4444-8444-444444444445', '{"username":"ref_test_5"}');
     insert into public.referrals(referrer_user_id, referred_user_id, referral_code, status, qualified_at)
     select '${USER}', id, 'TESTCODE', 'qualified', now()
     from auth.users where id::text like '44444444-4444-4444-8444-44444444444%';
