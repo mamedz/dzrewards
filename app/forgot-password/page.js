@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { supabase } from "../../lib/supabase";
+import { supabase, isPreviewAuthDisabled } from "../../lib/supabase";
 
 export default function ForgotPasswordPage() {
   const [email,setEmail]=useState("");
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
   async function submit(e) {
-    e.preventDefault(); setBusy(true); setMessage("");
+    e.preventDefault(); setMessage("");
+    if (isPreviewAuthDisabled) { setMessage("استعادة كلمة المرور غير مفعّلة في المعاينة التجريبية."); return; }
+    setBusy(true);
     const {error}=await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: window.location.origin + "/reset-password"
     });
