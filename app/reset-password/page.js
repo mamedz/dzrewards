@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { supabase } from "../../lib/supabase";
+import { supabase, isPreviewAuthDisabled } from "../../lib/supabase";
 
 export default function ResetPasswordPage() {
   const [password,setPassword]=useState("");
@@ -15,6 +15,7 @@ export default function ResetPasswordPage() {
       setMessage(password.length<8 ? "كلمة المرور يجب ألا تقل عن 8 أحرف." : "كلمتا المرور غير متطابقتين.");
       return;
     }
+    if (isPreviewAuthDisabled) { setMessage("تغيير كلمة المرور غير مفعّل في المعاينة التجريبية."); return; }
     setBusy(true);
     const {error}=await supabase.auth.updateUser({password});
     setBusy(false);
