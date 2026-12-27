@@ -56,16 +56,20 @@ export default function ReferralsPage() {
         .eq("status", "qualified");
       if (!active) return;
       if (!qualifiedError) setQualifiedCount(qualified || 0);
+      else setError("تعذر التحقق من عدد الإحالات المؤهلة؛ لا تعتمد على العدد الظاهر قبل إعادة المحاولة.");
 
       const { data: commissionRows, error: commissionError } = await supabase
         .from("wallet_transactions")
         .select("transaction_type, amount")
+        .eq("user_id", auth.user.id)
         .ilike("description", "Referral commission%");
       if (!active) return;
       if (!commissionError) {
         const total = (commissionRows || []).reduce((sum, row) =>
           sum + (row.transaction_type === "credit" ? Number(row.amount) : -Number(row.amount)), 0);
         setCommissionPoints(Math.max(0, total));
+      } else {
+        setError("تعذر تحميل عمولات الإحالة حالياً.");
       }
 
       setLoading(false);
