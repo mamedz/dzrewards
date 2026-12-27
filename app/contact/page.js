@@ -8,7 +8,7 @@ export default function ContactPage() {
   const email = "soufainedz48@gmail.com";
 
   return (
-    <main dir="rtl" style={{
+    <main className="legal-showcase" dir="rtl" style={{
       minHeight: "100vh",
       background: "#070c0a",
       color: "#f5f5f5",
