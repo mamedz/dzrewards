@@ -2018,3 +2018,33 @@ body {
   .offer-terms-group .offer-terms-copy { font-size:14px; line-height:2.1; }
   .offer-goals-list li { padding:13px 13px 13px 48px; }
 }
+
+
+/* AdSense unit — homepage only, visually separated from navigation and actions. */
+.home-ad-section {
+  width: 100%;
+  padding: 18px 0 34px;
+}
+.home-ad-section .container {
+  min-height: 110px;
+  padding: 16px 18px;
+  border: 1px solid rgba(125,165,143,.16);
+  border-radius: 16px;
+  background: rgba(255,255,255,.018);
+}
+.home-ad-label {
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  text-align: center;
+}
+.home-adsense-unit {
+  display: block;
+  width: 100%;
+  min-height: 90px;
+  overflow: hidden;
+}
+@media(max-width:600px) {
+  .home-ad-section { padding: 12px 0 24px; }
+  .home-ad-section .container { padding: 12px; }
+}
