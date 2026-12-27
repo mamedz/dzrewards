@@ -1719,3 +1719,31 @@ body {
     max-width: 66px !important;
   }
 }
+
+
+/* Compact eye-only password visibility control */
+.auth-form .auth-password-wrap > button.auth-password-toggle {
+  width: 48px !important;
+  min-width: 48px !important;
+  max-width: 48px !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  color: var(--gold) !important;
+  background: rgba(22,199,132,.08) !important;
+}
+.auth-password-toggle svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.auth-password-toggle:hover { background: rgba(22,199,132,.16) !important; }
+.auth-password-toggle:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+@media (max-width: 420px) {
+  .auth-form .auth-password-wrap { grid-template-columns: minmax(0,1fr) 44px !important; }
+  .auth-form .auth-password-wrap > button.auth-password-toggle { width:44px !important; min-width:44px !important; max-width:44px !important; }
+}
