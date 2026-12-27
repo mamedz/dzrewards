@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 
@@ -15,6 +15,7 @@ export default function SupportPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [ownerAvatar, setOwnerAvatar] = useState("");
+  const messagesBoxRef = useRef(null);
 
   const loadMessages = useCallback(async (userId) => {
     if (!userId) return;
@@ -65,6 +66,12 @@ export default function SupportPage() {
     return () => clearInterval(timer);
   }, [user, loadMessages]);
 
+  useEffect(() => {
+    const box = messagesBoxRef.current;
+    if (!box || loading) return;
+    requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
+  }, [messages.length, loading]);
+
   async function sendMessage(event) {
     event.preventDefault();
     const message = draft.trim();
@@ -105,7 +112,7 @@ export default function SupportPage() {
           <div><h2 style={{ margin: 0 }}>محادثتك مع فريق الدعم</h2><small style={{ color: "var(--muted)" }}>تظهر الردود الجديدة تلقائياً كل 12 ثانية.</small></div>
           <button className="btn btn-outline" type="button" onClick={() => user && loadMessages(user.id)}>تحديث</button>
         </div>
-        <div className="support-chat-messages" aria-live="polite">
+        <div ref={messagesBoxRef} className="support-chat-messages" aria-live="polite">
           {loading ? <p className="support-chat-state">جارٍ تحميل المحادثة...</p> : messages.length ? messages.map((item) => {
             const mine = item.sender_id === user?.id;
             const ownerMessage = item.sender_id === OWNER_ID;
