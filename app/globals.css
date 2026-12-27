@@ -1607,3 +1607,26 @@ body {
   .offers-adblock-notice .adblock-icon { width: 46px; height: 46px; margin: 0; font-size: 21px; }
   .offers-adblock-notice .adblock-retry { grid-column: 1 / -1; width: 100%; }
 }
+
+
+/* Keep the password field and its visibility toggle aligned on small screens. */
+.auth-form .auth-password-row {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.auth-form .auth-password-row input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+.auth-form .auth-password-row button {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 76px;
+  margin: 0;
+  white-space: nowrap;
+}
