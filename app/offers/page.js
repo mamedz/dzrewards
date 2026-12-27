@@ -58,20 +58,20 @@ export default function OffersPage() {
     try {
       const { data, error: sessionError } = await supabase.auth.getSession();
       const session = data?.session;
-      if (sessionError || !session?.access_token) throw new Error(t("{t("انتهت جلسة الدخول. سجّل الدخول مجدداً.")}"));
+      if (sessionError || !session?.access_token) throw new Error(t("انتهت جلسة الدخول. سجّل الدخول مجدداً."));
       const response = await fetch(`/api/offerwall-offer/${encodeURIComponent(offer.id)}`, {
         headers: { Authorization: `Bearer ${session.access_token}` },
         cache: "no-store"
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result?.error || t("{t("تعذر تحميل متطلبات هذا العرض.")}"));
+      if (!response.ok) throw new Error(result?.error || t("تعذر تحميل متطلبات هذا العرض."));
       setSelectedOfferDetails(result.offer || null);
     } catch (err) {
       setDetailError(err.message || "تعذر تحميل تفاصيل العرض.");
     } finally {
       setDetailLoading(false);
     }
-  }, []);
+  }, [t]);
 
   const loadOffers = useCallback(async (manual = false) => {
     if (manual) setRefreshing(true);
@@ -209,7 +209,7 @@ export default function OffersPage() {
                     <ol className="offer-goals-list">
                       {selectedOfferDetails.goals.map((goal, index) => (
                         <li key={goal.goalId || index}>
-                          <span dir="auto">{goal.description || "مرحلة إنجاز"}</span>
+                          <span dir="auto">{goal.description || t("مرحلة إنجاز")}</span>
                           {goal.optional ? <small>{t("مرحلة إضافية اختيارية")}</small> : <small>{t("مرحلة مطلوبة")}</small>}
                         </li>
                       ))}
@@ -224,10 +224,10 @@ export default function OffersPage() {
             <div className="offer-modal-steps">
               <h3>{t("كيف تحصل على المكافأة؟")}</h3>
               <div><b>1</b><span>{t("اقرأ المتطلبات الأصلية المعروضة أعلاه وتأكد من أنها واضحة ومناسبة لك.")}</span></div>
-              <div><b>2</b><span>{t("اضغط «{t("ابدأ العرض")}» واتبع التعليمات لدى الشريك.")}</span></div>
+              <div><b>2</b><span>{t("اضغط «ابدأ العرض» واتبع التعليمات لدى الشريك.")}</span></div>
               <div><b>3</b><span>{t("انتظر تأكيد الشريك؛ بعدها تُضاف النقاط إلى محفظتك.")}</span></div>
             </div>
-            {selectedOffer.rewardIsVariable ? <p className="offer-modal-note">قد تختلف المكافأة حسب مراحل الإنجاز التي يعتمدها الشريك.</p> : null}
+            {selectedOffer.rewardIsVariable ? <p className="offer-modal-note">{t("قد تختلف المكافأة حسب مراحل الإنجاز التي يعتمدها الشريك.")}</p> : null}
             <a className="offer-modal-launch" href={selectedOffer.launchUrl || selectedOffer.clickUrl} target="_blank" rel="noopener noreferrer">{t("ابدأ العرض")} <span>↗</span></a>
             <p className="offer-modal-footnote">{t("لا تُضاف المكافأة لمجرد فتح الرابط. يجب إكمال المهمة وقبولها من الشريك.")}</p>
           </section>
