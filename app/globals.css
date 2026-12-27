@@ -1881,3 +1881,101 @@ body {
   border-radius: 17px;
   background: var(--surface2);
 }
+
+
+/* Offer details: clear, accessible terms panel and translation controls */
+.offer-modal-section {
+  padding: 20px 0;
+}
+.offer-modal-section h3 {
+  margin: 0 0 16px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: #f4f8f5;
+}
+.offer-translation-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid rgba(22,199,132,.24);
+  border-radius: 14px;
+  background: rgba(22,199,132,.07);
+}
+.offer-translation-controls span {
+  flex: 1 1 180px;
+  color: #c6d6cc;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.offer-translation-controls button {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid rgba(22,199,132,.45);
+  border-radius: 10px;
+  background: rgba(22,199,132,.13);
+  color: #52e2aa;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 850;
+}
+.offer-terms-copy {
+  margin: 0 0 14px;
+  padding: 16px 17px;
+  border: 1px solid rgba(160,190,172,.2);
+  border-radius: 14px;
+  background: rgba(255,255,255,.045);
+  color: #f0f5f1;
+  font-size: 15px;
+  line-height: 2;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-align: start;
+  unicode-bidi: plaintext;
+}
+.offer-translation-fallback {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid rgba(224,189,104,.35);
+  border-radius: 12px;
+  background: rgba(224,189,104,.08);
+  color: #f1d58e;
+  font-size: 12px;
+  line-height: 1.9;
+}
+.offer-goals-list {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding-inline-start: 24px;
+}
+.offer-goals-list li {
+  padding: 14px 15px;
+  border: 1px solid rgba(160,190,172,.2);
+  border-radius: 13px;
+  background: rgba(255,255,255,.04);
+  color: #f0f5f1;
+  font-size: 14px;
+  line-height: 1.95;
+  overflow-wrap: anywhere;
+}
+.offer-goals-list li::marker { color: #38d99a; font-weight: 900; }
+.offer-goals-list li small {
+  display: block;
+  margin-top: 7px;
+  color: #58dca8;
+  font-size: 11px;
+  font-weight: 800;
+}
+.offer-modal-section p { font-size: 14px; line-height: 2; }
+@media(max-width:560px) {
+  .offer-modal { width: 100%; max-height: 91dvh; padding: 22px 15px 18px; }
+  .offer-terms-copy { padding: 14px; font-size: 14px; line-height: 2; }
+  .offer-translation-controls { align-items: stretch; }
+  .offer-translation-controls button { width: 100%; }
+}
