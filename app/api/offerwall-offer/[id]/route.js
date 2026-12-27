@@ -15,7 +15,7 @@ export async function GET(request, { params }) {
   }
 
   const { id } = await params;
-  if (!/^\\d+$/.test(String(id)) || !Number.isSafeInteger(Number(id))) {
+  if (!/^\d+$/.test(String(id)) || !Number.isSafeInteger(Number(id))) {
     return NextResponse.json({ error: "معرّف العرض غير صالح." }, { status: 400 });
   }
 
