@@ -58,30 +58,37 @@ export async function GET(request, { params }) {
     // Translate public partner copy only. Keep every original string alongside it.
     // If the free translation provider is unavailable or rate-limited, originals remain usable.
     async function translateText(value) {
-      if (typeof value !== "string" || !value.trim() || !targetLanguage) return value;
-      const chunks = value.match(/[\s\S]{1,450}/g) || [];
+      if (typeof value !== "string" || !value.trim() || !targetLanguage) {
+        return { text: value, translated: false };
+      }
+      const chunks = value.match(/[\\s\\S]{1,280}/g) || [];
       const translatedChunks = [];
       for (const chunk of chunks) {
         try {
-          const endpoint = new URL("https://api.mymemory.translated.net/get");
+          const endpoint = new URL("https://translate.googleapis.com/translate_a/single");
+          endpoint.searchParams.set("client", "gtx");
+          endpoint.searchParams.set("sl", "auto");
+          endpoint.searchParams.set("tl", targetLanguage);
+          endpoint.searchParams.set("dt", "t");
           endpoint.searchParams.set("q", chunk);
-          endpoint.searchParams.set("langpair", `autodetect|${targetLanguage}`);
-          const translatedResponse = await fetch(endpoint, {
+          const response = await fetch(endpoint, {
             headers: { Accept: "application/json" },
-            signal: AbortSignal.timeout(7000),
+            signal: AbortSignal.timeout(9000),
             cache: "no-store"
           });
-          if (!translatedResponse.ok) return value;
-          const translatedPayload = await translatedResponse.json();
-          const translated = translatedPayload?.responseData?.translatedText;
-          if (typeof translated !== "string" || !translated.trim() ||
-              Number(translatedPayload?.responseStatus) !== 200) return value;
+          if (!response.ok) return { text: value, translated: false };
+          const payload = await response.json();
+          const translated = Array.isArray(payload?.[0])
+            ? payload[0].map((part) => Array.isArray(part) ? part[0] : "").join("")
+            : "";
+          if (!translated.trim()) return { text: value, translated: false };
           translatedChunks.push(translated);
         } catch {
-          return value;
+          return { text: value, translated: false };
         }
       }
-      return translatedChunks.join("");
+      const text = translatedChunks.join("");
+      return { text, translated: text.trim() !== value.trim() };
     }
 
     const original = {
@@ -93,13 +100,17 @@ export async function GET(request, { params }) {
         optional: Boolean(goal.optional)
       })) : []
     };
+    const descriptionResult = await translateText(original.description);
+    const requirementsResult = await translateText(original.requirements);
+    const goalResults = await Promise.all(original.goals.map(async (goal) => ({
+      ...goal,
+      ...(await translateText(goal.description))
+    })));
     const translated = targetLanguage ? {
-      description: await translateText(original.description),
-      requirements: await translateText(original.requirements),
-      goals: await Promise.all(original.goals.map(async (goal) => ({
-        ...goal,
-        description: await translateText(goal.description)
-      })))
+      description: descriptionResult.text,
+      requirements: requirementsResult.text,
+      goals: goalResults.map(({ translated: _translated, ...goal }) => goal),
+      available: [descriptionResult, requirementsResult, ...goalResults].some((item) => item.translated)
     } : null;
 
     return NextResponse.json({
