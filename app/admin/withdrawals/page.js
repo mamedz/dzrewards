@@ -192,11 +192,11 @@ export default function AdminWithdrawalsPage() {
 
       {error ? <section className="admin-alert" role="alert"><strong>تنبيه</strong><p>{error}</p></section> : null}
 
-      <section className="admin-stats-grid">
+      <section className="admin-stats-grid" aria-label="ملخص طلبات السحب">
         <article className="admin-stat"><span>إجمالي المستخدمين</span><strong>{users.length.toLocaleString("en-US")}</strong><small>حساب مسجل</small></article>
-        <article className="admin-stat"><span>طلبات قيد المراجعة</span><strong>{items.filter((x) => x.status === "pending").length.toLocaleString("en-US")}</strong><small>تحتاج إلى إجراء</small></article>
-        <article className="admin-stat"><span>طلبات تمت الموافقة</span><strong>{items.filter((x) => x.status === "approved").length.toLocaleString("en-US")}</strong><small>بانتظار تأكيد الدفع</small></article>
-        <article className="admin-stat"><span>طلبات مكتملة</span><strong>{items.filter((x) => x.status === "paid").length.toLocaleString("en-US")}</strong><small>تم تأكيد الدفع</small></article>
+        <button type="button" aria-pressed={withdrawalFilter === "pending"} onClick={() => { setWithdrawalFilter("pending"); document.getElementById("admin-withdrawal-list")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="admin-stat" style={{ width: "100%", textAlign: "right", font: "inherit", cursor: "pointer", border: withdrawalFilter === "pending" ? "2px solid var(--gold)" : undefined, color: "inherit" }}><span>طلبات قيد المراجعة</span><strong>{items.filter((x) => x.status === "pending").length.toLocaleString("en-US")}</strong><small>اضغط لعرض الطلبات</small></button>
+        <button type="button" aria-pressed={withdrawalFilter === "approved"} onClick={() => { setWithdrawalFilter("approved"); document.getElementById("admin-withdrawal-list")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="admin-stat" style={{ width: "100%", textAlign: "right", font: "inherit", cursor: "pointer", border: withdrawalFilter === "approved" ? "2px solid var(--gold)" : undefined, color: "inherit" }}><span>طلبات تمت الموافقة</span><strong>{items.filter((x) => x.status === "approved").length.toLocaleString("en-US")}</strong><small>بانتظار تأكيد الدفع</small></button>
+        <button type="button" aria-pressed={withdrawalFilter === "paid"} onClick={() => { setWithdrawalFilter("paid"); document.getElementById("admin-withdrawal-list")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="admin-stat" style={{ width: "100%", textAlign: "right", font: "inherit", cursor: "pointer", border: withdrawalFilter === "paid" ? "2px solid var(--gold)" : undefined, color: "inherit" }}><span>طلبات مكتملة</span><strong>{items.filter((x) => x.status === "paid").length.toLocaleString("en-US")}</strong><small>تم تأكيد الدفع</small></button>
       </section>
 
       {isOwner ? (
@@ -265,9 +265,15 @@ export default function AdminWithdrawalsPage() {
         )}
       </section>
 
-      <section className="card">
-        <h2>طلبات السحب ({items.length})</h2>
-        {items.length === 0 ? <p>لا توجد طلبات ظاهرة حالياً.</p> : items.map((item) => (
+      <section className="card" id="admin-withdrawal-list" style={{ scrollMarginTop: 24 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+          <h2>طلبات السحب ({filteredWithdrawals.length})</h2>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button type="button" className="btn btn-outline" aria-pressed={withdrawalFilter === "all"} onClick={() => setWithdrawalFilter("all")}>كل الطلبات</button>
+            {withdrawalFilter !== "all" ? <button type="button" className="btn btn-outline" onClick={() => setWithdrawalFilter("all")}>إلغاء التصفية</button> : null}
+          </div>
+        </div>
+        {filteredWithdrawals.length === 0 ? <p>{withdrawalFilter === "pending" ? "لا توجد طلبات قيد المراجعة حالياً." : "لا توجد طلبات ضمن هذه الحالة."}</p> : filteredWithdrawals.map((item) => (
           <article key={item.id} className="admin-withdrawal-card">
             <div className="admin-withdrawal-main">
               <div className="admin-withdrawal-top">
