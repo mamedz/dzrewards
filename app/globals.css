@@ -1665,3 +1665,57 @@ body {
     font-size: 12px !important;
   }
 }
+
+
+/* Final mobile auth layout: use a fixed two-column grid instead of flex.
+   This prevents RTL and inherited button widths from collapsing the password field. */
+.auth-form .auth-password-wrap {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 72px !important;
+  grid-auto-flow: column !important;
+  align-items: stretch !important;
+  direction: ltr !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.auth-form .auth-password-wrap > input {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 52px !important;
+  margin: 0 !important;
+}
+
+.auth-form .auth-password-wrap > button.auth-password-toggle {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 72px !important;
+  min-width: 72px !important;
+  max-width: 72px !important;
+  min-height: 52px !important;
+  height: 52px !important;
+  margin: 0 !important;
+  padding: 0 5px !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+}
+
+@media (max-width: 420px) {
+  .auth-form .auth-password-wrap {
+    grid-template-columns: minmax(0, 1fr) 66px !important;
+    gap: 6px !important;
+  }
+  .auth-form .auth-password-wrap > button.auth-password-toggle {
+    width: 66px !important;
+    min-width: 66px !important;
+    max-width: 66px !important;
+  }
+}
