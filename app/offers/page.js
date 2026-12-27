@@ -50,6 +50,34 @@ export default function OffersPage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState("");
   const [showOriginalTerms, setShowOriginalTerms] = useState(false);
+  const [offerwallMeLoading, setOfferwallMeLoading] = useState(false);
+  const [offerwallMeError, setOfferwallMeError] = useState("");
+
+  const openOfferwallMe = useCallback(async () => {
+    setOfferwallMeLoading(true);
+    setOfferwallMeError("");
+    try {
+      const { data, error: sessionError } = await supabase.auth.getSession();
+      const session = data?.session;
+      if (sessionError || !session?.access_token) {
+        router.replace("/login");
+        return;
+      }
+      const response = await fetch("/api/offerwall-me/link", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${session.access_token}` },
+        cache: "no-store"
+      });
+      const result = await response.json();
+      if (!response.ok || !result?.url) throw new Error(result?.error || "تعذر فتح عروض Offerwall.me حالياً.");
+      window.location.assign(result.url);
+    } catch (err) {
+      setOfferwallMeError(err.message || "حدث خطأ أثناء فتح Offerwall.me.");
+    } finally {
+      setOfferwallMeLoading(false);
+    }
+  }, [router]);
+
 
   const openOfferDetails = useCallback(async (offer) => {
     setSelectedOffer(offer);
@@ -135,6 +163,18 @@ export default function OffersPage() {
           <span className="offers-spark spark-one">✧</span>
           <span className="offers-spark spark-two">✦</span>
         </div>
+      </section>
+
+      <section style={{ margin: "22px 0 30px", padding: "22px", borderRadius: "20px", border: "1px solid rgba(27, 210, 155, .28)", background: "linear-gradient(120deg, rgba(14, 39, 39, .96), rgba(11, 22, 34, .98))", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "18px", flexWrap: "wrap" }}>
+        <div style={{ flex: "1 1 220px" }}>
+          <span className="offers-eyebrow">شريك المكافآت · Offerwall.me</span>
+          <h2 style={{ margin: "7px 0", color: "#fff" }}>اكتشف المزيد من فرص الربح</h2>
+          <p style={{ margin: 0, color: "rgba(230,240,245,.76)" }}>افتح جدار العروض المرتبط بحسابك الآمن في DZ Rewards.</p>
+          {offerwallMeError ? <p role="alert" style={{ color: "#ff9b9b", margin: "10px 0 0" }}>{offerwallMeError}</p> : null}
+        </div>
+        <button type="button" className="offer-start" onClick={openOfferwallMe} disabled={offerwallMeLoading} style={{ minWidth: "190px", padding: "14px 20px", opacity: offerwallMeLoading ? .7 : 1 }}>
+          {offerwallMeLoading ? "جارٍ فتح العروض..." : "افتح Offerwall.me ↗"}
+        </button>
       </section>
 
       <section className="offers-content">
