@@ -112,7 +112,7 @@ export default function RegisterPage() {
             <label htmlFor="register-password">{t("كلمة المرور")}</label>
             <div className="auth-password-wrap">
               <input id="register-password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("6 أحرف على الأقل")} minLength={6} required autoComplete="new-password" />
-              <button className="auth-password-toggle" type="button" onClick={() => setShowPassword(v => !v)}>{showPassword ? t("إخفاء") : t("إظهار")}</button>
+              <button className="auth-password-toggle" type="button" aria-label={showPassword ? t("إخفاء كلمة المرور") : t("إظهار كلمة المرور")} title={showPassword ? t("إخفاء كلمة المرور") : t("إظهار كلمة المرور")} onClick={() => setShowPassword(v => !v)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
             </div>
           </div>
 
@@ -120,7 +120,7 @@ export default function RegisterPage() {
             <label htmlFor="register-confirm-password">{t("تأكيد كلمة المرور")}</label>
             <div className="auth-password-wrap">
               <input id="register-confirm-password" type={showConfirmPassword ? "text" : "password"} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder={t("أعد كتابة كلمة المرور")} minLength={6} required autoComplete="new-password" />
-              <button className="auth-password-toggle" type="button" onClick={() => setShowConfirmPassword(v => !v)}>{showConfirmPassword ? t("إخفاء") : t("إظهار")}</button>
+              <button className="auth-password-toggle" type="button" aria-label={showConfirmPassword ? t("إخفاء كلمة المرور") : t("إظهار كلمة المرور")} title={showConfirmPassword ? t("إخفاء كلمة المرور") : t("إظهار كلمة المرور")} onClick={() => setShowConfirmPassword(v => !v)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
             </div>
           </div>
 
