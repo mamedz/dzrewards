@@ -31,6 +31,7 @@ export default function WithdrawalsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [qualifiedReferrals, setQualifiedReferrals] = useState(0);
+  const [withdrawalReferralExempt, setWithdrawalReferralExempt] = useState(false);
   const [referralsLoadError, setReferralsLoadError] = useState(false);
 
   async function loadRequests() {
@@ -39,6 +40,9 @@ export default function WithdrawalsPage() {
       router.replace("/login");
       return;
     }
+
+    const { data: exemptionData, error: exemptionError } = await supabase.rpc("my_withdrawal_referral_exemption");
+    if (!exemptionError) setWithdrawalReferralExempt(exemptionData === true);
 
     const { count: qualified, error: referralError } = await supabase
       .from("referrals")
@@ -80,7 +84,7 @@ export default function WithdrawalsPage() {
       return;
     }
 
-    if (qualifiedReferrals < 5) {
+    if (qualifiedReferrals < 5 && !withdrawalReferralExempt) {
       setMessage(`للسحب يجب إكمال 5 إحالات مؤهلة. لديك ${qualifiedReferrals} وتحتاج ${5 - qualifiedReferrals} أخرى.`);
       return;
     }
@@ -148,7 +152,7 @@ export default function WithdrawalsPage() {
         <h1>{t("طلبات السحب")}</h1>
         <p>يمكنك تقديم طلب عبر بريدي موب أو فليكسي. تتم مراجعة الطلبات يدوياً، ولا يعتبر إرسال الطلب دليلاً على تنفيذ الدفع.</p>
         <p><strong>الحد الأدنى للسحب:</strong> 10,000 نقطة = 1,000 دج. كل 1,000 نقطة = 100 دج.</p>
-        <p><strong>شرط السحب:</strong> 5 إحالات مؤهلة على الأقل. {referralsLoadError ? "تعذر التحقق من العدد حالياً؛ حدّث الصفحة." : <>إحالاتك المؤهلة حالياً: {qualifiedReferrals} من 5. {qualifiedReferrals < 5 ? `باقي لك ${5 - qualifiedReferrals} إحالات مؤهلة.` : "أصبحت مؤهلاً لتقديم طلب سحب."}</>}</p>
+        <p><strong>شرط السحب:</strong> {withdrawalReferralExempt ? "تم منح حسابك استثناءً إدارياً؛ يمكنك تقديم طلب سحب دون إكمال 5 إحالات." : <>5 إحالات مؤهلة على الأقل. {referralsLoadError ? "تعذر التحقق من العدد حالياً؛ حدّث الصفحة." : <>إحالاتك المؤهلة حالياً: {qualifiedReferrals} من 5. {qualifiedReferrals < 5 ? `باقي لك ${5 - qualifiedReferrals} إحالات مؤهلة.` : "أصبحت مؤهلاً لتقديم طلب سحب."}</>}</>}</p>
       </section>
 
       <section className="card">
