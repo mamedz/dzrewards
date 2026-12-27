@@ -18,6 +18,7 @@ export default function AdminMessagesPage() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [ownerAvatar, setOwnerAvatar] = useState("");
 
   const loadInbox = useCallback(async (knownUsers) => {
     const { data, error: inboxError } = await supabase
@@ -46,6 +47,8 @@ export default function AdminMessagesPage() {
       if (!active) return;
       if (permissionError || allowed !== true) { window.location.href = "/dashboard"; return; }
       setAdmin(auth.user);
+      const { data: ownerProfile } = await supabase.from("profiles").select("avatar_url").eq("id", auth.user.id).maybeSingle();
+      if (active) setOwnerAvatar(ownerProfile?.avatar_url || "");
       const { data, error: usersError } = await supabase.rpc("admin_list_users");
       if (!active) return;
       if (usersError) setError("تعذر تحميل قائمة المستخدمين. تحقق من صلاحيات الإدارة.");
@@ -236,19 +239,26 @@ export default function AdminMessagesPage() {
                 <div><h2 style={{ margin: 0 }}>{selectedUser.full_name || selectedUser.username || "مستخدم"}</h2><small>{selectedUser.email || selectedUser.user_id}</small></div>
                 <button type="button" className="btn btn-outline" onClick={loadMessages} disabled={messagesLoading}>تحديث المحادثة</button>
               </div>
-              <div aria-live="polite" style={{ display: "flex", flexDirection: "column", gap: 10, padding: "16px 2px", minHeight: 260, maxHeight: 480, overflowY: "auto" }}>
-                {messagesLoading ? <p>جارٍ تحميل الرسائل...</p> : messages.length ? messages.map((item) => {
+              <div className="support-chat-messages admin-support-messages" aria-live="polite">
+                {messagesLoading ? <p className="support-chat-state">جارٍ تحميل الرسائل...</p> : messages.length ? messages.map((item) => {
                   const mine = item.sender_id === admin?.id;
-                  return <article key={item.id} style={{ alignSelf: mine ? "flex-start" : "flex-end", width: "min(88%, 560px)", padding: 12, borderRadius: 14, background: mine ? "rgba(212,175,55,.12)" : "rgba(35,190,115,.10)", border: "1px solid var(--border, #294438)" }}>
-                    <small style={{ color: "var(--muted, #a8b5ad)" }}>{mine ? "إدارة DZ Rewards" : "المستخدم"} · {new Date(item.created_at).toLocaleString("ar-DZ")}</small>
-                    <p style={{ margin: "7px 0 0", whiteSpace: "pre-wrap", overflowWrap: "anywhere", lineHeight: 1.8 }}>{item.message}</p>
+                  return <article key={item.id} className={`support-chat-message ${mine ? "owner-message received" : "mine"}`}>
+                    <div className="support-chat-bubble">
+                      <div className="support-chat-meta">
+                        {mine && ownerAvatar ? <img className="support-owner-avatar" src={ownerAvatar} alt="صورة مالك DZ Rewards" /> : null}
+                        <strong>{mine ? "DZ Rewards" : "المستخدم"}</strong>
+                        {mine ? <span className="support-owner-badge">✦ OWNER</span> : null}
+                        <time>{new Date(item.created_at).toLocaleTimeString("ar-DZ", { hour: "2-digit", minute: "2-digit" })}</time>
+                      </div>
+                      <p>{item.message}</p>
+                    </div>
                   </article>;
-                }) : <p style={{ textAlign: "center", margin: "auto", opacity: .75 }}>لا توجد رسائل في هذه المحادثة بعد.</p>}
+                }) : <p className="support-chat-state">لا توجد رسائل في هذه المحادثة بعد.</p>}
               </div>
-              <form onSubmit={sendMessage} style={{ borderTop: "1px solid var(--border, #294438)", paddingTop: 14 }}>
+              <form className="support-chat-compose" onSubmit={sendMessage}>
                 <label htmlFor="admin-reply">اكتب ردك</label>
-                <textarea id="admin-reply" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={2000} rows={4} placeholder="اكتب رسالتك للمستخدم..." style={{ width: "100%", marginTop: 8, resize: "vertical" }} />
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: 10 }}>
+                <textarea id="admin-reply" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={2000} rows={4} placeholder="اكتب رسالتك للمستخدم..." className="admin-support-reply" />
+                <div className="support-chat-compose-footer">
                   <small>{draft.length}/2000</small>
                   <button type="submit" className="btn" disabled={sending || !draft.trim()}>{sending ? "جارٍ الإرسال..." : "إرسال الرد"}</button>
                 </div>
