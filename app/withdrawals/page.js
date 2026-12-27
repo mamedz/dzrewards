@@ -31,6 +31,7 @@ export default function WithdrawalsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [qualifiedReferrals, setQualifiedReferrals] = useState(0);
+  const [referralsLoadError, setReferralsLoadError] = useState(false);
 
   async function loadRequests() {
     const { data: auth, error: authError } = await supabase.auth.getUser();
@@ -44,7 +45,13 @@ export default function WithdrawalsPage() {
       .select("id", { count: "exact", head: true })
       .eq("referrer_user_id", auth.user.id)
       .eq("status", "qualified");
-    if (!referralError) setQualifiedReferrals(qualified || 0);
+    if (!referralError) {
+      setQualifiedReferrals(qualified || 0);
+      setReferralsLoadError(false);
+    } else {
+      setReferralsLoadError(true);
+      setMessage("تعذر التحقق من إحالاتك المؤهلة. حدّث الصفحة قبل محاولة السحب.");
+    }
 
     const { data, error } = await supabase
       .from("withdrawal_requests")
@@ -67,6 +74,11 @@ export default function WithdrawalsPage() {
   async function submitRequest(event) {
     event.preventDefault();
     setMessage("");
+
+    if (referralsLoadError) {
+      setMessage("لا يمكن التحقق من أهلية السحب حالياً. حدّث الصفحة وحاول مجدداً.");
+      return;
+    }
 
     if (qualifiedReferrals < 5) {
       setMessage(`للسحب يجب إكمال 5 إحالات مؤهلة. لديك ${qualifiedReferrals} وتحتاج ${5 - qualifiedReferrals} أخرى.`);
@@ -102,9 +114,17 @@ export default function WithdrawalsPage() {
     setSubmitting(false);
 
     if (error) {
-      setMessage(error.message.includes("Insufficient available balance")
-        ? "رصيدك المتاح غير كافٍ لهذا الطلب."
-        : "تعذر إرسال الطلب. تحقق من إعداد قاعدة البيانات، ثم حاول مجدداً.");
+      const serverMessage = error.message || "";
+      if (serverMessage.includes("Insufficient available balance")) {
+        setMessage("رصيدك المتاح غير كافٍ لهذا الطلب.");
+      } else if (serverMessage.includes("Five qualified referrals are required")) {
+        setMessage("يشترط إكمال 5 إحالات مؤهلة قبل السحب. حدّث الصفحة للتحقق من العدد.");
+        await loadRequests();
+      } else if (serverMessage.includes("Minimum withdrawal is 10000")) {
+        setMessage("الحد الأدنى للسحب هو 10,000 نقطة (1,000 دج).");
+      } else {
+        setMessage("تعذر إرسال الطلب. تحقق من البيانات والاتصال ثم حاول مجدداً.");
+      }
       return;
     }
 
@@ -128,7 +148,7 @@ export default function WithdrawalsPage() {
         <h1>{t("طلبات السحب")}</h1>
         <p>يمكنك تقديم طلب عبر بريدي موب أو فليكسي. تتم مراجعة الطلبات يدوياً، ولا يعتبر إرسال الطلب دليلاً على تنفيذ الدفع.</p>
         <p><strong>الحد الأدنى للسحب:</strong> 10,000 نقطة = 1,000 دج. كل 1,000 نقطة = 100 دج.</p>
-        <p><strong>شرط السحب:</strong> 5 إحالات مؤهلة على الأقل. إحالاتك المؤهلة حالياً: {qualifiedReferrals} من 5. {qualifiedReferrals < 5 ? `باقي لك ${5 - qualifiedReferrals} إحالات مؤهلة.` : "أصبحت مؤهلاً لتقديم طلب سحب."}</p>
+        <p><strong>شرط السحب:</strong> 5 إحالات مؤهلة على الأقل. {referralsLoadError ? "تعذر التحقق من العدد حالياً؛ حدّث الصفحة." : <>إحالاتك المؤهلة حالياً: {qualifiedReferrals} من 5. {qualifiedReferrals < 5 ? `باقي لك ${5 - qualifiedReferrals} إحالات مؤهلة.` : "أصبحت مؤهلاً لتقديم طلب سحب."}</>}</p>
       </section>
 
       <section className="card">
