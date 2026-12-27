@@ -37,7 +37,7 @@ function formatPoints(value) {
 }
 
 export default function OffersPage() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const router = useRouter();
   const [offers, setOffers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -49,17 +49,19 @@ export default function OffersPage() {
   const [selectedOfferDetails, setSelectedOfferDetails] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState("");
+  const [showOriginalTerms, setShowOriginalTerms] = useState(false);
 
   const openOfferDetails = useCallback(async (offer) => {
     setSelectedOffer(offer);
     setSelectedOfferDetails(null);
+    setShowOriginalTerms(false);
     setDetailError("");
     setDetailLoading(true);
     try {
       const { data, error: sessionError } = await supabase.auth.getSession();
       const session = data?.session;
       if (sessionError || !session?.access_token) throw new Error(t("انتهت جلسة الدخول. سجّل الدخول مجدداً."));
-      const response = await fetch(`/api/offerwall-offer/${encodeURIComponent(offer.id)}`, {
+      const response = await fetch(`/api/offerwall-offer/${encodeURIComponent(offer.id)}?locale=${encodeURIComponent(locale)}`, {
         headers: { Authorization: `Bearer ${session.access_token}` },
         cache: "no-store"
       });
@@ -71,7 +73,7 @@ export default function OffersPage() {
     } finally {
       setDetailLoading(false);
     }
-  }, [t]);
+  }, [t, locale]);
 
   const loadOffers = useCallback(async (manual = false) => {
     if (manual) setRefreshing(true);
@@ -203,11 +205,24 @@ export default function OffersPage() {
               <h3>{t("متطلبات وشروط العرض")}</h3>
               {detailLoading ? <p>{t("جارٍ تحميل المتطلبات الأصلية من مزود العرض...")}</p> : detailError ? <p role="alert">{detailError}</p> : (
                 <>
-                  {selectedOfferDetails?.description ? <p dir="auto">{selectedOfferDetails.description}</p> : null}
-                  {selectedOfferDetails?.requirements ? <p dir="auto">{selectedOfferDetails.requirements}</p> : null}
-                  {Array.isArray(selectedOfferDetails?.goals) && selectedOfferDetails.goals.length > 0 ? (
+                  {selectedOfferDetails?.translated ? (
+                    <div className="offer-translation-controls">
+                      <span>{t("ترجمة آلية للمساعدة؛ النص الأصلي هو المرجع عند تنفيذ العرض.")}</span>
+                      <button type="button" onClick={() => setShowOriginalTerms((value) => !value)}>
+                        {showOriginalTerms ? t("عرض الترجمة") : t("عرض النص الأصلي")}
+                      </button>
+                    </div>
+                  ) : null}
+                  {(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails)?.description ? (
+                    <p dir="auto">{(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails).description}</p>
+                  ) : null}
+                  {(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails)?.requirements ? (
+                    <p dir="auto">{(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails).requirements}</p>
+                  ) : null}
+                  {Array.isArray((showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails)?.goals) &&
+                   (showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails).goals.length > 0 ? (
                     <ol className="offer-goals-list">
-                      {selectedOfferDetails.goals.map((goal, index) => (
+                      {(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails).goals.map((goal, index) => (
                         <li key={goal.goalId || index}>
                           <span dir="auto">{goal.description || t("مرحلة إنجاز")}</span>
                           {goal.optional ? <small>{t("مرحلة إضافية اختيارية")}</small> : <small>{t("مرحلة مطلوبة")}</small>}
