@@ -8,6 +8,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!supabaseUrl || supabaseUrl.includes("preview.invalid")) {
+    return NextResponse.json({ error: "العروض غير مفعّلة في المعاينة التجريبية." }, { status: 503 });
+  }
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const publicKey = process.env.OFFERWALL_PUBLIC_KEY;
   const secretKey = process.env.OFFERWALL_SECRET_KEY;
