@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { supabase } from "../../lib/supabase";
+import { supabase, isPreviewAuthDisabled } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
 
 export default function CommunityPage() {
@@ -32,6 +32,11 @@ export default function CommunityPage() {
 
   useEffect(() => {
     let active = true;
+    if (isPreviewAuthDisabled) {
+      setNotice("غرفة المجتمع غير متصلة في المعاينة التجريبية؛ لن يتم تحميل أو إرسال رسائل حقيقية.");
+      setLoading(false);
+      return () => { active = false; };
+    }
     async function init() {
       const { data, error } = await supabase.auth.getUser();
       if (error || !data?.user) {
@@ -54,6 +59,7 @@ export default function CommunityPage() {
 
   async function sendMessage(event) {
     event.preventDefault();
+    if (isPreviewAuthDisabled) { setNotice("إرسال الرسائل غير مفعّل في المعاينة التجريبية."); return; }
     const clean = draft.trim();
     if (!clean || !user || sending) return;
     if (clean.length > 1000) {
