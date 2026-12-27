@@ -127,6 +127,12 @@ for (const [name, files] of Object.entries(ORDERS)) {
       assert.equal(actual.request.split("$function$")[1], body(referralGateFile, "request_withdrawal"));
     });
 
+    scenario("withdrawal is blocked until five referrals qualify", async () => {
+      await db.query("delete from public.referrals where referrer_user_id = $1", [USER]);
+      await refused(() => withdraw(1), /Five qualified referrals are required/);
+      assert.equal(await balance(), 840);
+    });
+
     scenario("creating a withdrawal records one hold debit only", async () => {
       const id = await withdraw(400);
       assert.deepEqual(await entries(id), ["debit 400 Withdrawal hold"]);
