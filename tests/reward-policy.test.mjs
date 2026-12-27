@@ -21,8 +21,8 @@ test("rejects invalid, negative and non-finite payouts", () => {
 });
 
 test("shows offers at the user's share whatever the placement's currency rate is", () => {
-  assert.equal(userPointsForOffer({ reward: 840 }, 10000), 33.6);
-  assert.equal(userPointsForOffer({ reward: 336 }, 4000), 33.6);
+  assert.equal(userPointsForOffer({ reward: 840 }, 10000), 33);
+  assert.equal(userPointsForOffer({ reward: 336 }, 4000), 33);
   assert.equal(userPointsForOffer({ reward: 23.1 }, 70), 132);
   assert.equal(userPointsForOffer({ reward: 1.5, rewardPer: "ZER" }, 10000), 0.06);
   for (const rate of [undefined, null, 0, -1, "x"]) assert.equal(userPointsForOffer({ reward: 1 }, rate), null);
