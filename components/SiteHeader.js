@@ -16,6 +16,7 @@ const links = [
   { href: "/profile", label: "الملف الشخصي" },
   { href: "/community", label: "غرفة المجتمع" },
   { href: "/about", label: "من نحن" },
+  { href: "/support", label: "الدعم الفني" },
   { href: "/contact", label: "اتصل بنا" },
 ];
 
