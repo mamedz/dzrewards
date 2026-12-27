@@ -5,6 +5,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request) {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  if (supabaseUrl.includes("preview.invalid")) return new NextResponse("العروض غير مفعّلة في المعاينة التجريبية.", { status: 503 });
   const publicKey = process.env.OFFERWALL_PUBLIC_KEY;
   const secretKey = process.env.OFFERWALL_SECRET_KEY;
   if (!publicKey || !secretKey) return new NextResponse("خدمة العروض غير مهيأة حالياً.", { status: 503 });
