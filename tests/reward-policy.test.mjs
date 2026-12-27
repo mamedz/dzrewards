@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { userPointsForOffer, userPointsForPayout } from "../lib/reward-policy.js";
+import { userPointsForOffer, userPointsForPayout, userUsdForOffer } from "../lib/reward-policy.js";
 
 test("credits 40% of payoutUsd at 10,000 points per USD, rounded down", () => {
   for (const [payout, points] of [
@@ -27,4 +27,14 @@ test("shows offers at the user's share whatever the placement's currency rate is
   assert.equal(userPointsForOffer({ reward: 1.5, rewardPer: "ZER" }, 10000), 0.6);
   for (const rate of [undefined, null, 0, -1, "x"]) assert.equal(userPointsForOffer({ reward: 1 }, rate), null);
   assert.equal(userPointsForOffer({ reward: null }, 10000), null);
+});
+
+
+test("shows only the user's 40% USD share for an offer", () => {
+  assert.equal(userUsdForOffer({ reward: 1 }, 1), 0.4);
+  assert.equal(userUsdForOffer({ reward: 5 }, 1), 2);
+  assert.equal(userUsdForOffer({ reward: 840 }, 10000), 0.0336);
+  assert.equal(userUsdForOffer({ reward: 1.5 }, 10000), 0.0001);
+  for (const rate of [undefined, null, 0, -1, "x"]) assert.equal(userUsdForOffer({ reward: 1 }, rate), null);
+  assert.equal(userUsdForOffer({ reward: null }, 1), null);
 });
