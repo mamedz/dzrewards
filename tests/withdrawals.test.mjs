@@ -66,10 +66,18 @@ async function createDatabase(files) {
       ('44444444-4444-4444-8444-444444444442', '{"username":"ref_test_2"}'),
       ('44444444-4444-4444-8444-444444444443', '{"username":"ref_test_3"}'),
       ('44444444-4444-4444-8444-444444444444', '{"username":"ref_test_4"}'),
-      ('44444444-4444-4444-8444-444444444445', '{"username":"ref_test_5"}');
+      ('44444444-4444-4444-8444-444444444445', '{"username":"ref_test_5"}'),
+      ('55555555-5555-4555-8555-555555555551', '{"username":"admin_ref_1"}'),
+      ('55555555-5555-4555-8555-555555555552', '{"username":"admin_ref_2"}'),
+      ('55555555-5555-4555-8555-555555555553', '{"username":"admin_ref_3"}'),
+      ('55555555-5555-4555-8555-555555555554', '{"username":"admin_ref_4"}'),
+      ('55555555-5555-4555-8555-555555555555', '{"username":"admin_ref_5"}');
     insert into public.referrals(referrer_user_id, referred_user_id, referral_code, status, qualified_at)
     select '${USER}', id, 'TESTCODE', 'qualified', now()
     from auth.users where id::text like '44444444-4444-4444-8444-44444444444%';
+    insert into public.referrals(referrer_user_id, referred_user_id, referral_code, status, qualified_at)
+    select '${ADMIN}', id, 'ADMINTEST', 'qualified', now()
+    from auth.users where id::text like '55555555-5555-4555-8555-55555555555%';
     insert into dz_admin_users(user_id) values ('${ADMIN}');
   `);
   return db;
@@ -122,9 +130,19 @@ for (const [name, files] of Object.entries(ORDERS)) {
       const actual = await definitions(db);
       const holdFile = await read(`migrations/${HOLD}`);
       const referralGateFile = await read(`migrations/${REFERRAL_GATE}`);
-      const body = (sql, fn) => { const definition = sql.split(`function public.${fn}(`)[1]; return definition.includes("$function$") ? definition.split("$function$")[1] : definition.split("$")[1]; };
-      assert.equal(actual.process.split("$function$")[1], body(holdFile, "admin_process_withdrawal"));
-      assert.equal(actual.request.split("$function$")[1], body(referralGateFile, "request_withdrawal"));
+      const body = (sql, fn) => {
+        const definition = sql.split(`function public.${fn}(`)[1];
+        const match = definition?.match(/\\bas\\s+(\\$[a-z_]*\\$)([\\s\\S]*?)\\1/i);
+        assert.ok(match, `Could not extract function body for ${fn}`);
+        return match[2].trim();
+      };
+      const actualBody = (definition) => {
+        const match = definition.match(/\\bas\\s+(\\$[a-z_]*\\$)([\\s\\S]*?)\\1/i);
+        assert.ok(match, "Could not extract PostgreSQL function body");
+        return match[2].trim();
+      };
+      assert.equal(actualBody(actual.process), body(holdFile, "admin_process_withdrawal"));
+      assert.equal(actualBody(actual.request), body(referralGateFile, "request_withdrawal"));
     });
 
     scenario("withdrawal is blocked until five referrals qualify", async () => {
