@@ -13,9 +13,11 @@ export default function ReferralsPage() {
   const [count, setCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [origin, setOrigin] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
+    setOrigin(window.location.origin);
     let active = true;
 
     async function loadReferrals() {
@@ -52,8 +54,8 @@ export default function ReferralsPage() {
     return () => { active = false; };
   }, [router]);
 
-  const referralLink = code
-    ? `https://affro.store/register?ref=${encodeURIComponent(code)}`
+  const referralLink = code && origin
+    ? `${origin}/register?ref=${encodeURIComponent(code)}`
     : "";
 
   async function copyLink() {
@@ -79,7 +81,7 @@ export default function ReferralsPage() {
       <section className="hero">
         <p>{t("شارك المنصة مع أصدقائك")}</p>
         <h1>{t("نظام الإحالات")}</h1>
-        <p>لكل حساب رمز إحالة خاص. تُسجّل الإحالة بعد إنشاء الحساب وربط الرمز، أما المكافآت فلا تُضاف إلا بعد تحديد شروط تأهل ممولة والتحقق منها.</p>
+        <p>لكل حساب رمز إحالة خاص. تُسجّل الإحالة بعد إنشاء الحساب وربط الرمز، وعند تأهل الإحالة وفق شروط المنصة، يحصل صاحب الرابط على 1000 نقطة عن كل إحالة مؤهلة.</p>
       </section>
 
       <section className="cards">
@@ -90,8 +92,8 @@ export default function ReferralsPage() {
         </div>
         <div className="card">
           <h3>{t("مكافآت الإحالة")}</h3>
-          <h1>{t("غير مفعّلة")}</h1>
-          <p>لن نعرض أرباحاً تقديرية أو نضيف نقاطاً قبل توفر تمويل وشروط موثوقة.</p>
+          <h1>1000 {t("نقطة")}</h1>
+          <p>تُضاف 1000 نقطة لكل إحالة مؤهلة بعد تأكيد أول عرض مكتمل ومقبول، ولا تُحتسب الحسابات الوهمية أو الإحالات المكررة.</p>
         </div>
       </section>
 
