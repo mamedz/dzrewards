@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "../lib/supabase";
+import { supabase, isPreviewAuthDisabled } from "../lib/supabase";
 import { useLocale } from "../components/LocaleProvider";
 
 const activities = [
@@ -15,6 +15,7 @@ export default function Home() {
   const [sessionUser, setSessionUser] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   useEffect(() => {
+    if (isPreviewAuthDisabled) { setSessionUser(null); setAuthReady(true); return; }
     let active = true;
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (active) { setSessionUser(session?.user || null); setAuthReady(true); }
@@ -29,10 +30,10 @@ export default function Home() {
     if (authReady && sessionUser) window.location.replace("/dashboard");
   }, [authReady, sessionUser]);
 
-  if (!authReady || sessionUser) return <main className="container"><div className="loading-panel">جارٍ تحميل حسابك...</div></main>;
+  if (!authReady || (sessionUser && !isPreviewAuthDisabled)) return <main className="container"><div className="loading-panel">جارٍ تحميل حسابك...</div></main>;
 
   return (
-    <main>
+    <main className="home-showcase">
       <section className="hero">
         <div className="container">
           <div className="home-kicker">✦ {t("منصة المكافآت الرقمية")}</div>
