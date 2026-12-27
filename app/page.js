@@ -24,6 +24,14 @@ export default function Home() {
     return () => { active = false; listener.subscription.unsubscribe(); };
   }, []);
 
+  useEffect(() => {
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch (error) {
+      console.warn("AdSense unit could not be initialized yet.", error);
+    }
+  }, []);
+
   return (
     <main>
       <section className="hero">
@@ -71,6 +79,20 @@ export default function Home() {
             <article className="card"><h3>{t("02 — اختر نشاطاً")}</h3><p>{t("تصفح الأنشطة والعروض المتاحة لك.")}</p></article>
             <article className="card"><h3>{t("03 — اجمع النقاط")}</h3><p>{t("تُحتسب النقاط بعد التحقق من إتمام النشاط المؤهل.")}</p></article>
           </div>
+        </div>
+      </section>
+
+      <section className="home-ad-section" aria-label="إعلان">
+        <div className="container">
+          <div className="home-ad-label">إعلان</div>
+          <ins
+            className="adsbygoogle home-adsense-unit"
+            style={{ display: "block" }}
+            data-ad-client="ca-pub-6248505352568833"
+            data-ad-slot="3629860337"
+            data-ad-format="auto"
+            data-full-width-responsive="true"
+          />
         </div>
       </section>
 
