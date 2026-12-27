@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { supabase } from "../lib/supabase";
+import { supabase, isPreviewAuthDisabled } from "../lib/supabase";
 import { useLocale } from "./LocaleProvider";
 
 const links = [
@@ -35,6 +35,14 @@ export default function SiteHeader() {
   const router = useRouter();
 
   useEffect(() => {
+    if (isPreviewAuthDisabled) {
+      setUser({ user_metadata: { username: "زائر المعاينة", full_name: "زائر المعاينة" } });
+      setBalance(1250);
+      setIsAdmin(false);
+      setUnreadNotifications(0);
+      setLoading(false);
+      return;
+    }
     let active = true;
     async function load() {
       const { data } = await supabase.auth.getUser();
