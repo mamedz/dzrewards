@@ -1749,3 +1749,42 @@ body {
  .dashboard-showcase-hero { padding:27px 20px; }
  .dashboard-showcase-head .logo { font-size:17px; }
 }
+
+
+/* Shared page shell for wallet, referrals and profile */
+.wallet-showcase,.referrals-showcase,.profile-showcase { width:min(1120px,94%); }
+.wallet-showcase .site-header,.referrals-showcase .site-header,.profile-showcase .site-header {
+  padding:16px 19px;border:1px solid rgba(22,199,132,.16);border-radius:18px;
+  background:linear-gradient(105deg,#0b1510,#14231a);
+}
+.wallet-showcase .hero,.referrals-showcase .hero,.profile-showcase .hero {
+  margin:18px 0;padding:30px 26px;border:1px solid rgba(22,199,132,.2);
+  border-radius:21px;background:radial-gradient(ellipse at 85% 45%,rgba(16,130,75,.2),transparent 40%),linear-gradient(110deg,#0a120d,#132219);
+}
+.wallet-showcase .hero h1,.referrals-showcase .hero h1,.profile-showcase .hero h1 { font-size:clamp(27px,4vw,40px); }
+.wallet-showcase .cards,.referrals-showcase .cards { gap:14px; }
+.wallet-showcase .card,.referrals-showcase .card,.profile-showcase .card {
+  border:1px solid rgba(125,165,143,.14);border-radius:19px;
+  background:linear-gradient(145deg,#14221a,#0b120e);
+}
+.wallet-showcase .cards h1,.referrals-showcase .cards h1 { color:var(--gold); }
+.wallet-showcase>section.card,.referrals-showcase>section.card,.profile-showcase>section.card {
+  margin-top:18px;padding:22px;
+}
+.wallet-showcase>section.card h2,.referrals-showcase>section.card h2,.profile-showcase>section.card h2 { color:var(--gold); }
+.wallet-showcase>section.card>div[style*="borderBottom"],.profile-showcase .card { overflow-wrap:anywhere; }
+.wallet-showcase .btn,.referrals-showcase .btn,.profile-showcase .btn { border-radius:12px; }
+.referrals-showcase .cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.referrals-showcase .cards .card { min-height:150px; }
+.referrals-showcase [style*="direction: ltr"] {
+  padding:14px;border:1px dashed rgba(224,189,104,.5);border-radius:12px;
+  background:rgba(0,0,0,.2);color:#e8f0eb;
+}
+.profile-showcase input,.profile-showcase textarea,.profile-showcase select {
+  border-radius:12px;border:1px solid rgba(125,165,143,.24);background:#09110c;color:#f2f7f3;
+}
+@media(max-width:620px) {
+ .wallet-showcase .hero,.referrals-showcase .hero,.profile-showcase .hero { padding:24px 18px; }
+ .wallet-showcase .cards,.referrals-showcase .cards { grid-template-columns:1fr; }
+ .wallet-showcase>section.card,.referrals-showcase>section.card,.profile-showcase>section.card { padding:17px; }
+}
