@@ -59,7 +59,7 @@ export async function GET(request, { params }) {
     // If the free translation provider is unavailable or rate-limited, originals remain usable.
     async function translateText(value) {
       if (typeof value !== "string" || !value.trim() || !targetLanguage) return value;
-      const chunks = value.match(/[\\s\\S]{1,450}/g) || [];
+      const chunks = value.match(/[\s\S]{1,450}/g) || [];
       const translatedChunks = [];
       for (const chunk of chunks) {
         try {
