@@ -1,16 +1,17 @@
 "use client";
 import { useEffect,useMemo,useState } from "react";
 import Link from "next/link";
-import { supabase } from "../../../lib/supabase";
+import { supabase, isPreviewAuthDisabled } from "../../../lib/supabase";
 
 export default function AdminNotificationsPage(){
  const [users,setUsers]=useState([]),[selected,setSelected]=useState([]),[search,setSearch]=useState("");
  const [title,setTitle]=useState("إشعار من DZ Rewards"),[message,setMessage]=useState("");
  const [target,setTarget]=useState("all"),[loading,setLoading]=useState(true),[sending,setSending]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
- useEffect(()=>{(async()=>{const {data:admin}=await supabase.rpc("is_current_user_admin");if(admin!==true){window.location.href="/dashboard";return;}const {data,error}=await supabase.rpc("admin_list_users");if(error)setError("تعذر تحميل قائمة المستخدمين.");else setUsers(data||[]);setLoading(false);})();},[]);
+ useEffect(()=>{if(isPreviewAuthDisabled){setUsers([]);setLoading(false);return;}(async()=>{const {data:admin}=await supabase.rpc("is_current_user_admin");if(admin!==true){window.location.href="/dashboard";return;}const {data,error}=await supabase.rpc("admin_list_users");if(error)setError("تعذر تحميل قائمة المستخدمين.");else setUsers(data||[]);setLoading(false);})();},[]);
  const filtered=useMemo(()=>users.filter(u=>[u.email,u.full_name,u.username,u.user_id].some(v=>String(v||"").toLowerCase().includes(search.toLowerCase().trim()))),[users,search]);
  function toggle(id){setSelected(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);}
  async function send(){
+  if(isPreviewAuthDisabled){setError("إرسال الإشعارات معطّل في وضع المعاينة.");return;}
   if(!title.trim()||!message.trim()){setError("أدخل عنوان الإشعار ونصه.");return;}
   if(target==="selected"&&!selected.length){setError("اختر مستخدماً واحداً على الأقل.");return;}
   const count=target==="all"?users.length:selected.length;
@@ -21,7 +22,7 @@ export default function AdminNotificationsPage(){
   if(error){setError(error.message||"تعذر إرسال الإشعار.");return;}
   setNotice(`تم إرسال الإشعار بنجاح إلى ${data} مستخدم.`);setMessage("");setSelected([]);
  }
- return <main className="container" style={{maxWidth:1000,paddingTop:28,minHeight:"70vh"}}>
+ return <main className="container admin-showcase" style={{maxWidth:1000,paddingTop:28,minHeight:"70vh"}}>
   <header className="site-header"><Link href="/" className="logo">DZ <span style={{color:"var(--gold)"}}>REWARDS</span></Link><Link href="/admin/withdrawals" className="btn btn-outline">لوحة الإدارة</Link></header>
   <section className="admin-hero"><p className="admin-kicker">DZ REWARDS / NOTIFICATIONS</p><h1>مركز إرسال الإشعارات</h1><p>أرسل إعلاناً عاماً أو رسالة موجهة إلى مستخدمين تختارهم.</p></section>
   <section className="card" style={{marginTop:20}}>
