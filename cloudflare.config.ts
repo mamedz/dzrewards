@@ -1,4 +1,4 @@
-// Cloudflare Workers production deployment is built and deployed with Vinext.\nimport { bindings, defineConfig, defineWorker } from "cf/config";
+// Cloudflare Workers production deployment is built and deployed with Vinext.\n// The Workers Builds deploy command invokes the Vinext build pipeline.\nimport { bindings, defineConfig, defineWorker } from "cf/config";
 
 export default defineConfig(({ isPreview }) => ({
   worker: defineWorker({
