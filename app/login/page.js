@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { supabase } from "../../lib/supabase";
+import { supabase, isPreviewAuthDisabled } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
 
 export default function LoginPage() {
@@ -14,6 +14,10 @@ export default function LoginPage() {
 
   async function handleLogin(e) {
     e.preventDefault();
+    if (isPreviewAuthDisabled) {
+      setMessage(t("تسجيل الدخول غير متاح في نسخة المعاينة. هذه النسخة مخصصة لمراجعة التصميم فقط."));
+      return;
+    }
     setLoading(true);
     setMessage("");
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -75,11 +79,12 @@ export default function LoginPage() {
               </button>
             </div>
           </div>
-          <button className="btn" type="submit" disabled={loading}
+          <button className="btn" type="submit" disabled={loading || isPreviewAuthDisabled}
             style={{ width: "100%", marginTop: "16px" }}>
             {loading ? t("جارٍ تسجيل الدخول...") : t("تسجيل الدخول")}
           </button>
         </form>
+        {isPreviewAuthDisabled && <p role="status" style={{ marginTop: "20px" }}>{t("تسجيل الدخول غير متاح في نسخة المعاينة. هذه النسخة مخصصة لمراجعة التصميم فقط.")}</p>}
         {message && <p role="status" style={{ marginTop: "20px" }}>{message}</p>}
         <p style={{ marginTop: "12px" }}><a href="/forgot-password">هل نسيت كلمة المرور؟</a></p>
         <p style={{ marginTop: "20px" }}>{t("ليس لديك حساب؟")} <a href="/register">{t("إنشاء حساب")}</a></p>
