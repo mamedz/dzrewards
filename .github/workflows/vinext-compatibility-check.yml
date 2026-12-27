@@ -30,7 +30,7 @@ jobs:
           p = Path("cloudflare.config.ts")
           s = p.read_text()
           marker = '      ASSETS: bindings.assets(),'
-          replacement = marker + '\\n      NEXT_PUBLIC_SUPABASE_URL: bindings.text("https://gihqteuezcehflcvjwaf.supabase.co"),'
+          replacement = marker + '\n      NEXT_PUBLIC_SUPABASE_URL: bindings.text("https://gihqteuezcehflcvjwaf.supabase.co"),'
           if marker not in s:
               raise SystemExit("Expected ASSETS binding not found in cloudflare.config.ts")
           if "NEXT_PUBLIC_SUPABASE_URL:" not in s:
