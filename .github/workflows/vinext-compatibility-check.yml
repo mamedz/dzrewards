@@ -21,7 +21,7 @@ jobs:
       - name: Scan Next.js compatibility
         run: npx --yes vinext check 2>&1 | tee vinext-check.txt
       - name: Initialize Vinext for Cloudflare (non-deploying)
-        run: npx --yes vinext init --platform=cloudflare --name=dzrewards --cdn-cache=none --data-cache=none --image-optimization=none
+        run: npx --yes vinext init --platform=cloudflare --name=dzrewards --cdn-cache=none --data-cache=none --image-optimization=none --no-prerender --no-warm-cache
       - name: Keep Supabase URL available at Worker runtime
         run: |
           python - <<'PY'
