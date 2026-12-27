@@ -17,6 +17,7 @@ export default defineConfig(({ isPreview }) => ({
           ? "https://preview.invalid"
           : "https://bdjoazifaibfgzxyvwva.supabase.co",
       ),
+      OFFERWALL_PUBLIC_KEY: bindings.text("1c684dc0c6d5576aab3067140ff3fe07"),
       ...(isPreview
         ? {}
         : {
