@@ -202,7 +202,7 @@ export default function OffersPage() {
             <p className="offer-modal-intro">{t("أكمل متطلبات العرض لدى الشريك لتحصل على مكافأتك بعد التحقق من الإنجاز.")}</p>
             <div className="offer-modal-reward"><span>{t("مكافأتك بعد خصم حصة المنصة")}</span><strong>{formatPoints(selectedOffer.reward)} نقطة</strong></div>
             <div className="offer-modal-section">
-              <h3>{t("متطلبات وشروط العرض")}</h3>
+              <h3>{t("شروط إتمام العرض")}</h3>
               {detailLoading ? <p>{t("جارٍ تحميل المتطلبات الأصلية من مزود العرض...")}</p> : detailError ? <p role="alert">{detailError}</p> : (
                 <>
                   {selectedOfferDetails?.translated?.available ? (
@@ -219,13 +219,21 @@ export default function OffersPage() {
                     </div>
                   ) : null}
                   {(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails)?.description ? (
-                    <div className="offer-terms-copy" dir="auto">{(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails).description}</div>
+                    <section className="offer-terms-group">
+                      <h4>{t("وصف العرض")}</h4>
+                      <div className="offer-terms-copy" dir="auto">{(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails).description}</div>
+                    </section>
                   ) : null}
                   {(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails)?.requirements ? (
-                    <div className="offer-terms-copy" dir="auto">{(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails).requirements}</div>
+                    <section className="offer-terms-group">
+                      <h4>{t("شروط إتمام العرض")}</h4>
+                      <div className="offer-terms-copy" dir="auto">{(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails).requirements}</div>
+                    </section>
                   ) : null}
                   {Array.isArray((showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails)?.goals) &&
                    (showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails).goals.length > 0 ? (
+                    <section className="offer-terms-group">
+                      <h4>{t("مراحل الإنجاز المطلوبة")}</h4>
                     <ol className="offer-goals-list">
                       {(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails).goals.map((goal, index) => (
                         <li key={goal.goalId || index}>
@@ -234,6 +242,7 @@ export default function OffersPage() {
                         </li>
                       ))}
                     </ol>
+                    </section>
                   ) : null}
                   {!selectedOfferDetails?.description && !selectedOfferDetails?.requirements && !(selectedOfferDetails?.goals?.length) ? (
                     <p dir="auto">{t("لم يرسل المعلن متطلبات تفصيلية لهذا العرض. راجع تعليمات صفحة الشريك قبل تنفيذ أي خطوة، ولا تبدأ إذا لم تكن الشروط واضحة.")}</p>
