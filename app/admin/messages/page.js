@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../../lib/supabase";
 
@@ -19,6 +19,7 @@ export default function AdminMessagesPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [ownerAvatar, setOwnerAvatar] = useState("");
+  const messagesBoxRef = useRef(null);
 
   const loadInbox = useCallback(async (knownUsers) => {
     const { data, error: inboxError } = await supabase
@@ -92,6 +93,15 @@ export default function AdminMessagesPage() {
   }, [selectedId, admin, loadInbox, users]);
 
   useEffect(() => { if (admin) loadMessages(); }, [admin, loadMessages]);
+
+  useEffect(() => {
+    if (messagesLoading) return;
+    const frame = requestAnimationFrame(() => {
+      const box = messagesBoxRef.current;
+      if (box) box.scrollTop = box.scrollHeight;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [messages, messagesLoading, selectedId]);
   useEffect(() => {
     if (!admin) return;
     loadInbox(users);
@@ -244,7 +254,7 @@ export default function AdminMessagesPage() {
                 <div><h2 style={{ margin: 0 }}>{selectedUser.full_name || selectedUser.username || "مستخدم"}</h2><small>{selectedUser.email || selectedUser.user_id}</small></div>
                 <button type="button" className="btn btn-outline" onClick={loadMessages} disabled={messagesLoading}>تحديث المحادثة</button>
               </div>
-              <div className="support-chat-messages admin-support-messages" aria-live="polite">
+              <div ref={messagesBoxRef} className="support-chat-messages admin-support-messages" aria-live="polite">
                 {messagesLoading ? <p className="support-chat-state">جارٍ تحميل الرسائل...</p> : messages.length ? messages.map((item) => {
                   const mine = item.sender_id === admin?.id;
                   return <article key={item.id} className={`support-chat-message ${mine ? "owner-message received" : "mine"}`}>
