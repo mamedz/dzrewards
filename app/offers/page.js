@@ -46,6 +46,32 @@ export default function OffersPage() {
   const [search, setSearch] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const [selectedOffer, setSelectedOffer] = useState(null);
+  const [selectedOfferDetails, setSelectedOfferDetails] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState("");
+
+  const openOfferDetails = useCallback(async (offer) => {
+    setSelectedOffer(offer);
+    setSelectedOfferDetails(null);
+    setDetailError("");
+    setDetailLoading(true);
+    try {
+      const { data, error: sessionError } = await supabase.auth.getSession();
+      const session = data?.session;
+      if (sessionError || !session?.access_token) throw new Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");
+      const response = await fetch(`/api/offerwall-offer/${encodeURIComponent(offer.id)}`, {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+        cache: "no-store"
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result?.error || "تعذر تحميل متطلبات هذا العرض.");
+      setSelectedOfferDetails(result.offer || null);
+    } catch (err) {
+      setDetailError(err.message || "تعذر تحميل تفاصيل العرض.");
+    } finally {
+      setDetailLoading(false);
+    }
+  }, []);
 
   const loadOffers = useCallback(async (manual = false) => {
     if (manual) setRefreshing(true);
@@ -149,7 +175,7 @@ export default function OffersPage() {
 
                 <div className="offer-card-bottom">
                   <div className="offer-reward"><strong>{formatPoints(offer.reward)} نقطة</strong></div>
-                  <button className="offer-start" type="button" onClick={() => setSelectedOffer(offer)}>عرض التفاصيل <span>＋</span></button>
+                  <button className="offer-start" type="button" onClick={() => openOfferDetails(offer)}>عرض التفاصيل <span>＋</span></button>
                 </div>
                 {offer.rewardIsVariable ? <small className="offer-variable-note">قد تختلف المكافأة حسب مراحل الإنجاز.</small> : null}
               </article>
@@ -175,11 +201,29 @@ export default function OffersPage() {
             <div className="offer-modal-reward"><span>مكافأتك بعد خصم حصة المنصة</span><strong>{formatPoints(selectedOffer.reward)} نقطة</strong></div>
             <div className="offer-modal-section">
               <h3>متطلبات وشروط العرض</h3>
-              <p dir="auto">{selectedOffer.requirements || "راجع تعليمات المعلن بعد فتح العرض، وتأكد من استيفاء جميع شروط الأهلية."}</p>
+              {detailLoading ? <p>جارٍ تحميل المتطلبات الأصلية من مزود العرض...</p> : detailError ? <p role="alert">{detailError}</p> : (
+                <>
+                  {selectedOfferDetails?.description ? <p dir="auto">{selectedOfferDetails.description}</p> : null}
+                  {selectedOfferDetails?.requirements ? <p dir="auto">{selectedOfferDetails.requirements}</p> : null}
+                  {Array.isArray(selectedOfferDetails?.goals) && selectedOfferDetails.goals.length > 0 ? (
+                    <ol className="offer-goals-list">
+                      {selectedOfferDetails.goals.map((goal, index) => (
+                        <li key={goal.goalId || index}>
+                          <span dir="auto">{goal.description || "مرحلة إنجاز"}</span>
+                          {goal.optional ? <small>مرحلة إضافية اختيارية</small> : <small>مرحلة مطلوبة</small>}
+                        </li>
+                      ))}
+                    </ol>
+                  ) : null}
+                  {!selectedOfferDetails?.description && !selectedOfferDetails?.requirements && !(selectedOfferDetails?.goals?.length) ? (
+                    <p dir="auto">لم يرسل المعلن متطلبات تفصيلية لهذا العرض. راجع تعليمات صفحة الشريك قبل تنفيذ أي خطوة، ولا تبدأ إذا لم تكن الشروط واضحة.</p>
+                  ) : null}
+                </>
+              )}
             </div>
             <div className="offer-modal-steps">
               <h3>كيف تحصل على المكافأة؟</h3>
-              <div><b>1</b><span>اقرأ شروط المعلن وتأكد من أن العرض متاح لك.</span></div>
+              <div><b>1</b><span>اقرأ المتطلبات الأصلية المعروضة أعلاه وتأكد من أنها واضحة ومناسبة لك.</span></div>
               <div><b>2</b><span>اضغط «ابدأ العرض» واتبع التعليمات لدى الشريك.</span></div>
               <div><b>3</b><span>انتظر تأكيد الشريك؛ بعدها تُضاف النقاط إلى محفظتك.</span></div>
             </div>
