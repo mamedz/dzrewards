@@ -1747,3 +1747,15 @@ body {
   .auth-form .auth-password-wrap { grid-template-columns: minmax(0,1fr) 44px !important; }
   .auth-form .auth-password-wrap > button.auth-password-toggle { width:44px !important; min-width:44px !important; max-width:44px !important; }
 }
+
+
+/* Official owner identity: reserved account ID only, never user-editable names. */
+.owner-menu-identity { display:flex;align-items:center;gap:12px; }
+.owner-menu-identity > span { display:flex;flex-direction:column;align-items:flex-start;gap:3px; }
+.owner-menu-avatar { width:52px;height:52px;flex:0 0 52px;object-fit:cover;border-radius:50%;border:2px solid #e4bd55;box-shadow:0 0 0 3px rgba(22,199,132,.28),0 0 22px rgba(22,199,132,.42); }
+.owner-crown-badge { display:inline-flex;align-items:center;gap:4px;margin-inline-start:5px;padding:4px 9px;border:1px solid rgba(224,189,104,.62);border-radius:999px;background:linear-gradient(135deg,rgba(224,189,104,.2),rgba(22,199,132,.12));color:#f2d27b;font-size:10px;font-style:normal;font-weight:950;letter-spacing:.8px;vertical-align:middle; }
+.owner-profile-summary { position:relative;overflow:hidden;border:1px solid rgba(224,189,104,.55)!important;background:radial-gradient(ellipse at 10% 0%,rgba(22,199,132,.13),transparent 55%),linear-gradient(135deg,rgba(224,189,104,.07),rgba(8,18,13,.96))!important;box-shadow:0 12px 42px rgba(0,0,0,.24),0 0 28px rgba(22,199,132,.08); }
+.owner-profile-avatar { padding:4px!important;border:2px solid #e4bd55!important;box-shadow:0 0 0 4px rgba(22,199,132,.22),0 0 30px rgba(22,199,132,.3)!important; }
+.owner-profile-avatar img { border-radius:50%; }
+.owner-account-status { display:inline-flex!important;width:max-content;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(224,189,104,.48);border-radius:999px;background:rgba(224,189,104,.1);color:#f0d17c!important;font-weight:900; }
+.owner-account-status:before { content:"✦";color:#16c784; }
