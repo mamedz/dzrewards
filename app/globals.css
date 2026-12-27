@@ -1788,3 +1788,26 @@ body {
  .wallet-showcase .cards,.referrals-showcase .cards { grid-template-columns:1fr; }
  .wallet-showcase>section.card,.referrals-showcase>section.card,.profile-showcase>section.card { padding:17px; }
 }
+
+
+/* Authentication pages — same premium dark/green/gold identity */
+.auth-showcase { width:min(490px,92%);padding-top:clamp(28px,7vh,72px)!important; }
+.auth-showcase .auth-card {
+  padding:clamp(22px,5vw,36px);border:1px solid rgba(22,199,132,.24);
+  border-radius:24px;background:radial-gradient(ellipse at 85% 0%,rgba(15,135,78,.17),transparent 42%),linear-gradient(145deg,#14221a,#080e0b);
+  box-shadow:0 24px 80px rgba(0,0,0,.28);
+}
+.auth-showcase .auth-card h1 { color:var(--gold);font-size:clamp(27px,5vw,34px); }
+.auth-showcase .auth-card>p { color:#b7c8bd; }
+.auth-showcase .auth-form { gap:17px; }
+.auth-showcase .auth-field label { color:#e5eee8;font-weight:750; }
+.auth-showcase .auth-field input {
+  min-height:49px;border:1px solid rgba(125,165,143,.25);border-radius:12px;
+  background:#08110c;color:#f5f8f6;padding:12px 14px;
+}
+.auth-showcase .auth-field input:focus { outline:2px solid rgba(22,199,132,.28);border-color:var(--green); }
+.auth-showcase .auth-card .btn,.auth-showcase .auth-card button[type="submit"] {
+  min-height:48px;border-radius:12px;font-weight:850;
+}
+.auth-showcase .password-toggle { border-radius:10px; }
+.auth-showcase a { color:var(--gold);font-weight:750; }
