@@ -1,0 +1,119 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { supabase } from "../../lib/supabase";
+
+export default function SupportPage() {
+  const [user, setUser] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [draft, setDraft] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const loadMessages = useCallback(async (userId) => {
+    if (!userId) return;
+    const { data, error: queryError } = await supabase
+      .from("admin_messages")
+      .select("id,user_id,sender_id,message,created_at,read_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: true });
+    if (queryError) {
+      setError("تعذر تحميل رسائلك. حاول تحديث الصفحة، وإذا استمرت المشكلة تواصل عبر البريد الإلكتروني.");
+      return;
+    }
+    setMessages(data || []);
+    const unread = (data || []).filter((m) => m.sender_id !== userId && !m.read_at).map((m) => m.id);
+    if (unread.length) {
+      const now = new Date().toISOString();
+      const { error: readError } = await supabase.from("admin_messages").update({ read_at: now }).in("id", unread);
+      if (!readError) setMessages((old) => old.map((m) => unread.includes(m.id) ? { ...m, read_at: now } : m));
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const { data, error: authError } = await supabase.auth.getUser();
+      if (!active) return;
+      if (authError || !data?.user) {
+        window.location.href = "/login?next=/support";
+        return;
+      }
+      setUser(data.user);
+      await loadMessages(data.user.id);
+      if (active) setLoading(false);
+    })();
+    return () => { active = false; };
+  }, [loadMessages]);
+
+  useEffect(() => {
+    if (!user) return;
+    const timer = setInterval(() => loadMessages(user.id), 12000);
+    return () => clearInterval(timer);
+  }, [user, loadMessages]);
+
+  async function sendMessage(event) {
+    event.preventDefault();
+    const message = draft.trim();
+    if (!message || !user || sending) return;
+    setSending(true);
+    setError("");
+    setNotice("");
+    const { data, error: sendError } = await supabase
+      .from("admin_messages")
+      .insert({ user_id: user.id, sender_id: user.id, message })
+      .select("id,user_id,sender_id,message,created_at,read_at")
+      .single();
+    setSending(false);
+    if (sendError) {
+      setError("تعذر إرسال رسالتك. تحقق من اتصالك ثم حاول مجدداً.");
+      return;
+    }
+    setMessages((old) => [...old, data]);
+    setDraft("");
+    setNotice("تم إرسال رسالتك إلى فريق الدعم.");
+  }
+
+  return (
+    <main className="container" style={{ maxWidth: 900, paddingTop: 28, paddingBottom: 60, minHeight: "70vh" }}>
+      <header className="site-header" style={{ justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+        <Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
+        <Link href="/dashboard" className="btn btn-outline">العودة إلى حسابي</Link>
+      </header>
+      <section className="admin-hero" style={{ marginTop: 20 }}>
+        <p className="admin-kicker">DZ REWARDS / HELP CENTER</p>
+        <h1>الدعم الفني</h1>
+        <p>أرسل استفسارك أو أبلغنا عن مشكلة، وسيرد عليك فريق DZ Rewards هنا داخل حسابك.</p>
+      </section>
+      {error ? <p role="alert" style={{ color: "#ffaaa0", margin: "12px 0" }}>{error}</p> : null}
+      {notice ? <p role="status" style={{ color: "#35c982", margin: "12px 0" }}>{notice}</p> : null}
+      <section className="card" style={{ padding: 18, marginTop: 18 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", borderBottom: "1px solid var(--border)", paddingBottom: 12 }}>
+          <div><h2 style={{ margin: 0 }}>محادثتك مع فريق الدعم</h2><small style={{ color: "var(--muted)" }}>تظهر الردود الجديدة تلقائياً كل 12 ثانية.</small></div>
+          <button className="btn btn-outline" type="button" onClick={() => user && loadMessages(user.id)}>تحديث</button>
+        </div>
+        <div aria-live="polite" style={{ display: "flex", flexDirection: "column", gap: 12, minHeight: 260, maxHeight: 520, overflowY: "auto", padding: "18px 2px" }}>
+          {loading ? <p style={{ textAlign: "center", margin: "auto" }}>جارٍ تحميل المحادثة...</p> : messages.length ? messages.map((item) => {
+            const mine = item.sender_id === user?.id;
+            return <article key={item.id} style={{ alignSelf: mine ? "flex-end" : "flex-start", width: "min(90%, 600px)", padding: 13, borderRadius: 14, background: mine ? "rgba(22,199,132,.10)" : "rgba(224,189,104,.12)", border: "1px solid var(--border)" }}>
+              <small style={{ color: "var(--muted)" }}>{mine ? "أنت" : "دعم DZ Rewards"} · {new Date(item.created_at).toLocaleString("ar-DZ")}</small>
+              <p style={{ margin: "7px 0 0", whiteSpace: "pre-wrap", overflowWrap: "anywhere", lineHeight: 1.9 }}>{item.message}</p>
+            </article>;
+          }) : <p style={{ textAlign: "center", margin: "auto", color: "var(--muted)" }}>لا توجد رسائل بعد. اكتب رسالتك الأولى وسنساعدك.</p>}
+        </div>
+        <form onSubmit={sendMessage} style={{ borderTop: "1px solid var(--border)", paddingTop: 15 }}>
+          <label htmlFor="support-message" style={{ display: "block", marginBottom: 8, fontWeight: 800 }}>رسالتك إلى الدعم</label>
+          <textarea id="support-message" value={draft} onChange={(e) => setDraft(e.target.value)} rows={4} maxLength={2000} placeholder="اشرح لنا المشكلة أو اكتب استفسارك..." required style={{ width: "100%", resize: "vertical" }} />
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: 10 }}>
+            <small style={{ color: "var(--muted)" }}>{draft.length}/2000 حرف</small>
+            <button className="btn" type="submit" disabled={sending || !draft.trim()}>{sending ? "جارٍ الإرسال..." : "إرسال إلى الدعم"}</button>
+          </div>
+        </form>
+      </section>
+      <p style={{ color: "var(--muted)", textAlign: "center", marginTop: 16, fontSize: 13 }}>لا ترسل كلمة المرور أو رموز التحقق أو بياناتك البنكية في الرسائل.</p>
+    </main>
+  );
+}
