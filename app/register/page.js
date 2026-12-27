@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "../../lib/supabase";
+import { supabase, isPreviewAuthDisabled } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
 
 export default function RegisterPage() {
@@ -22,6 +22,10 @@ export default function RegisterPage() {
 
   async function handleRegister(e) {
     e.preventDefault();
+    if (isPreviewAuthDisabled) {
+      setMessage(t("إنشاء الحساب غير متاح في نسخة المعاينة. هذه النسخة مخصصة لمراجعة التصميم فقط."));
+      return;
+    }
     setLoading(true);
     setMessage("");
 
@@ -120,11 +124,12 @@ export default function RegisterPage() {
               onChange={(e) => setReferralCode(e.target.value.toUpperCase().replace(/\s/g, ""))}
               maxLength={32} placeholder={t("أدخل رمز الإحالة إن وجد")} autoComplete="off" />
           </div>
-          <button className="btn" type="submit" disabled={loading}
+          <button className="btn" type="submit" disabled={loading || isPreviewAuthDisabled}
             style={{ width: "100%", marginTop: "20px" }}>
             {loading ? t("جارٍ إنشاء الحساب...") : t("إنشاء الحساب")}
           </button>
         </form>
+        {isPreviewAuthDisabled && <p role="status" aria-live="polite" style={{ marginTop: "20px" }}>{t("إنشاء الحساب غير متاح في نسخة المعاينة. هذه النسخة مخصصة لمراجعة التصميم فقط.")}</p>}
         {message && <p role="status" aria-live="polite" style={{ marginTop: "20px" }}>{message}</p>}
         <p style={{ marginTop: "20px" }}>{t("لديك حساب بالفعل؟")} <a href="/login">{t("تسجيل الدخول")}</a></p>
         <a href="/">{t("العودة إلى الرئيسية")}</a>
