@@ -277,6 +277,24 @@ const fr = {
   "جارٍ التحديث...": "Mise à jour…",
   "حفظ كلمة المرور الجديدة": "Enregistrer le nouveau mot de passe",
 
+  "متطلبات وشروط العرض": "Conditions et exigences de l’offre",
+  "جارٍ تحميل المتطلبات الأصلية من مزود العرض...": "Chargement des conditions de l’offre…",
+  "مرحلة إضافية اختيارية": "Étape supplémentaire facultative",
+  "مرحلة مطلوبة": "Étape requise",
+  "كيف تحصل على المكافأة؟": "Comment obtenir la récompense ?",
+  "اقرأ المتطلبات الأصلية المعروضة أعلاه وتأكد من أنها واضحة ومناسبة لك.": "Lisez les conditions ci-dessus et assurez-vous qu’elles sont claires et adaptées.",
+  "اضغط «ابدأ العرض» واتبع التعليمات لدى الشريك.": "Cliquez sur « Commencer l’offre » et suivez les instructions du partenaire.",
+  "انتظر تأكيد الشريك؛ بعدها تُضاف النقاط إلى محفظتك.": "Attendez la confirmation du partenaire ; les points seront ensuite ajoutés à votre portefeuille.",
+  "ابدأ العرض": "Commencer l’offre",
+  "عرض التفاصيل": "Voir les détails",
+  "عرض متاح": "Offre disponible",
+  "أكمل متطلبات العرض لدى الشريك لتحصل على مكافأتك بعد التحقق من الإنجاز.": "Remplissez les conditions chez le partenaire pour recevoir votre récompense après validation.",
+  "مكافأتك بعد خصم حصة المنصة": "Votre récompense après la commission de la plateforme",
+  "لا تُضاف المكافأة لمجرد فتح الرابط. يجب إكمال المهمة وقبولها من الشريك.": "L’ouverture du lien ne suffit pas. La mission doit être terminée et validée par le partenaire.",
+  "قد تختلف المكافأة حسب مراحل الإنجاز.": "La récompense peut varier selon les étapes accomplies.",
+  "لم يرسل المعلن متطلبات تفصيلية لهذا العرض. راجع تعليمات صفحة الشريك قبل تنفيذ أي خطوة، ولا تبدأ إذا لم تكن الشروط واضحة.": "L’annonceur n’a pas fourni de conditions détaillées. Consultez les instructions du partenaire et ne commencez pas si elles ne sont pas claires.",
+  "تعذر تحميل متطلبات هذا العرض.": "Impossible de charger les conditions de cette offre.",
+  "انتهت جلسة الدخول. سجّل الدخول مجدداً.": "Votre session a expiré. Veuillez vous reconnecter.",
 };
 
 const en = {
@@ -511,6 +529,24 @@ const en = {
   "يرجى احترام الأعضاء وعدم مشاركة معلوماتك السرية أو بيانات الدفع في الدردشة.": "Please respect members and do not share confidential or payment information in chat.",
 
 
+  "متطلبات وشروط العرض": "Offer requirements and terms",
+  "جارٍ تحميل المتطلبات الأصلية من مزود العرض...": "Loading the original offer requirements…",
+  "مرحلة إضافية اختيارية": "Optional bonus step",
+  "مرحلة مطلوبة": "Required step",
+  "كيف تحصل على المكافأة؟": "How do you earn the reward?",
+  "اقرأ المتطلبات الأصلية المعروضة أعلاه وتأكد من أنها واضحة ومناسبة لك.": "Read the requirements above and make sure they are clear and suitable for you.",
+  "اضغط «ابدأ العرض» واتبع التعليمات لدى الشريك.": "Click “Start offer” and follow the partner’s instructions.",
+  "انتظر تأكيد الشريك؛ بعدها تُضاف النقاط إلى محفظتك.": "Wait for partner confirmation; your points will then be added to your wallet.",
+  "ابدأ العرض": "Start offer",
+  "عرض التفاصيل": "View details",
+  "عرض متاح": "Available offer",
+  "أكمل متطلبات العرض لدى الشريك لتحصل على مكافأتك بعد التحقق من الإنجاز.": "Complete the offer requirements with the partner to receive your reward after verification.",
+  "مكافأتك بعد خصم حصة المنصة": "Your reward after the platform share",
+  "لا تُضاف المكافأة لمجرد فتح الرابط. يجب إكمال المهمة وقبولها من الشريك.": "Opening the link alone does not earn a reward. The task must be completed and approved by the partner.",
+  "قد تختلف المكافأة حسب مراحل الإنجاز.": "The reward may vary depending on the completion stages.",
+  "لم يرسل المعلن متطلبات تفصيلية لهذا العرض. راجع تعليمات صفحة الشريك قبل تنفيذ أي خطوة، ولا تبدأ إذا لم تكن الشروط واضحة.": "The advertiser did not provide detailed requirements. Check the partner’s instructions and do not start unless they are clear.",
+  "تعذر تحميل متطلبات هذا العرض.": "Could not load this offer’s requirements.",
+  "انتهت جلسة الدخول. سجّل الدخول مجدداً.": "Your session has expired. Please sign in again.",
 };
 
 const dictionaries = { fr, en };
