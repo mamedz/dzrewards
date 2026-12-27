@@ -17,6 +17,7 @@ declare
   qualified_referral_id uuid;
   commission_referrer_id uuid;
   commission_amount numeric(20,4);
+  existing_commission numeric(20,4);
 begin
   if p_status not in ('credited', 'reversed') then raise exception 'Invalid postback status'; end if;
   if p_transaction_id is null or length(trim(p_transaction_id)) = 0 then raise exception 'Missing transaction id'; end if;
@@ -112,13 +113,23 @@ begin
   from public.referrals where referred_user_id = original_user_id;
   commission_amount := round(original_amount * 0.01, 4);
   if commission_referrer_id is not null and commission_amount > 0 then
-    insert into public.wallet_transactions(user_id, transaction_type, amount, description, reference_id)
-    values (commission_referrer_id, 'debit', commission_amount,
-      'Referral commission reversal (1%): ' || p_transaction_id,
-      'referral-commission-reversal:' || p_transaction_id);
-    update public.wallets set points = points - commission_amount, updated_at = now()
-    where user_id = commission_referrer_id;
-    if not found then raise exception 'Referrer wallet not found for commission reversal'; end if;
+    select amount into existing_commission
+    from public.wallet_transactions
+    where reference_id = 'referral-commission:' || p_transaction_id
+      and user_id = commission_referrer_id and transaction_type = 'credit'
+    for update;
+
+    -- Older conversions may predate this feature; never debit a commission
+    -- that was not actually issued.
+    if existing_commission is not null then
+      insert into public.wallet_transactions(user_id, transaction_type, amount, description, reference_id)
+      values (commission_referrer_id, 'debit', existing_commission,
+        'Referral commission reversal (1%): ' || p_transaction_id,
+        'referral-commission-reversal:' || p_transaction_id);
+      update public.wallets set points = points - existing_commission, updated_at = now()
+      where user_id = commission_referrer_id;
+      if not found then raise exception 'Referrer wallet not found for commission reversal'; end if;
+    end if;
   end if;
 
   return jsonb_build_object('result', 'reversed', 'referral_commission_reversed', coalesce(commission_amount, 0));
