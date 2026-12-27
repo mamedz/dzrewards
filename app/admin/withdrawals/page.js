@@ -191,21 +191,22 @@ export default function AdminWithdrawalsPage() {
 
       <section className="admin-hero">
         <p className="admin-kicker">DZ REWARDS / ADMINISTRATION</p>
-        <h1>لوحة الإدارة</h1>
-        <p>مركز موحد لإدارة المستخدمين والأرصدة وطلبات السحب والصلاحيات.</p>
+        <h1>{pageView === "users" ? "الحسابات المسجلة" : labels[pageView] ? "طلبات " + labels[pageView] : "لوحة الإدارة"}</h1>
+        <p>{pageView === "users" ? "عرض وإدارة حسابات المستخدمين المسجلين." : labels[pageView] ? "عرض طلبات السحب في هذه الحالة فقط." : "مركز موحد لإدارة المستخدمين والأرصدة وطلبات السحب والصلاحيات."}</p>
+        {pageView !== "all" ? <a href="/admin/withdrawals" className="btn btn-outline">العودة إلى لوحة الإحصائيات</a> : null}
       </section>
 
       {error ? <section className="admin-alert" role="alert"><strong>تنبيه</strong><p>{error}</p></section> : null}
 
       {pageView === "all" ? <section className="admin-stats-grid" aria-label="ملخص طلبات السحب">
         <a href="/admin/withdrawals?view=users" className="admin-stat" style={{ display: "block", width: "100%", textAlign: "right", font: "inherit", cursor: "pointer", color: "inherit", textDecoration: "none" }}><span>إجمالي المستخدمين</span><strong>{users.length.toLocaleString("en-US")}</strong><small>اضغط لعرض الحسابات</small></a>
-        <a href="/admin/withdrawals?view=pending" className="admin-stat" style={{ display: "block", width: "100%", textAlign: "right", font: "inherit", cursor: "pointer", color: "inherit", textDecoration: "none" }}><span>طلبات قيد المراجعة</span><strong>{items.filter((x) => x.status === "pending").length.toLocaleString("en-US")}</strong><small>اضغط لعرض الطلبات</small></button>
+        <a href="/admin/withdrawals?view=pending" className="admin-stat" style={{ display: "block", width: "100%", textAlign: "right", font: "inherit", cursor: "pointer", color: "inherit", textDecoration: "none" }}><span>طلبات قيد المراجعة</span><strong>{items.filter((x) => x.status === "pending").length.toLocaleString("en-US")}</strong><small>اضغط لعرض الطلبات</small></a>
         <a href="/admin/withdrawals?view=approved" className="admin-stat" style={{ display: "block", width: "100%", textAlign: "right", font: "inherit", cursor: "pointer", color: "inherit", textDecoration: "none" }}><span>طلبات تمت الموافقة</span><strong>{items.filter((x) => x.status === "approved").length.toLocaleString("en-US")}</strong><small>بانتظار تأكيد الدفع</small></button>
         <a href="/admin/withdrawals?view=paid" className="admin-stat" style={{ display: "block", width: "100%", textAlign: "right", font: "inherit", cursor: "pointer", color: "inherit", textDecoration: "none" }}><span>طلبات مكتملة</span><strong>{items.filter((x) => x.status === "paid").length.toLocaleString("en-US")}</strong><small>تم تأكيد الدفع</small></button>
         <a href="/admin/withdrawals?view=rejected" className="admin-stat" style={{ display: "block", width: "100%", textAlign: "right", font: "inherit", cursor: "pointer", color: "inherit", textDecoration: "none" }}><span>طلبات مرفوضة</span><strong>{items.filter((x) => x.status === "rejected").length.toLocaleString("en-US")}</strong><small>طلبات تم رفضها</small></button>
-      </section>
+      </section> : null}
 
-      {isOwner ? (
+      {pageView === "all" && isOwner ? (
         <section className="card" style={{ marginBottom: 22 }}>
           <h2>إدارة المشرفين ({admins.length})</h2>
           <p>هذه الصلاحية للمالك فقط. يمكنك منح مشرف أو إزالة صلاحياته من قائمة الحسابات أدناه.</p>
@@ -271,13 +272,10 @@ export default function AdminWithdrawalsPage() {
         )}
       </section>
 
-      <section className="card" id="admin-withdrawal-list" style={{ scrollMarginTop: 24 }}>
+      {pageView === "all" || labels[pageView] ? <section className="card" id="admin-withdrawal-list" style={{ scrollMarginTop: 24 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <h2>طلبات السحب ({filteredWithdrawals.length})</h2>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button type="button" className="btn btn-outline" aria-pressed={withdrawalFilter === "all"} onClick={() => setWithdrawalFilter("all")}>كل الطلبات</button>
-            {withdrawalFilter !== "all" ? <button type="button" className="btn btn-outline" onClick={() => setWithdrawalFilter("all")}>إلغاء التصفية</button> : null}
-          </div>
+          {pageView === "all" ? <a href="/admin/withdrawals?view=pending" className="btn btn-outline">عرض الطلبات قيد المراجعة</a> : null}
         </div>
         {filteredWithdrawals.length === 0 ? <p>{withdrawalFilter === "pending" ? "لا توجد طلبات قيد المراجعة حالياً." : "لا توجد طلبات ضمن هذه الحالة."}</p> : filteredWithdrawals.map((item) => (
           <article key={item.id} className="admin-withdrawal-card">
@@ -302,7 +300,7 @@ export default function AdminWithdrawalsPage() {
             ) : <p className="admin-action-hint">{item.status === "rejected" ? "تم رفض الطلب وإرجاع النقاط إلى رصيد المستخدم." : "تم تأكيد دفع هذا الطلب."}</p>}
           </article>
         ))}
-      </section>
+      </section> : null}
     </main>
   );
 }
