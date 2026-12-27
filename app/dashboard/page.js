@@ -98,6 +98,7 @@ export default function DashboardPage() {
       >
         <Link href="/">الرئيسية</Link>
         <Link href="/offers">العروض</Link>
+        <Link href="/notifications">الإشعارات</Link>
         <Link href="/about">من نحن</Link>
         <Link href="/contact">اتصل بنا</Link>
         <Link href="/privacy">الخصوصية</Link>
