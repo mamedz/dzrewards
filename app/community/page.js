@@ -104,7 +104,7 @@ export default function CommunityPage() {
           ) : messages.map((item) => {
             const mine = item.user_id === user?.id;
             const ownerMessage = item.user_id === OWNER_ID;
-            const avatar = ownerMessage ? ownerAvatar : item.avatar_url;
+            const avatar = ownerMessage ? (ownerAvatar || item.avatar_url) : item.avatar_url;
             return (
               <article key={item.id} className={`community-message ${mine ? "mine" : ""} ${ownerMessage ? "owner-message" : ""}`}>
                 {avatar
