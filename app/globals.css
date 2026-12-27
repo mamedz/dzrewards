@@ -1582,3 +1582,32 @@ body {
     min-width: 0;
   }
 }
+
+
+/* Authentication improvements: password visibility and recovery links */
+.auth-password-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+.auth-password-wrap input { flex: 1; min-width: 0; }
+.auth-password-toggle {
+  flex: 0 0 auto;
+  min-width: 66px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface2);
+  color: var(--gold);
+  font-weight: 800;
+  cursor: pointer;
+}
+.auth-forgot-link { text-align: left; margin-top: -5px; }
+.auth-forgot-link a, .auth-card a { color: var(--green); }
+.auth-forgot-link a { font-weight: 800; }
+.reset-toggle { min-height: 42px; align-self: flex-start; }
+@media (max-width: 420px) {
+  .auth-password-wrap { gap: 6px; }
+  .auth-password-toggle { min-width: 58px; padding: 0 8px; font-size: 12px; }
+}
