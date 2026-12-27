@@ -177,7 +177,9 @@ export default function AdminWithdrawalsPage() {
         <Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <button className="btn btn-outline" onClick={refreshAll}>تحديث البيانات</button>
+          <Link href="/admin/messages" className="btn btn-outline">رسائل المستخدمين</Link>
           <Link href="/admin/notifications" className="btn btn-outline admin-notifications-shortcut">إرسال الإشعارات</Link>
+          <Link href="/admin" className="btn btn-outline">مركز الإدارة</Link>
           <Link href="/dashboard" className="btn btn-outline">لوحة المستخدم</Link>
         </div>
       </header>
