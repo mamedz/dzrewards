@@ -529,6 +529,12 @@ const en = {
   "يرجى احترام الأعضاء وعدم مشاركة معلوماتك السرية أو بيانات الدفع في الدردشة.": "Please respect members and do not share confidential or payment information in chat.",
 
 
+  "ترجمة آلية للمساعدة؛ النص الأصلي هو المرجع عند تنفيذ العرض.": "Traduction automatique à titre indicatif ; le texte original reste la référence pour réaliser l’offre.",
+  "عرض النص الأصلي": "Afficher le texte original",
+  "عرض الترجمة": "Afficher la traduction",
+  "ترجمة آلية للمساعدة؛ النص الأصلي هو المرجع عند تنفيذ العرض.": "Machine translation for guidance; the original text is authoritative when completing the offer.",
+  "عرض النص الأصلي": "Show original text",
+  "عرض الترجمة": "Show translation",
   "متطلبات وشروط العرض": "Offer requirements and terms",
   "جارٍ تحميل المتطلبات الأصلية من مزود العرض...": "Loading the original offer requirements…",
   "مرحلة إضافية اختيارية": "Optional bonus step",
