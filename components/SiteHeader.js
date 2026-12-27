@@ -132,7 +132,7 @@ export default function SiteHeader() {
       <nav className="desktop-sidebar-nav" aria-label="التنقل الرئيسي">
         {desktopLinks.map(item => <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}><span className="sidebar-nav-icon">{item.icon}</span><span>{t(item.label)}</span></Link>)}
       </nav>
-      <Link href="/referrals" className="sidebar-referral"><span className="sidebar-referral-gift">🎁</span><strong>ادعُ أصدقاءك</strong><span>واربح نقاطاً إضافية</span><b>ابدأ الآن ←</b></Link>
+      <Link href="/offers" className="sidebar-referral"><span className="sidebar-referral-gift">🎁</span><strong>ادعُ أصدقاءك</strong><span>واربح نقاطاً إضافية</span><b>ابدأ الآن ←</b></Link>
     </aside>
     <header className="global-header">
       <div className="global-header-inner">
