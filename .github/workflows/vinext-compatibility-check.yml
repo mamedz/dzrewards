@@ -30,7 +30,7 @@ jobs:
           p = Path("cloudflare.config.ts")
           s = p.read_text()
           marker = '      ASSETS: bindings.assets(),'
-          replacement = marker + '\n      NEXT_PUBLIC_SUPABASE_URL: bindings.text("https://gihqteuezcehflcvjwaf.supabase.co"),'
+          replacement = marker + '\n      NEXT_PUBLIC_SUPABASE_URL: bindings.text("https://bdjoazifaibfgzxyvwva.supabase.co"),'
           if marker not in s:
               raise SystemExit("Expected ASSETS binding not found in cloudflare.config.ts")
           if "NEXT_PUBLIC_SUPABASE_URL:" not in s:
@@ -40,12 +40,12 @@ jobs:
         run: npm audit --json > npm-audit.json || true
       - name: Build with Vinext (no deployment)
         env:
-          NEXT_PUBLIC_SUPABASE_URL: https://gihqteuezcehflcvjwaf.supabase.co
+          NEXT_PUBLIC_SUPABASE_URL: https://bdjoazifaibfgzxyvwva.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: build-check-placeholder-key
         run: npm run build:vinext
       - name: Smoke-test pages and Offerwall crypto in the Cloudflare dev runtime
         env:
-          NEXT_PUBLIC_SUPABASE_URL: https://gihqteuezcehflcvjwaf.supabase.co
+          NEXT_PUBLIC_SUPABASE_URL: https://bdjoazifaibfgzxyvwva.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: build-check-placeholder-key
           SUPABASE_SERVICE_ROLE_KEY: smoke-test-placeholder
           OFFERWALL_SECRET_KEY: smoke-test-secret
