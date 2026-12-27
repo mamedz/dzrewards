@@ -8,6 +8,7 @@ import { PGlite } from "@electric-sql/pglite";
 const USER = "11111111-1111-4111-8111-111111111111";
 const ADMIN = "33333333-3333-4333-8333-333333333333";
 const FRACTIONAL = "202612250001_fractional_offerwall_points.sql";
+const REFERRAL_GATE = "202612270002_referral_commission_and_withdrawal_gate.sql";
 const HOLD = "20261224_withdrawal_hold_refund.sql";
 
 const read = (path) => readFile(new URL(`../supabase/${path}`, import.meta.url), "utf8");
@@ -59,7 +60,18 @@ async function createDatabase(files) {
     }
     await db.exec(await read(`migrations/${file}`));
   }
-  await db.exec(`insert into dz_admin_users(user_id) values ('${ADMIN}')`);
+  await db.exec(`
+    insert into auth.users(id) values
+      ('44444444-4444-4444-8444-444444444441'),
+      ('44444444-4444-4444-8444-444444444442'),
+      ('44444444-4444-4444-8444-444444444443'),
+      ('44444444-4444-4444-8444-444444444444'),
+      ('44444444-4444-4444-8444-444444444445');
+    insert into public.referrals(referrer_user_id, referred_user_id, referral_code, status, qualified_at)
+    select '${USER}', id, 'TESTCODE', 'qualified', now()
+    from auth.users where id::text like '44444444-4444-4444-8444-44444444444%';
+    insert into dz_admin_users(user_id) values ('${ADMIN}');
+  `);
   return db;
 }
 
@@ -109,10 +121,10 @@ for (const [name, files] of Object.entries(ORDERS)) {
     test("ends with the canonical hold-aware functions", async () => {
       const actual = await definitions(db);
       const holdFile = await read(`migrations/${HOLD}`);
-      const fractionalFile = await read(`migrations/${FRACTIONAL}`);
+      const referralGateFile = await read(`migrations/${REFERRAL_GATE}`);
       const body = (sql, fn) => sql.split(`function public.${fn}(`)[1].split("$$")[1];
       assert.equal(actual.process.split("$function$")[1], body(holdFile, "admin_process_withdrawal"));
-      assert.equal(actual.request.split("$function$")[1], body(fractionalFile, "request_withdrawal"));
+      assert.equal(actual.request.split("$function$")[1], body(referralGateFile, "request_withdrawal"));
     });
 
     scenario("creating a withdrawal records one hold debit only", async () => {
