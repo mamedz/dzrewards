@@ -1759,3 +1759,33 @@ body {
 .owner-profile-avatar img { border-radius:50%; }
 .owner-account-status { display:inline-flex!important;width:max-content;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(224,189,104,.48);border-radius:999px;background:rgba(224,189,104,.1);color:#f0d17c!important;font-weight:900; }
 .owner-account-status:before { content:"✦";color:#16c784; }
+
+
+/* Official owner identity across community chat messages */
+.community-message.owner-message {
+  position: relative;
+  border: 1px solid rgba(224,189,104,.62) !important;
+  background: linear-gradient(135deg,rgba(224,189,104,.12),rgba(22,199,132,.09),rgba(8,18,13,.94)) !important;
+  box-shadow: 0 0 0 1px rgba(224,189,104,.08), 0 8px 28px rgba(0,0,0,.2), 0 0 22px rgba(22,199,132,.08);
+}
+.community-owner-avatar {
+  border: 2px solid #e4bd55 !important;
+  box-shadow: 0 0 0 3px rgba(22,199,132,.24),0 0 20px rgba(224,189,104,.22) !important;
+}
+.community-owner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 8px;
+  padding: 3px 8px;
+  border: 1px solid rgba(224,189,104,.65);
+  border-radius: 999px;
+  background: linear-gradient(135deg,rgba(224,189,104,.2),rgba(22,199,132,.12));
+  color: #f2d27b;
+  font-size: 10px;
+  font-weight: 950;
+  letter-spacing: .5px;
+  vertical-align: middle;
+}
+.community-message.owner-message .community-message-meta strong { color: #f2d27b; }
+.community-message.owner-message .community-message-body > p { color: #f4f7f5; }
