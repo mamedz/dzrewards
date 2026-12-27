@@ -122,7 +122,7 @@ for (const [name, files] of Object.entries(ORDERS)) {
       const actual = await definitions(db);
       const holdFile = await read(`migrations/${HOLD}`);
       const referralGateFile = await read(`migrations/${REFERRAL_GATE}`);
-      const body = (sql, fn) => sql.split(`function public.${fn}(`)[1].split("$$")[1];
+      const body = (sql, fn) => { const definition = sql.split(`function public.${fn}(`)[1]; return definition.includes("$function$") ? definition.split("$function$")[1] : definition.split("$")[1]; };
       assert.equal(actual.process.split("$function$")[1], body(holdFile, "admin_process_withdrawal"));
       assert.equal(actual.request.split("$function$")[1], body(referralGateFile, "request_withdrawal"));
     });
