@@ -76,6 +76,14 @@ export async function GET(request) {
       return {
         id: offerId,
         name: offer.name,
+        image: (() => {
+          try {
+            const imageUrl = new URL(offer.image);
+            return imageUrl.protocol === "https:" ? imageUrl.toString() : null;
+          } catch {
+            return null;
+          }
+        })(),
         category: typeof offer.category === "string" ? offer.category : null,
         type: typeof offer.type === "string" ? offer.type : null,
         requirements: typeof offer.requirements === "string" ? offer.requirements : null,
