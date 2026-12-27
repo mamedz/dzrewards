@@ -61,9 +61,14 @@ export async function GET(request, { params }) {
       if (typeof value !== "string" || !value.trim() || !targetLanguage) {
         return { text: value, translated: false };
       }
-      const chunks = value.match(/[\s\S]{1,280}/g) || [];
+
+      const chunks = value.match(/[\\s\\S]{1,280}/g) || [];
       const translatedChunks = [];
+
       for (const chunk of chunks) {
+        let translated = "";
+
+        // Provider 1: Google Translate public endpoint.
         try {
           const endpoint = new URL("https://translate.googleapis.com/translate_a/single");
           endpoint.searchParams.set("client", "gtx");
@@ -73,20 +78,43 @@ export async function GET(request, { params }) {
           endpoint.searchParams.set("q", chunk);
           const response = await fetch(endpoint, {
             headers: { Accept: "application/json" },
-            signal: AbortSignal.timeout(9000),
+            signal: AbortSignal.timeout(7000),
             cache: "no-store"
           });
-          if (!response.ok) return { text: value, translated: false };
-          const payload = await response.json();
-          const translated = Array.isArray(payload?.[0])
-            ? payload[0].map((part) => Array.isArray(part) ? part[0] : "").join("")
-            : "";
-          if (!translated.trim()) return { text: value, translated: false };
-          translatedChunks.push(translated);
-        } catch {
-          return { text: value, translated: false };
+          if (response.ok) {
+            const payload = await response.json();
+            translated = Array.isArray(payload?.[0])
+              ? payload[0].map((part) => Array.isArray(part) ? part[0] : "").join("")
+              : "";
+          }
+        } catch {}
+
+        // Provider 2: MyMemory fallback if Google is unavailable.
+        if (!translated.trim()) {
+          try {
+            const endpoint = new URL("https://api.mymemory.translated.net/get");
+            endpoint.searchParams.set("q", chunk);
+            endpoint.searchParams.set("langpair", `autodetect|${targetLanguage}`);
+            const response = await fetch(endpoint, {
+              headers: { Accept: "application/json" },
+              signal: AbortSignal.timeout(7000),
+              cache: "no-store"
+            });
+            if (response.ok) {
+              const payload = await response.json();
+              if (payload?.responseStatus === 200) {
+                translated = typeof payload?.responseData?.translatedText === "string"
+                  ? payload.responseData.translatedText
+                  : "";
+              }
+            }
+          } catch {}
         }
+
+        if (!translated.trim()) return { text: value, translated: false };
+        translatedChunks.push(translated);
       }
+
       const text = translatedChunks.join("");
       return { text, translated: text.trim() !== value.trim() };
     }
