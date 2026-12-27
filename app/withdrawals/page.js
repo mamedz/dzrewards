@@ -74,8 +74,8 @@ export default function WithdrawalsPage() {
     }
 
     const numericAmount = Number(amount);
-    if (!Number.isSafeInteger(numericAmount) || numericAmount <= 0) {
-      setMessage("أدخل مبلغاً صحيحاً بالنقاط.");
+    if (!Number.isSafeInteger(numericAmount) || numericAmount < 10000) {
+      setMessage("الحد الأدنى للسحب هو 10,000 نقطة (1,000 دج).");
       return;
     }
 
@@ -127,14 +127,15 @@ export default function WithdrawalsPage() {
         <p>{t("السحب اليدوي")}</p>
         <h1>{t("طلبات السحب")}</h1>
         <p>يمكنك تقديم طلب عبر بريدي موب أو فليكسي. تتم مراجعة الطلبات يدوياً، ولا يعتبر إرسال الطلب دليلاً على تنفيذ الدفع.</p>
+        <p><strong>الحد الأدنى للسحب:</strong> 10,000 نقطة = 1,000 دج. كل 1,000 نقطة = 100 دج.</p>
         <p><strong>شرط السحب:</strong> 5 إحالات مؤهلة على الأقل. إحالاتك المؤهلة حالياً: {qualifiedReferrals} من 5. {qualifiedReferrals < 5 ? `باقي لك ${5 - qualifiedReferrals} إحالات مؤهلة.` : "أصبحت مؤهلاً لتقديم طلب سحب."}</p>
       </section>
 
       <section className="card">
         <h2>{t("إنشاء طلب سحب")}</h2>
         <form onSubmit={submitRequest}>
-          <label htmlFor="withdraw-amount">{t("المبلغ بالنقاط")}</label>
-          <input id="withdraw-amount" type="number" min="1" step="1" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+          <label htmlFor="withdraw-amount">{t("المبلغ بالنقاط")} — الحد الأدنى 10,000 نقطة (1,000 دج)</label>
+          <input id="withdraw-amount" type="number" min="10000" step="1" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} required />
 
           <label htmlFor="withdraw-method" style={{ display: "block", marginTop: 16 }}>{t("طريقة الاستلام")}</label>
           <select id="withdraw-method" value={method} onChange={(e) => { setMethod(e.target.value); setDetails(""); }} style={{ width: "100%", padding: 13, marginTop: 8, background: "var(--surface2)", color: "var(--text)", border: "1px solid var(--border)", borderRadius: 10 }}>
