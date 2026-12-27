@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { supabase } from "../../lib/supabase";
+import { supabase, isPreviewAuthDisabled } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
 
 export default function ProfilePage() {
@@ -29,6 +29,16 @@ export default function ProfilePage() {
   useEffect(() => {
     let active = true;
     async function loadProfile() {
+      if (isPreviewAuthDisabled) {
+        const demoUser = { id: "DEMO-ACCOUNT-ONLY", email: "preview@dzrewards.local", user_metadata: { full_name: "زائر المعاينة", username: "demo_user" } };
+        setUser(demoUser);
+        setName("زائر المعاينة");
+        setUsername("demo_user");
+        setPhone("—");
+        setLoading(false);
+        return;
+      }
+
       const { data: auth, error: authError } = await supabase.auth.getUser();
       if (authError || !auth?.user) {
         router.replace("/login");
@@ -87,6 +97,11 @@ export default function ProfilePage() {
   }
 
   async function uploadAvatar(event) {
+    if (isPreviewAuthDisabled) {
+      setMessage("رفع الصور غير متاح في وضع المعاينة التجريبي.");
+      setMessageType("info");
+      return;
+    }
     const file = event.target.files?.[0];
     if (!file || !user) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 3 * 1024 * 1024) {
@@ -125,6 +140,11 @@ export default function ProfilePage() {
 
   async function changePassword(event) {
     event.preventDefault();
+    if (isPreviewAuthDisabled) {
+      setMessage("تغيير كلمة المرور غير متاح في وضع المعاينة.");
+      setMessageType("info");
+      return;
+    }
     setMessage("");
     if (!currentPassword || newPassword.length < 8 || newPassword !== confirmPassword) {
       setMessage(newPassword.length < 8 ? "كلمة المرور الجديدة يجب ألا تقل عن 8 أحرف." : "تأكد من كلمة المرور القديمة وتطابق كلمة المرور الجديدة مع التأكيد.");
@@ -153,6 +173,11 @@ export default function ProfilePage() {
 
   async function saveProfile(event) {
     event.preventDefault();
+    if (isPreviewAuthDisabled) {
+      setMessage("حفظ البيانات غير متاح في وضع المعاينة؛ هذه بيانات عرض فقط.");
+      setMessageType("info");
+      return;
+    }
     if (!user) return;
     const cleanUsername = username.trim().toLowerCase();
     if (!/^[a-z0-9_]{3,20}$/.test(cleanUsername)) {
@@ -193,6 +218,7 @@ export default function ProfilePage() {
 
   return (
     <main className="container page-shell profile-page">
+      {isPreviewAuthDisabled ? <div className="card" role="status" style={{ marginTop: 12, border: "1px solid var(--gold)", textAlign: "center" }}><strong>وضع معاينة — بيانات تجريبية فقط</strong><p>المعلومات الظاهرة ليست بيانات حساب حقيقي. تعديل الملف ورفع الصور وتغيير كلمة المرور معطّل في هذه النسخة.</p></div> : null}
       <header className="app-header">
         <Link href="/" className="brand"><span className="brand-mark">DZ</span><span>DZ <b>REWARDS</b></span></Link>
         <Link href="/dashboard" className="btn btn-outline">{t("لوحة التحكم")}</Link>
@@ -213,13 +239,13 @@ export default function ProfilePage() {
         </div>
       </section>
 
-      <section className="card account-id-card">
+      {!isPreviewAuthDisabled ? <section className="card account-id-card">
         <div>
           <span className="eyebrow">{t("المعرّف الفريد للحساب")}</span>
           <p className="account-id" dir="ltr">{user?.id}</p>
         </div>
         <button type="button" className="btn btn-outline copy-id-btn" onClick={copyId}>{copied ? t("تم النسخ ✓") : t("نسخ ID")}</button>
-      </section>
+      </section> : null}
 
       <section className="card profile-form-card">
         <div className="section-heading">
@@ -228,7 +254,7 @@ export default function ProfilePage() {
         </div>
         <div className="profile-photo-editor">
           <label htmlFor="profile-avatar-upload">{t("الصورة الشخصية")}</label>
-          <input id="profile-avatar-upload" type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadAvatar} disabled={uploadingAvatar} />
+          <input id="profile-avatar-upload" type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadAvatar} disabled={uploadingAvatar || isPreviewAuthDisabled} />
           <small>{uploadingAvatar ? t("جارٍ رفع الصورة...") : t("JPG أو PNG أو WEBP · 3MB كحد أقصى")}</small>
         </div>
         <form className="profile-form" onSubmit={saveProfile}>
@@ -245,11 +271,11 @@ export default function ProfilePage() {
             <label htmlFor="profile-phone">{t("رقم الهاتف")} <span>({t("اختياري")})</span></label>
             <input id="profile-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} placeholder={t("أدخل رقم هاتفك")} />
           </div>
-          <button className="btn profile-save-btn" type="submit" disabled={saving}>{saving ? t("جارٍ الحفظ...") : t("حفظ التغييرات")}</button>
+          <button className="btn profile-save-btn" type="submit" disabled={saving || isPreviewAuthDisabled}>{saving ? t("جارٍ الحفظ...") : t("حفظ التغييرات")}</button>
         </form>
         {message ? <p className={'form-message ' + messageType} role="status" aria-live="polite">{message}</p> : null}
       </section>
-      <section className="card profile-form-card" style={{ marginTop: 20 }}>
+      {!isPreviewAuthDisabled ? <section className="card profile-form-card" style={{ marginTop: 20 }}>
         <div className="section-heading"><h2>أمان الحساب وتغيير كلمة المرور</h2><p>أدخل كلمة المرور الحالية ثم اختر كلمة مرور جديدة.</p></div>
         <form className="profile-form" onSubmit={changePassword}>
           <div className="auth-field"><label htmlFor="current-password">كلمة المرور القديمة</label><input id="current-password" type={showPasswords ? "text" : "password"} value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)} autoComplete="current-password" required /></div>
@@ -258,7 +284,7 @@ export default function ProfilePage() {
           <button type="button" className="btn btn-outline" onClick={()=>setShowPasswords(v=>!v)}>{showPasswords ? "إخفاء كلمات المرور" : "إظهار كلمات المرور"}</button>
           <button className="btn profile-save-btn" type="submit" disabled={passwordBusy}>{passwordBusy ? "جارٍ تغيير كلمة المرور..." : "تغيير كلمة المرور"}</button>
         </form>
-      </section>
+      </section> : <section className="card" style={{ marginTop: 20 }}><h2>أمان الحساب</h2><p>خيارات كلمة المرور مخفية في وضع المعاينة لحماية بيانات الحسابات.</p></section>}
     </main>
   );
 }
