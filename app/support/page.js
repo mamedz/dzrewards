@@ -47,7 +47,12 @@ export default function SupportPage() {
       }
       setUser(data.user);
       const { data: ownerProfile } = await supabase.from("profiles").select("avatar_url").eq("id", OWNER_ID).maybeSingle();
-      if (active) setOwnerAvatar(ownerProfile?.avatar_url || "");
+      let avatar = ownerProfile?.avatar_url || (data.user.id === OWNER_ID ? data.user.user_metadata?.avatar_url : "") || "";
+      if (!avatar) {
+        const { data: ownerPost } = await supabase.from("community_messages").select("avatar_url").eq("user_id", OWNER_ID).not("avatar_url", "is", null).order("created_at", { ascending: false }).limit(1).maybeSingle();
+        avatar = ownerPost?.avatar_url || "";
+      }
+      if (active) setOwnerAvatar(avatar);
       await loadMessages(data.user.id);
       if (active) setLoading(false);
     })();
