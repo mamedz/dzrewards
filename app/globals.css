@@ -1837,3 +1837,31 @@ body {
   margin:14px 0;padding:13px 16px;border:1px solid rgba(221,176,70,.4);border-radius:12px;
   background:rgba(221,176,70,.08);color:#f2d58a;font-weight:750;
 }
+
+
+/* Notifications and administration — shared DZ Rewards workspace */
+.notifications-showcase,.admin-showcase { max-width:1100px;padding-bottom:48px; }
+.notifications-showcase .site-header,.admin-showcase .site-header {
+ display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px;
+}
+.notifications-showcase .hero,.admin-showcase .admin-hero {
+ padding:clamp(24px,5vw,38px);border:1px solid rgba(22,199,132,.22);border-radius:22px;
+ background:radial-gradient(ellipse at 85% 0%,rgba(15,135,78,.2),transparent 48%),linear-gradient(140deg,#14231a,#080e0b);
+}
+.notifications-showcase .hero h1,.admin-showcase .admin-hero h1 { color:var(--gold); }
+.notifications-showcase .card,.admin-showcase .card {
+ margin-top:20px;padding:clamp(18px,4vw,28px);border:1px solid rgba(22,199,132,.18);
+ border-radius:20px;background:linear-gradient(145deg,rgba(18,34,25,.98),rgba(8,14,11,.98));
+}
+.notifications-showcase .card h2,.admin-showcase .card h2 { color:var(--gold); }
+.notifications-showcase article { transition:border-color .18s ease,background .18s ease; }
+.admin-showcase input:not([type=checkbox]):not([type=radio]),.admin-showcase textarea,
+.notifications-showcase input {
+ max-width:100%;border:1px solid rgba(125,165,143,.25);border-radius:11px;background:#08110c;color:#f5f8f6;padding:12px 14px;
+}
+.admin-showcase button,.notifications-showcase button { border-radius:11px; }
+.admin-showcase .admin-kicker { color:#56d99a;letter-spacing:.12em;font-weight:800; }
+@media(max-width:600px){
+ .notifications-showcase .site-header,.admin-showcase .site-header { align-items:flex-start; }
+ .notifications-showcase .card,.admin-showcase .card { padding:16px; }
+}
