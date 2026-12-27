@@ -84,6 +84,7 @@ export default function SiteHeader() {
     const next = !notificationOpen;
     setNotificationOpen(next);
     if (!next || !user) return;
+    if (isPreviewAuthDisabled) { setRecentNotifications([]); setUnreadNotifications(0); return; }
     setNotificationsLoading(true);
     const { data, error } = await supabase.from("user_notifications")
       .select("id,title,message,notification_type,is_read,created_at")
@@ -105,7 +106,7 @@ export default function SiteHeader() {
   }
 
   async function markAllNotificationsRead() {
-    if (!user) return;
+    if (!user || isPreviewAuthDisabled) return;
     const { error } = await supabase.from("user_notifications").update({ is_read: true }).eq("user_id", user.id).eq("is_read", false);
     if (!error) {
       setRecentNotifications(old => old.map(n => ({ ...n, is_read: true })));
@@ -114,6 +115,7 @@ export default function SiteHeader() {
   }
 
   async function logout() {
+    if (isPreviewAuthDisabled) { setUser(null); setMenuOpen(false); router.push("/login"); return; }
     await supabase.auth.signOut();
     setUser(null);
     setMenuOpen(false);
