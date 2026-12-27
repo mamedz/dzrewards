@@ -1611,3 +1611,57 @@ body {
   .auth-password-wrap { gap: 6px; }
   .auth-password-toggle { min-width: 58px; padding: 0 8px; font-size: 12px; }
 }
+
+
+/* Fix password visibility controls: prevent the global full-width button rule
+   from stretching the toggle and squeezing the actual password input. */
+.auth-form .auth-password-wrap {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.auth-form .auth-password-wrap > input {
+  display: block !important;
+  flex: 1 1 0% !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+
+.auth-form .auth-password-wrap > .auth-password-toggle {
+  display: inline-flex !important;
+  flex: 0 0 78px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 78px !important;
+  min-width: 78px !important;
+  max-width: 78px !important;
+  min-height: 52px !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  background: var(--surface2) !important;
+  color: var(--gold) !important;
+  font: inherit !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+}
+
+@media (max-width: 420px) {
+  .auth-form .auth-password-wrap { gap: 6px !important; }
+  .auth-form .auth-password-wrap > .auth-password-toggle {
+    flex-basis: 68px !important;
+    width: 68px !important;
+    min-width: 68px !important;
+    max-width: 68px !important;
+    font-size: 12px !important;
+  }
+}
