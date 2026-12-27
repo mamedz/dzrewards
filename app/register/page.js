@@ -10,7 +10,9 @@ export default function RegisterPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [referralCode, setReferralCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -26,8 +28,12 @@ export default function RegisterPage() {
       setMessage(t("إنشاء الحساب غير متاح في نسخة المعاينة. هذه النسخة مخصصة لمراجعة التصميم فقط."));
       return;
     }
-    setLoading(true);
     setMessage("");
+    if (password !== confirmPassword) {
+      setMessage(t("كلمتا المرور غير متطابقتين."));
+      return;
+    }
+    setLoading(true);
 
     const cleanUsername = username.trim().toLowerCase();
     if (!/^[a-z0-9_]{3,20}$/.test(cleanUsername)) {
@@ -109,12 +115,41 @@ export default function RegisterPage() {
           <div className="auth-field">
             <label htmlFor="register-password">{t("كلمة المرور")}</label>
             <div className="auth-password-row">
-              <input style={{ flex: 1, minWidth: 0 }} id="register-password"
-                type={showPassword ? "text" : "password"} value={password}
+              <input id="register-password" type={showPassword ? "text" : "password"} value={password}
                 onChange={(e) => setPassword(e.target.value)} placeholder={t("8 أحرف على الأقل")}
                 minLength={8} required autoComplete="new-password" />
-              <button className="btn btn-outline" type="button" onClick={() => setShowPassword((v) => !v)}>
-                {showPassword ? t("إخفاء") : t("إظهار")}
+              <button className="password-toggle" type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? t("إخفاء كلمة المرور") : t("إظهار كلمة المرور")}
+                title={showPassword ? t("إخفاء كلمة المرور") : t("إظهار كلمة المرور")}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  {showPassword ? (
+                    <><path d="M3 3l18 18" /><path d="M10.6 10.6a2 2 0 002.8 2.8" /><path d="M9.9 5.2A10.8 10.8 0 0112 5c5 0 8.5 4.5 9.5 7-.4 1-1.2 2.1-2.3 3.1" /><path d="M6.2 6.2C3.9 7.6 2.8 9.7 2.5 12c.5 1.2 1.5 2.7 3.2 3.9A10.4 10.4 0 0012 18c1 0 2-.2 2.9-.5" /></>
+                  ) : (
+                    <><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z" /><circle cx="12" cy="12" r="3" /></>
+                  )}
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div className="auth-field">
+            <label htmlFor="register-confirm-password">{t("تأكيد كلمة المرور")}</label>
+            <div className="auth-password-row">
+              <input id="register-confirm-password" type={showConfirmPassword ? "text" : "password"}
+                value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder={t("أعد إدخال كلمة المرور")} minLength={8} required
+                autoComplete="new-password" />
+              <button className="password-toggle" type="button"
+                onClick={() => setShowConfirmPassword((v) => !v)}
+                aria-label={showConfirmPassword ? t("إخفاء كلمة المرور") : t("إظهار كلمة المرور")}
+                title={showConfirmPassword ? t("إخفاء كلمة المرور") : t("إظهار كلمة المرور")}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  {showConfirmPassword ? (
+                    <><path d="M3 3l18 18" /><path d="M10.6 10.6a2 2 0 002.8 2.8" /><path d="M9.9 5.2A10.8 10.8 0 0112 5c5 0 8.5 4.5 9.5 7-.4 1-1.2 2.1-2.3 3.1" /><path d="M6.2 6.2C3.9 7.6 2.8 9.7 2.5 12c.5 1.2 1.5 2.7 3.2 3.9A10.4 10.4 0 0012 18c1 0 2-.2 2.9-.5" /></>
+                  ) : (
+                    <><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z" /><circle cx="12" cy="12" r="3" /></>
+                  )}
+                </svg>
               </button>
             </div>
           </div>
