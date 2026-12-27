@@ -17,10 +17,12 @@ Run these migrations in the Supabase SQL Editor for the existing project. Do not
 11. `migrations/20261224_withdrawal_hold_refund.sql`
 12. `migrations/202612240001_offerwall_postbacks.sql`
 13. `migrations/202612250001_fractional_offerwall_points.sql`
+14. `migrations/202612270001_referral_rewards_1000.sql`
+15. `migrations/202612270002_referral_commission_and_withdrawal_gate.sql`
 
 Follow this list, not the alphabetical order of the files. Do not re-run step 4, 5, 6 or 11 on its own later: each contains an older version of a withdrawal function that a later step replaces.
 
-Run one file at a time and confirm Supabase reports success before moving to the next. These files create referral tracking, withdrawal request storage, admin-only withdrawal processing, and the explicit read grants needed by the authenticated app pages. The admin-status migration exposes only a boolean admin-status check so the dashboard can show the admin link to verified administrators. The account/credit migration adds an admin-only account directory and an audited manual credit RPC. Credits are ledger entries and are limited to 1,000,000 points per operation. The owner-controls migration allows only the fixed project-owner UUID to grant or revoke admin roles, and adds account suspension records managed by admins. Referral rewards are not credited automatically.
+Run one file at a time and confirm Supabase reports success before moving to the next. These files create referral tracking, withdrawal request storage, admin-only withdrawal processing, and the explicit read grants needed by the authenticated app pages. The admin-status migration exposes only a boolean admin-status check so the dashboard can show the admin link to verified administrators. The account/credit migration adds an admin-only account directory and an audited manual credit RPC. Credits are ledger entries and are limited to 1,000,000 points per operation. The owner-controls migration allows only the fixed project-owner UUID to grant or revoke admin roles, and adds account suspension records managed by admins. The referral reward migration credits 1,000 points once after a referred user’s first confirmed offer. The referral commission migration adds 1% of each confirmed offer reward earned by referred users and reverses that commission if the original offer is reversed. New withdrawal requests require at least five qualified referrals; existing requests are not cancelled.
 
 ## Optional development-only test controls
 
@@ -60,11 +62,11 @@ Do not use an email address in place of the UUID. Do not add a user you do not c
 - The constants live in `lib/reward-policy.js` and apply only to Offerwall.GG conversions credited after deployment. Existing balances, admin credits, and withdrawals are not affected.
 - `payoutUsd` is read from the partner's authenticated conversions API because the callback signature does not cover it. If that lookup fails, the callback answers with an error and the partner retries. `currencyAmount` is used only to verify the callback.
 - Reversals debit the exact points stored with the original credit in `offerwall_postbacks`, whatever the current policy is.
-- No migration is needed for this policy. It requires steps 12 and 13 above to be applied already.
+- The referral reward and commission policies require steps 14 and 15 above.
 
 ## Current limitations
 
 - This is a development branch, not the production deployment.
 - No automated payout integration exists.
 - No exchange rate between points and Algerian dinars is configured.
-- Offers and referral bonuses remain disabled until their real providers and verification rules are configured.
+- Offerwall credits and referral bonuses depend on verified partner conversions. Never issue referral commissions from unverified callback fields.
