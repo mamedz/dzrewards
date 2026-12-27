@@ -1718,3 +1718,34 @@ body {
  .offer-card-showcase .offer-card-bottom { display:grid;width:100%;grid-template-columns:1fr 1fr; }
  .offer-card-showcase .offer-start { white-space:normal;padding:9px; }
 }
+
+
+/* Dashboard visual alignment with the approved DZ Rewards offers identity */
+.dashboard-showcase { width:min(1180px,94%); }
+.dashboard-showcase-head { display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 20px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(100deg,#0c1510,#14231a); }
+.dashboard-showcase-nav { justify-content:flex-start!important;gap:8px!important;padding:12px!important;border-radius:16px!important;background:#0c1410!important; }
+.dashboard-showcase-nav a { padding:9px 13px;border:1px solid rgba(125,165,143,.15);border-radius:11px;color:#dce8e0;font-size:13px;font-weight:800; }
+.dashboard-showcase-nav a:hover { border-color:rgba(22,199,132,.5);color:var(--green); }
+.dashboard-showcase-hero { position:relative;overflow:hidden;margin:18px 0;padding:38px 30px;border:1px solid rgba(22,199,132,.2);border-radius:22px;background:radial-gradient(ellipse at 85% 40%,rgba(15,135,78,.2),transparent 38%),linear-gradient(110deg,#0a120d,#122219);text-align:right; }
+.dashboard-showcase-hero h1 { font-size:clamp(28px,4vw,42px); }
+.dashboard-showcase-hero>p { margin:5px 0;color:#b5c5bb; }
+.dashboard-showcase-stats { grid-template-columns:repeat(2,minmax(0,1fr));gap:15px; }
+.dashboard-showcase-card,.dashboard-showcase-stats>.card { border-radius:19px;background:linear-gradient(145deg,#14221a,#0b120e); }
+.dashboard-showcase-stats h1 { color:var(--gold);font-size:clamp(27px,4vw,38px);direction:ltr;text-align:right; }
+.dashboard-showcase-links { grid-template-columns:repeat(3,minmax(0,1fr));gap:14px; }
+.dashboard-showcase-links>.card { display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:190px;border-radius:18px;background:linear-gradient(145deg,#14221a,#0b120e); }
+.dashboard-showcase-links>.card p { flex:1; }
+.dashboard-showcase-links>.card .btn { margin-top:8px; }
+.dashboard-showcase-transactions { margin-top:24px;padding:22px;border-radius:19px;background:#0d1711; }
+.dashboard-showcase-transactions h2 { margin-bottom:12px;color:var(--gold); }
+@media(max-width:700px) {
+ .dashboard-showcase-head { padding:13px; }
+ .dashboard-showcase-nav { display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .dashboard-showcase-nav a { text-align:center; }
+ .dashboard-showcase-links { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:480px) {
+ .dashboard-showcase-stats,.dashboard-showcase-links { grid-template-columns:1fr; }
+ .dashboard-showcase-hero { padding:27px 20px; }
+ .dashboard-showcase-head .logo { font-size:17px; }
+}
