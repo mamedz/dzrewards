@@ -7,7 +7,7 @@ export default defineConfig(({ isPreview }) => ({
     name: "dzrewards",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-26",
-    workersDev: false,
+    workersDev: true,
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
