@@ -7,15 +7,9 @@ import { supabase, isPreviewAuthDisabled } from "../lib/supabase";
 import { useLocale } from "./LocaleProvider";
 
 const links = [
-  { href: "/", label: "الرئيسية" },
-  { href: "/offers", label: "العروض والمهام" },
-  { href: "/wallet", label: "المحفظة" },
-  { href: "/withdrawals", label: "السحب" },
-  { href: "/referrals", label: "الإحالات" },
   { href: "/dashboard", label: "لوحة التحكم" },
-  { href: "/profile", label: "الملف الشخصي" },
-  { href: "/community", label: "غرفة المجتمع" },
-  { href: "/support", label: "مراسلة الإدارة" },
+  { href: "/offers", label: "العروض والمهام" },
+  { href: "/notifications", label: "الإشعارات" },
   { href: "/about", label: "من نحن" },
   { href: "/contact", label: "اتصل بنا" },
 ];
@@ -126,11 +120,9 @@ export default function SiteHeader() {
   const desktopLinks = [
     { href: "/dashboard", label: "لوحة التحكم", icon: "⌂" },
     { href: "/offers", label: "العروض", icon: "🎁" },
-    { href: "/wallet", label: "المحفظة", icon: "▣" },
-    { href: "/referrals", label: "الإحالات", icon: "♧" },
-    { href: "/profile", label: "الملف الشخصي", icon: "♙" },
-    { href: "/community", label: "المجتمع", icon: "☏" },
-    { href: "/support", label: "المساعدة", icon: "?" },
+    { href: "/notifications", label: "الإشعارات", icon: "♧" },
+    { href: "/about", label: "من نحن", icon: "ⓘ" },
+    { href: "/contact", label: "المساعدة", icon: "?" },
   ];
 
   return (
