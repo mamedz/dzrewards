@@ -1865,3 +1865,29 @@ body {
  .notifications-showcase .site-header,.admin-showcase .site-header { align-items:flex-start; }
  .notifications-showcase .card,.admin-showcase .card { padding:16px; }
 }
+
+
+/* Public and legal pages — unified dark emerald and gold identity */
+.legal-showcase {
+ min-height:100vh!important;background:radial-gradient(ellipse at 85% 0%,rgba(15,135,78,.12),transparent 38%),#070c0a!important;
+ color:#f5f5f5!important;padding:35px 20px!important;font-family:inherit!important;
+}
+.legal-showcase>div { max-width:900px!important;margin:0 auto!important; }
+.legal-showcase>div>a:first-child { color:var(--gold)!important;font-size:24px;font-weight:900;text-decoration:none;letter-spacing:.04em; }
+.legal-showcase section,.legal-showcase>.card {
+ background:linear-gradient(145deg,#14231a,#0a100d)!important;border:1px solid rgba(22,199,132,.2)!important;
+ border-radius:20px!important;padding:clamp(22px,5vw,38px)!important;margin-top:28px!important;line-height:2!important;
+ box-shadow:0 20px 60px rgba(0,0,0,.18);
+}
+.legal-showcase h1,.legal-showcase h2 { color:var(--gold)!important; }
+.legal-showcase h1 { font-size:clamp(27px,5vw,36px);margin-top:0; }
+.legal-showcase h2 { font-size:20px;margin-top:26px; }
+.legal-showcase p { color:#d0ddd4; }
+.legal-showcase a:not(:first-child) { color:var(--gold); }
+.legal-showcase>div>p:last-child { text-align:center;color:#89968e;margin-top:28px; }
+.home-showcase .hero { position:relative;overflow:hidden; }
+.home-showcase .hero:after { content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 80% 15%,rgba(22,199,132,.13),transparent 42%); }
+.home-showcase .home-kicker { color:#e5c96d;font-weight:850;letter-spacing:.04em; }
+.home-showcase .hero h1 span { color:var(--gold); }
+.home-showcase .home-activity-icon { width:58px;height:58px;display:grid;place-items:center;border-radius:16px;background:rgba(22,199,132,.1);border:1px solid rgba(22,199,132,.2);font-size:27px; }
+@media(max-width:600px){.legal-showcase{padding:22px 14px!important}.legal-showcase section{padding:20px!important}}
