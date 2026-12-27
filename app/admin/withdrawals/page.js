@@ -74,6 +74,7 @@ export default function AdminWithdrawalsPage() {
   }
 
   async function toggleBan(user) {
+    if (isPreviewAuthDisabled) { setError("عمليات الإدارة معطّلة في وضع المعاينة."); return; }
     const banned = bans.some((entry) => entry.user_id === user.user_id);
     const reason = (banReasons[user.user_id] || "").trim();
     if (!banned && reason.length < 3) {
@@ -92,6 +93,7 @@ export default function AdminWithdrawalsPage() {
   }
 
   async function toggleAdmin(user) {
+    if (isPreviewAuthDisabled) { setError("عمليات الإدارة معطّلة في وضع المعاينة."); return; }
     const current = admins.some((entry) => entry.user_id === user.user_id);
     if (!window.confirm(current ? "إزالة صلاحية المشرف من هذا الحساب؟" : "منح هذا الحساب صلاحية مشرف؟")) return;
     const { error: adminError } = await supabase.rpc("owner_set_admin", {
@@ -105,6 +107,7 @@ export default function AdminWithdrawalsPage() {
   useEffect(() => { if (isPreviewAuthDisabled) { setLoading(false); setUsersLoading(false); return; } refreshAll(); }, []);
 
   async function addCredit(user) {
+    if (isPreviewAuthDisabled) { setError("عمليات الإدارة معطّلة في وضع المعاينة."); return; }
     const form = creditForms[user.user_id] || {};
     const amount = Number(form.amount);
     const reason = (form.reason || "").trim();
@@ -137,6 +140,7 @@ export default function AdminWithdrawalsPage() {
   }
 
   async function process(id, status) {
+    if (isPreviewAuthDisabled) { setError("عمليات الإدارة معطّلة في وضع المعاينة."); return; }
     const confirmText = status === "paid"
       ? "تأكيد أن الدفع تم فعلياً؟ سيُسجّل خصم النقاط من محفظة المستخدم."
       : status === "approved"
