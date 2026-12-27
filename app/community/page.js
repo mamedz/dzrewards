@@ -19,6 +19,7 @@ export default function CommunityPage() {
   const [notice, setNotice] = useState("");
   const [ownerAvatar, setOwnerAvatar] = useState("");
   const bottomRef = useRef(null);
+  const messagesBoxRef = useRef(null);
 
   const loadMessages = useCallback(async () => {
     const { data, error } = await supabase
@@ -54,8 +55,10 @@ export default function CommunityPage() {
   }, [router, loadMessages]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages.length]);
+    const box = messagesBoxRef.current;
+    if (!box || loading) return;
+    requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
+  }, [messages.length, loading]);
 
   async function sendMessage(event) {
     event.preventDefault();
@@ -98,7 +101,7 @@ export default function CommunityPage() {
           <div><span className="community-live-dot" /><strong>{t("الدردشة العامة")}</strong></div>
           <small>{t("آخر 100 رسالة · تحديث تلقائي")}</small>
         </div>
-        <div className="community-messages" aria-live="polite">
+        <div ref={messagesBoxRef} className="community-messages" aria-live="polite">
           {messages.length === 0 ? (
             <div className="community-empty"><span>✦</span><strong>{t("كن أول من يرسل رسالة")}</strong><p>{t("ابدأ الحديث مع مجتمع DZ Rewards.")}</p></div>
           ) : messages.map((item) => {
