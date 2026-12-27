@@ -24,14 +24,14 @@ export default function RegisterPage() {
 
     if (password !== confirmPassword) {
       setLoading(false);
-      setMessage("كلمتا المرور غير متطابقتين.");
+      setMessage(t("كلمتا المرور غير متطابقتين."));
       return;
     }
 
     const cleanUsername = username.trim().toLowerCase();
     if (!/^[a-z0-9_]{3,20}$/.test(cleanUsername)) {
       setLoading(false);
-      setMessage("اسم المستخدم يجب أن يكون من 3 إلى 20 حرفاً، ويحتوي على أحرف إنجليزية أو أرقام أو _ فقط.");
+      setMessage(t("اسم المستخدم يجب أن يكون من 3 إلى 20 حرفاً، ويحتوي على أحرف إنجليزية أو أرقام أو _ فقط."));
       return;
     }
 
@@ -42,12 +42,12 @@ export default function RegisterPage() {
 
     if (checkError) {
       setLoading(false);
-      setMessage("تعذر التحقق من اسم المستخدم. تأكد من تطبيق تحديث قاعدة البيانات ثم أعد المحاولة.");
+      setMessage(t("تعذر التحقق من اسم المستخدم. تأكد من تطبيق تحديث قاعدة البيانات ثم أعد المحاولة."));
       return;
     }
     if (!available) {
       setLoading(false);
-      setMessage("اسم المستخدم محجوز. اختر اسماً آخر.");
+      setMessage(t("اسم المستخدم محجوز. اختر اسماً آخر."));
       return;
     }
 
@@ -65,7 +65,7 @@ export default function RegisterPage() {
           username: cleanUsername,
           referral_code: chosenReferral
         },
-        emailRedirectTo: "https://dzrewards.soufainedz48.workers.dev/login"
+        emailRedirectTo: typeof window !== "undefined" ? `${window.location.origin}/login` : undefined
       }
     });
 
@@ -73,15 +73,15 @@ export default function RegisterPage() {
 
     if (error) {
       setMessage(error.message.toLowerCase().includes("duplicate") || error.message.toLowerCase().includes("unique")
-        ? "اسم المستخدم حُجز للتو. اختر اسماً آخر."
-        : "تعذر إنشاء الحساب: " + error.message);
+        ? t("اسم المستخدم حُجز للتو. اختر اسماً آخر.")
+        : t("تعذر إنشاء الحساب: ") + error.message);
       return;
     }
 
     if (data.session) {
-      setMessage("تم إنشاء حسابك بنجاح!");
+      setMessage(t("تم إنشاء حسابك بنجاح!"));
     } else {
-      setMessage("تم التسجيل بنجاح. افتح بريدك الإلكتروني واضغط على رابط التأكيد.");
+      setMessage(t("تم التسجيل بنجاح. افتح بريدك الإلكتروني واضغط على رابط التأكيد."));
     }
   }
 
@@ -112,26 +112,26 @@ export default function RegisterPage() {
             <label htmlFor="register-password">{t("كلمة المرور")}</label>
             <div className="auth-password-wrap">
               <input id="register-password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("6 أحرف على الأقل")} minLength={6} required autoComplete="new-password" />
-              <button className="auth-password-toggle" type="button" onClick={() => setShowPassword(v => !v)}>{showPassword ? "إخفاء" : "إظهار"}</button>
+              <button className="auth-password-toggle" type="button" onClick={() => setShowPassword(v => !v)}>{showPassword ? t("إخفاء") : t("إظهار")}</button>
             </div>
           </div>
 
           <div className="auth-field">
-            <label htmlFor="register-confirm-password">تأكيد كلمة المرور</label>
+            <label htmlFor="register-confirm-password">{t("تأكيد كلمة المرور")}</label>
             <div className="auth-password-wrap">
-              <input id="register-confirm-password" type={showConfirmPassword ? "text" : "password"} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="أعد كتابة كلمة المرور" minLength={6} required autoComplete="new-password" />
-              <button className="auth-password-toggle" type="button" onClick={() => setShowConfirmPassword(v => !v)}>{showConfirmPassword ? "إخفاء" : "إظهار"}</button>
+              <input id="register-confirm-password" type={showConfirmPassword ? "text" : "password"} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder={t("أعد كتابة كلمة المرور")} minLength={6} required autoComplete="new-password" />
+              <button className="auth-password-toggle" type="button" onClick={() => setShowConfirmPassword(v => !v)}>{showConfirmPassword ? t("إخفاء") : t("إظهار")}</button>
             </div>
           </div>
 
           <div className="auth-field">
-            <label htmlFor="register-referral">كود الإحالة <span>(اختياري)</span></label>
-            <input id="register-referral" type="text" value={referralCode} onChange={(e) => setReferralCode(e.target.value.trim())} placeholder="أدخل كود الإحالة إن وجد" autoComplete="off" />
-            <small>إذا دخلت من رابط دعوة، سيُستخدم الكود الموجود في الرابط تلقائياً عند ترك هذا الحقل فارغاً.</small>
+            <label htmlFor="register-referral">{t("كود الإحالة")} <span>({t("اختياري")})</span></label>
+            <input id="register-referral" type="text" value={referralCode} onChange={(e) => setReferralCode(e.target.value.trim())} placeholder={t("أدخل كود الإحالة إن وجد")} autoComplete="off" />
+            <small>{t("إذا دخلت من رابط دعوة، سيُستخدم الكود الموجود في الرابط تلقائياً عند ترك هذا الحقل فارغاً.")}</small>
           </div>
 
           <button className="btn" type="submit" disabled={loading} style={{ width: "100%", marginTop: "20px" }}>
-            {loading ? "جارٍ إنشاء الحساب..." : "إنشاء الحساب"}
+            {loading ? t("جارٍ إنشاء الحساب...") : t("إنشاء الحساب")}
           </button>
         </form>
 
