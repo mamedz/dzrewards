@@ -154,7 +154,7 @@ export default function AdminMessagesPage() {
       </section>
 
       <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 12, marginTop: 16 }}>
-        <button type="button" onClick={() => setInboxFilter("pending")} aria-pressed={inboxFilter === "pending"} className="card" style={{ padding: 16, textAlign: "right", color: "var(--text)", font: "inherit", cursor: "pointer", border: inboxFilter === "pending" ? "2px solid #e5b84b" : undefined }}><small>محادثات بانتظار الرد</small><h2 style={{ margin: "6px 0 0", color: "#e5b84b" }}>{unreadConversations}</h2><small>اضغط لعرض أصحاب الرسائل الجديدة فقط</small></button>
+        <button type="button" onClick={() => setInboxFilter("pending")} aria-pressed={inboxFilter === "pending"} className="card" style={{ padding: 16, textAlign: "right", color: "var(--text)", font: "inherit", cursor: "pointer", border: inboxFilter === "pending" ? "2px solid #e5b84b" : undefined }}><small>محادثات بانتظار الرد</small><h2 style={{ margin: "6px 0 0", color: "#e5b84b" }}>{unreadConversations}</h2></button>
         <button type="button" onClick={() => setInboxFilter("contacted")} aria-pressed={inboxFilter === "contacted"} className="card" style={{ padding: 16, textAlign: "right", cursor: "pointer", border: inboxFilter === "contacted" ? "2px solid #e5b84b" : undefined }}><small>حسابات تواصلت مع الدعم</small><h2 style={{ margin: "6px 0 0" }}>{totalRequests}</h2><small>اضغط لعرض من طلبوا الدعم فقط</small></button>
       </section>
 
