@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { supabase } from "../../lib/supabase";
+import { supabase, isPreviewAuthDisabled } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
 
 const statusLabels = {
@@ -32,6 +32,7 @@ export default function WithdrawalsPage() {
   const [message, setMessage] = useState("");
 
   async function loadRequests() {
+    if (isPreviewAuthDisabled) { setRequests([]); setLoading(false); return; }
     const { data: auth, error: authError } = await supabase.auth.getUser();
     if (authError || !auth?.user) {
       router.replace("/login");
@@ -53,11 +54,16 @@ export default function WithdrawalsPage() {
   }
 
   useEffect(() => {
+    if (isPreviewAuthDisabled) { setLoading(false); return; }
     loadRequests();
   }, []);
 
   async function submitRequest(event) {
     event.preventDefault();
+    if (isPreviewAuthDisabled) {
+      setMessage("إرسال طلبات السحب غير متاح في المعاينة. لن يتم إرسال أي طلب أو تنفيذ أي دفع.");
+      return;
+    }
     setMessage("");
 
     const numericAmount = Number(amount);
@@ -104,12 +110,13 @@ export default function WithdrawalsPage() {
   if (loading) return <main className="container" style={{ paddingTop: 40 }}>{t("جارٍ تحميل طلبات السحب...")}</main>;
 
   return (
-    <main className="container" style={{ paddingTop: 25, maxWidth: 900 }}>
+    <main className="container withdrawals-showcase" style={{ paddingTop: 25, maxWidth: 900 }}>
       <header className="site-header">
         <Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
         <Link href="/dashboard" className="btn btn-outline">{t("لوحة التحكم")}</Link>
       </header>
 
+      {isPreviewAuthDisabled ? <div className="preview-notice" role="status">وضع معاينة — بيانات تجريبية فقط. السحب الحقيقي وإرسال الطلبات معطّلان.</div> : null}
       <section className="hero">
         <p>{t("السحب اليدوي")}</p>
         <h1>{t("طلبات السحب")}</h1>
@@ -120,10 +127,10 @@ export default function WithdrawalsPage() {
         <h2>{t("إنشاء طلب سحب")}</h2>
         <form onSubmit={submitRequest}>
           <label htmlFor="withdraw-amount">{t("المبلغ بالنقاط")}</label>
-          <input id="withdraw-amount" type="number" min="1" step="1" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+          <input disabled={isPreviewAuthDisabled} id="withdraw-amount" type="number" min="1" step="1" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} required />
 
           <label htmlFor="withdraw-method" style={{ display: "block", marginTop: 16 }}>{t("طريقة الاستلام")}</label>
-          <select id="withdraw-method" value={method} onChange={(e) => { setMethod(e.target.value); setDetails(""); }} style={{ width: "100%", padding: 13, marginTop: 8, background: "var(--surface2)", color: "var(--text)", border: "1px solid var(--border)", borderRadius: 10 }}>
+          <select disabled={isPreviewAuthDisabled} id="withdraw-method" value={method} onChange={(e) => { setMethod(e.target.value); setDetails(""); }} style={{ width: "100%", padding: 13, marginTop: 8, background: "var(--surface2)", color: "var(--text)", border: "1px solid var(--border)", borderRadius: 10 }}>
             <option value="baridimob">{t("بريدي موب")}</option>
             <option value="flexy">{t("فليكسي")}</option>
           </select>
@@ -131,11 +138,11 @@ export default function WithdrawalsPage() {
           {method === "flexy" ? (
             <>
               <label htmlFor="flexy-operator" style={{ display: "block", marginTop: 16 }}>{t("شركة شريحة الهاتف")}</label>
-              <select id="flexy-operator" value={operator} onChange={(e) => setOperator(e.target.value)} style={{ width: "100%", padding: 13, marginTop: 8, background: "var(--surface2)", color: "var(--text)", border: "1px solid var(--border)", borderRadius: 10 }}>
+              <select disabled={isPreviewAuthDisabled} id="flexy-operator" value={operator} onChange={(e) => setOperator(e.target.value)} style={{ width: "100%", padding: 13, marginTop: 8, background: "var(--surface2)", color: "var(--text)", border: "1px solid var(--border)", borderRadius: 10 }}>
                 {flexyOperators.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
               </select>
               <label htmlFor="withdraw-details" style={{ display: "block", marginTop: 16 }}>{t("رقم الهاتف المراد تعبئته")}</label>
-              <input id="withdraw-details" type="tel" inputMode="numeric" autoComplete="tel" value={details} onChange={(e) => setDetails(e.target.value.replace(/[^0-9]/g, "").slice(0, 10))} maxLength={10} minLength={10} required placeholder="05XXXXXXXX أو 06XXXXXXXX أو 07XXXXXXXX" />
+              <input disabled={isPreviewAuthDisabled} id="withdraw-details" type="tel" inputMode="numeric" autoComplete="tel" value={details} onChange={(e) => setDetails(e.target.value.replace(/[^0-9]/g, "").slice(0, 10))} maxLength={10} minLength={10} required placeholder="05XXXXXXXX أو 06XXXXXXXX أو 07XXXXXXXX" />
             </>
           ) : (
             <>
@@ -144,8 +151,8 @@ export default function WithdrawalsPage() {
             </>
           )}
 
-          <button className="btn" type="submit" disabled={submitting} style={{ width: "100%", marginTop: 20 }}>
-            {submitting ? "جارٍ إرسال الطلب..." : "إرسال طلب السحب"}
+          <button className="btn" type="submit" disabled={submitting || isPreviewAuthDisabled} style={{ width: "100%", marginTop: 20 }}>
+            {isPreviewAuthDisabled ? "السحب غير متاح في المعاينة" : submitting ? "جارٍ إرسال الطلب..." : "إرسال طلب السحب"}
           </button>
         </form>
         {message ? <p role="status" aria-live="polite">{message}</p> : null}
@@ -154,7 +161,7 @@ export default function WithdrawalsPage() {
 
       <section className="card" style={{ marginTop: 24 }}>
         <h2>{t("سجل طلباتي")}</h2>
-        {requests.length === 0 ? <p>{t("لا توجد طلبات سحب بعد.")}</p> : requests.map((item) => (
+        {isPreviewAuthDisabled ? <p>ستظهر طلباتك الحقيقية هنا بعد تفعيل تسجيل الدخول في الموقع الأساسي.</p> : requests.length === 0 ? <p>{t("لا توجد طلبات سحب بعد.")}</p> : requests.map((item) => (
           <div key={item.id} style={{ padding: "15px 0", borderBottom: "1px solid var(--border)" }}>
             <strong>{Number(item.amount_points).toLocaleString("en-US")} نقطة</strong>
             <p>{item.payout_method === "baridimob" ? "بريدي موب" : "فليكسي"} — {statusLabels[item.status] || item.status}</p>
