@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { supabase } from "../../../lib/supabase";
+import { supabase, isPreviewAuthDisabled } from "../../../lib/supabase";
 
 const labels = {
   pending: "قيد المراجعة",
@@ -102,7 +102,7 @@ export default function AdminWithdrawalsPage() {
     await loadOwnerControls();
   }
 
-  useEffect(() => { refreshAll(); }, []);
+  useEffect(() => { if (isPreviewAuthDisabled) { setLoading(false); setUsersLoading(false); return; } refreshAll(); }, []);
 
   async function addCredit(user) {
     const form = creditForms[user.user_id] || {};
@@ -169,7 +169,7 @@ export default function AdminWithdrawalsPage() {
       .some((value) => String(value || "").toLowerCase().includes(q));
   });
 
-  if (loading && usersLoading) return <main className="container" style={{ paddingTop: 40 }}>جارٍ تحميل لوحة الإدارة...</main>;
+  if (loading && usersLoading) return <main className="container admin-showcase" style={{ paddingTop: 40 }}>جارٍ تحميل لوحة الإدارة...</main>;
 
   return (
     <main className="container admin-page" style={{ paddingTop: 25, maxWidth: 1100 }}>
@@ -183,7 +183,8 @@ export default function AdminWithdrawalsPage() {
         </div>
       </header>
 
-      <section className="admin-hero">
+      {isPreviewAuthDisabled ? <div className="preview-notice" role="status">وضع معاينة — أدوات الإدارة والعمليات الحقيقية غير متاحة.</div> : null}
+    <section className="admin-hero">
         <p className="admin-kicker">DZ REWARDS / ADMINISTRATION</p>
         <h1>DZ Rewards · الإدارة الرسمية ✓</h1>
         <p>مركز موحد لإدارة المستخدمين والأرصدة وطلبات السحب والصلاحيات.</p>
