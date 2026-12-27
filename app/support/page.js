@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 
+const OWNER_ID = "759cc57e-4808-4513-9bbe-7d3772cd03a3";
+
 export default function SupportPage() {
   const [user, setUser] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -12,6 +14,7 @@ export default function SupportPage() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [ownerAvatar, setOwnerAvatar] = useState("");
 
   const loadMessages = useCallback(async (userId) => {
     if (!userId) return;
@@ -43,6 +46,8 @@ export default function SupportPage() {
         return;
       }
       setUser(data.user);
+      const { data: ownerProfile } = await supabase.from("profiles").select("avatar_url").eq("id", OWNER_ID).maybeSingle();
+      if (active) setOwnerAvatar(ownerProfile?.avatar_url || "");
       await loadMessages(data.user.id);
       if (active) setLoading(false);
     })();
@@ -98,8 +103,14 @@ export default function SupportPage() {
         <div aria-live="polite" style={{ display: "flex", flexDirection: "column", gap: 12, minHeight: 260, maxHeight: 520, overflowY: "auto", padding: "18px 2px" }}>
           {loading ? <p style={{ textAlign: "center", margin: "auto" }}>جارٍ تحميل المحادثة...</p> : messages.length ? messages.map((item) => {
             const mine = item.sender_id === user?.id;
-            return <article key={item.id} style={{ alignSelf: mine ? "flex-end" : "flex-start", width: "min(90%, 600px)", padding: 13, borderRadius: 14, background: mine ? "rgba(22,199,132,.10)" : "rgba(224,189,104,.12)", border: "1px solid var(--border)" }}>
-              <small style={{ color: "var(--muted)" }}>{mine ? "أنت" : "دعم DZ Rewards"} · {new Date(item.created_at).toLocaleString("ar-DZ")}</small>
+            const ownerMessage = item.sender_id === OWNER_ID;
+            return <article key={item.id} style={{ alignSelf: mine ? "flex-end" : "flex-start", width: "min(90%, 600px)", padding: 13, borderRadius: 16, background: ownerMessage ? "linear-gradient(135deg,rgba(224,189,104,.20),rgba(22,199,132,.12))" : mine ? "rgba(22,199,132,.10)" : "rgba(224,189,104,.12)", border: ownerMessage ? "1px solid #d9b85f" : "1px solid var(--border)", boxShadow: ownerMessage ? "0 0 16px rgba(224,189,104,.16)" : "none" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+                {ownerMessage && ownerAvatar ? <img src={ownerAvatar} alt="صورة مالك DZ Rewards" style={{ width: 32, height: 32, borderRadius: "50%", objectFit: "cover", border: "2px solid #e0bd68" }} /> : null}
+                <strong style={{ color: ownerMessage ? "#e0bd68" : "inherit" }}>{mine ? "أنت" : ownerMessage ? "DZ Rewards" : "دعم DZ Rewards"}</strong>
+                {ownerMessage ? <span style={{ color: "#17130a", background: "linear-gradient(90deg,#e0bd68,#f5df9b)", borderRadius: 20, padding: "2px 8px", fontSize: 11, fontWeight: 900 }}>✦ OWNER</span> : null}
+              </div>
+              <small style={{ color: "var(--muted)" }}>{new Date(item.created_at).toLocaleString("ar-DZ")}</small>
               <p style={{ margin: "7px 0 0", whiteSpace: "pre-wrap", overflowWrap: "anywhere", lineHeight: 1.9 }}>{item.message}</p>
             </article>;
           }) : <p style={{ textAlign: "center", margin: "auto", color: "var(--muted)" }}>لا توجد رسائل بعد. اكتب رسالتك الأولى وسنساعدك.</p>}
