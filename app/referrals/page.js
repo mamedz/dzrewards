@@ -74,7 +74,7 @@ export default function ReferralsPage() {
     }
   }
 
-  if (loading) return <main className="container" style={{ paddingTop: 40 }}>{t("جارٍ تحميل الإحالات...")}</main>;
+  if (loading) return <main className={`container ${cls}`} style={{ paddingTop: 40 }}>{t("جارٍ تحميل الإحالات...")}</main>;
 
   return (
     <main className="container" style={{ paddingTop: 25, maxWidth: 900 }}>
