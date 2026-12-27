@@ -33,7 +33,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="container" style={{ paddingTop: "60px", maxWidth: "500px" }}>
+    <main className="container auth-showcase" style={{ paddingTop: "60px", maxWidth: "500px" }}>
       <div className="card auth-card">
         <h1>{t("تسجيل الدخول")}</h1>
         <p>{t("مرحباً بعودتك إلى DZ Rewards")}</p>
