@@ -60,7 +60,7 @@ export default function ReferralsPage() {
       const { data: commissionRows, error: commissionError } = await supabase
         .from("wallet_transactions")
         .select("transaction_type, amount")
-        .ilike("description", "Referral commission (1%):%");
+        .ilike("description", "Referral commission%");
       if (!active) return;
       if (!commissionError) {
         const total = (commissionRows || []).reduce((sum, row) =>
