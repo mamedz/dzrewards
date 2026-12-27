@@ -12,6 +12,7 @@ export default function ReferralsPage() {
   const [code, setCode] = useState("");
   const [count, setCount] = useState(0);
   const [qualifiedCount, setQualifiedCount] = useState(0);
+  const [commissionPoints, setCommissionPoints] = useState(0);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [origin, setOrigin] = useState("");
@@ -56,6 +57,17 @@ export default function ReferralsPage() {
       if (!active) return;
       if (!qualifiedError) setQualifiedCount(qualified || 0);
 
+      const { data: commissionRows, error: commissionError } = await supabase
+        .from("wallet_transactions")
+        .select("transaction_type, amount")
+        .ilike("description", "Referral commission (1%):%");
+      if (!active) return;
+      if (!commissionError) {
+        const total = (commissionRows || []).reduce((sum, row) =>
+          sum + (row.transaction_type === "credit" ? Number(row.amount) : -Number(row.amount)), 0);
+        setCommissionPoints(Math.max(0, total));
+      }
+
       setLoading(false);
     }
 
@@ -90,7 +102,7 @@ export default function ReferralsPage() {
       <section className="hero">
         <p>{t("شارك المنصة مع أصدقائك")}</p>
         <h1>{t("نظام الإحالات")}</h1>
-        <p>لكل حساب رمز إحالة خاص. تُسجّل الإحالة بعد إنشاء الحساب وربط الرمز، وعند تأهل الإحالة وفق شروط المنصة، يحصل صاحب الرابط على 1000 نقطة عن كل إحالة مؤهلة.</p>
+        <p>لكل حساب رمز إحالة خاص. تحصل على 1000 نقطة عند تأهل كل إحالة، إضافة إلى عمولة 1% من نقاط العروض المؤكدة التي يحصل عليها كل شخص دعوته.</p>
       </section>
 
       <section className="cards">
@@ -104,6 +116,8 @@ export default function ReferralsPage() {
           <h1>1000 {t("نقطة")}</h1>
           <p>مكافآت مؤهلة حتى الآن: <strong>{qualifiedCount * 1000}</strong> نقطة.</p>
           <p>تُضاف 1000 نقطة لكل إحالة مؤهلة بعد تأكيد أول عرض مكتمل ومقبول، ولا تُحتسب الحسابات الوهمية أو الإحالات المكررة.</p>
+          <p>عمولة العروض المكتسبة من الإحالات (1%): <strong>{commissionPoints.toFixed(4)}</strong> نقطة صافية بعد عكس العمليات الملغاة.</p>
+          <p>شرط السحب: 5 إحالات مؤهلة على الأقل. لديك {qualifiedCount} من 5.</p>
         </div>
       </section>
 
