@@ -7,6 +7,7 @@ import { supabase } from "../../../lib/supabase";
 export default function AdminMessagesPage() {
   const [admin, setAdmin] = useState(null);
   const [users, setUsers] = useState([]);
+  const [inbox, setInbox] = useState({});
   const [selectedId, setSelectedId] = useState("");
   const [messages, setMessages] = useState([]);
   const [search, setSearch] = useState("");
@@ -16,6 +17,24 @@ export default function AdminMessagesPage() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+
+  const loadInbox = useCallback(async (knownUsers) => {
+    const { data, error: inboxError } = await supabase
+      .from("admin_messages")
+      .select("id,user_id,sender_id,message,created_at,read_at")
+      .order("created_at", { ascending: false });
+    if (inboxError) {
+      setError("تعذر تحميل ملخص طلبات الدعم. تحقق من صلاحيات قراءة الرسائل.");
+      return;
+    }
+    const grouped = {};
+    for (const item of data || []) {
+      if (!grouped[item.user_id]) grouped[item.user_id] = { latest: item, unread: 0, count: 0 };
+      grouped[item.user_id].count += 1;
+      if (item.sender_id !== admin?.id && !item.read_at) grouped[item.user_id].unread += 1;
+    }
+    setInbox(grouped);
+  }, [admin]);
 
   useEffect(() => {
     let active = true;
@@ -60,18 +79,32 @@ export default function AdminMessagesPage() {
       }
     }
     setMessagesLoading(false);
-  }, [selectedId, admin]);
+    await loadInbox(users);
+  }, [selectedId, admin, loadInbox, users]);
 
   useEffect(() => { if (admin) loadMessages(); }, [admin, loadMessages]);
+  useEffect(() => {
+    if (!admin) return;
+    loadInbox(users);
+    const timer = setInterval(() => loadInbox(users), 12000);
+    return () => clearInterval(timer);
+  }, [admin, users, loadInbox]);
 
   const filteredUsers = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return users;
-    return users.filter((user) => [user.email, user.full_name, user.username, user.phone, user.user_id]
+    const list = users.filter((user) => !q || [user.email, user.full_name, user.username, user.phone, user.user_id]
       .some((value) => String(value || "").toLowerCase().includes(q)));
-  }, [users, search]);
+    return [...list].sort((a, b) => {
+      const ai = inbox[a.user_id] || {};
+      const bi = inbox[b.user_id] || {};
+      return (bi.unread || 0) - (ai.unread || 0) ||
+        new Date(bi.latest?.created_at || 0) - new Date(ai.latest?.created_at || 0);
+    });
+  }, [users, search, inbox]);
 
   const selectedUser = users.find((user) => user.user_id === selectedId);
+  const unreadConversations = Object.values(inbox).filter((item) => item.unread > 0).length;
+  const totalRequests = Object.keys(inbox).length;
 
   async function sendMessage(event) {
     event.preventDefault();
@@ -92,7 +125,8 @@ export default function AdminMessagesPage() {
     }
     setMessages((old) => [...old, data]);
     setDraft("");
-    setNotice("تم إرسال الرسالة بنجاح.");
+    setNotice("تم إرسال الرد بنجاح.");
+    await loadInbox(users);
   }
 
   return (
@@ -108,27 +142,44 @@ export default function AdminMessagesPage() {
 
       <section className="admin-hero" style={{ marginTop: 18 }}>
         <p className="admin-kicker">DZ REWARDS / SUPPORT INBOX</p>
-        <h1>رسائل المستخدمين</h1>
-        <p>تابع رسائل الدعم وأرسل رداً مباشراً إلى صاحب الحساب.</p>
+        <h1>صندوق وارد الدعم الفني</h1>
+        <p>هنا تظهر الحسابات التي تواصلت مع الدعم، مع آخر رسالة وحالة كل محادثة.</p>
+      </section>
+
+      <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 12, marginTop: 16 }}>
+        <div className="card" style={{ padding: 16 }}><small>محادثات بانتظار الرد</small><h2 style={{ margin: "6px 0 0", color: "#e5b84b" }}>{unreadConversations}</h2></div>
+        <div className="card" style={{ padding: 16 }}><small>حسابات تواصلت مع الدعم</small><h2 style={{ margin: "6px 0 0" }}>{totalRequests}</h2></div>
       </section>
 
       {error ? <p role="alert" style={{ color: "#ffaaa0", marginTop: 14 }}>{error}</p> : null}
       {notice ? <p role="status" style={{ color: "#35c982", marginTop: 14 }}>{notice}</p> : null}
 
       {loading ? <section className="card" style={{ marginTop: 18, padding: 20 }}>جارٍ تحميل صندوق الرسائل...</section> : (
-        <section style={{ display: "grid", gridTemplateColumns: "minmax(230px, 0.8fr) minmax(0, 1.7fr)", gap: 16, marginTop: 18, alignItems: "start" }}>
+        <section style={{ display: "grid", gridTemplateColumns: "minmax(250px, 0.9fr) minmax(0, 1.7fr)", gap: 16, marginTop: 18, alignItems: "start" }}>
           <aside className="card" style={{ padding: 14, minWidth: 0 }}>
-            <h2 style={{ margin: "4px 4px 12px" }}>الحسابات ({users.length})</h2>
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ابحث عن مستخدم..." aria-label="البحث عن مستخدم" style={{ width: "100%", marginBottom: 12 }} />
-            <div style={{ display: "grid", gap: 8, maxHeight: 560, overflowY: "auto" }}>
-              {filteredUsers.map((user) => (
-                <button key={user.user_id} type="button" onClick={() => { setSelectedId(user.user_id); setNotice(""); }}
-                  className={selectedId === user.user_id ? "btn" : "btn btn-outline"}
-                  style={{ width: "100%", textAlign: "right", display: "block", whiteSpace: "normal", padding: 12 }}>
-                  <strong style={{ display: "block" }}>{user.full_name || user.username || "مستخدم"}</strong>
-                  <small style={{ display: "block", opacity: .8, overflowWrap: "anywhere" }}>{user.email || user.user_id}</small>
-                </button>
-              ))}
+            <h2 style={{ margin: "4px 4px 12px" }}>طلبات الدعم ({totalRequests})</h2>
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ابحث بالاسم أو البريد..." aria-label="البحث عن مستخدم" style={{ width: "100%", marginBottom: 12 }} />
+            <div style={{ display: "grid", gap: 8, maxHeight: 600, overflowY: "auto" }}>
+              {filteredUsers.map((user) => {
+                const summary = inbox[user.user_id];
+                const latest = summary?.latest;
+                return (
+                  <button key={user.user_id} type="button" onClick={() => { setSelectedId(user.user_id); setNotice(""); }}
+                    className={selectedId === user.user_id ? "btn" : "btn btn-outline"}
+                    style={{ width: "100%", textAlign: "right", display: "block", whiteSpace: "normal", padding: 12 }}>
+                    <span style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
+                      <strong>{user.full_name || user.username || "مستخدم"}</strong>
+                      {summary?.unread > 0 ? <span style={{ background: "#c78a24", color: "#17130a", borderRadius: 20, padding: "2px 8px", fontSize: 11, fontWeight: 800 }}>{summary.unread} جديد</span> : null}
+                    </span>
+                    <small style={{ display: "block", opacity: .8, overflowWrap: "anywhere", marginTop: 3 }}>{user.email || user.user_id}</small>
+                    <span style={{ display: "block", fontSize: 12, marginTop: 8, opacity: .9, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{latest?.message || "لم يرسل طلب دعم بعد"}</span>
+                    <small style={{ display: "flex", justifyContent: "space-between", gap: 6, marginTop: 6, opacity: .7 }}>
+                      <span>{latest ? new Date(latest.created_at).toLocaleString("ar-DZ") : "—"}</span>
+                      <span>{summary?.unread > 0 ? "بانتظار الرد" : latest ? "تمت مراجعة الرسائل" : "لا توجد محادثة"}</span>
+                    </small>
+                  </button>
+                );
+              })}
               {!filteredUsers.length ? <p style={{ padding: 8 }}>لا توجد نتائج مطابقة.</p> : null}
             </div>
           </aside>
@@ -162,7 +213,7 @@ export default function AdminMessagesPage() {
       )}
       <style jsx>{`
         @media (max-width: 720px) {
-          section[style*="grid-template-columns: minmax(230px"] { grid-template-columns: 1fr !important; }
+          section[style*="grid-template-columns: minmax(250px"] { grid-template-columns: 1fr !important; }
         }
       `}</style>
     </main>
