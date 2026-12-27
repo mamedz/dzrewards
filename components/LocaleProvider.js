@@ -245,7 +245,7 @@ const fr = {
   "رقم الهاتف": "Téléphone",
   "أدخل رقم هاتفك": "Saisissez votre numéro de téléphone",
   "حفظ التغييرات": "Enregistrer les modifications",
-  "احترام الأعضاء وعدم مشاركة معلوماتك السرية أو بيانات الدفع في الدردشة.": "Respectez les membres et ne partagez aucune information confidentielle ou de paiement dans le chat."
+  "احترام الأعضاء وعدم مشاركة معلوماتك السرية أو بيانات الدفع في الدردشة.": "Respectez les membres et ne partagez aucune information confidentielle ou de paiement dans le chat.",
   "كلمتا المرور غير متطابقتين.": "Les mots de passe ne correspondent pas.",
   "اسم المستخدم يجب أن يكون من 3 إلى 20 حرفاً، ويحتوي على أحرف إنجليزية أو أرقام أو _ فقط.": "Le nom d’utilisateur doit contenir 3 à 20 caractères : lettres anglaises, chiffres ou _ uniquement.",
   "تعذر التحقق من اسم المستخدم. تأكد من تطبيق تحديث قاعدة البيانات ثم أعد المحاولة.": "Impossible de vérifier le nom d’utilisateur. Vérifiez la mise à jour de la base de données puis réessayez.",
@@ -508,7 +508,7 @@ const en = {
   "رقم الهاتف": "Phone number",
   "أدخل رقم هاتفك": "Enter your phone number",
   "حفظ التغييرات": "Save changes",
-  "يرجى احترام الأعضاء وعدم مشاركة معلوماتك السرية أو بيانات الدفع في الدردشة.": "Please respect members and do not share confidential or payment information in chat."
+  "يرجى احترام الأعضاء وعدم مشاركة معلوماتك السرية أو بيانات الدفع في الدردشة.": "Please respect members and do not share confidential or payment information in chat.",
 
 
 };
