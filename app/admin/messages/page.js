@@ -11,6 +11,7 @@ export default function AdminMessagesPage() {
   const [selectedId, setSelectedId] = useState("");
   const [messages, setMessages] = useState([]);
   const [search, setSearch] = useState("");
+  const [inboxFilter, setInboxFilter] = useState("contacted");
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
   const [messagesLoading, setMessagesLoading] = useState(false);
@@ -92,15 +93,21 @@ export default function AdminMessagesPage() {
 
   const filteredUsers = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const list = users.filter((user) => !q || [user.email, user.full_name, user.username, user.phone, user.user_id]
-      .some((value) => String(value || "").toLowerCase().includes(q)));
+    const list = users.filter((user) => {
+      const summary = inbox[user.user_id];
+      const hasContacted = Boolean(summary?.count);
+      const matchesFilter = inboxFilter === "pending" ? (summary?.unread || 0) > 0 : hasContacted;
+      const matchesSearch = !q || [user.email, user.full_name, user.username, user.phone, user.user_id]
+        .some((value) => String(value || "").toLowerCase().includes(q));
+      return matchesFilter && matchesSearch;
+    });
     return [...list].sort((a, b) => {
       const ai = inbox[a.user_id] || {};
       const bi = inbox[b.user_id] || {};
       return (bi.unread || 0) - (ai.unread || 0) ||
         new Date(bi.latest?.created_at || 0) - new Date(ai.latest?.created_at || 0);
     });
-  }, [users, search, inbox]);
+  }, [users, search, inbox, inboxFilter]);
 
   const selectedUser = users.find((user) => user.user_id === selectedId);
   const unreadConversations = Object.values(inbox).filter((item) => item.unread > 0).length;
@@ -147,8 +154,8 @@ export default function AdminMessagesPage() {
       </section>
 
       <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 12, marginTop: 16 }}>
-        <div className="card" style={{ padding: 16 }}><small>محادثات بانتظار الرد</small><h2 style={{ margin: "6px 0 0", color: "#e5b84b" }}>{unreadConversations}</h2></div>
-        <div className="card" style={{ padding: 16 }}><small>حسابات تواصلت مع الدعم</small><h2 style={{ margin: "6px 0 0" }}>{totalRequests}</h2></div>
+        <button type="button" onClick={() => setInboxFilter("pending")} aria-pressed={inboxFilter === "pending"} className="card" style={{ padding: 16, textAlign: "right", cursor: "pointer", border: inboxFilter === "pending" ? "2px solid #e5b84b" : undefined }}><small>محادثات بانتظار الرد</small><h2 style={{ margin: "6px 0 0", color: "#e5b84b" }}>{unreadConversations}</h2><small>اضغط لعرض أصحاب الرسائل الجديدة فقط</small></button>
+        <button type="button" onClick={() => setInboxFilter("contacted")} aria-pressed={inboxFilter === "contacted"} className="card" style={{ padding: 16, textAlign: "right", cursor: "pointer", border: inboxFilter === "contacted" ? "2px solid #e5b84b" : undefined }}><small>حسابات تواصلت مع الدعم</small><h2 style={{ margin: "6px 0 0" }}>{totalRequests}</h2><small>اضغط لعرض من طلبوا الدعم فقط</small></button>
       </section>
 
       {error ? <p role="alert" style={{ color: "#ffaaa0", marginTop: 14 }}>{error}</p> : null}
@@ -157,7 +164,7 @@ export default function AdminMessagesPage() {
       {loading ? <section className="card" style={{ marginTop: 18, padding: 20 }}>جارٍ تحميل صندوق الرسائل...</section> : (
         <section style={{ display: "grid", gridTemplateColumns: "minmax(250px, 0.9fr) minmax(0, 1.7fr)", gap: 16, marginTop: 18, alignItems: "start" }}>
           <aside className="card" style={{ padding: 14, minWidth: 0 }}>
-            <h2 style={{ margin: "4px 4px 12px" }}>طلبات الدعم ({totalRequests})</h2>
+            <h2 style={{ margin: "4px 4px 12px" }}>{inboxFilter === "pending" ? "محادثات بانتظار الرد" : "طلبات الدعم"} ({filteredUsers.length})</h2>
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ابحث بالاسم أو البريد..." aria-label="البحث عن مستخدم" style={{ width: "100%", marginBottom: 12 }} />
             <div style={{ display: "grid", gap: 8, maxHeight: 600, overflowY: "auto" }}>
               {filteredUsers.map((user) => {
@@ -180,7 +187,7 @@ export default function AdminMessagesPage() {
                   </button>
                 );
               })}
-              {!filteredUsers.length ? <p style={{ padding: 8 }}>لا توجد نتائج مطابقة.</p> : null}
+              {!filteredUsers.length ? <p style={{ padding: 8 }}>{inboxFilter === "pending" ? "لا توجد محادثات تنتظر الرد حالياً." : "لا توجد حسابات تواصلت مع الدعم بعد."}</p> : null}
             </div>
           </aside>
 
