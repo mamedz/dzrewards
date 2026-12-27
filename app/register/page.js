@@ -108,7 +108,7 @@ export default function RegisterPage() {
           </div>
           <div className="auth-field">
             <label htmlFor="register-password">{t("كلمة المرور")}</label>
-            <div style={{ display: "flex", gap: 8 }}>
+            <div className="auth-password-row">
               <input style={{ flex: 1, minWidth: 0 }} id="register-password"
                 type={showPassword ? "text" : "password"} value={password}
                 onChange={(e) => setPassword(e.target.value)} placeholder={t("8 أحرف على الأقل")}
@@ -125,18 +125,7 @@ export default function RegisterPage() {
               maxLength={32} placeholder={t("أدخل رمز الإحالة إن وجد")} autoComplete="off" />
           </div>
           <button className="btn" type="submit" disabled={loading || isPreviewAuthDisabled}
-            style={{
-              width: "100%",
-              marginTop: "20px",
-              ...(isPreviewAuthDisabled ? {
-                background: "#26352e",
-                borderColor: "#52645a",
-                color: "#aab6ae",
-                boxShadow: "none",
-                cursor: "not-allowed",
-                opacity: 1
-              } : {})
-            }}>
+            style={{ width: "100%", marginTop: "20px" }}>
             {loading ? t("جارٍ إنشاء الحساب...") : t("إنشاء الحساب")}
           </button>
         </form>
