@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   vinext-check:
@@ -18,11 +18,11 @@ jobs:
         with:
           node-version: 22
       - name: Install current project dependencies
-        run: npm install
+        run: npm ci
       - name: Scan Next.js compatibility
-        run: npx --yes vinext check 2>&1 | tee vinext-check.txt
+        run: npx --no-install vinext check 2>&1 | tee vinext-check.txt
       - name: Initialize Vinext for Cloudflare (non-deploying)
-        run: npx --yes vinext init --platform=cloudflare --name=dzrewards --cdn-cache=none --data-cache=none --image-optimization=none --no-prerender --no-warm-cache
+        run: npx --no-install vinext init --platform=cloudflare --name=dzrewards --cdn-cache=none --data-cache=none --image-optimization=none --no-prerender --no-warm-cache
       - name: Keep Supabase URL available at Worker runtime
         run: |
           python - <<'PY'
@@ -77,16 +77,6 @@ jobs:
             cat /tmp/dzrewards-api-response.txt
             cat /tmp/dzrewards-vinext-dev.log
             exit 1
-          fi
-      - name: Commit the tested migration configuration
-        if: success()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package.json package-lock.json vite.config.ts cloudflare.config.ts
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: add verified Vinext Cloudflare configuration"
-            git push origin HEAD
           fi
       - name: Upload compatibility report and generated configuration
         if: always()
