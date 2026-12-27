@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { userPointsForOffer, userPointsForPayout, userUsdForOffer } from "../lib/reward-policy.js";
 
-test("credits 40% of payoutUsd at 10,000 points per USD, rounded down", () => {
+test("credits 40% of payoutUsd at 1,000 points per USD, rounded down", () => {
   for (const [payout, points] of [
-    [0.084, 336], ["0.084", 336], ["0.084000", 336], [1, 4000], ["1.750000", 7000],
-    [0.07, 280], [0.29, 1160], [0.0003, 1], ["0.000499", 1], ["0.00025", 1], ["0.000249", 0]
+    [0.084, 33], ["0.084", 33], ["0.084000", 33], [1, 400], ["1.750000", 700],
+    [0.07, 28], [0.29, 116], [0.0003, 0], ["0.000499", 0], ["0.00025", 0], ["0.000249", 0]
   ]) assert.equal(userPointsForPayout(payout), points, `payoutUsd ${payout}`);
 });
 
@@ -21,10 +21,10 @@ test("rejects invalid, negative and non-finite payouts", () => {
 });
 
 test("shows offers at the user's share whatever the placement's currency rate is", () => {
-  assert.equal(userPointsForOffer({ reward: 840 }, 10000), 336);
-  assert.equal(userPointsForOffer({ reward: 336 }, 4000), 336);
-  assert.equal(userPointsForOffer({ reward: 23.1 }, 70), 1320);
-  assert.equal(userPointsForOffer({ reward: 1.5, rewardPer: "ZER" }, 10000), 0.6);
+  assert.equal(userPointsForOffer({ reward: 840 }, 10000), 33.6);
+  assert.equal(userPointsForOffer({ reward: 336 }, 4000), 33.6);
+  assert.equal(userPointsForOffer({ reward: 23.1 }, 70), 132);
+  assert.equal(userPointsForOffer({ reward: 1.5, rewardPer: "ZER" }, 10000), 0.06);
   for (const rate of [undefined, null, 0, -1, "x"]) assert.equal(userPointsForOffer({ reward: 1 }, rate), null);
   assert.equal(userPointsForOffer({ reward: null }, 10000), null);
 });
