@@ -20,6 +20,7 @@ export default function ProfilePage() {
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("info");
   const [copied, setCopied] = useState(false);
+  const isOwner = user?.id === "759cc57e-4808-4513-9bbe-7d3772cd03a3";
 
   useEffect(() => {
     let active = true;
@@ -170,12 +171,12 @@ export default function ProfilePage() {
         <p>{t("تحكم في بياناتك وتأكد من معلومات حسابك.")}</p>
       </section>
 
-      <section className="profile-summary card">
-        <div className="profile-avatar">{avatarUrl ? <img src={avatarUrl} alt={t("الصورة الشخصية")} /> : (name || user?.email || "U").trim().charAt(0).toUpperCase()}</div>
+      <section className={`profile-summary card ${isOwner ? "owner-profile-summary" : ""}`}>
+        <div className={`profile-avatar ${isOwner ? "owner-profile-avatar" : ""}`}>{avatarUrl ? <img src={avatarUrl} alt={t("الصورة الشخصية")} /> : (name || user?.email || "U").trim().charAt(0).toUpperCase()}</div>
         <div className="profile-summary-copy">
-          <h2>{name || "مستخدم DZ Rewards"}</h2>
+          <h2>{name || "مستخدم DZ Rewards"} {isOwner ? <span className="owner-crown-badge">✦ OWNER</span> : null}</h2>
           <p dir="ltr">{user?.email}</p>
-          <span className="account-status">{t("حساب مسجل")}</span>
+          <span className={`account-status ${isOwner ? "owner-account-status" : ""}`}>{isOwner ? "مالك المنصة الرسمي" : t("حساب مسجل")}</span>
         </div>
       </section>
 
