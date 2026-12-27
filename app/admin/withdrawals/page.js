@@ -270,7 +270,7 @@ export default function AdminWithdrawalsPage() {
             </div>
           </div>
         )}
-      </section>
+      </section> : null}
 
       {pageView === "all" || labels[pageView] ? <section className="card" id="admin-withdrawal-list" style={{ scrollMarginTop: 24 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
