@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { supabase } from "../../lib/supabase";
+import { supabase, isPreviewAuthDisabled } from "../../lib/supabase";
 
 export default function SupportPage() {
   const [user, setUser] = useState(null);
@@ -13,6 +13,11 @@ export default function SupportPage() {
   const [error, setError] = useState("");
 
   async function load() {
+    if (isPreviewAuthDisabled) {
+      setError("مراسلة الإدارة غير متصلة في المعاينة التجريبية؛ لن يتم الوصول إلى رسائل حقيقية.");
+      setLoading(false);
+      return;
+    }
     const { data: auth } = await supabase.auth.getUser();
     if (!auth?.user) { window.location.href = "/login"; return; }
     setUser(auth.user);
@@ -32,6 +37,7 @@ export default function SupportPage() {
 
   async function send(event) {
     event.preventDefault();
+    if (isPreviewAuthDisabled) { setError("إرسال الرسائل غير مفعّل في المعاينة التجريبية."); return; }
     const message = draft.trim();
     if (!message || !user || sending) return;
     setSending(true); setError("");
