@@ -48,7 +48,12 @@ export default function AdminMessagesPage() {
       if (permissionError || allowed !== true) { window.location.href = "/dashboard"; return; }
       setAdmin(auth.user);
       const { data: ownerProfile } = await supabase.from("profiles").select("avatar_url").eq("id", auth.user.id).maybeSingle();
-      if (active) setOwnerAvatar(ownerProfile?.avatar_url || "");
+      let avatar = ownerProfile?.avatar_url || auth.user.user_metadata?.avatar_url || "";
+      if (!avatar) {
+        const { data: ownerPost } = await supabase.from("community_messages").select("avatar_url").eq("user_id", auth.user.id).not("avatar_url", "is", null).order("created_at", { ascending: false }).limit(1).maybeSingle();
+        avatar = ownerPost?.avatar_url || "";
+      }
+      if (active) setOwnerAvatar(avatar);
       const { data, error: usersError } = await supabase.rpc("admin_list_users");
       if (!active) return;
       if (usersError) setError("تعذر تحميل قائمة المستخدمين. تحقق من صلاحيات الإدارة.");
