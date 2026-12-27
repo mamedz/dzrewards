@@ -5,7 +5,7 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <main className="container" dir="rtl">
+    <main className="container legal-showcase" dir="rtl">
       <header className="site-header">
         <h2>DZ REWARDS</h2>
       </header>
