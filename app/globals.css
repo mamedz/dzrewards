@@ -1630,3 +1630,36 @@ body {
   margin: 0;
   white-space: nowrap;
 }
+
+
+/* Icon-only password visibility controls. */
+.auth-form .auth-password-row .password-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 54px;
+  width: 54px;
+  min-width: 54px;
+  min-height: 52px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--gold);
+  box-shadow: none;
+  cursor: pointer;
+}
+.auth-form .auth-password-row .password-toggle svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.auth-form .auth-password-row .password-toggle:hover {
+  background: rgba(224,189,104,.1);
+  color: var(--gold);
+}
