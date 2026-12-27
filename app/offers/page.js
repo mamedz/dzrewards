@@ -148,7 +148,7 @@ export default function OffersPage() {
                 <h3 dir="auto">{displayOfferName(offer.name)}</h3>
                 <div className="offer-requirements-wrap"><span className="offer-requirements-label">شروط المعلن (باللغة الأصلية)</span><p className="offer-requirements" dir="auto">{offer.requirements || "اطّلع على تفاصيل العرض وشروط إكماله لدى الشريك."}</p><small className="offer-requirements-hint">يُرجى قراءة الشروط كما كتبها المعلن قبل بدء العرض لضمان احتساب المكافأة.</small></div>
                 <div className="offer-card-bottom">
-                  <div className="offer-reward"><strong>{formatPoints(offer.reward)}</strong><span>نقطة</span></div>
+                  <div className="offer-reward"><strong>{offer.rewardUsd == null ? "—" : "$" + Number(offer.rewardUsd).toLocaleString("en-US", { maximumFractionDigits: 4 })}</strong><span>{formatPoints(offer.reward)} نقطة لك</span></div>
                   <button className="offer-start" type="button" onClick={() => setSelectedOffer(offer)}>عرض التفاصيل <span>＋</span></button>
                 </div>
                 {offer.rewardIsVariable ? <small className="offer-variable-note">قد تختلف المكافأة حسب مراحل الإنجاز.</small> : null}
@@ -172,7 +172,7 @@ export default function OffersPage() {
             </div>
             <h2 id="offer-modal-title" dir="auto">{displayOfferName(selectedOffer.name)}</h2>
             <p className="offer-modal-intro">أكمل متطلبات العرض لدى الشريك لتحصل على مكافأتك بعد التحقق من الإنجاز.</p>
-            <div className="offer-modal-reward"><span>مكافأتك</span><strong>{formatPoints(selectedOffer.reward)} نقطة</strong></div>
+            <div className="offer-modal-reward"><span>مكافأتك بعد خصم حصة المنصة</span><strong>{selectedOffer.rewardUsd == null ? "—" : "$" + Number(selectedOffer.rewardUsd).toLocaleString("en-US", { maximumFractionDigits: 4 })}</strong><small>{formatPoints(selectedOffer.reward)} نقطة ستضاف إلى محفظتك</small></div>
             <div className="offer-modal-section">
               <h3>متطلبات وشروط العرض</h3>
               <p dir="auto">{selectedOffer.requirements || "راجع تعليمات المعلن بعد فتح العرض، وتأكد من استيفاء جميع شروط الأهلية."}</p>
