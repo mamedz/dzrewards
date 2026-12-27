@@ -9,6 +9,9 @@ async function handle(params) {
   const publicKey = process.env.OFFERWALL_PUBLIC_KEY;
   const secret = process.env.OFFERWALL_SECRET_KEY;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!supabaseUrl || supabaseUrl.includes("preview.invalid")) {
+    return NextResponse.json({ error: "المعالجة غير مفعّلة في المعاينة التجريبية." }, { status: 503 });
+  }
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!publicKey || !secret || !supabaseUrl || !serviceRoleKey) {
