@@ -48,18 +48,31 @@ export async function GET(request) {
   const ggSecret = process.env.OFFERWALL_SECRET_KEY;
   if (ggPublic && ggSecret && clientIp) {
     try {
-      const url = new URL("https://offerwall.gg/api/v1/offers");
-      url.searchParams.set("appId", ggPublic);
-      url.searchParams.set("userId", userId);
-      url.searchParams.set("limit", "50");
-      url.searchParams.set("page", "1");
-      url.searchParams.set("ip", clientIp);
-      if (userAgent) url.searchParams.set("userAgent", userAgent);
-      const response = await fetch(url, { headers: { "X-Api-Key": ggSecret, Accept: "application/json" }, cache: "no-store", signal: AbortSignal.timeout(10000) });
-      const payload = await response.json();
-      if (!response.ok || payload?.success !== true) throw new Error("Offerwall.GG feed unavailable");
+      const fetchPage = async (page) => {
+        const url = new URL("https://offerwall.gg/api/v1/offers");
+        url.searchParams.set("appId", ggPublic);
+        url.searchParams.set("userId", userId);
+        url.searchParams.set("limit", "200");
+        url.searchParams.set("page", String(page));
+        url.searchParams.set("ip", clientIp);
+        if (userAgent) url.searchParams.set("userAgent", userAgent);
+        const response = await fetch(url, { headers: { "X-Api-Key": ggSecret, Accept: "application/json" }, cache: "no-store", signal: AbortSignal.timeout(10000) });
+        const payload = await response.json();
+        if (!response.ok || payload?.success !== true) throw new Error("Offerwall.GG feed unavailable");
+        return payload;
+      };
+      const firstPage = await fetchPage(1);
       providers.offerwallGG = true;
-      for (const offer of (Array.isArray(payload?.data?.offers) ? payload.data.offers : [])) {
+      const totalPages = Math.min(20, Math.max(1, Number(firstPage?.data?.pagination?.pages) || 1));
+      const pagePayloads = await Promise.all(
+        Array.from({ length: totalPages - 1 }, (_, index) => fetchPage(index + 2))
+      );
+      const allGgOffers = [
+        ...(Array.isArray(firstPage?.data?.offers) ? firstPage.data.offers : []),
+        ...pagePayloads.flatMap((payload) => Array.isArray(payload?.data?.offers) ? payload.data.offers : [])
+      ];
+      const uniqueGgOffers = [...new Map(allGgOffers.map((offer) => [String(offer?.id), offer])).values()];
+      for (const offer of uniqueGgOffers) {
         try {
           if (!offer || !Number.isSafeInteger(Number(offer.id)) || typeof offer.name !== "string" || typeof offer.clickUrl !== "string" || new URL(offer.clickUrl).hostname !== "offerwall.gg") continue;
           const id = String(Number(offer.id));
