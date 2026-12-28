@@ -1,7 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { createHmac } from "node:crypto";
 import { NextResponse } from "next/server";
-import { userPointsForOffer } from "../../../lib/reward-policy.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -105,7 +104,7 @@ export async function GET(request) {
       const id = String(item.id ?? item.campaign_id ?? item.title ?? "");
       if (!id || id.length > 180) return null;
       const rawReward = Number(item.reward);
-      const reward = Number.isFinite(rawReward) && rawReward > 0 ? Math.floor(rawReward * 400 / 1000) : 0;
+      const reward = Number.isFinite(rawReward) && rawReward > 0 ? Math.floor(rawReward * 1000 / 1000) : 0;
       const name = String(item.title || item.name || item.shortlink || (kind === "ptc" ? "PTC" : kind)).slice(0, 180);
       const launchUrl = (() => {
         if (kind === "tasks") return url || null;
@@ -125,11 +124,11 @@ export async function GET(request) {
         requirements: typeof item.instructions === "string" ? item.instructions : null,
         // Offerwall.me multi-step offers expose each reward level in steps.
         // Their reward values use the placement currency, so convert with the
-        // same configured 1,000-units-per-USD rate and 40% user share.
+        // same configured 1,000-units-per-USD rate and full user reward.
         goals: Array.isArray(item.steps) ? item.steps.map((step, index) => ({
           goalId: String(step?.id ?? index + 1),
           description: typeof step?.label === "string" ? step.label : (typeof step?.name === "string" ? step.name : "مرحلة إنجاز"),
-          reward: userPointsForOffer({ reward: step?.reward }, 1000),
+          reward: Number.isFinite(Number(step?.reward)) && Number(step?.reward) > 0 ? Math.floor(Number(step.reward) * 1000 / 1000) : 0,
           optional: Boolean(step?.optional)
         })) : [],
         proofType: item.proof_type || null, proofText: item.proof_text || null,
