@@ -39,6 +39,7 @@ export async function GET(request) {
   const userAgent = (request.headers.get("user-agent") || "").slice(0, 512);
   const country = (request.headers.get("cf-ipcountry") || "").toUpperCase();
   const offers = [];
+  const errors = [];
   const providers = { offerwallGG: false, offerwallMe: false, offerwallAPI: false };
 
   // OfferwallAPI custom feed. Keep it completely dormant until the publisher
@@ -46,7 +47,7 @@ export async function GET(request) {
   const apiEnabled = process.env.OFFERWALLAPI_ENABLED === "true";
   const apiKey = process.env.OFFERWALLAPI_API_KEY;
   const apiBearer = process.env.OFFERWALLAPI_BEARER_TOKEN;
-  const ipv4 = clientIp.split(".").length === 4 && clientIp.split(".").every((part) => /^\\d{1,3}$/.test(part) && Number(part) <= 255)
+  const ipv4 = clientIp.split(".").length === 4 && clientIp.split(".").every((part) => /^\d{1,3}$/.test(part) && Number(part) <= 255)
     ? clientIp : "";
   if (apiEnabled && apiKey && apiBearer && process.env.OFFERWALLAPI_SECRET_KEY && ipv4) {
     try {
@@ -98,7 +99,6 @@ export async function GET(request) {
       console.error("OfferwallAPI feed failed:", e?.message || e);
     }
   }
-  const errors = [];
 
   // Existing Offerwall.GG feed — isolated so a temporary partner outage
   // does not hide offers from the other provider.
