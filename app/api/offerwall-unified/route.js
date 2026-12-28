@@ -48,7 +48,7 @@ export async function GET(request) {
   const apiBearer = process.env.OFFERWALLAPI_BEARER_TOKEN;
   const ipv4 = clientIp.split(".").length === 4 && clientIp.split(".").every((part) => /^\\d{1,3}$/.test(part) && Number(part) <= 255)
     ? clientIp : "";
-  if (apiEnabled && apiKey && apiBearer && ipv4) {
+  if (apiEnabled && apiKey && apiBearer && process.env.OFFERWALLAPI_SECRET_KEY && ipv4) {
     try {
       const feedUrl = new URL(
         `https://offerwallapi.com/offers-api/${encodeURIComponent(apiKey)}/${encodeURIComponent(userId)}/${encodeURIComponent(ipv4)}`
