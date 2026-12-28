@@ -264,7 +264,8 @@ export async function GET(request) {
   const counts = {
     all: offers.length,
     gg: offers.filter((o) => o.provider === "gg").length,
-    offerwallMe: offers.filter((o) => o.provider === "me").length,\n    offerwallAPI: offers.filter((o) => o.provider === "api").length,
+    offerwallMe: offers.filter((o) => o.provider === "me").length,
+    offerwallAPI: offers.filter((o) => o.provider === "api").length,
     offers: offers.filter((o) => o.kind === "offers" || (o.provider === "gg" && o.kind !== "surveys" && o.kind !== "tasks")).length,
     surveys: offers.filter((o) => o.kind === "surveys").length,
     ptc: offers.filter((o) => o.kind === "ptc").length,
