@@ -342,7 +342,12 @@ export default function OffersPage() {
               groupedMyOffers.length === 0 ? <div className="offers-state"><div className="offers-empty-icon">✧</div><strong>لم تبدأ أي عرض بعد</strong><p>عندما تبدأ عرضاً من القائمة، سيظهر هنا لمتابعة حالته.</p><button className="btn" onClick={() => setActiveView("available")}>استكشاف العروض</button></div> :
               <div className="my-offers-list">
                 {groupedMyOffers.map((item) => {
-                  const status = item.status === "completed" ? { label: "مكتمل ومؤكد", className: "complete" } :
+                  const linkedOffer = offers.find((offer) => offer.provider === item.provider && String(offer.sourceId || "") === String(item.offer_id || ""));
+                  const hasMilestones = item.rows.some((row) => Boolean(row.goal_id));
+                  const overallStatus = hasMilestones
+                    ? (linkedOffer?.goals?.length && item.completedGoalIds.length >= linkedOffer.goals.length ? "completed" : "pending")
+                    : item.status;
+                  const status = overallStatus === "completed" ? { label: "مكتمل ومؤكد", className: "complete" } :
                     item.status === "rejected" ? { label: "مرفوض", className: "rejected" } :
                     item.status === "reversed" ? { label: "تم استرجاع المكافأة", className: "reversed" } :
                     { label: "قيد التنفيذ / انتظار التأكيد", className: "pending" };
