@@ -166,10 +166,14 @@ export default function OffersPage() {
       const key = `${row.provider}:${row.offer_id || row.offer_name}`;
       const current = groups.get(key) || {
         ...row, rows: [], completedGoalIds: [], pointsTotal: 0,
-        started_at: row.started_at
+        confirmedRewardsCount: 0, started_at: row.started_at
       };
       current.rows.push(row);
-      current.pointsTotal += Number(row.points) || 0;
+      // Count only partner-confirmed credits; reversed rows must not inflate earned totals.
+      if (row.status === "completed") {
+        current.pointsTotal += Number(row.points) || 0;
+        current.confirmedRewardsCount += 1;
+      }
       if (row.goal_id && row.status === "completed") current.completedGoalIds.push(String(row.goal_id));
       if (row.started_at && (!current.started_at || row.started_at < current.started_at)) current.started_at = row.started_at;
       if (row.status === "completed") current.status = "completed";
@@ -362,8 +366,10 @@ export default function OffersPage() {
                       <small>{item.provider === "me" ? "عرض شريك المكافآت" : "عرض مكافآت"} · بدأ في {item.started_at ? new Date(item.started_at).toLocaleDateString(locale === "ar" ? "ar-DZ" : undefined) : "—"}</small>
                       {linkedOffer?.description ? <span className="my-offer-description" dir="auto">{linkedOffer.description}</span> : null}
                       <span className="my-offer-progress-line">
-                        <span>{progressCount ? progressCount + (totalGoals ? " من " + totalGoals : "") + " مرحلة مؤكدة" : "لم تُؤكد أي مرحلة بعد"}</span>
-                        <span className="my-offer-earned">{Number(item.pointsTotal) > 0 ? "+" + formatPoints(item.pointsTotal) + " نقطة" : "بانتظار المكافأة"}</span>
+                        <span>{totalGoals > 0
+                          ? (progressCount ? progressCount + " من " + totalGoals + " مرحلة مؤكدة" : "بانتظار تأكيد المراحل")
+                          : (item.confirmedRewardsCount > 0 ? item.confirmedRewardsCount + " مكافأة مؤكدة من الشريك" : "لم تصل مكافأة مؤكدة بعد")}</span>
+                        <span className="my-offer-earned">{Number(item.pointsTotal) > 0 ? "+" + formatPoints(item.pointsTotal) + " نقطة مستلمة" : "بانتظار المكافأة"}</span>
                       </span>
                       {totalGoals > 0 ? <span className="my-offer-progress-track"><i style={{width: Math.min(100, progressCount / totalGoals * 100) + "%"}} /></span> : null}
                       <span className="my-offer-details-link">عرض التفاصيل والمراحل <b>←</b></span>
