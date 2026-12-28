@@ -49,6 +49,7 @@ export default function OffersPage() {
   const [myOffers, setMyOffers] = useState([]);
   const [myOffersLoading, setMyOffersLoading] = useState(false);
   const [myOffersError, setMyOffersError] = useState("");
+  const [selectedCompletedGoalIds, setSelectedCompletedGoalIds] = useState([]);
   const [counts, setCounts] = useState({});
   const [moduleStatus, setModuleStatus] = useState({});
   const [loading, setLoading] = useState(true);
@@ -146,7 +147,7 @@ export default function OffersPage() {
       }
       const { data: rows, error: queryError } = await supabase
         .from("offer_completion_tracking")
-        .select("id, offer_name, status, points, started_at, confirmed_at, provider")
+        .select("id, offer_id, goal_id, offer_name, status, points, started_at, confirmed_at, provider")
         .eq("user_id", session.user.id)
         .order("updated_at", { ascending: false })
         .limit(100);
@@ -158,6 +159,47 @@ export default function OffersPage() {
       setMyOffersLoading(false);
     }
   }, [router]);
+
+  const groupedMyOffers = useMemo(() => {
+    const groups = new Map();
+    for (const row of myOffers) {
+      const key = `${row.provider}:${row.offer_id || row.offer_name}`;
+      const current = groups.get(key) || {
+        ...row, rows: [], completedGoalIds: [], pointsTotal: 0,
+        started_at: row.started_at
+      };
+      current.rows.push(row);
+      current.pointsTotal += Number(row.points) || 0;
+      if (row.goal_id && row.status === "completed") current.completedGoalIds.push(String(row.goal_id));
+      if (row.started_at && (!current.started_at || row.started_at < current.started_at)) current.started_at = row.started_at;
+      if (row.status === "completed") current.status = "completed";
+      else if (row.status === "reversed" && current.status !== "completed") current.status = "reversed";
+      else if (row.status === "rejected" && !["completed", "reversed"].includes(current.status)) current.status = "rejected";
+      groups.set(key, current);
+    }
+    return Array.from(groups.values()).map((item) => ({
+      ...item, completedGoalIds: [...new Set(item.completedGoalIds)]
+    }));
+  }, [myOffers]);
+
+  const openTrackedOffer = useCallback((item) => {
+    const current = offers.find((offer) =>
+      offer.provider === item.provider && String(offer.sourceId || "") === String(item.offer_id || "")
+    );
+    const tracked = current || {
+      id: `${item.provider}:${item.offer_id || item.id}`,
+      provider: item.provider,
+      sourceId: item.offer_id,
+      name: item.offer_name,
+      reward: item.pointsTotal || item.points || 0,
+      kind: "offers",
+      goals: [],
+      launchUrl: null,
+      tracked: true
+    };
+    setSelectedCompletedGoalIds(item.completedGoalIds || []);
+    openOfferDetails({ ...tracked, tracked: true });
+  }, [offers, openOfferDetails]);
 
   const loadOffers = useCallback(async (manual = false) => {
     if (manual) setRefreshing(true);
@@ -233,7 +275,7 @@ export default function OffersPage() {
 
         <div className="offers-view-tabs" role="tablist" aria-label="أقسام العروض">
           <button type="button" role="tab" aria-selected={activeView === "available"} className={activeView === "available" ? "active" : ""} onClick={() => setActiveView("available")}>العروض المتاحة</button>
-          <button type="button" role="tab" aria-selected={activeView === "mine"} className={activeView === "mine" ? "active" : ""} onClick={() => { setActiveView("mine"); loadMyOffers(); }}>عروضي ومهامي <span>{myOffers.length}</span></button>
+          <button type="button" role="tab" aria-selected={activeView === "mine"} className={activeView === "mine" ? "active" : ""} onClick={() => { setActiveView("mine"); loadMyOffers(); }}>عروضي ومهامي <span>{groupedMyOffers.length}</span></button>
         </div>
         {activeView === "available" ? (
           <>
@@ -297,17 +339,17 @@ export default function OffersPage() {
             </div>
             {myOffersLoading ? <div className="offers-state"><div className="offers-loader" /><strong>جارٍ تحميل سجل عروضك</strong></div> :
               myOffersError ? <div className="offers-state offers-error"><p>{myOffersError}</p><button className="btn" onClick={loadMyOffers}>إعادة المحاولة</button></div> :
-              myOffers.length === 0 ? <div className="offers-state"><div className="offers-empty-icon">✧</div><strong>لم تبدأ أي عرض بعد</strong><p>عندما تبدأ عرضاً من القائمة، سيظهر هنا لمتابعة حالته.</p><button className="btn" onClick={() => setActiveView("available")}>استكشاف العروض</button></div> :
+              groupedMyOffers.length === 0 ? <div className="offers-state"><div className="offers-empty-icon">✧</div><strong>لم تبدأ أي عرض بعد</strong><p>عندما تبدأ عرضاً من القائمة، سيظهر هنا لمتابعة حالته.</p><button className="btn" onClick={() => setActiveView("available")}>استكشاف العروض</button></div> :
               <div className="my-offers-list">
-                {myOffers.map((item) => {
+                {groupedMyOffers.map((item) => {
                   const status = item.status === "completed" ? { label: "مكتمل ومؤكد", className: "complete" } :
                     item.status === "rejected" ? { label: "مرفوض", className: "rejected" } :
                     item.status === "reversed" ? { label: "تم استرجاع المكافأة", className: "reversed" } :
                     { label: "قيد التنفيذ / انتظار التأكيد", className: "pending" };
-                  return <article className="my-offer-row" key={item.id}>
+                  return <button type="button" className="my-offer-row my-offer-row-button" key={item.provider + ":" + (item.offer_id || item.offer_name)} onClick={() => openTrackedOffer(item)}>
                     <div className="my-offer-main"><strong>{item.offer_name}</strong><small>{item.provider === "me" ? "عرض شريك المكافآت" : "عرض"} · {item.started_at ? new Date(item.started_at).toLocaleDateString(locale === "ar" ? "ar-DZ" : undefined) : "—"}</small></div>
-                    <div className="my-offer-side"><span className={"my-offer-status " + status.className}>{status.label}</span><strong>{Number(item.points) > 0 ? formatPoints(item.points) + " نقطة" : "بانتظار المكافأة"}</strong></div>
-                  </article>;
+                    <div className="my-offer-side"><span className={"my-offer-status " + status.className}>{status.label}</span><strong>{Number(item.pointsTotal) > 0 ? formatPoints(item.pointsTotal) + " نقطة" : "بانتظار المكافأة"}</strong><small>{item.completedGoalIds.length ? item.completedGoalIds.length + " مرحلة مؤكدة" : "اضغط لعرض التفاصيل"}</small></div>
+                  </button>;
                 })}
               </div>}
             <p className="my-offers-footnote">تتغير الحالة بعد وصول تأكيد موثوق من الشريك. المراحل الفردية لا تُشطب إلا إذا أرسل الشريك تأكيداً يحدد المرحلة نفسها.</p>
@@ -351,7 +393,7 @@ export default function OffersPage() {
                       <ol className="offer-goals-list">
                         {selectedOfferDetails.goals.map((goal, index) => (
                           <li key={goal.goalId || index}>
-                            <span className="offer-goal-copy" dir="auto">{goal.description || t("مرحلة إنجاز")}</span>
+                            <span className={"offer-goal-copy " + (selectedCompletedGoalIds.includes(String(goal.goalId)) ? "is-complete" : "")} dir="auto">{selectedCompletedGoalIds.includes(String(goal.goalId)) ? "✓ " : ""}{goal.description || t("مرحلة إنجاز")}</span>
                             <span className="offer-goal-meta">
                               {Number.isFinite(Number(goal.reward)) && Number(goal.reward) > 0 ? <strong>{formatPoints(goal.reward)} {t("نقطة")}</strong> : null}
                               <small>{goal.optional ? t("مرحلة إضافية اختيارية") : t("مرحلة مطلوبة")}</small>
@@ -389,6 +431,8 @@ export default function OffersPage() {
                 </button>
                 {taskSubmitMessage ? <p role="status">{taskSubmitMessage}</p> : null}
               </div>
+            ) : selectedOffer.tracked ? (
+              <p className="offer-modal-note">هذا عرض بدأته سابقاً. تظهر علامة الإنجاز على المراحل التي أكدها الشريك فقط.</p>
             ) : (
               <a className="offer-modal-launch" href={selectedOffer.launchUrl || selectedOffer.clickUrl} target="_blank" rel="noopener noreferrer">{t("ابدأ العرض")} <span>↗</span></a>
             )}
