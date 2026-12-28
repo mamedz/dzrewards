@@ -457,7 +457,21 @@ export default function OffersPage() {
                 {taskSubmitMessage ? <p role="status">{taskSubmitMessage}</p> : null}
               </div>
             ) : selectedOffer.tracked ? (
-              <p className="offer-modal-note">هذا عرض بدأته سابقاً. تظهر علامة الإنجاز على المراحل التي أكدها الشريك فقط.</p>
+              <>
+                {selectedOffer.launchUrl || selectedOffer.clickUrl ? (
+                  <a
+                    className="offer-modal-launch"
+                    href={selectedOffer.launchUrl || selectedOffer.clickUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t("ابدأ العرض لدى الشريك")} <span>↗</span>
+                  </a>
+                ) : (
+                  <p className="offer-modal-note">رابط هذا العرض غير متاح حالياً لدى الشريك. حدّث قائمة العروض للتحقق من توفره مجدداً.</p>
+                )}
+                <p className="offer-modal-note">هذا عرض بدأته سابقاً. يمكنك فتح صفحة الشريك لمتابعة العرض، وتظهر علامة الإنجاز على المراحل التي أكدها الشريك فقط.</p>
+              </>
             ) : (
               <a className="offer-modal-launch" href={selectedOffer.launchUrl || selectedOffer.clickUrl} target="_blank" rel="noopener noreferrer">{t("ابدأ العرض")} <span>↗</span></a>
             )}
