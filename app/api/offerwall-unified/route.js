@@ -81,11 +81,6 @@ export async function GET(request) {
         if (!id || id.length > 180 || !launchUrl || !name) continue;
         const variable = Boolean(item?.variable);
         const rewardValue = Number(item?.reward);
-        const expires = String(Math.floor(Date.now() / 1000) + 600);
-        const clickMessage = [userId, id, expires, launchUrl].join("\\n");
-        const clickSignature = createHmac("sha256", process.env.OFFERWALLAPI_SECRET_KEY || "")
-          .update(clickMessage, "utf8").digest("hex");
-        const clickParams = new URLSearchParams({ u: userId, o: id, e: expires, d: launchUrl, s: clickSignature });
         offers.push({
           id: "api:" + id, provider: "api", sourceId: id, kind: "offers",
           category: item?.type || item?.offer_type || "offers",
@@ -93,7 +88,7 @@ export async function GET(request) {
           name, image: safeImage(item?.image),
           description: typeof item?.description === "string" ? item.description.slice(0, 4000) : null,
           requirements: null, reward: !variable && Number.isFinite(rewardValue) && rewardValue > 0 ? rewardValue : null,
-          rewardIsVariable: variable, launchUrl: "/api/offerwallapi/click?" + clickParams.toString(),
+          rewardIsVariable: variable, launchUrl,
           currencyName: typeof item?.currency_name === "string" ? item.currency_name.slice(0, 30) : null,
           featured: Boolean(item?.featured), os: Array.isArray(item?.os) ? item.os : []
         });
