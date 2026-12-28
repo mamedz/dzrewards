@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useLocale } from "../components/LocaleProvider";
-import OfferwallBanner from "../components/OfferwallBanner";
 
 const activities = [
   { icon: "🎮", title: "الألعاب", description: "اكتشف ألعاباً جديدة وأكمل التحديات المتاحة.", tag: "Gaming" },
@@ -54,9 +53,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      <section className="offerwall-ad-band offerwall-home-leaderboard" aria-label="إعلان"><div className="container"><OfferwallBanner size="728x90" /></div></section>
-
       <section className="section" id="activities">
         <div className="container">
           <h2 className="section-title">{t("اكتشف طرق المشاركة")}</h2>
@@ -73,9 +69,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      <section className="offerwall-ad-band offerwall-home-halfpage" aria-label="إعلان"><div className="container"><OfferwallBanner size="300x600" /></div></section>
-
       <section className="section" id="how">
         <div className="container">
           <h2 className="section-title">{t("كيف تعمل DZ Rewards؟")}</h2>
@@ -86,9 +79,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      <section className="offerwall-ad-band" aria-label="إعلان"><div className="container"><OfferwallBanner size="adaptive" /></div></section>
-
       <section className="home-ad-section" aria-label="إعلان">
         <div className="container">
           <div className="home-ad-label">إعلان</div>
