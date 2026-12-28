@@ -343,16 +343,16 @@ export default function OffersPage() {
               <div className="my-offers-list">
                 {groupedMyOffers.map((item) => {
                   const linkedOffer = offers.find((offer) => offer.provider === item.provider && String(offer.sourceId || "") === String(item.offer_id || ""));
-                  const hasMilestones = item.rows.some((row) => Boolean(row.goal_id));
-                  const overallStatus = hasMilestones
-                    ? (linkedOffer?.goals?.length && item.completedGoalIds.length >= linkedOffer.goals.length ? "completed" : "pending")
-                    : item.status;
-                  const status = overallStatus === "completed" ? { label: "مكتمل ومؤكد", className: "complete" } :
-                    item.status === "rejected" ? { label: "مرفوض", className: "rejected" } :
-                    item.status === "reversed" ? { label: "تم استرجاع المكافأة", className: "reversed" } :
-                    { label: "قيد التنفيذ / انتظار التأكيد", className: "pending" };
                   const progressCount = item.completedGoalIds.length;
                   const totalGoals = Array.isArray(linkedOffer?.goals) ? linkedOffer.goals.length : 0;
+                  // Multi-stage offers are complete only after every stage has a trusted goalId confirmation.
+                  const overallStatus = totalGoals > 0
+                    ? (progressCount >= totalGoals ? "completed" : item.status === "rejected" ? "rejected" : item.status === "reversed" ? "reversed" : "pending")
+                    : item.status;
+                  const status = overallStatus === "completed" ? { label: "مكتمل ومؤكد", className: "complete" } :
+                    overallStatus === "rejected" ? { label: "مرفوض", className: "rejected" } :
+                    overallStatus === "reversed" ? { label: "تم استرجاع المكافأة", className: "reversed" } :
+                    { label: "قيد التنفيذ / انتظار التأكيد", className: "pending" };
                   return <button type="button" className="my-offer-row my-offer-row-button my-offer-card" key={item.provider + ":" + (item.offer_id || item.offer_name)} onClick={() => openTrackedOffer(item)}>
                     <span className="my-offer-art">
                       {linkedOffer?.image ? <img src={linkedOffer.image} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span aria-hidden="true">{categoryFor(linkedOffer || {kind:"offers",name:item.offer_name}) === "games" ? "🎮" : "✦"}</span>}
