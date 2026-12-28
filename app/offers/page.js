@@ -56,6 +56,10 @@ export default function OffersPage() {
   const [selectedOfferDetails, setSelectedOfferDetails] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState("");
+  const [taskProof, setTaskProof] = useState("");
+  const [taskProofImage, setTaskProofImage] = useState(null);
+  const [taskSubmitting, setTaskSubmitting] = useState(false);
+  const [taskSubmitMessage, setTaskSubmitMessage] = useState("");
   const openOfferDetails = useCallback(async (offer) => {
     setSelectedOffer(offer);
     setSelectedOfferDetails(null);
@@ -90,6 +94,41 @@ export default function OffersPage() {
       setDetailLoading(false);
     }
   }, [t, locale]);
+
+  const submitTaskProof = useCallback(async () => {
+    if (!selectedOffer || selectedOffer.kind !== "tasks") return;
+    setTaskSubmitting(true);
+    setTaskSubmitMessage("");
+    try {
+      const { data, error: sessionError } = await supabase.auth.getSession();
+      const token = data?.session?.access_token;
+      if (sessionError || !token) throw new Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");
+      const form = new FormData();
+      form.set("taskId", String(selectedOffer.taskId || selectedOffer.sourceId));
+      form.set("taskName", selectedOffer.name);
+      const proofType = String(selectedOffer.proofType || "Text").toLowerCase();
+      form.set("proofType", proofType === "image" ? "image" : "text");
+      if (proofType === "image") {
+        if (!taskProofImage) throw new Error("أرفق صورة الإثبات أولاً.");
+        form.set("proofImage", taskProofImage);
+      } else {
+        if (!taskProof.trim()) throw new Error("اكتب الإثبات المطلوب أولاً.");
+        form.set("proof", taskProof.trim());
+      }
+      const response = await fetch("/api/offerwall-me/task-submit", {
+        method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result?.error || "تعذر إرسال الإثبات.");
+      setTaskSubmitMessage(result.message || "تم إرسال الإثبات بنجاح.");
+      setTaskProof("");
+      setTaskProofImage(null);
+    } catch (error) {
+      setTaskSubmitMessage(error.message || "حدث خطأ أثناء إرسال الإثبات.");
+    } finally {
+      setTaskSubmitting(false);
+    }
+  }, [selectedOffer, taskProof, taskProofImage]);
 
   const loadOffers = useCallback(async (manual = false) => {
     if (manual) setRefreshing(true);
@@ -266,7 +305,24 @@ export default function OffersPage() {
               <div><b>3</b><span>{t("انتظر تأكيد الشريك؛ بعدها تُضاف النقاط إلى محفظتك.")}</span></div>
             </div>
             {selectedOffer.rewardIsVariable ? <p className="offer-modal-note">{t("قد تختلف المكافأة حسب مراحل الإنجاز التي يعتمدها الشريك.")}</p> : null}
-            <a className="offer-modal-launch" href={selectedOffer.launchUrl || selectedOffer.clickUrl} target="_blank" rel="noopener noreferrer">{t("ابدأ العرض")} <span>↗</span></a>
+            {selectedOffer.kind === "tasks" ? (
+              <div className="offer-terms-group">
+                {selectedOffer.hasUrl && selectedOffer.launchUrl ? <a className="offer-modal-launch" href={selectedOffer.launchUrl} target="_blank" rel="noopener noreferrer">افتح صفحة المهمة <span>↗</span></a> : null}
+                <h3>إرسال إثبات إتمام المهمة</h3>
+                {selectedOffer.proofText ? <p dir="auto">{selectedOffer.proofText}</p> : null}
+                {String(selectedOffer.proofType || "Text").toLowerCase() === "image" ? (
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setTaskProofImage(event.target.files?.[0] || null)} />
+                ) : (
+                  <textarea value={taskProof} onChange={(event) => setTaskProof(event.target.value)} maxLength={4000} placeholder="اكتب إثبات إتمام المهمة هنا..." />
+                )}
+                <button className="offer-modal-launch" type="button" onClick={submitTaskProof} disabled={taskSubmitting}>
+                  {taskSubmitting ? "جارٍ إرسال الإثبات..." : "إرسال الإثبات"}
+                </button>
+                {taskSubmitMessage ? <p role="status">{taskSubmitMessage}</p> : null}
+              </div>
+            ) : (
+              <a className="offer-modal-launch" href={selectedOffer.launchUrl || selectedOffer.clickUrl} target="_blank" rel="noopener noreferrer">{t("ابدأ العرض")} <span>↗</span></a>
+            )}
             <p className="offer-modal-footnote">{t("لا تُضاف المكافأة لمجرد فتح الرابط. يجب إكمال المهمة وقبولها من الشريك.")}</p>
           </section>
         </div>
