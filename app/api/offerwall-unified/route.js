@@ -136,7 +136,7 @@ export async function GET(request) {
             goals: Array.isArray(offer.steps) ? offer.steps.map((step) => ({ goalId: String(step.id || ""), description: String(step.label || ""), optional: false })) : [],
             rewardIsVariable: Boolean(offer.is_multi_step),
             reward: points,
-            launchUrl: (() => { const expires = String(Math.floor(Date.now() / 1000) + 600); const target = launch.toString(); const message = [userId, String(offer.id), expires, target].join("\\n"); const signature = createHmac("sha256", meSecret).update(message, "utf8").digest("hex"); const params = new URLSearchParams({ u: userId, o: String(offer.id), e: expires, d: target, s: signature }); return "/api/offerwall-me/click?" + params.toString(); })()
+            launchUrl: (() => { const expires = String(Math.floor(Date.now() / 1000) + 600); const target = launch.toString(); const message = [userId, String(offer.id), expires, target].join("\n"); const signature = createHmac("sha256", meSecret).update(message, "utf8").digest("hex"); const params = new URLSearchParams({ u: userId, o: String(offer.id), e: expires, d: target, s: signature }); return "/api/offerwall-me/click?" + params.toString(); })()
           });
         } catch {}
       }
