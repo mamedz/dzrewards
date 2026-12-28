@@ -93,7 +93,7 @@ export default function OffersPage() {
       const { data, error: sessionError } = await supabase.auth.getSession();
       const session = data?.session;
       if (sessionError || !session?.access_token) throw new Error(t("انتهت جلسة الدخول. سجّل الدخول مجدداً."));
-      const response = await fetch(`/api/offerwall-offer/${encodeURIComponent(offer.sourceId || offer.id.replace(/^gg:/, ""))}?locale=${encodeURIComponent(locale)}`, {
+      const response = await fetch(`/api/offerwall-offer/${encodeURIComponent(offer.sourceId || offer.id)}?locale=${encodeURIComponent(locale)}`, {
         headers: { Authorization: `Bearer ${session.access_token}` },
         cache: "no-store"
       });
