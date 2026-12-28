@@ -110,6 +110,21 @@ export async function POST(request) {
     if (result?.result === "reversal_without_credit") {
       return new Response("original credit not found", { status: 409 });
     }
+    // Mirror the partner-confirmed state in the offer ledger; wallet processing above
+    // remains the only code path that changes a user's balance.
+    if (status === "1" && result?.result === "credited") {
+      const { error: trackingError } = await supabase.from("offer_completion_tracking").upsert({
+        user_id: subId, provider: "me", transaction_id: "offerwallme:" + transId,
+        offer_name: offerName, status: "completed", points: Number(points),
+        confirmed_at: new Date().toISOString()
+      }, { onConflict: "provider,transaction_id" });
+      if (trackingError) console.error("Offerwall.me tracking error:", trackingError.message);
+    } else if (status === "2") {
+      const { error: trackingError } = await supabase.from("offer_completion_tracking")
+        .update({ status: "reversed", updated_at: new Date().toISOString() })
+        .eq("provider", "me").eq("transaction_id", "offerwallme:" + transId);
+      if (trackingError) console.error("Offerwall.me tracking error:", trackingError.message);
+    }
     return new Response("ok", { status: 200 });
   } catch (error) {
     console.error("Offerwall.me postback error:", error?.message || error);
