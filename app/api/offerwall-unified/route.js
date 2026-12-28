@@ -39,7 +39,65 @@ export async function GET(request) {
   const userAgent = (request.headers.get("user-agent") || "").slice(0, 512);
   const country = (request.headers.get("cf-ipcountry") || "").toUpperCase();
   const offers = [];
-  const providers = { offerwallGG: false, offerwallMe: false };
+  const providers = { offerwallGG: false, offerwallMe: false, offerwallAPI: false };
+
+  // OfferwallAPI custom feed. Keep it completely dormant until the publisher
+  // app is approved and the operator explicitly enables the feature flag.
+  const apiEnabled = process.env.OFFERWALLAPI_ENABLED === "true";
+  const apiKey = process.env.OFFERWALLAPI_API_KEY;
+  const apiBearer = process.env.OFFERWALLAPI_BEARER_TOKEN;
+  const ipv4 = clientIp.split(".").length === 4 && clientIp.split(".").every((part) => /^\\d{1,3}$/.test(part) && Number(part) <= 255)
+    ? clientIp : "";
+  if (apiEnabled && apiKey && apiBearer && ipv4) {
+    try {
+      const feedUrl = new URL(
+        `https://offerwallapi.com/offers-api/${encodeURIComponent(apiKey)}/${encodeURIComponent(userId)}/${encodeURIComponent(ipv4)}`
+      );
+      if (/^[A-Z]{2}$/.test(country)) feedUrl.searchParams.set("cc", country);
+      if (userAgent) feedUrl.searchParams.set("ua", userAgent);
+      const response = await fetch(feedUrl, {
+        headers: { Authorization: `Bearer ${apiBearer}`, Accept: "application/json" },
+        cache: "no-store", signal: AbortSignal.timeout(12000)
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || String(payload?.status) !== "200" || !Array.isArray(payload?.data)) {
+        throw new Error("OfferwallAPI feed unavailable: " + String(payload?.message || response.status));
+      }
+      providers.offerwallAPI = true;
+      const safeImage = (value) => {
+        try { const url = new URL(value); return url.protocol === "https:" ? url.toString() : null; }
+        catch { return null; }
+      };
+      const safeLaunch = (value) => {
+        try {
+          const url = new URL(value);
+          return url.protocol === "https:" && url.hostname === "offerwallapi.com" ? url.toString() : null;
+        } catch { return null; }
+      };
+      for (const item of payload.data) {
+        const id = String(item?.id ?? "");
+        const launchUrl = safeLaunch(item?.url);
+        const name = String(item?.title || "").slice(0, 180);
+        if (!id || id.length > 180 || !launchUrl || !name) continue;
+        const variable = Boolean(item?.variable);
+        const rewardValue = Number(item?.reward);
+        offers.push({
+          id: "api:" + id, provider: "api", sourceId: id, kind: "offers",
+          category: item?.type || item?.offer_type || "offers",
+          type: item?.type || item?.offer_type || "offer",
+          name, image: safeImage(item?.image),
+          description: typeof item?.description === "string" ? item.description.slice(0, 4000) : null,
+          requirements: null, reward: !variable && Number.isFinite(rewardValue) && rewardValue > 0 ? rewardValue : null,
+          rewardIsVariable: variable, launchUrl,
+          currencyName: typeof item?.currency_name === "string" ? item.currency_name.slice(0, 30) : null,
+          featured: Boolean(item?.featured), os: Array.isArray(item?.os) ? item.os : []
+        });
+      }
+    } catch (e) {
+      errors.push("api");
+      console.error("OfferwallAPI feed failed:", e?.message || e);
+    }
+  }
   const errors = [];
 
   // Existing Offerwall.GG feed — isolated so a temporary partner outage
@@ -206,7 +264,7 @@ export async function GET(request) {
   const counts = {
     all: offers.length,
     gg: offers.filter((o) => o.provider === "gg").length,
-    offerwallMe: offers.filter((o) => o.provider === "me").length,
+    offerwallMe: offers.filter((o) => o.provider === "me").length,\n    offerwallAPI: offers.filter((o) => o.provider === "api").length,
     offers: offers.filter((o) => o.kind === "offers" || (o.provider === "gg" && o.kind !== "surveys" && o.kind !== "tasks")).length,
     surveys: offers.filter((o) => o.kind === "surveys").length,
     ptc: offers.filter((o) => o.kind === "ptc").length,
@@ -215,7 +273,7 @@ export async function GET(request) {
   };
 
   offers.sort((a, b) => (Number(b.reward) || 0) - (Number(a.reward) || 0));
-  if (!providers.offerwallGG && !providers.offerwallMe) {
+  if (!providers.offerwallGG && !providers.offerwallMe && !providers.offerwallAPI) {
     return NextResponse.json({ error: "تعذر تحميل العروض حالياً. تحقق من اتصالك وحاول مجدداً." }, { status: 502 });
   }
   return NextResponse.json({ offers, providers, counts, moduleStatus }, { headers: { "Cache-Control": "private, no-store" } });
