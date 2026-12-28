@@ -164,9 +164,12 @@ export async function GET(request) {
     providers.offerwallMe = Object.values(moduleStatus).some((s) => s === "ok");
 
     const safeImage = (value) => { try { const u = new URL(value); return u.protocol === "https:" ? u.toString() : null; } catch { return null; } };
-    const safeLaunch = (value) => { try { const u = new URL(value); return u.protocol === "https:" && ["offerwall.me", "www.offerwall.me"].includes(u.hostname) ? u.toString() : null; } catch { return null; } };
+    const safeLaunch = (value) => { try { const u = new URL(value); return u.protocol === "https:" && ["offerwall.me", "www.offerwall.me"].includes(u.hostname) && !u.username && !u.password ? u.toString() : null; } catch { return null; } };
+    // Task destinations may be advertiser-owned external HTTPS pages. They are
+    // opened by the user's browser, not fetched by our server.
+    const safeTaskDestination = (value) => { try { const u = new URL(value); return u.protocol === "https:" && !u.username && !u.password ? u.toString() : null; } catch { return null; } };
     const makeMeItem = (kind, item) => {
-      const url = safeLaunch(item?.url);
+      const url = kind === "tasks" ? safeTaskDestination(item?.url) : safeLaunch(item?.url);
       // Tasks may legitimately have no destination URL; they are still
       // actionable through the proof-submission workflow.
       if (!url && !(kind === "tasks" && item?.has_url === false)) return null;
