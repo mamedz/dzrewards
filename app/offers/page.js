@@ -203,17 +203,23 @@ export default function OffersPage() {
         </div>
 
         <div className="offers-toolbar">
-          <div className="offers-category-counts" aria-label="أعداد الأقسام">
-            {categories.filter((category) => category.id !== "all").map((category) => (
-              <span key={category.id}>{category.icon} {category.label}: {Number(counts[category.id] || 0).toLocaleString("en-US")}</span>
-            ))}
-          </div>
-          <div className="offers-tabs" role="tablist" aria-label="تصنيف العروض">
-            {categories.map((category) => (
-              <button key={category.id} type="button" className={activeCategory === category.id ? "active" : ""} onClick={() => setActiveCategory(category.id)}>
-                <span>{category.icon}</span>{category.label}
-              </button>
-            ))}
+          <div className="offers-category-counts" role="group" aria-label="تصفية العروض حسب القسم">
+            {categories.map((category) => {
+              const amount = category.id === "all" ? offers.length : Number(counts[category.id] || 0);
+              return (
+                <button
+                  key={category.id}
+                  type="button"
+                  className={`offers-count-button ${activeCategory === category.id ? "active" : ""}`}
+                  onClick={() => setActiveCategory(category.id)}
+                  aria-pressed={activeCategory === category.id}
+                >
+                  <span className="offers-count-icon" aria-hidden="true">{category.icon}</span>
+                  <strong>{amount.toLocaleString("en-US")}</strong>
+                  <span className="offers-count-label">{category.label}</span>
+                </button>
+              );
+            })}
           </div>
           <label className="offers-search">
             <span>⌕</span>
