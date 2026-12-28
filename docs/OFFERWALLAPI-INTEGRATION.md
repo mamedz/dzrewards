@@ -37,7 +37,7 @@ Endpoint implemented on the preparation branch: POST /api/offerwallapi/postback
 - Log transaction identifiers and outcomes only; never log secret/signature material or full user IP.
 
 ## Database work required before activation
-A preparation migration now permits provider='api' and adds a provider-scoped transaction index. It has NOT been applied to Supabase production. Store the raw provider transId, offer type, and event identifier where available. The handler calls the existing atomic public.process_offerwall_postback RPC, which owns wallet and referral credit/reversal logic. The provider transaction ID is namespaced as offerwallapi:{transId}. Do not alter existing gg/me rows or flows.
+A preparation migration now permits provider='api'. The existing provider-scoped unique transaction index is already present; the migration does not create a duplicate index. It has NOT been applied to Supabase production. Store the raw provider transId, offer type, and event identifier where available. The handler calls the existing atomic public.process_offerwall_postback RPC, which owns wallet and referral credit/reversal logic. The provider transaction ID is namespaced as offerwallapi:{transId}. Do not alter existing gg/me rows or flows.
 
 ## UI work required before activation
 - Add OfferwallAPI as an independently controlled source in the existing offers page.
