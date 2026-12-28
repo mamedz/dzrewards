@@ -14,12 +14,13 @@ export async function GET(request) {
   const params = new URL(request.url).searchParams;
   const userId = params.get("u") || "";
   const offerId = params.get("o") || "";
+  const offerName = params.get("n") || "";
   const expiresText = params.get("e") || "";
   const targetText = params.get("d") || "";
   const signature = params.get("s") || "";
   const expires = Number(expiresText);
   const now = Math.floor(Date.now() / 1000);
-  if (!/^[0-9a-f-]{36}$/i.test(userId) || !offerId || offerId.length > 160 ||
+  if (!/^[0-9a-f-]{36}$/i.test(userId) || !offerId || offerId.length > 160 || !offerName.trim() || offerName.length > 180 ||
       !/^\d{10}$/.test(expiresText) || expires < now || expires > now + 600 ||
       !targetText || targetText.length > 6000 || !/^[a-f0-9]{64}$/i.test(signature)) {
     return new NextResponse("رابط العرض غير صالح أو انتهت صلاحيته.", { status: 403 });
@@ -39,7 +40,7 @@ export async function GET(request) {
   const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { error } = await admin.from("offer_completion_tracking").insert({
     user_id: userId, provider: "me", offer_id: offerId,
-    offer_name: "Offerwall.me task", status: "pending", points: 0
+    offer_name: offerName, status: "pending", points: 0
   });
   if (error) console.error("Offerwall.me start tracking failed:", error.message);
   return NextResponse.redirect(target, 302);
