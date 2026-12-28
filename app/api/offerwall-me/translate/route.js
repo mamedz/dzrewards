@@ -35,8 +35,12 @@ async function translateText(value, language) {
         }
       } catch {}
     }
-    if (!translated.trim()) return value;
-    output.push(translated);
+    const clean = translated.replace(/<[^>]*>/g, "").replace(/&(?:amp|lt|gt|quot|#39);/g, " ").trim();
+    const compact = clean.replace(/\s+/g, "");
+    const repetitive = compact.length > 8 && new Set(compact).size <= 3;
+    const looksBroken = !clean || repetitive || clean.length < Math.min(4, chunk.trim().length / 3);
+    if (looksBroken) return value;
+    output.push(clean);
   }
   return output.join("");
 }
