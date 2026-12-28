@@ -71,7 +71,15 @@ export default function OffersPage() {
     setDetailError("");
     setDetailLoading(true);
     try {
-      if (offer.provider === "me") {
+      if (offer.provider === "api") {
+        setSelectedOfferDetails({
+          id: offer.sourceId,
+          name: offer.name,
+          description: offer.description || null,
+          requirements: offer.requirements || null,
+          goals: []
+        });
+      } else if (offer.provider === "me") {
         const original = {
           id: offer.sourceId,
           name: offer.name,
@@ -321,7 +329,7 @@ export default function OffersPage() {
                           <h3 dir="auto">{displayOfferName(offer.name)}</h3>
           
                           <div className="offer-card-bottom">
-                            <div className="offer-reward"><strong>{formatPoints(offer.reward)} نقطة</strong></div>
+                            <div className="offer-reward"><strong>{offer.rewardIsVariable ? "مكافأة متغيرة" : `${formatPoints(offer.reward)} نقطة`}</strong></div>
                             <button className="offer-start" type="button" onClick={() => openOfferDetails(offer)}>{t("عرض التفاصيل")} <span>＋</span></button>
                           </div>
                           {offer.rewardIsVariable ? <small className="offer-variable-note">{t("قد تختلف المكافأة حسب مراحل الإنجاز.")}</small> : null}
@@ -441,7 +449,11 @@ export default function OffersPage() {
               <div><b>3</b><span>{t("انتظر تأكيد الشريك؛ بعدها تُضاف النقاط إلى محفظتك.")}</span></div>
             </div>
             {selectedOffer.rewardIsVariable ? <p className="offer-modal-note">{t("قد تختلف المكافأة حسب مراحل الإنجاز التي يعتمدها الشريك.")}</p> : null}
-            {selectedOffer.kind === "tasks" ? (
+            {selectedOffer.provider === "api" && !selectedOffer.tracked ? (
+              <a className="offer-modal-launch" href={selectedOffer.launchUrl} target="_blank" rel="noopener noreferrer">
+                ابدأ العرض لدى الشريك <span>↗</span>
+              </a>
+            ) : selectedOffer.kind === "tasks" ? (
               <div className="offer-terms-group">
                 {selectedOffer.hasUrl && selectedOffer.launchUrl ? <a className="offer-modal-launch" href={selectedOffer.launchUrl} target="_blank" rel="noopener noreferrer">افتح صفحة المهمة <span>↗</span></a> : null}
                 <h3>إرسال إثبات إتمام المهمة</h3>
