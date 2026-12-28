@@ -39,62 +39,10 @@ export async function GET(request) {
   const userAgent = (request.headers.get("user-agent") || "").slice(0, 512);
   const country = (request.headers.get("cf-ipcountry") || "").toUpperCase();
   const offers = [];
-  const providers = { offerwallGG: false, offerwallMe: false };
+  const providers = { offerwallMe: false };
   const errors = [];
 
-  // Existing Offerwall.GG feed — isolated so a temporary partner outage
-  // does not hide offers from the other provider.
-  const ggPublic = process.env.OFFERWALL_PUBLIC_KEY;
-  const ggSecret = process.env.OFFERWALL_SECRET_KEY;
-  if (ggPublic && ggSecret && clientIp) {
-    try {
-      const fetchPage = async (page) => {
-        const url = new URL("https://offerwall.gg/api/v1/offers");
-        url.searchParams.set("appId", ggPublic);
-        url.searchParams.set("userId", userId);
-        url.searchParams.set("limit", "200");
-        url.searchParams.set("page", String(page));
-        url.searchParams.set("ip", clientIp);
-        if (userAgent) url.searchParams.set("userAgent", userAgent);
-        const response = await fetch(url, { headers: { "X-Api-Key": ggSecret, Accept: "application/json" }, cache: "no-store", signal: AbortSignal.timeout(10000) });
-        const payload = await response.json();
-        if (!response.ok || payload?.success !== true) throw new Error("Offerwall.GG feed unavailable");
-        return payload;
-      };
-      const firstPage = await fetchPage(1);
-      providers.offerwallGG = true;
-      const totalPages = Math.min(20, Math.max(1, Number(firstPage?.data?.pagination?.pages) || 1));
-      const pagePayloads = await Promise.all(
-        Array.from({ length: totalPages - 1 }, (_, index) => fetchPage(index + 2))
-      );
-      const allGgOffers = [
-        ...(Array.isArray(firstPage?.data?.offers) ? firstPage.data.offers : []),
-        ...pagePayloads.flatMap((payload) => Array.isArray(payload?.data?.offers) ? payload.data.offers : [])
-      ];
-      const uniqueGgOffers = [...new Map(allGgOffers.map((offer) => [String(offer?.id), offer])).values()];
-      for (const offer of uniqueGgOffers) {
-        try {
-          if (!offer || !Number.isSafeInteger(Number(offer.id)) || typeof offer.name !== "string" || typeof offer.clickUrl !== "string" || new URL(offer.clickUrl).hostname !== "offerwall.gg") continue;
-          const id = String(Number(offer.id));
-          const expires = Math.floor(Date.now() / 1000) + 600;
-          const userToken = Buffer.from(userId).toString("base64url");
-          const signature = createHmac("sha256", ggSecret).update(userToken + ":" + id + ":" + expires).digest("hex");
-          offers.push({
-            id: "gg:" + id, provider: "gg", sourceId: id, name: offer.name,
-            image: (() => { try { const u = new URL(offer.image); return u.protocol === "https:" ? u.toString() : null; } catch { return null; } })(),
-            category: offer.category || offer.type || null, type: offer.type || null,
-            requirements: typeof offer.requirements === "string" ? offer.requirements : null,
-            rewardIsVariable: Boolean(offer.rewardIsVariable),
-            reward: userPointsForOffer(offer, firstPage?.data?.currency?.perUsd),
-            launchUrl: "/api/offerwall-click?offerId=" + encodeURIComponent(id) + "&expires=" + expires + "&user=" + userToken + "&signature=" + signature
-          });
-        } catch {}
-      }
-    } catch (e) {
-      errors.push("gg");
-      console.error("Offerwall.GG feed failed:", e?.message || e);
-    }
-  }
+  // Offerwall.GG has been removed. Load only active approved providers.
 
   // Offerwall.me feeds. Each module is independent: an unavailable module
   // must not hide results from another module or from Offerwall.GG.
@@ -146,9 +94,11 @@ export async function GET(request) {
     providers.offerwallMe = Object.values(moduleStatus).some((s) => s === "ok");
 
     const safeImage = (value) => { try { const u = new URL(value); return u.protocol === "https:" ? u.toString() : null; } catch { return null; } };
-    const safeLaunch = (value) => { try { const u = new URL(value); return u.protocol === "https:" && ["offerwall.me", "www.offerwall.me"].includes(u.hostname) ? u.toString() : null; } catch { return null; } };
+    const safeLaunch = (value) => { try { const u = new URL(value); return u.protocol === "https:" && ["offerwall.me", "www.offerwall.me"].includes(u.hostname) && !u.username && !u.password ? u.toString() : null; } catch { return null; } };
+    // Task destinations may be advertiser-owned HTTPS pages; open them in the user's browser.
+    const safeTaskDestination = (value) => { try { const u = new URL(value); return u.protocol === "https:" && !u.username && !u.password ? u.toString() : null; } catch { return null; } };
     const makeMeItem = (kind, item) => {
-      const url = safeLaunch(item?.url);
+      const url = kind === "tasks" ? safeTaskDestination(item?.url) : safeLaunch(item?.url);
       // Tasks may legitimately have no destination URL; they are still
       // actionable through the proof-submission workflow.
       if (!url && !(kind === "tasks" && item?.has_url === false)) return null;
@@ -205,9 +155,8 @@ export async function GET(request) {
 
   const counts = {
     all: offers.length,
-    gg: offers.filter((o) => o.provider === "gg").length,
     offerwallMe: offers.filter((o) => o.provider === "me").length,
-    offers: offers.filter((o) => o.kind === "offers" || (o.provider === "gg" && o.kind !== "surveys" && o.kind !== "tasks")).length,
+    offers: offers.filter((o) => o.kind === "offers").length,
     surveys: offers.filter((o) => o.kind === "surveys").length,
     ptc: offers.filter((o) => o.kind === "ptc").length,
     shortlinks: offers.filter((o) => o.kind === "shortlinks").length,
@@ -215,7 +164,7 @@ export async function GET(request) {
   };
 
   offers.sort((a, b) => (Number(b.reward) || 0) - (Number(a.reward) || 0));
-  if (!providers.offerwallGG && !providers.offerwallMe) {
+  if (!providers.offerwallMe) {
     return NextResponse.json({ error: "تعذر تحميل العروض حالياً. تحقق من اتصالك وحاول مجدداً." }, { status: 502 });
   }
   return NextResponse.json({ offers, providers, counts, moduleStatus }, { headers: { "Cache-Control": "private, no-store" } });
