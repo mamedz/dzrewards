@@ -72,7 +72,7 @@ export async function GET(request) {
       const safeLaunch = (value) => {
         try {
           const url = new URL(value);
-          return url.protocol === "https:" && url.hostname === "offerwallapi.com" ? url.toString() : null;
+          return url.protocol === "https:" ? url.toString() : null;
         } catch { return null; }
       };
       for (const item of payload.data) {
