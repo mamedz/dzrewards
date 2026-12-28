@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
+import OfferwallBanner from "../../components/OfferwallBanner";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -156,6 +157,8 @@ export default function DashboardPage() {
           <p>{t("إجمالي معاملات المحفظة.")}</p>
         </div>
       </section>
+
+      <section className="offerwall-ad-band offerwall-dashboard-banner" aria-label="إعلان"><OfferwallBanner size="300x100" /></section>
 
       <section className="cards" style={{ marginTop: "25px" }}>
         <div className="card">
