@@ -44,6 +44,11 @@ export async function POST(request) {
     if (!taskId || taskId.length > 160 || !["text", "image"].includes(proofType)) {
       return NextResponse.json({ error: "بيانات المهمة غير صالحة." }, { status: 400 });
     }
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!serviceRoleKey) return NextResponse.json({ error: "خدمة تسجيل المهام غير مهيأة." }, { status: 503 });
+    const admin = createClient(supabaseUrl, serviceRoleKey, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
     const identity = signedIdentity(publicKey, data.user.id, secret);
     const outgoing = new FormData();
     outgoing.set("api", publicKey);
@@ -69,24 +74,30 @@ export async function POST(request) {
       outgoing.set("proof", proof);
     }
 
+    const { data: trackingRow, error: initialTrackError } = await admin.from("offer_completion_tracking").insert({
+      user_id: data.user.id, provider: "me", offer_id: taskId,
+      offer_name: taskName, status: "pending", points: 0,
+      metadata: { submission: "sending", proof_type: proofType }
+    }).select("id").single();
+    if (initialTrackError) {
+      console.error("Offerwall.me task tracking insert failed:", initialTrackError.message);
+      return NextResponse.json({ error: "تعذر تسجيل المهمة. حاول مجدداً." }, { status: 500 });
+    }
+
     const response = await fetch("https://offerwall.me/tasksubmit.php", {
       method: "POST", body: outgoing, cache: "no-store",
       signal: AbortSignal.timeout(20000)
     });
     const payload = await response.json().catch(() => null);
     if (!response.ok || Number(payload?.status) !== 200) {
+      await admin.from("offer_completion_tracking").update({
+        status: "rejected", metadata: { submission: "failed", proof_type: proofType }
+      }).eq("id", trackingRow.id);
       return NextResponse.json({ error: payload?.message || payload?.error || "تعذر إرسال الإثبات إلى مزود المهمة." }, { status: 502 });
     }
-
-    const admin = createClient(supabaseUrl, process.env.SUPABASE_SERVICE_ROLE_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false }
-    });
-    const { error: trackError } = await admin.from("offer_completion_tracking").insert({
-      user_id: data.user.id, provider: "me", offer_id: taskId,
-      offer_name: taskName, status: "pending", points: 0,
+    await admin.from("offer_completion_tracking").update({
       metadata: { submission: "sent", proof_type: proofType }
-    });
-    if (trackError) console.error("Offerwall.me task tracking insert failed:", trackError.message);
+    }).eq("id", trackingRow.id);
 
     return NextResponse.json({
       success: true,
