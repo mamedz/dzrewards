@@ -161,7 +161,7 @@ export async function GET(request) {
         if (kind === "tasks") return url || null;
         if (kind === "offers") {
           const expires = String(Math.floor(Date.now() / 1000) + 600);
-          const message = [userId, id, expires, url].join("\\n");
+          const message = [userId, id, expires, url].join("\n");
           const signature = createHmac("sha256", meSecret).update(message, "utf8").digest("hex");
           const params = new URLSearchParams({ u: userId, o: id, n: name, e: expires, d: url, s: signature });
           return "/api/offerwall-me/click?" + params.toString();
