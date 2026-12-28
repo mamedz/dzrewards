@@ -49,11 +49,9 @@ export default function OffersPage() {
   const [selectedOfferDetails, setSelectedOfferDetails] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState("");
-  const [showOriginalTerms, setShowOriginalTerms] = useState(false);
   const openOfferDetails = useCallback(async (offer) => {
     setSelectedOffer(offer);
     setSelectedOfferDetails(null);
-    setShowOriginalTerms(false);
     setDetailError("");
     setDetailLoading(true);
     try {
@@ -65,23 +63,8 @@ export default function OffersPage() {
           requirements: offer.requirements || null,
           goals: Array.isArray(offer.goals) ? offer.goals : []
         };
-        let translated = null;
-        {
-          const { data, error: sessionError } = await supabase.auth.getSession();
-          const session = data?.session;
-          if (!sessionError && session?.access_token) {
-            try {
-              const response = await fetch("/api/offerwall-me/translate", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-                body: JSON.stringify({ locale, description: original.description, requirements: original.requirements, goals: original.goals })
-              });
-              const result = await response.json();
-              if (response.ok && result?.translated) translated = result.translated;
-            } catch {}
-          }
-        }
-        setSelectedOfferDetails({ ...original, translated });
+        // Keep advertiser terms in their original wording; do not show unreliable machine translations.
+        setSelectedOfferDetails(original);
       } else {
       const { data, error: sessionError } = await supabase.auth.getSession();
       const session = data?.session;
@@ -231,43 +214,29 @@ export default function OffersPage() {
               <h3>{t("شروط إتمام العرض")}</h3>
               {detailLoading ? <p>{t("جارٍ تحميل المتطلبات الأصلية من مزود العرض...")}</p> : detailError ? <p role="alert">{detailError}</p> : (
                 <>
-                  {selectedOfferDetails?.translated?.available ? (
-                    <div className="offer-translation-controls">
-                      <span>{t("ترجمة آلية للمساعدة؛ النص الأصلي هو المرجع عند تنفيذ العرض.")}</span>
-                      <button type="button" onClick={() => setShowOriginalTerms((value) => !value)}>
-                        {showOriginalTerms ? t("عرض الترجمة") : t("عرض النص الأصلي")}
-                      </button>
-                    </div>
-                  ) : null}
-                  {!selectedOfferDetails?.translated?.available && locale !== "en" ? (
-                    <div className="offer-translation-fallback" role="status">
-                      تعذرت ترجمة نص المعلن حالياً؛ المعروض أدناه هو النص الأصلي. لا تبدأ العرض قبل فهم جميع الشروط.
-                    </div>
-                  ) : null}
-                  {(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails)?.description ? (
+                  {selectedOfferDetails?.description ? (
                     <section className="offer-terms-group">
                       <h4>{t("وصف العرض")}</h4>
-                      <div className="offer-terms-copy" dir="auto">{(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails).description}</div>
+                      <div className="offer-terms-copy" dir="auto">{selectedOfferDetails.description}</div>
                     </section>
                   ) : null}
-                  {(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails)?.requirements ? (
+                  {selectedOfferDetails?.requirements ? (
                     <section className="offer-terms-group">
                       <h4>{t("شروط إتمام العرض")}</h4>
-                      <div className="offer-terms-copy" dir="auto">{(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails).requirements}</div>
+                      <div className="offer-terms-copy" dir="auto">{selectedOfferDetails.requirements}</div>
                     </section>
                   ) : null}
-                  {Array.isArray((showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails)?.goals) &&
-                   (showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails).goals.length > 0 ? (
+                  {Array.isArray(selectedOfferDetails?.goals) && selectedOfferDetails.goals.length > 0 ? (
                     <section className="offer-terms-group">
                       <h4>{t("مراحل الإنجاز المطلوبة")}</h4>
-                    <ol className="offer-goals-list">
-                      {(showOriginalTerms ? selectedOfferDetails : selectedOfferDetails?.translated || selectedOfferDetails).goals.map((goal, index) => (
-                        <li key={goal.goalId || index}>
-                          <span dir="auto">{goal.description || t("مرحلة إنجاز")}</span>
-                          {goal.optional ? <small>{t("مرحلة إضافية اختيارية")}</small> : <small>{t("مرحلة مطلوبة")}</small>}
-                        </li>
-                      ))}
-                    </ol>
+                      <ol className="offer-goals-list">
+                        {selectedOfferDetails.goals.map((goal, index) => (
+                          <li key={goal.goalId || index}>
+                            <span dir="auto">{goal.description || t("مرحلة إنجاز")}</span>
+                            {goal.optional ? <small>{t("مرحلة إضافية اختيارية")}</small> : <small>{t("مرحلة مطلوبة")}</small>}
+                          </li>
+                        ))}
+                      </ol>
                     </section>
                   ) : null}
                   {!selectedOfferDetails?.description && !selectedOfferDetails?.requirements && !(selectedOfferDetails?.goals?.length) ? (
