@@ -149,13 +149,16 @@ export async function GET(request) {
     const safeLaunch = (value) => { try { const u = new URL(value); return u.protocol === "https:" && ["offerwall.me", "www.offerwall.me"].includes(u.hostname) ? u.toString() : null; } catch { return null; } };
     const makeMeItem = (kind, item) => {
       const url = safeLaunch(item?.url);
-      if (!url) return null;
+      // Tasks may legitimately have no destination URL; they are still
+      // actionable through the proof-submission workflow.
+      if (!url && !(kind === "tasks" && item?.has_url === false)) return null;
       const id = String(item.id ?? item.campaign_id ?? item.title ?? "");
       if (!id || id.length > 180) return null;
       const rawReward = Number(item.reward);
       const reward = Number.isFinite(rawReward) && rawReward > 0 ? Math.floor(rawReward * 400 / 1000) : 0;
       const name = String(item.title || item.name || item.shortlink || (kind === "ptc" ? "PTC" : kind)).slice(0, 180);
       const launchUrl = (() => {
+        if (kind === "tasks") return url || null;
         if (kind === "offers") {
           const expires = String(Math.floor(Date.now() / 1000) + 600);
           const message = [userId, id, expires, url].join("\\n");
@@ -176,7 +179,6 @@ export async function GET(request) {
         remainingViews: Number(item.remaining_views) || null,
         rewardIsVariable: Boolean(item.is_multi_step),
         reward, launchUrl,
-        // Keep original partner data only for server-side task submission workflow.
         taskId: kind === "tasks" ? id : null
       };
     };
