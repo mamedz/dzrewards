@@ -66,7 +66,7 @@ export async function GET(request) {
       }
       providers.offerwallAPI = true;
       const safeImage = (value) => {
-        try { const url = new URL(value); return url.protocol === "https:" ? url.toString() : null; }
+        try { const url = new URL(value); return url.protocol === "https:" && ["offerwallapi.com", "www.offerwallapi.com"].includes(url.hostname) ? url.toString() : null; }
         catch { return null; }
       };
       const safeLaunch = (value) => {
