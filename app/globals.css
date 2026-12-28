@@ -2341,3 +2341,51 @@ body {
   .offers-view-tabs button { min-height: 40px; padding: 8px 5px; font-size: 11px; gap: 5px; }
   .offers-view-tabs button span { min-width: 19px; height: 19px; }
 }
+
+
+/* OfferwallAPI banner placements */
+.offerwall-ad-band {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px 0;
+  overflow: hidden;
+}
+.offerwall-banner-slot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+  overflow: hidden;
+  text-align: center;
+}
+.offerwall-banner-728x90 { width: min(728px, 100%); min-height: 90px; }
+.offerwall-banner-468x60 { width: min(468px, 100%); min-height: 60px; }
+.offerwall-banner-300x250 { width: min(300px, 100%); min-height: 250px; }
+.offerwall-banner-300x100 { width: min(300px, 100%); min-height: 100px; }
+.offerwall-banner-160x600 { width: 160px; min-height: 600px; }
+.offerwall-banner-300x600 { width: 300px; min-height: 600px; }
+.offerwall-banner-adaptive { width: 100%; min-height: 90px; }
+.offerwall-home-halfpage .container { display:flex; justify-content:center; }
+.offerwall-offers-banner { margin: 8px auto 14px; }
+.offerwall-ad-side { display:flex; justify-content:center; margin: 12px auto 20px; }
+.offerwall-inline-ad { display:flex; justify-content:center; width:100%; margin: 18px auto 22px; }
+.offerwall-dashboard-banner { margin: 18px auto 4px; }
+.offerwall-banner-slot iframe,
+.offerwall-banner-slot img,
+.offerwall-banner-slot a,
+.offerwall-banner-slot > div {
+  max-width: 100%;
+}
+@media (max-width: 700px) {
+  .offerwall-home-halfpage,
+  .offerwall-skyscraper { display:none !important; }
+  .offerwall-ad-band { padding: 12px 0; }
+  .offerwall-banner-728x90,
+  .offerwall-banner-468x60 { width:100%; min-height:60px; }
+  .offerwall-banner-adaptive { min-height:60px; }
+  .offerwall-inline-ad { margin: 12px auto 16px; }
+}
