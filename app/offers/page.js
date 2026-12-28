@@ -408,6 +408,7 @@ export default function OffersPage() {
                   ) : null}
                   {Array.isArray(selectedOfferDetails?.goals) && selectedOfferDetails.goals.length > 0 ? (
                     <section className="offer-terms-group">
+                      {selectedOffer.tracked ? <div className="offer-progress-summary"><strong>{selectedCompletedGoalIds.length} / {selectedOfferDetails.goals.length}</strong><span>مراحل مؤكدة من الشريك</span><i><b style={{width: Math.min(100, selectedCompletedGoalIds.length / selectedOfferDetails.goals.length * 100) + "%"}} /></i></div> : null}
                       <h4>{t("مراحل المكافآت")}</h4>
                       <ol className="offer-goals-list">
                         {selectedOfferDetails.goals.map((goal, index) => (
