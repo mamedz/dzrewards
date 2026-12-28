@@ -2255,3 +2255,27 @@ body {
   .my-offer-title-line { align-items:flex-start; flex-direction:column; gap:5px; }
   .my-offer-title-line .my-offer-status { white-space:normal; }
 }
+
+
+/* Compact, premium mobile category filters on the offers page */
+@media (max-width: 700px) {
+  .offers-category-counts {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .offers-count-button {
+    min-height: 76px;
+    padding: 8px 5px;
+    gap: 3px;
+    border-radius: 12px;
+  }
+  .offers-count-icon { font-size: 15px; line-height: 1.1; }
+  .offers-count-button strong { font-size: 20px; line-height: 1.1; }
+  .offers-count-label { font-size: 10px; line-height: 1.35; font-weight: 750; }
+}
+@media (max-width: 360px) {
+  .offers-category-counts { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .offers-count-button { min-height: 70px; padding-inline: 3px; }
+  .offers-count-label { font-size: 9px; }
+}
