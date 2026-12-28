@@ -45,6 +45,10 @@ export default function OffersPage() {
   const { t, locale } = useLocale();
   const router = useRouter();
   const [offers, setOffers] = useState([]);
+  const [activeView, setActiveView] = useState("available");
+  const [myOffers, setMyOffers] = useState([]);
+  const [myOffersLoading, setMyOffersLoading] = useState(false);
+  const [myOffersError, setMyOffersError] = useState("");
   const [counts, setCounts] = useState({});
   const [moduleStatus, setModuleStatus] = useState({});
   const [loading, setLoading] = useState(true);
@@ -130,6 +134,31 @@ export default function OffersPage() {
     }
   }, [selectedOffer, taskProof, taskProofImage]);
 
+  const loadMyOffers = useCallback(async () => {
+    setMyOffersLoading(true);
+    setMyOffersError("");
+    try {
+      const { data, error: sessionError } = await supabase.auth.getSession();
+      const session = data?.session;
+      if (sessionError || !session?.user || !session?.access_token) {
+        router.replace("/login");
+        return;
+      }
+      const { data: rows, error: queryError } = await supabase
+        .from("offer_completion_tracking")
+        .select("id, offer_name, status, points, started_at, confirmed_at, provider")
+        .eq("user_id", session.user.id)
+        .order("updated_at", { ascending: false })
+        .limit(100);
+      if (queryError) throw queryError;
+      setMyOffers(Array.isArray(rows) ? rows : []);
+    } catch (err) {
+      setMyOffersError(err.message || "تعذر تحميل عروضك ومهامك.");
+    } finally {
+      setMyOffersLoading(false);
+    }
+  }, [router]);
+
   const loadOffers = useCallback(async (manual = false) => {
     if (manual) setRefreshing(true);
     else setLoading(true);
@@ -202,57 +231,88 @@ export default function OffersPage() {
           </button>
         </div>
 
-        <div className="offers-toolbar">
-          <div className="offers-category-counts" role="group" aria-label="تصفية العروض حسب القسم">
-            {categories.map((category) => {
-              const amount = category.id === "all" ? offers.length : Number(counts[category.id] || 0);
-              return (
-                <button
-                  key={category.id}
-                  type="button"
-                  className={`offers-count-button ${activeCategory === category.id ? "active" : ""}`}
-                  onClick={() => setActiveCategory(category.id)}
-                  aria-pressed={activeCategory === category.id}
-                >
-                  <span className="offers-count-icon" aria-hidden="true">{category.icon}</span>
-                  <strong>{amount.toLocaleString("en-US")}</strong>
-                  <span className="offers-count-label">{category.label}</span>
-                </button>
-              );
-            })}
-          </div>
-          <label className="offers-search">
-            <span>⌕</span>
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ابحث عن عرض..." aria-label="ابحث عن عرض" />
-          </label>
+        <div className="offers-view-tabs" role="tablist" aria-label="أقسام العروض">
+          <button type="button" role="tab" aria-selected={activeView === "available"} className={activeView === "available" ? "active" : ""} onClick={() => setActiveView("available")}>العروض المتاحة</button>
+          <button type="button" role="tab" aria-selected={activeView === "mine"} className={activeView === "mine" ? "active" : ""} onClick={() => { setActiveView("mine"); loadMyOffers(); }}>عروضي ومهامي <span>{myOffers.length}</span></button>
         </div>
-
-        {loading ? (
-          <div className="offers-state"><div className="offers-loader" /><strong>نجهّز أفضل العروض لك</strong><p>لحظات فقط، نقوم بجلب المهام المتاحة لجهازك وبلدك.</p></div>
-        ) : error ? (
-          <div className="offers-state offers-error"><strong>لم نتمكن من تحميل العروض</strong><p>{error}</p><button className="btn" onClick={() => loadOffers()}>إعادة المحاولة</button></div>
-        ) : visibleOffers.length === 0 ? (
-          <div className="offers-state"><div className="offers-empty-icon">✧</div><strong>{offers.length ? "لا توجد نتائج مطابقة" : "لا توجد عروض متاحة حالياً"}</strong><p>{offers.length ? "جرّب تصنيفاً آخر أو غيّر عبارة البحث." : "قد تختلف النتائج حسب البلد والجهاز وتفعيل كل قسم لدى مزود الخدمة."}</p></div>
+        {activeView === "available" ? (
+          <>
+                  <div className="offers-toolbar">
+                    <div className="offers-category-counts" role="group" aria-label="تصفية العروض حسب القسم">
+                      {categories.map((category) => {
+                        const amount = category.id === "all" ? offers.length : Number(counts[category.id] || 0);
+                        return (
+                          <button
+                            key={category.id}
+                            type="button"
+                            className={`offers-count-button ${activeCategory === category.id ? "active" : ""}`}
+                            onClick={() => setActiveCategory(category.id)}
+                            aria-pressed={activeCategory === category.id}
+                          >
+                            <span className="offers-count-icon" aria-hidden="true">{category.icon}</span>
+                            <strong>{amount.toLocaleString("en-US")}</strong>
+                            <span className="offers-count-label">{category.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <label className="offers-search">
+                      <span>⌕</span>
+                      <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ابحث عن عرض..." aria-label="ابحث عن عرض" />
+                    </label>
+                  </div>
+          
+                  {loading ? (
+                    <div className="offers-state"><div className="offers-loader" /><strong>نجهّز أفضل العروض لك</strong><p>لحظات فقط، نقوم بجلب المهام المتاحة لجهازك وبلدك.</p></div>
+                  ) : error ? (
+                    <div className="offers-state offers-error"><strong>لم نتمكن من تحميل العروض</strong><p>{error}</p><button className="btn" onClick={() => loadOffers()}>إعادة المحاولة</button></div>
+                  ) : visibleOffers.length === 0 ? (
+                    <div className="offers-state"><div className="offers-empty-icon">✧</div><strong>{offers.length ? "لا توجد نتائج مطابقة" : "لا توجد عروض متاحة حالياً"}</strong><p>{offers.length ? "جرّب تصنيفاً آخر أو غيّر عبارة البحث." : "قد تختلف النتائج حسب البلد والجهاز وتفعيل كل قسم لدى مزود الخدمة."}</p></div>
+                  ) : (
+                    <div className="offers-grid">
+                      {visibleOffers.map((offer) => (
+                        <article className="offer-card" key={offer.id}>
+                          <div className="offer-card-top">
+                            {offer.image ? <img className="offer-card-image" src={offer.image} alt={displayOfferName(offer.name)} loading="lazy" referrerPolicy="no-referrer" /> : <div className="offer-icon">{categoryFor(offer) === "games" ? "🎮" : categoryFor(offer) === "surveys" ? "📝" : categoryFor(offer) === "apps" ? "📱" : "⚡"}</div>}
+                            <span className="offer-available"><i /> متاح</span>
+                          </div>
+                          <h3 dir="auto">{displayOfferName(offer.name)}</h3>
+          
+                          <div className="offer-card-bottom">
+                            <div className="offer-reward"><strong>{formatPoints(offer.reward)} نقطة</strong></div>
+                            <button className="offer-start" type="button" onClick={() => openOfferDetails(offer)}>{t("عرض التفاصيل")} <span>＋</span></button>
+                          </div>
+                          {offer.rewardIsVariable ? <small className="offer-variable-note">{t("قد تختلف المكافأة حسب مراحل الإنجاز.")}</small> : null}
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                  {!loading && !error && offers.length > 0 ? <p className="offers-count">تعرض DZ Rewards {visibleOffers.length} من أصل {offers.length} {t("عرض متاح")} لحسابك.</p> : null}
+          </>
         ) : (
-          <div className="offers-grid">
-            {visibleOffers.map((offer) => (
-              <article className="offer-card" key={offer.id}>
-                <div className="offer-card-top">
-                  {offer.image ? <img className="offer-card-image" src={offer.image} alt={displayOfferName(offer.name)} loading="lazy" referrerPolicy="no-referrer" /> : <div className="offer-icon">{categoryFor(offer) === "games" ? "🎮" : categoryFor(offer) === "surveys" ? "📝" : categoryFor(offer) === "apps" ? "📱" : "⚡"}</div>}
-                  <span className="offer-available"><i /> متاح</span>
-                </div>
-                <h3 dir="auto">{displayOfferName(offer.name)}</h3>
-
-                <div className="offer-card-bottom">
-                  <div className="offer-reward"><strong>{formatPoints(offer.reward)} نقطة</strong></div>
-                  <button className="offer-start" type="button" onClick={() => openOfferDetails(offer)}>{t("عرض التفاصيل")} <span>＋</span></button>
-                </div>
-                {offer.rewardIsVariable ? <small className="offer-variable-note">{t("قد تختلف المكافأة حسب مراحل الإنجاز.")}</small> : null}
-              </article>
-            ))}
-          </div>
+          <section className="my-offers-panel" aria-label="عروضي ومهامي">
+            <div className="my-offers-heading">
+              <div><h3>عروضي ومهامي</h3><p>العروض التي بدأت بها وحالة تأكيدها من الشريك.</p></div>
+              <button type="button" onClick={loadMyOffers} disabled={myOffersLoading}>{myOffersLoading ? "جارٍ التحديث..." : "↻ تحديث"}</button>
+            </div>
+            {myOffersLoading ? <div className="offers-state"><div className="offers-loader" /><strong>جارٍ تحميل سجل عروضك</strong></div> :
+              myOffersError ? <div className="offers-state offers-error"><p>{myOffersError}</p><button className="btn" onClick={loadMyOffers}>إعادة المحاولة</button></div> :
+              myOffers.length === 0 ? <div className="offers-state"><div className="offers-empty-icon">✧</div><strong>لم تبدأ أي عرض بعد</strong><p>عندما تبدأ عرضاً من القائمة، سيظهر هنا لمتابعة حالته.</p><button className="btn" onClick={() => setActiveView("available")}>استكشاف العروض</button></div> :
+              <div className="my-offers-list">
+                {myOffers.map((item) => {
+                  const status = item.status === "completed" ? { label: "مكتمل ومؤكد", className: "complete" } :
+                    item.status === "rejected" ? { label: "مرفوض", className: "rejected" } :
+                    item.status === "reversed" ? { label: "تم استرجاع المكافأة", className: "reversed" } :
+                    { label: "قيد التنفيذ / انتظار التأكيد", className: "pending" };
+                  return <article className="my-offer-row" key={item.id}>
+                    <div className="my-offer-main"><strong>{item.offer_name}</strong><small>{item.provider === "me" ? "عرض شريك المكافآت" : "عرض"} · {item.started_at ? new Date(item.started_at).toLocaleDateString(locale === "ar" ? "ar-DZ" : undefined) : "—"}</small></div>
+                    <div className="my-offer-side"><span className={"my-offer-status " + status.className}>{status.label}</span><strong>{Number(item.points) > 0 ? formatPoints(item.points) + " نقطة" : "بانتظار المكافأة"}</strong></div>
+                  </article>;
+                })}
+              </div>}
+            <p className="my-offers-footnote">تتغير الحالة بعد وصول تأكيد موثوق من الشريك. المراحل الفردية لا تُشطب إلا إذا أرسل الشريك تأكيداً يحدد المرحلة نفسها.</p>
+          </section>
         )}
-        {!loading && !error && offers.length > 0 ? <p className="offers-count">تعرض DZ Rewards {visibleOffers.length} من أصل {offers.length} {t("عرض متاح")} لحسابك.</p> : null}
       </section>
 
 
