@@ -2190,3 +2190,19 @@ body {
   .my-offers-heading { align-items:stretch; }
   .my-offers-heading button { width:100%; }
 }
+
+
+/* Started offer cards open their single offer detail view. */
+.my-offer-row-button {
+  width:100%; color:inherit; text-align:start; font:inherit; cursor:pointer;
+}
+.my-offer-row-button:hover {
+  border-color:rgba(22,199,132,.48); background:rgba(22,199,132,.055);
+}
+.my-offer-row-button:focus-visible {
+  outline:2px solid #16c784; outline-offset:3px;
+}
+.offer-goal-copy.is-complete {
+  color:#8fa99a; text-decoration:line-through; text-decoration-color:#35d69a;
+  text-decoration-thickness:2px;
+}
