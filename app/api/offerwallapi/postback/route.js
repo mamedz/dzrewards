@@ -120,10 +120,9 @@ export async function POST(request) {
     }
 
     if (status === "1" && ["credited", "duplicate"].includes(result?.result)) {
-      const { error: trackingError } = await supabase.from("offer_completion_tracking").upsert({
+      const trackingPayload = {
         user_id: subId,
         provider: "api",
-        offer_id: null,
         offer_name: offerName,
         status: "completed",
         points,
@@ -135,9 +134,18 @@ export async function POST(request) {
           country: params.get("country") || null,
           payout: params.get("payout") || null
         }
-      }, { onConflict: "provider,transaction_id" });
-      if (trackingError) {
-        console.error("OfferwallAPI tracking write failed:", trackingError.message);
+      };
+      const { data: existingTracking, error: lookupError } = await supabase.from("offer_completion_tracking")
+        .select("id").eq("provider", "api").eq("transaction_id", providerTransactionId).maybeSingle();
+      if (lookupError) {
+        console.error("OfferwallAPI tracking lookup failed:", lookupError.message);
+        return new Response("tracking error", { status: 500 });
+      }
+      const trackingResult = existingTracking
+        ? await supabase.from("offer_completion_tracking").update(trackingPayload).eq("id", existingTracking.id)
+        : await supabase.from("offer_completion_tracking").insert(trackingPayload);
+      if (trackingResult.error) {
+        console.error("OfferwallAPI tracking write failed:", trackingResult.error.message);
         return new Response("tracking error", { status: 500 });
       }
     } else if (status === "2") {
