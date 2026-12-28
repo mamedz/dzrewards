@@ -58,14 +58,30 @@ export default function OffersPage() {
     setDetailLoading(true);
     try {
       if (offer.provider === "me") {
-        setSelectedOfferDetails({
+        const original = {
           id: offer.sourceId,
           name: offer.name,
           description: offer.description || null,
           requirements: offer.requirements || null,
-          goals: Array.isArray(offer.goals) ? offer.goals : [],
-          translated: null
-        });
+          goals: Array.isArray(offer.goals) ? offer.goals : []
+        };
+        let translated = null;
+        if (locale !== "en") {
+          const { data, error: sessionError } = await supabase.auth.getSession();
+          const session = data?.session;
+          if (!sessionError && session?.access_token) {
+            try {
+              const response = await fetch("/api/offerwall-me/translate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+                body: JSON.stringify({ locale, description: original.description, requirements: original.requirements, goals: original.goals })
+              });
+              const result = await response.json();
+              if (response.ok && result?.translated) translated = result.translated;
+            } catch {}
+          }
+        }
+        setSelectedOfferDetails({ ...original, translated });
       } else {
       const { data, error: sessionError } = await supabase.auth.getSession();
       const session = data?.session;
