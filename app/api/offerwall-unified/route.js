@@ -66,13 +66,17 @@ export async function GET(request) {
       }
       providers.offerwallAPI = true;
       const safeImage = (value) => {
-        try { const url = new URL(value); return url.protocol === "https:" && ["offerwallapi.com", "www.offerwallapi.com"].includes(url.hostname) ? url.toString() : null; }
-        catch { return null; }
+        try {
+          const url = new URL(value);
+          return url.protocol === "https:" && !url.username && !url.password ? url.toString() : null;
+        } catch { return null; }
       };
       const safeLaunch = (value) => {
         try {
           const url = new URL(value);
-          return url.protocol === "https:" ? url.toString() : null;
+          return url.protocol === "https:" &&
+            (url.hostname === "offerwallapi.com" || url.hostname.endsWith(".offerwallapi.com")) &&
+            !url.username && !url.password ? url.toString() : null;
         } catch { return null; }
       };
       for (const item of payload.data) {
@@ -82,13 +86,21 @@ export async function GET(request) {
         if (!id || id.length > 180 || !launchUrl || !name) continue;
         const variable = Boolean(item?.variable);
         const rewardValue = Number(item?.reward);
+        const category = String(item?.category || item?.type || item?.offer_type || "offer").slice(0, 40);
+        const goals = Array.isArray(item?.events) ? item.events.slice(0, 30).map((event) => ({
+          goalId: String(event?.id ?? "").slice(0, 120),
+          description: String(event?.title || "").slice(0, 240),
+          reward: Number.isFinite(Number(event?.reward)) && Number(event.reward) > 0 ? Number(event.reward) : null,
+          optional: false
+        })).filter((event) => event.goalId && event.description) : [];
         offers.push({
           id: "api:" + id, provider: "api", sourceId: id, kind: "offers",
-          category: item?.type || item?.offer_type || "offers",
-          type: item?.type || item?.offer_type || "offer",
+          category, type: category,
           name, image: safeImage(item?.image),
           description: typeof item?.description === "string" ? item.description.slice(0, 4000) : null,
-          requirements: null, reward: !variable && Number.isFinite(rewardValue) && rewardValue > 0 ? rewardValue : null,
+          requirements: typeof item?.requirements === "string" ? item.requirements.slice(0, 4000) : null,
+          goals, hasEvents: Boolean(item?.has_events || goals.length),
+          reward: !variable && Number.isFinite(rewardValue) && rewardValue > 0 ? rewardValue : null,
           rewardIsVariable: variable, launchUrl,
           currencyName: typeof item?.currency_name === "string" ? item.currency_name.slice(0, 30) : null,
           featured: Boolean(item?.featured), os: Array.isArray(item?.os) ? item.os : []
