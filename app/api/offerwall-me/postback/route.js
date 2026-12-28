@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EXPECTED_REWARD_VALUE = 1000;
-const USER_POINTS_PER_USD = 400; // 1000 points/USD gross policy × 40% user share
+const USER_POINTS_PER_USD = 1_000; // Offerwall.me reports the user's reward at 1,000 points per USD
 const DECIMAL_SCALE = 1_000_000n;
 
 function safeEqualHex(a, b) {
@@ -84,7 +84,7 @@ export async function POST(request) {
       return new Response("invalid reward", { status: 400 });
     }
 
-    // reward / 1000 units per USD × 400 user points per USD.
+    // reward / 1,000 placement units per USD × 1,000 user points per USD.
     // Integer wallet points are rounded down; reversals replay the original credit amount in the DB.
     const points = (rewardScaled * BigInt(USER_POINTS_PER_USD)) /
       (BigInt(EXPECTED_REWARD_VALUE) * DECIMAL_SCALE);
