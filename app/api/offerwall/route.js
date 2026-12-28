@@ -23,7 +23,21 @@ async function handle(params) {
     publicKey,
     secret,
     fetch,
-    rpc: (name, args) => supabase.rpc(name, args)
+    rpc: (name, args) => supabase.rpc(name, args),
+    track: async ({ userId, transactionId, offerName, status, points }) => {
+      if (status === "credited") {
+        const { error } = await supabase.from("offer_completion_tracking").upsert({
+          user_id: userId, provider: "gg", transaction_id: transactionId,
+          offer_name: offerName, status: "completed", points: points || 0, confirmed_at: new Date().toISOString()
+        }, { onConflict: "provider,transaction_id" });
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from("offer_completion_tracking")
+          .update({ status: "reversed", updated_at: new Date().toISOString() })
+          .eq("provider", "gg").eq("transaction_id", transactionId);
+        if (error) throw error;
+      }
+    }
   });
 
   return typeof body === "string"
