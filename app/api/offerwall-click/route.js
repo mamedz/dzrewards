@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,6 +44,22 @@ export async function GET(request) {
     if (!offer || typeof offer.clickUrl !== "string") return new NextResponse("هذا العرض لم يعد متاحاً. حدّث قائمة العروض.", { status: 404 });
     const clickUrl = new URL(offer.clickUrl);
     if (clickUrl.protocol !== "https:" || clickUrl.hostname !== "offerwall.gg" || !clickUrl.pathname.startsWith("/wall/" + publicKey + "/click/")) return new NextResponse("تعذر التحقق من رابط العرض.", { status: 502 });
+    // Record the start without touching the wallet. Failure to record must not block the offer.
+    try {
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      if (supabaseUrl && serviceRoleKey) {
+        const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+        const { error } = await admin.from("offer_completion_tracking").insert({
+          user_id: userId, provider: "gg", offer_id: offerId,
+          offer_name: String(offer.name || "Offerwall.GG task").slice(0, 180),
+          status: "pending", points: 0
+        });
+        if (error) console.error("Offer start tracking failed:", error.message);
+      }
+    } catch (trackingError) {
+      console.error("Offer start tracking failed:", trackingError?.message || trackingError);
+    }
     return NextResponse.redirect(clickUrl, 302);
   } catch (error) {
     console.error("Offerwall click redirect failed:", error.message);
