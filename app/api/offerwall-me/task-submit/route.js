@@ -50,16 +50,13 @@ export async function POST(request) {
       auth: { persistSession: false, autoRefreshToken: false }
     });
     const identity = signedIdentity(publicKey, data.user.id, secret);
-    const outgoing = new FormData();
-    outgoing.set("api", publicKey);
-    outgoing.set("token", bearerToken);
-    outgoing.set("id", data.user.id);
-    outgoing.set("identityExpires", identity.expires);
-    outgoing.set("identitySignature", identity.signature);
-    outgoing.set("country", country);
-    outgoing.set("task_id", taskId);
-    outgoing.set("ip", ip);
-
+    const commonFields = {
+      api: publicKey, token: bearerToken, id: data.user.id,
+      identityExpires: identity.expires, identitySignature: identity.signature,
+      country, task_id: taskId, ip
+    };
+    let outgoing;
+    let headers = { Accept: "application/json" };
     if (proofType === "image") {
       const file = form.get("proofImage");
       if (!(file instanceof File) || !file.size || file.size > 5 * 1024 * 1024) {
@@ -67,11 +64,14 @@ export async function POST(request) {
       }
       const allowed = new Map([["image/jpeg", "jpg"], ["image/png", "png"], ["image/webp", "webp"]]);
       if (!allowed.has(file.type)) return NextResponse.json({ error: "نوع الصورة غير مدعوم." }, { status: 400 });
+      outgoing = new FormData();
+      for (const [key, value] of Object.entries(commonFields)) outgoing.set(key, value);
       outgoing.set("proofImage", file, `proof.${allowed.get(file.type)}`);
     } else {
       const proof = String(form.get("proof") || "").trim();
       if (!proof || proof.length > 4000) return NextResponse.json({ error: "اكتب الإثبات المطلوب (حتى 4000 حرف)." }, { status: 400 });
-      outgoing.set("proof", proof);
+      outgoing = JSON.stringify({ ...commonFields, proof });
+      headers["Content-Type"] = "application/json";
     }
 
     const { data: trackingRow, error: initialTrackError } = await admin.from("offer_completion_tracking").insert({
@@ -85,7 +85,7 @@ export async function POST(request) {
     }
 
     const response = await fetch("https://offerwall.me/tasksubmit.php", {
-      method: "POST", body: outgoing, cache: "no-store",
+      method: "POST", headers, body: outgoing, cache: "no-store",
       signal: AbortSignal.timeout(20000)
     });
     const payload = await response.json().catch(() => null);
