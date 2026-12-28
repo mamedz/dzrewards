@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 async function translateText(value, language) {
   if (typeof value !== "string" || !value.trim()) return value;
-  const chunks = value.match(/[\\s\\S]{1,280}/g) || [];
+  const chunks = value.match(/[\s\S]{1,280}/g) || [];
   const output = [];
   for (const chunk of chunks) {
     let translated = "";
