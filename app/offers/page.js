@@ -8,18 +8,23 @@ import { useLocale } from "../../components/LocaleProvider";
 
 const categories = [
   { id: "all", label: "الكل", icon: "✦" },
-  { id: "games", label: "الألعاب", icon: "🎮" },
+  { id: "offers", label: "العروض", icon: "🎁" },
   { id: "surveys", label: "الاستطلاعات", icon: "📝" },
+  { id: "tasks", label: "المهام", icon: "✅" },
+  { id: "ptc", label: "إعلانات PTC", icon: "▶️" },
+  { id: "shortlinks", label: "الروابط المختصرة", icon: "🔗" },
+  { id: "games", label: "الألعاب", icon: "🎮" },
   { id: "apps", label: "التطبيقات", icon: "📱" },
-  { id: "other", label: "مهام أخرى", icon: "⚡" }
+  { id: "other", label: "أخرى", icon: "⚡" }
 ];
 
 function categoryFor(offer) {
+  if (["offers", "surveys", "tasks", "ptc", "shortlinks"].includes(offer.kind)) return offer.kind;
   const value = `${offer.category || ""} ${offer.type || ""} ${offer.name || ""}`.toLowerCase();
   if (/game|لعب|ألعاب/.test(value)) return "games";
   if (/survey|استطلاع/.test(value)) return "surveys";
   if (/app|install|تطبيق/.test(value)) return "apps";
-  return "other";
+  return "offers";
 }
 
 const arabicOfferNames = {
@@ -40,6 +45,8 @@ export default function OffersPage() {
   const { t, locale } = useLocale();
   const router = useRouter();
   const [offers, setOffers] = useState([]);
+  const [counts, setCounts] = useState({});
+  const [moduleStatus, setModuleStatus] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
@@ -106,6 +113,8 @@ export default function OffersPage() {
       }
       if (!response.ok) throw new Error(result?.error || "تعذر تحميل العروض.");
       setOffers(Array.isArray(result.offers) ? result.offers : []);
+      setCounts(result.counts && typeof result.counts === "object" ? result.counts : {});
+      setModuleStatus(result.moduleStatus && typeof result.moduleStatus === "object" ? result.moduleStatus : {});
     } catch (err) {
       setError(err.message || "حدث خطأ أثناء تحميل العروض.");
     } finally {
@@ -155,6 +164,11 @@ export default function OffersPage() {
         </div>
 
         <div className="offers-toolbar">
+          <div className="offers-category-counts" aria-label="أعداد الأقسام">
+            {categories.filter((category) => category.id !== "all").map((category) => (
+              <span key={category.id}>{category.icon} {category.label}: {Number(counts[category.id] || 0).toLocaleString("en-US")}</span>
+            ))}
+          </div>
           <div className="offers-tabs" role="tablist" aria-label="تصنيف العروض">
             {categories.map((category) => (
               <button key={category.id} type="button" className={activeCategory === category.id ? "active" : ""} onClick={() => setActiveCategory(category.id)}>
@@ -173,7 +187,7 @@ export default function OffersPage() {
         ) : error ? (
           <div className="offers-state offers-error"><strong>لم نتمكن من تحميل العروض</strong><p>{error}</p><button className="btn" onClick={() => loadOffers()}>إعادة المحاولة</button></div>
         ) : visibleOffers.length === 0 ? (
-          <div className="offers-state"><div className="offers-empty-icon">✧</div><strong>{offers.length ? "لا توجد نتائج مطابقة" : "لا توجد عروض متاحة حالياً"}</strong><p>{offers.length ? "جرّب تصنيفاً آخر أو غيّر عبارة البحث." : "قد تتغير العروض حسب البلد والجهاز. عُد لاحقاً للتحقق من الجديد."}</p></div>
+          <div className="offers-state"><div className="offers-empty-icon">✧</div><strong>{offers.length ? "لا توجد نتائج مطابقة" : "لا توجد عروض متاحة حالياً"}</strong><p>{offers.length ? "جرّب تصنيفاً آخر أو غيّر عبارة البحث." : "قد تختلف النتائج حسب البلد والجهاز وتفعيل كل قسم لدى مزود الخدمة."}</p></div>
         ) : (
           <div className="offers-grid">
             {visibleOffers.map((offer) => (
