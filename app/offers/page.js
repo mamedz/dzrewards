@@ -397,7 +397,7 @@ export default function OffersPage() {
             </div>
             <h2 id="offer-modal-title" dir="auto">{displayOfferName(selectedOffer.name)}</h2>
             <p className="offer-modal-intro">{t("أكمل متطلبات العرض لدى الشريك لتحصل على مكافأتك بعد التحقق من الإنجاز.")}</p>
-            <div className="offer-modal-reward"><span>{t("مكافأتك بعد خصم حصة المنصة")}</span><strong>{formatPoints(selectedOffer.reward)} نقطة</strong></div>
+            <div className="offer-modal-reward"><span>{t("مكافأتك بعد خصم حصة المنصة")}</span><strong>{selectedOffer.rewardIsVariable ? "مكافأة متغيرة" : `${formatPoints(selectedOffer.reward)} نقطة`}</strong></div>
             <div className="offer-modal-section">
               <h3>{t("شروط إتمام العرض")}</h3>
               {detailLoading ? <p>{t("جارٍ تحميل المتطلبات الأصلية من مزود العرض...")}</p> : detailError ? <p role="alert">{detailError}</p> : (
