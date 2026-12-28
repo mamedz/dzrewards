@@ -40,7 +40,7 @@ export async function GET(request) {
   const country = (request.headers.get("cf-ipcountry") || "").toUpperCase();
   const offers = [];
   const errors = [];
-  const providers = { offerwallGG: false, offerwallMe: false, offerwallAPI: false };
+  const providers = { offerwallMe: false, offerwallAPI: false };
 
   // OfferwallAPI custom feed. Keep it completely dormant until the publisher
   // app is approved and the operator explicitly enables the feature flag.
@@ -223,10 +223,9 @@ export async function GET(request) {
 
   const counts = {
     all: offers.length,
-    gg: offers.filter((o) => o.provider === "gg").length,
     offerwallMe: offers.filter((o) => o.provider === "me").length,
     offerwallAPI: offers.filter((o) => o.provider === "api").length,
-    offers: offers.filter((o) => o.kind === "offers" || (o.provider === "gg" && o.kind !== "surveys" && o.kind !== "tasks")).length,
+    offers: offers.filter((o) => o.kind === "offers").length,
     surveys: offers.filter((o) => o.kind === "surveys").length,
     ptc: offers.filter((o) => o.kind === "ptc").length,
     shortlinks: offers.filter((o) => o.kind === "shortlinks").length,
@@ -234,7 +233,7 @@ export async function GET(request) {
   };
 
   offers.sort((a, b) => (Number(b.reward) || 0) - (Number(a.reward) || 0));
-  if (!providers.offerwallGG && !providers.offerwallMe && !providers.offerwallAPI) {
+  if (!providers.offerwallMe && !providers.offerwallAPI) {
     return NextResponse.json({ error: "تعذر تحميل العروض حالياً. تحقق من اتصالك وحاول مجدداً." }, { status: 502 });
   }
   return NextResponse.json({ offers, providers, counts, moduleStatus }, { headers: { "Cache-Control": "private, no-store" } });
