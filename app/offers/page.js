@@ -279,7 +279,7 @@ export default function OffersPage() {
                       <div className="offer-terms-copy" dir="auto">{selectedOfferDetails.description}</div>
                     </section>
                   ) : null}
-                  {selectedOfferDetails?.requirements ? (
+                  {selectedOfferDetails?.requirements && selectedOfferDetails.requirements.trim() !== selectedOfferDetails?.description?.trim() ? (
                     <section className="offer-terms-group">
                       <h4>{t("شروط إتمام العرض")}</h4>
                       <div className="offer-terms-copy" dir="auto">{selectedOfferDetails.requirements}</div>
@@ -287,12 +287,15 @@ export default function OffersPage() {
                   ) : null}
                   {Array.isArray(selectedOfferDetails?.goals) && selectedOfferDetails.goals.length > 0 ? (
                     <section className="offer-terms-group">
-                      <h4>{t("مراحل الإنجاز المطلوبة")}</h4>
+                      <h4>{t("مراحل المكافآت")}</h4>
                       <ol className="offer-goals-list">
                         {selectedOfferDetails.goals.map((goal, index) => (
                           <li key={goal.goalId || index}>
-                            <span dir="auto">{goal.description || t("مرحلة إنجاز")}</span>
-                            {goal.optional ? <small>{t("مرحلة إضافية اختيارية")}</small> : <small>{t("مرحلة مطلوبة")}</small>}
+                            <span className="offer-goal-copy" dir="auto">{goal.description || t("مرحلة إنجاز")}</span>
+                            <span className="offer-goal-meta">
+                              {Number.isFinite(Number(goal.reward)) && Number(goal.reward) > 0 ? <strong>{formatPoints(goal.reward)} {t("نقطة")}</strong> : null}
+                              <small>{goal.optional ? t("مرحلة إضافية اختيارية") : t("مرحلة مطلوبة")}</small>
+                            </span>
                           </li>
                         ))}
                       </ol>
