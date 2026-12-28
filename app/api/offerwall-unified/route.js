@@ -85,7 +85,7 @@ export async function GET(request) {
             category: offer.category || offer.type || null, type: offer.type || null,
             requirements: typeof offer.requirements === "string" ? offer.requirements : null,
             rewardIsVariable: Boolean(offer.rewardIsVariable),
-            reward: userPointsForOffer(offer, payload.data.currency?.perUsd),
+            reward: userPointsForOffer(offer, firstPage?.data?.currency?.perUsd),
             launchUrl: "/api/offerwall-click?offerId=" + encodeURIComponent(id) + "&expires=" + expires + "&user=" + userToken + "&signature=" + signature
           });
         } catch {}
@@ -127,9 +127,10 @@ export async function GET(request) {
           const points = Math.floor((grossUnits * 400) / 1000);
           if (!Number.isSafeInteger(points) || points <= 0) continue;
           const image = (() => { try { const u = new URL(offer.image); return u.protocol === "https:" ? u.toString() : null; } catch { return null; } })();
+          const offerName = String(offer.title || offer.name);
           offers.push({
             id: "me:" + String(offer.id), provider: "me", sourceId: String(offer.id),
-            name: offer.title || offer.name, image,
+            name: offerName, image,
             category: "other", type: "offer",
             description: typeof offer.description === "string" ? offer.description : null,
             requirements: typeof offer.description === "string" ? offer.description : null,
