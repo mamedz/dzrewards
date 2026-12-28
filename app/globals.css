@@ -2103,3 +2103,25 @@ body {
 @media (max-width: 360px) {
   .offers-category-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* Clear reward milestone presentation inside offer details */
+.offer-goals-list { display: grid; gap: 10px; padding-inline-start: 0; list-style: none; }
+.offer-goals-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 14px;
+  border: 1px solid rgba(22,199,132,.18);
+  border-radius: 13px;
+  background: rgba(4,15,10,.48);
+}
+.offer-goal-copy { flex: 1; min-width: 0; line-height: 1.8; }
+.offer-goal-meta { display: flex; flex: 0 0 auto; flex-direction: column; align-items: flex-end; gap: 4px; }
+.offer-goal-meta strong { color: var(--gold); font-size: 15px; white-space: nowrap; direction: rtl; }
+.offer-goal-meta small { color: var(--muted); font-size: 11px; }
+@media (max-width: 480px) {
+  .offer-goals-list li { align-items: flex-start; gap: 8px; padding: 12px 10px; }
+  .offer-goal-meta strong { font-size: 13px; }
+}
