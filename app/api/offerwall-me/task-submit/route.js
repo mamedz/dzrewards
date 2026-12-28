@@ -1,0 +1,100 @@
+import { createHmac } from "node:crypto";
+import { createClient } from "@supabase/supabase-js";
+import { NextResponse } from "next/server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+function signedIdentity(publicKey, userId, secret) {
+  const expires = String(Math.floor(Date.now() / 1000) + 3600);
+  const message = ["offerwall-user-v1", publicKey, userId, expires].join("\n");
+  const signature = createHmac("sha256", secret).update(message, "utf8").digest("hex");
+  return { expires, signature };
+}
+
+export async function POST(request) {
+  try {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const publicKey = process.env.OFFERWALLME_PUBLIC_KEY;
+    const bearerToken = process.env.OFFERWALLME_API_TOKEN;
+    const secret = process.env.OFFERWALLME_SECRET_KEY;
+    if (!supabaseUrl || !anonKey || !publicKey || !bearerToken || !secret) {
+      return NextResponse.json({ error: "خدمة إرسال الإثبات غير مهيأة." }, { status: 503 });
+    }
+    const authorization = request.headers.get("authorization") || "";
+    const accessToken = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+    if (!accessToken) return NextResponse.json({ error: "يجب تسجيل الدخول أولاً." }, { status: 401 });
+    const auth = createClient(supabaseUrl, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: `Bearer ${accessToken}` } }
+    });
+    const { data, error } = await auth.auth.getUser(accessToken);
+    if (error || !data?.user?.id) return NextResponse.json({ error: "انتهت جلسة الدخول." }, { status: 401 });
+
+    const ip = request.headers.get("cf-connecting-ip") || "";
+    const country = (request.headers.get("cf-ipcountry") || "").toUpperCase();
+    if (!/^[0-9a-f:.]{3,64}$/i.test(ip) || !/^[A-Z]{2}$/.test(country)) {
+      return NextResponse.json({ error: "تعذر التحقق من بلدك أو عنوان اتصالك." }, { status: 400 });
+    }
+    const form = await request.formData();
+    const taskId = String(form.get("taskId") || "");
+    const taskName = String(form.get("taskName") || "Offerwall.me task").slice(0, 180);
+    const proofType = String(form.get("proofType") || "Text").toLowerCase();
+    if (!taskId || taskId.length > 160 || !["text", "image"].includes(proofType)) {
+      return NextResponse.json({ error: "بيانات المهمة غير صالحة." }, { status: 400 });
+    }
+    const identity = signedIdentity(publicKey, data.user.id, secret);
+    const outgoing = new FormData();
+    outgoing.set("api", publicKey);
+    outgoing.set("token", bearerToken);
+    outgoing.set("id", data.user.id);
+    outgoing.set("identityExpires", identity.expires);
+    outgoing.set("identitySignature", identity.signature);
+    outgoing.set("country", country);
+    outgoing.set("task_id", taskId);
+    outgoing.set("ip", ip);
+
+    if (proofType === "image") {
+      const file = form.get("proofImage");
+      if (!(file instanceof File) || !file.size || file.size > 5 * 1024 * 1024) {
+        return NextResponse.json({ error: "أرفق صورة JPG أو PNG أو WEBP لا يتجاوز حجمها 5 ميغابايت." }, { status: 400 });
+      }
+      const allowed = new Map([["image/jpeg", "jpg"], ["image/png", "png"], ["image/webp", "webp"]]);
+      if (!allowed.has(file.type)) return NextResponse.json({ error: "نوع الصورة غير مدعوم." }, { status: 400 });
+      outgoing.set("proofImage", file, `proof.${allowed.get(file.type)}`);
+    } else {
+      const proof = String(form.get("proof") || "").trim();
+      if (!proof || proof.length > 4000) return NextResponse.json({ error: "اكتب الإثبات المطلوب (حتى 4000 حرف)." }, { status: 400 });
+      outgoing.set("proof", proof);
+    }
+
+    const response = await fetch("https://offerwall.me/tasksubmit.php", {
+      method: "POST", body: outgoing, cache: "no-store",
+      signal: AbortSignal.timeout(20000)
+    });
+    const payload = await response.json().catch(() => null);
+    if (!response.ok || Number(payload?.status) !== 200) {
+      return NextResponse.json({ error: payload?.message || payload?.error || "تعذر إرسال الإثبات إلى مزود المهمة." }, { status: 502 });
+    }
+
+    const admin = createClient(supabaseUrl, process.env.SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
+    const { error: trackError } = await admin.from("offer_completion_tracking").insert({
+      user_id: data.user.id, provider: "me", offer_id: taskId,
+      offer_name: taskName, status: "pending", points: 0,
+      metadata: { submission: "sent", proof_type: proofType }
+    });
+    if (trackError) console.error("Offerwall.me task tracking insert failed:", trackError.message);
+
+    return NextResponse.json({
+      success: true,
+      status: String(payload?.data?.status || payload?.status_text || "pending").toLowerCase().includes("approv") ? "approved" : "pending",
+      message: payload?.message || "تم إرسال الإثبات. انتظر مراجعة المزود وتأكيد المكافأة."
+    });
+  } catch (error) {
+    console.error("Offerwall.me task submission failed:", error?.message || error);
+    return NextResponse.json({ error: "حدث خطأ أثناء إرسال الإثبات." }, { status: 500 });
+  }
+}
