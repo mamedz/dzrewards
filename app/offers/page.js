@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
-import OfferwallBanner from "../../components/OfferwallBanner";
 
 const categories = [
   { id: "all", label: "الكل", icon: "✦" },
@@ -274,8 +273,6 @@ export default function OffersPage() {
         </div>
       </section>
 
-      <section className="offerwall-ad-band offerwall-offers-banner" aria-label="إعلان"><OfferwallBanner size="468x60" /></section>
-      <div className="offerwall-ad-side offerwall-skyscraper" aria-label="إعلان"><OfferwallBanner size="160x600" /></div>
 
       <section className="offers-content">
         <div className="offers-section-head">
@@ -316,7 +313,6 @@ export default function OffersPage() {
                     </label>
                   </div>
           
-                  <div className="offerwall-inline-ad" aria-label="إعلان"><OfferwallBanner size="300x250" /></div>
                   {loading ? (
                     <div className="offers-state"><div className="offers-loader" /><strong>نجهّز أفضل العروض لك</strong><p>لحظات فقط، نقوم بجلب المهام المتاحة لجهازك وبلدك.</p></div>
                   ) : error ? (
