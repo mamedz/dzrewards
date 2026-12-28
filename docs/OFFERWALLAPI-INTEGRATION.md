@@ -10,7 +10,8 @@ Use the server-side Offerwall Feed API for a DZ Rewards-owned UI. Do not embed t
 - Feed rewards are already converted to the publisher app currency. Do not convert them again.
 - PTC/video/shortlink items require the provider's documented start/claim flow. Do not implement a client-side timer as proof.
 - Microtasks require server-side proof submission and remain pending until provider approval.
-- Offers use the returned tracked URL. Multi-event offers expose events[]; persist event identifiers when the callback provides them.
+- Offers use the exact returned provider-signed URL directly in a new tab. Do not wrap, rewrite, or proxy that URL.
+- A completed offer appears in “My Offers” after its S2S callback arrives; the provider does not require a click-session API for Offers.
 
 ## Credentials (Cloudflare Worker secrets only)
 - OFFERWALLAPI_ENABLED=false (default)
@@ -45,7 +46,7 @@ A preparation migration now permits provider='api' and adds a provider-scoped tr
 - Show variable rewards as variable, not zero.
 - Show multi-event ladder from events[] and mark a step complete only when a trusted callback explicitly identifies that event.
 - Show pending review for microtask submissions; do not credit until callback.
-- Persist user's started offer / task state so it appears in My Offers.
+- Completed offers appear in My Offers from the verified callback. Do not create fake pending starts for the Offers feed.
 - Do not merge same-named offers from different providers.
 
 ## Cloudflare/WAF
@@ -71,7 +72,9 @@ OfferwallAPI's published S2S contract explicitly documents offer_type, transId, 
 
 ## Implemented on preparation branch
 - `app/api/offerwallapi/postback/route.js` verifies HMAC-SHA256 signature2 first and falls back to legacy MD5, using constant-time comparison.
+- `app/api/offerwall-unified/route.js` fetches the Offers feed server-to-server, requires an IPv4 client address and the API key, Bearer token, and secret, and returns provider-signed offer URLs unchanged.
 - Signed `debug=1` callbacks and test transaction IDs return exactly `ok` without touching wallets.
 - Real credits and reversals remain blocked unless `OFFERWALLAPI_ENABLED=true` and the expected `OFFERWALLAPI_REWARD_VALUE` is configured.
 - The handler checks `reward_value` against that configured value and passes the provider's already-converted reward amount directly to the wallet RPC; no second currency conversion is applied.
 - The migration is in the branch only. No database migration has been run, no Cloudflare secrets have been set, and no production deployment has occurred.
+- The UI uses the existing DZ Rewards offer cards and details modal, and displays variable rewards as “مكافأة متغيرة”.
