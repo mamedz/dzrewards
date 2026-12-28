@@ -24,14 +24,15 @@ async function handle(params) {
     secret,
     fetch,
     rpc: (name, args) => supabase.rpc(name, args),
-    track: async ({ userId, transactionId, offerName, status, points }) => {
+    track: async ({ userId, transactionId, offerName, offerId, goalId, status, points }) => {
       if (status === "credited") {
         const { data: pending } = await supabase.from("offer_completion_tracking")
           .select("id").eq("user_id", userId).eq("provider", "gg")
           .eq("offer_name", offerName).eq("status", "pending")
+          .eq("offer_id", offerId || "")
           .order("started_at", { ascending: false }).limit(1).maybeSingle();
         const payload = {
-          user_id: userId, provider: "gg", transaction_id: transactionId,
+          user_id: userId, provider: "gg", offer_id: offerId || null, goal_id: goalId || null, transaction_id: transactionId,
           offer_name: offerName, status: "completed", points: points || 0, confirmed_at: new Date().toISOString()
         };
         const result = pending
