@@ -77,7 +77,7 @@ export default function OffersPage() {
           name: offer.name,
           description: offer.description || null,
           requirements: offer.requirements || null,
-          goals: []
+          goals: Array.isArray(offer.goals) ? offer.goals : []
         });
       } else if (offer.provider === "me") {
         const original = {
