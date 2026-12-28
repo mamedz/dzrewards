@@ -5,7 +5,7 @@ Status: PREPARATION ONLY — disabled; no production deployment.
 ## Chosen integration
 Use the server-side Offerwall Feed API for a DZ Rewards-owned UI. Do not embed the provider iframe as the primary experience.
 
-- Feed: GET https://offerwallapi.com/api/offerwall?k={API_KEY}&u={EXACT_SUPABASE_USER_UUID}
+- Feed: GET https://offerwallapi.com/offers-api/{API_KEY}/{EXACT_SUPABASE_USER_UUID}/{USER_IP} with Authorization: Bearer {BEARER_TOKEN}
 - Categories: offers, ptc, video, shortlinks, tasks. Omit category for the combined feed.
 - Feed rewards are already converted to the publisher app currency. Do not convert them again.
 - PTC/video/shortlink items require the provider's documented start/claim flow. Do not implement a client-side timer as proof.
@@ -23,7 +23,7 @@ Never expose credentials to browser code, logs, UI, or Git.
 Use the exact authenticated Supabase auth user UUID as subId, unchanged, and keep it within the provider's 64-character limit. Never trim, truncate, pad, normalize, or map a different identifier at callback time. Reject callbacks whose subId does not exactly identify an existing user.
 
 ## Postback
-Endpoint planned: POST /api/offerwallapi/postback
+Endpoint implemented on the preparation branch: POST /api/offerwallapi/postback
 - Parse form-encoded fields: subId, transId, offer_name, offer_type, reward, reward_name, reward_value, payout, userIp, country, status, debug, signature, signature2, and any event fields supplied by provider.
 - Prefer HMAC-SHA256: HMAC(secret, subId + transId + reward); allow legacy MD5 only as a documented compatibility fallback.
 - Compare signatures with constant-time comparison.
@@ -36,7 +36,7 @@ Endpoint planned: POST /api/offerwallapi/postback
 - Log transaction identifiers and outcomes only; never log secret/signature material or full user IP.
 
 ## Database work required before activation
-Existing public.offer_completion_tracking currently constrains provider to gg/me. Add a dedicated provider value 'api' through a reviewed migration, and ensure transaction uniqueness is provider-scoped. Store the raw provider transId, offer type, and event identifier where available. Use an atomic SQL function/transaction for credit and reversal, integrated with the existing wallet and referral rules without double-paying referral commissions. Do not alter existing gg/me rows or flows.
+A preparation migration now permits provider='api' and adds a provider-scoped transaction index. It has NOT been applied to Supabase production. Store the raw provider transId, offer type, and event identifier where available. The handler calls the existing atomic public.process_offerwall_postback RPC, which owns wallet and referral credit/reversal logic. The provider transaction ID is namespaced as offerwallapi:{transId}. Do not alter existing gg/me rows or flows.
 
 ## UI work required before activation
 - Add OfferwallAPI as an independently controlled source in the existing offers page.
@@ -59,11 +59,19 @@ Allow these headers only for the dedicated callback path if a Cloudflare rule bl
 2. Confirm app currency name and exchange rate match DZ Rewards point conversion exactly.
 3. Configure the exact production postback URL in OfferwallAPI.
 4. Store credentials as Cloudflare Worker secrets; keep feature flag false.
-5. Deploy dormant server handlers and migrations only after review.
+5. Review and apply the provider tracking migration, then deploy the dormant server handler only after review.
 6. Send provider integration test with debug=1; verify response is exactly "ok" and no wallet changes.
 7. Verify invalid signature, duplicate transId, exact subId mismatch, status=2 reversal, and event mapping.
 8. Confirm real Algerian inventory from a genuine Algerian session.
 9. Enable feature flag only after all checks pass and explicit approval.
 
 ## Known limitation
-OfferwallAPI's published S2S contract explicitly documents offer_type, transId, status and signatures. Multi-event feed objects include event IDs, but the public postback example does not clearly enumerate the event ID parameter name. Do not claim stage-level completion until provider confirms the exact callback field for event IDs.
+OfferwallAPI's published S2S contract explicitly documents offer_type, transId, status and signatures. The current handler does not infer or mark individual event completion. Multi-event feed objects may include event IDs, but the public postback contract does not clearly document the callback field name for the event ID. Do not claim stage-level completion until provider confirms the exact callback field for event IDs.
+
+
+## Implemented on preparation branch
+- `app/api/offerwallapi/postback/route.js` verifies HMAC-SHA256 signature2 first and falls back to legacy MD5, using constant-time comparison.
+- Signed `debug=1` callbacks and test transaction IDs return exactly `ok` without touching wallets.
+- Real credits and reversals remain blocked unless `OFFERWALLAPI_ENABLED=true` and the expected `OFFERWALLAPI_REWARD_VALUE` is configured.
+- The handler checks `reward_value` against that configured value and passes the provider's already-converted reward amount directly to the wallet RPC; no second currency conversion is applied.
+- The migration is in the branch only. No database migration has been run, no Cloudflare secrets have been set, and no production deployment has occurred.
