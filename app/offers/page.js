@@ -66,7 +66,7 @@ export default function OffersPage() {
           goals: Array.isArray(offer.goals) ? offer.goals : []
         };
         let translated = null;
-        if (locale !== "en") {
+        {
           const { data, error: sessionError } = await supabase.auth.getSession();
           const session = data?.session;
           if (!sessionError && session?.access_token) {
