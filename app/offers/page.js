@@ -351,9 +351,23 @@ export default function OffersPage() {
                     item.status === "rejected" ? { label: "مرفوض", className: "rejected" } :
                     item.status === "reversed" ? { label: "تم استرجاع المكافأة", className: "reversed" } :
                     { label: "قيد التنفيذ / انتظار التأكيد", className: "pending" };
-                  return <button type="button" className="my-offer-row my-offer-row-button" key={item.provider + ":" + (item.offer_id || item.offer_name)} onClick={() => openTrackedOffer(item)}>
-                    <div className="my-offer-main"><strong>{item.offer_name}</strong><small>{item.provider === "me" ? "عرض شريك المكافآت" : "عرض"} · {item.started_at ? new Date(item.started_at).toLocaleDateString(locale === "ar" ? "ar-DZ" : undefined) : "—"}</small></div>
-                    <div className="my-offer-side"><span className={"my-offer-status " + status.className}>{status.label}</span><strong>{Number(item.pointsTotal) > 0 ? formatPoints(item.pointsTotal) + " نقطة" : "بانتظار المكافأة"}</strong><small>{item.completedGoalIds.length ? item.completedGoalIds.length + " مرحلة مؤكدة" : "اضغط لعرض التفاصيل"}</small></div>
+                  const progressCount = item.completedGoalIds.length;
+                  const totalGoals = Array.isArray(linkedOffer?.goals) ? linkedOffer.goals.length : 0;
+                  return <button type="button" className="my-offer-row my-offer-row-button my-offer-card" key={item.provider + ":" + (item.offer_id || item.offer_name)} onClick={() => openTrackedOffer(item)}>
+                    <span className="my-offer-art">
+                      {linkedOffer?.image ? <img src={linkedOffer.image} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span aria-hidden="true">{categoryFor(linkedOffer || {kind:"offers",name:item.offer_name}) === "games" ? "🎮" : "✦"}</span>}
+                    </span>
+                    <span className="my-offer-content">
+                      <span className="my-offer-title-line"><strong dir="auto">{displayOfferName(item.offer_name)}</strong><span className={"my-offer-status " + status.className}>{status.label}</span></span>
+                      <small>{item.provider === "me" ? "عرض شريك المكافآت" : "عرض مكافآت"} · بدأ في {item.started_at ? new Date(item.started_at).toLocaleDateString(locale === "ar" ? "ar-DZ" : undefined) : "—"}</small>
+                      {linkedOffer?.description ? <span className="my-offer-description" dir="auto">{linkedOffer.description}</span> : null}
+                      <span className="my-offer-progress-line">
+                        <span>{progressCount ? progressCount + (totalGoals ? " من " + totalGoals : "") + " مرحلة مؤكدة" : "لم تُؤكد أي مرحلة بعد"}</span>
+                        <span className="my-offer-earned">{Number(item.pointsTotal) > 0 ? "+" + formatPoints(item.pointsTotal) + " نقطة" : "بانتظار المكافأة"}</span>
+                      </span>
+                      {totalGoals > 0 ? <span className="my-offer-progress-track"><i style={{width: Math.min(100, progressCount / totalGoals * 100) + "%"}} /></span> : null}
+                      <span className="my-offer-details-link">عرض التفاصيل والمراحل <b>←</b></span>
+                    </span>
                   </button>;
                 })}
               </div>}
