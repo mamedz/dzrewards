@@ -7,9 +7,12 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request) {
   const secret = process.env.OFFERWALLME_SECRET_KEY;
+  const publicKey = process.env.OFFERWALLME_PUBLIC_KEY;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!secret || !supabaseUrl || !serviceRoleKey) return new NextResponse("الخدمة غير مهيأة.", { status: 503 });
+  if (!secret || !publicKey || !supabaseUrl || !serviceRoleKey) {
+    return new NextResponse("الخدمة غير مهيأة.", { status: 503 });
+  }
 
   const params = new URL(request.url).searchParams;
   const userId = params.get("u") || "";
@@ -25,17 +28,28 @@ export async function GET(request) {
       !targetText || targetText.length > 6000 || !/^[a-f0-9]{64}$/i.test(signature)) {
     return new NextResponse("رابط العرض غير صالح أو انتهت صلاحيته.", { status: 403 });
   }
+
   let target;
   try { target = new URL(targetText); } catch { return new NextResponse("رابط العرض غير صالح.", { status: 403 }); }
   if (target.protocol !== "https:" || !["offerwall.me", "www.offerwall.me"].includes(target.hostname)) {
     return new NextResponse("وجهة العرض غير موثوقة.", { status: 403 });
   }
-  const message = [userId, offerId, expiresText, target.toString()].join("\n");
-  const expected = createHmac("sha256", secret).update(message).digest();
-  const supplied = Buffer.from(signature, "hex");
-  if (expected.length !== supplied.length || !timingSafeEqual(expected, supplied)) {
+
+  const clickMessage = [userId, offerId, expiresText, target.toString()].join("\n");
+  const expectedClickSignature = createHmac("sha256", secret).update(clickMessage, "utf8").digest();
+  const suppliedClickSignature = Buffer.from(signature, "hex");
+  if (expectedClickSignature.length !== suppliedClickSignature.length ||
+      !timingSafeEqual(expectedClickSignature, suppliedClickSignature)) {
     return new NextResponse("توقيع رابط العرض غير صالح.", { status: 403 });
   }
+
+  // Offerwall.me requires the signed user identity on the actual offer-start URL,
+  // not only on the server-side feed request.
+  const identityExpires = String(now + 3600);
+  const identityMessage = ["offerwall-user-v1", publicKey, userId, identityExpires].join("\n");
+  const identitySignature = createHmac("sha256", secret).update(identityMessage, "utf8").digest("hex");
+  target.searchParams.set("identityExpires", identityExpires);
+  target.searchParams.set("identitySignature", identitySignature);
 
   const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { error } = await admin.from("offer_completion_tracking").insert({
