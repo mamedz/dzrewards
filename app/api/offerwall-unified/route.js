@@ -172,7 +172,16 @@ export async function GET(request) {
         id: "me:" + kind + ":" + id, provider: "me", sourceId: id,
         kind, category: kind, type: kind, name, image: safeImage(item.image),
         description: typeof item.description === "string" ? item.description : null,
-        requirements: typeof item.instructions === "string" ? item.instructions : (typeof item.description === "string" ? item.description : null),
+        requirements: typeof item.instructions === "string" ? item.instructions : null,
+        // Offerwall.me multi-step offers expose each reward level in steps.
+        // Their reward values use the placement currency, so convert with the
+        // same configured 1,000-units-per-USD rate and 40% user share.
+        goals: Array.isArray(item.steps) ? item.steps.map((step, index) => ({
+          goalId: String(step?.id ?? index + 1),
+          description: typeof step?.label === "string" ? step.label : (typeof step?.name === "string" ? step.name : "مرحلة إنجاز"),
+          reward: userPointsForOffer({ reward: step?.reward }, 1000),
+          optional: Boolean(step?.optional)
+        })) : [],
         proofType: item.proof_type || null, proofText: item.proof_text || null,
         hasUrl: Boolean(item.has_url), duration: Number(item.duration) || null,
         loi: Number(item.loi) || null, conversionRate: Number(item.conversion_rate) || null,
