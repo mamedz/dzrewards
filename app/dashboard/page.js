@@ -9,12 +9,13 @@ import { useLocale } from "../../components/LocaleProvider";
 
 export default function DashboardPage() {
   const router = useRouter();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
 
   const [user, setUser] = useState(null);
   const [balance, setBalance] = useState(0);
   const [testBalance, setTestBalance] = useState(0);
   const [transactions, setTransactions] = useState([]);
+  const [offerTasks, setOfferTasks] = useState([]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -43,6 +44,15 @@ export default function DashboardPage() {
         .select("id, transaction_type, amount, description, created_at")
         .eq("user_id", data.user.id)
         .order("created_at", { ascending: false });
+
+      const { data: taskRecords, error: taskError } = await supabase
+        .from("offer_completion_tracking")
+        .select("id, offer_name, status, points, started_at, confirmed_at")
+        .eq("user_id", data.user.id)
+        .order("updated_at", { ascending: false })
+        .limit(30);
+      if (taskError) console.error("Offer task history error:", taskError.message);
+      else setOfferTasks(taskRecords || []);
 
       if (recordsError) {
         console.error("Wallet error:", recordsError.message);
@@ -218,6 +228,30 @@ export default function DashboardPage() {
             </div>
           ))
         )}
+      </section>
+
+
+      <section className="card" style={{ marginTop: "25px" }} id="offer-history">
+        <h2>🎯 {t("حالة العروض")}</h2>
+        <p>{t("تظهر هنا حالة المهام بعد بدء العرض، ولا تُعتمد المكافأة إلا بعد تأكيد الشريك.")}</p>
+        {offerTasks.length === 0 ? (
+          <p>{t("لم تبدأ أي عرض بعد.")}</p>
+        ) : offerTasks.map((task) => {
+          const labels = {
+            pending: t("قيد الانتظار"),
+            completed: t("مكتمل — تمت إضافة المكافأة"),
+            rejected: t("مرفوض"),
+            reversed: t("تم عكس المكافأة")
+          };
+          return (
+            <div key={task.id} style={{ padding: "14px 0", borderBottom: "1px solid #244238" }}>
+              <strong dir="auto">{task.offer_name}</strong>
+              <p>{labels[task.status] || t("قيد المراجعة")}</p>
+              {task.status === "completed" ? <p>+{Number(task.points || 0).toLocaleString("en-US")} {t("نقطة")}</p> : null}
+              <small>{new Date(task.started_at).toLocaleString(locale === "ar" ? "ar-DZ" : locale)}</small>
+            </div>
+          );
+        })}
       </section>
 
       <footer className="site-footer">
