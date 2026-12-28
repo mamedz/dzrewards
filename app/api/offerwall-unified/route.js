@@ -45,7 +45,7 @@ export async function GET(request) {
   // Offerwall.GG has been removed. Load only active approved providers.
 
   // Offerwall.me feeds. Each module is independent: an unavailable module
-  // must not hide results from another module or from Offerwall.GG.
+  // must not hide results from another module.
   const mePublic = process.env.OFFERWALLME_PUBLIC_KEY;
   const meToken = process.env.OFFERWALLME_API_TOKEN;
   const meSecret = process.env.OFFERWALLME_SECRET_KEY;
@@ -99,9 +99,9 @@ export async function GET(request) {
     const safeTaskDestination = (value) => { try { const u = new URL(value); return u.protocol === "https:" && !u.username && !u.password ? u.toString() : null; } catch { return null; } };
     const makeMeItem = (kind, item) => {
       const url = kind === "tasks" ? safeTaskDestination(item?.url) : safeLaunch(item?.url);
-      // Tasks may legitimately have no destination URL; they are still
-      // actionable through the proof-submission workflow.
-      if (!url && !(kind === "tasks" && item?.has_url === false)) return null;
+      // A task remains available even when Offerwall.me has no destination URL.
+      // In that case the user can read its instructions and submit proof directly.
+      if (!url && kind !== "tasks") return null;
       const id = String(item.id ?? item.campaign_id ?? item.title ?? "");
       if (!id || id.length > 180) return null;
       const rawReward = Number(item.reward);
@@ -164,8 +164,13 @@ export async function GET(request) {
   };
 
   offers.sort((a, b) => (Number(b.reward) || 0) - (Number(a.reward) || 0));
-  if (!providers.offerwallMe) {
-    return NextResponse.json({ error: "تعذر تحميل العروض حالياً. تحقق من اتصالك وحاول مجدداً." }, { status: 502 });
+  // An empty feed is not an outage: Offerwall.me returns 404 "No data found"
+  // for disabled or currently empty modules. Preserve the per-module status so
+  // the UI can distinguish an empty country/device inventory from a real failure.
+  const hasModuleError = Object.values(moduleStatus).some((status) => status === "error");
+  const hasAnyModuleResponse = Object.values(moduleStatus).some((status) => status === "ok" || status === "empty");
+  if (!hasAnyModuleResponse && hasModuleError) {
+    return NextResponse.json({ error: "تعذر الاتصال بمصادر عروض Offerwall.me حالياً.", providers, counts, moduleStatus }, { status: 502 });
   }
   return NextResponse.json({ offers, providers, counts, moduleStatus }, { headers: { "Cache-Control": "private, no-store" } });
 }
