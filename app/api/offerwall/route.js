@@ -26,11 +26,18 @@ async function handle(params) {
     rpc: (name, args) => supabase.rpc(name, args),
     track: async ({ userId, transactionId, offerName, status, points }) => {
       if (status === "credited") {
-        const { error } = await supabase.from("offer_completion_tracking").upsert({
+        const { data: pending } = await supabase.from("offer_completion_tracking")
+          .select("id").eq("user_id", userId).eq("provider", "gg")
+          .eq("offer_name", offerName).eq("status", "pending")
+          .order("started_at", { ascending: false }).limit(1).maybeSingle();
+        const payload = {
           user_id: userId, provider: "gg", transaction_id: transactionId,
           offer_name: offerName, status: "completed", points: points || 0, confirmed_at: new Date().toISOString()
-        }, { onConflict: "provider,transaction_id" });
-        if (error) throw error;
+        };
+        const result = pending
+          ? await supabase.from("offer_completion_tracking").update(payload).eq("id", pending.id)
+          : await supabase.from("offer_completion_tracking").upsert(payload, { onConflict: "provider,transaction_id" });
+        if (result.error) throw result.error;
       } else {
         const { error } = await supabase.from("offer_completion_tracking")
           .update({ status: "reversed", updated_at: new Date().toISOString() })
