@@ -411,15 +411,20 @@ export default function OffersPage() {
                       {selectedOffer.tracked ? <div className="offer-progress-summary"><strong>{selectedCompletedGoalIds.length} / {selectedOfferDetails.goals.length}</strong><span>مراحل مؤكدة من الشريك</span><i><b style={{width: Math.min(100, selectedCompletedGoalIds.length / selectedOfferDetails.goals.length * 100) + "%"}} /></i></div> : null}
                       <h4>{t("مراحل المكافآت")}</h4>
                       <ol className="offer-goals-list">
-                        {selectedOfferDetails.goals.map((goal, index) => (
-                          <li key={goal.goalId || index}>
-                            <span className={"offer-goal-copy " + (selectedCompletedGoalIds.includes(String(goal.goalId)) ? "is-complete" : "")} dir="auto">{selectedCompletedGoalIds.includes(String(goal.goalId)) ? "✓ " : ""}{goal.description || t("مرحلة إنجاز")}</span>
-                            <span className="offer-goal-meta">
-                              {Number.isFinite(Number(goal.reward)) && Number(goal.reward) > 0 ? <strong>{formatPoints(goal.reward)} {t("نقطة")}</strong> : null}
-                              <small>{goal.optional ? t("مرحلة إضافية اختيارية") : t("مرحلة مطلوبة")}</small>
-                            </span>
-                          </li>
-                        ))}
+                        {selectedOfferDetails.goals.map((goal, index) => {
+                          const goalCompleted = Boolean(goal.goalId) && selectedCompletedGoalIds.includes(String(goal.goalId));
+                          return (
+                            <li key={goal.goalId || index} className={goalCompleted ? "is-complete" : ""}>
+                              <span className={"offer-goal-copy " + (goalCompleted ? "is-complete" : "")} dir="auto">
+                                {goalCompleted ? "✓ " : ""}{goal.description || t("مرحلة إنجاز")}
+                              </span>
+                              <span className="offer-goal-meta">
+                                {Number.isFinite(Number(goal.reward)) && Number(goal.reward) > 0 ? <strong>{formatPoints(goal.reward)} {t("نقطة")}</strong> : null}
+                                <small>{goalCompleted ? "مكتملة ومؤكدة" : goal.optional ? t("مرحلة إضافية اختيارية") : t("مرحلة مطلوبة")}</small>
+                              </span>
+                            </li>
+                          );
+                        })}
                       </ol>
                     </section>
                   ) : null}
