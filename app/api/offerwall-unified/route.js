@@ -144,7 +144,10 @@ export async function GET(request) {
     for (const kind of Object.keys(categories)) {
       for (const item of categories[kind]) {
         const normalized = makeMeItem(kind, item);
-        if (normalized && (kind === "tasks" || normalized.reward > 0)) offers.push(normalized);
+        // Keep every valid partner campaign, including variable-reward offers
+        // whose base reward is zero but whose individual goals carry rewards.
+        // Do not silently discard feed rows based on a listing reward field.
+        if (normalized) offers.push(normalized);
       }
     }
   } else if (mePublic && meToken && meSecret) {
