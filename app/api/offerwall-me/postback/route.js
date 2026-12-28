@@ -113,12 +113,19 @@ export async function POST(request) {
     // Mirror the partner-confirmed state in the offer ledger; wallet processing above
     // remains the only code path that changes a user's balance.
     if (status === "1" && result?.result === "credited") {
-      const { error: trackingError } = await supabase.from("offer_completion_tracking").upsert({
+      const { data: pending } = await supabase.from("offer_completion_tracking")
+        .select("id").eq("user_id", subId).eq("provider", "me")
+        .eq("offer_name", offerName).eq("status", "pending")
+        .order("started_at", { ascending: false }).limit(1).maybeSingle();
+      const payload = {
         user_id: subId, provider: "me", transaction_id: "offerwallme:" + transId,
         offer_name: offerName, status: "completed", points: Number(points),
         confirmed_at: new Date().toISOString()
-      }, { onConflict: "provider,transaction_id" });
-      if (trackingError) console.error("Offerwall.me tracking error:", trackingError.message);
+      };
+      const trackingResult = pending
+        ? await supabase.from("offer_completion_tracking").update(payload).eq("id", pending.id)
+        : await supabase.from("offer_completion_tracking").upsert(payload, { onConflict: "provider,transaction_id" });
+      if (trackingResult.error) console.error("Offerwall.me tracking error:", trackingResult.error.message);
     } else if (status === "2") {
       const { error: trackingError } = await supabase.from("offer_completion_tracking")
         .update({ status: "reversed", updated_at: new Date().toISOString() })
