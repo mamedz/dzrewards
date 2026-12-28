@@ -96,62 +96,116 @@ export async function GET(request) {
     }
   }
 
-  // Offerwall.me Publisher API. Its returned URLs must be opened unchanged:
-  // they carry placement tracking and the signed user identity.
+  // Offerwall.me feeds. Each module is independent: an unavailable module
+  // must not hide results from another module or from Offerwall.GG.
   const mePublic = process.env.OFFERWALLME_PUBLIC_KEY;
   const meToken = process.env.OFFERWALLME_API_TOKEN;
   const meSecret = process.env.OFFERWALLME_SECRET_KEY;
+  const categories = { offers: [], surveys: [], ptc: [], shortlinks: [], tasks: [] };
+  const moduleStatus = { offers: "disabled", surveys: "disabled", ptc: "disabled", shortlinks: "disabled", tasks: "disabled" };
   if (mePublic && meToken && meSecret && clientIp && /^[A-Z]{2}$/.test(country)) {
-    try {
-      const identity = signedIdentity(mePublic, userId, meSecret);
-      const url = new URL("https://offerwall.me/offerapi.php");
-      url.searchParams.set("api", mePublic);
-      url.searchParams.set("id", userId);
-      url.searchParams.set("ip", clientIp);
-      url.searchParams.set("token", meToken);
-      url.searchParams.set("country", country);
-      url.searchParams.set("identityExpires", identity.expires);
-      url.searchParams.set("identitySignature", identity.signature);
-      const response = await fetch(url, { headers: { Accept: "application/json", "User-Agent": userAgent || "DZ-Rewards" }, cache: "no-store", signal: AbortSignal.timeout(12000) });
-      const payload = await response.json();
-      if (!response.ok || Number(payload?.status) !== 200 || !Array.isArray(payload?.data)) throw new Error("Offerwall.me feed unavailable");
-      providers.offerwallMe = true;
-      for (const offer of payload.data) {
-        if (!offer || offer.id == null || typeof offer.name !== "string" || typeof offer.url !== "string") continue;
-        try {
-          const launch = new URL(offer.url);
-          if (launch.protocol !== "https:" || !["offerwall.me", "www.offerwall.me"].includes(launch.hostname)) continue;
-          const grossUnits = Number(offer.reward);
-          if (!Number.isFinite(grossUnits) || grossUnits <= 0) continue;
-          // Placement rate is 1,000 currency units per USD; user share is 40%.
-          const points = Math.floor((grossUnits * 400) / 1000);
-          if (!Number.isSafeInteger(points) || points <= 0) continue;
-          const image = (() => { try { const u = new URL(offer.image); return u.protocol === "https:" ? u.toString() : null; } catch { return null; } })();
-          const offerName = String(offer.title || offer.name);
-          offers.push({
-            id: "me:" + String(offer.id), provider: "me", sourceId: String(offer.id),
-            name: offerName, image,
-            category: "other", type: "offer",
-            description: typeof offer.description === "string" ? offer.description : null,
-            requirements: typeof offer.description === "string" ? offer.description : null,
-            goals: Array.isArray(offer.steps) ? offer.steps.map((step) => ({ goalId: String(step.id || ""), description: String(step.label || ""), optional: false })) : [],
-            rewardIsVariable: Boolean(offer.is_multi_step),
-            reward: points,
-            launchUrl: (() => { const expires = String(Math.floor(Date.now() / 1000) + 600); const target = launch.toString(); const message = [userId, String(offer.id), expires, target].join("\n"); const signature = createHmac("sha256", meSecret).update(message, "utf8").digest("hex"); const params = new URLSearchParams({ u: userId, o: String(offer.id), n: offerName, e: expires, d: target, s: signature }); return "/api/offerwall-me/click?" + params.toString(); })()
-          });
-        } catch {}
+    const identity = signedIdentity(mePublic, userId, meSecret);
+    const endpoints = {
+      offers: "https://offerwall.me/offerapi.php",
+      surveys: "https://offerwall.me/surveyapi.php",
+      ptc: "https://offerwall.me/api.php",
+      shortlinks: "https://offerwall.me/slapi.php",
+      tasks: "https://offerwall.me/taskapi.php"
+    };
+    const fetchModule = async (key, endpoint) => {
+      try {
+        const url = new URL(endpoint);
+        for (const [k, v] of Object.entries({
+          api: mePublic, id: userId, ip: clientIp, token: meToken,
+          country, identityExpires: identity.expires, identitySignature: identity.signature
+        })) url.searchParams.set(k, v);
+        if (key === "surveys" && userAgent) url.searchParams.set("user_agent", userAgent);
+        const response = await fetch(url, {
+          headers: { Accept: "application/json", "User-Agent": userAgent || "DZ-Rewards" },
+          cache: "no-store", signal: AbortSignal.timeout(12000)
+        });
+        const payload = await response.json().catch(() => null);
+        if (response.status === 404 && /no data found/i.test(String(payload?.message || payload?.error || ""))) {
+          moduleStatus[key] = "empty";
+          return [];
+        }
+        if (!response.ok || Number(payload?.status) !== 200 || !Array.isArray(payload?.data)) {
+          moduleStatus[key] = response.status === 404 ? "empty" : "error";
+          return [];
+        }
+        moduleStatus[key] = "ok";
+        return payload.data;
+      } catch (e) {
+        moduleStatus[key] = "error";
+        console.error("Offerwall.me " + key + " feed failed:", e?.message || e);
+        return [];
       }
-    } catch (e) {
-      errors.push("me");
-      console.error("Offerwall.me feed failed:", e?.message || e);
+    };
+    const results = await Promise.all(Object.entries(endpoints).map(async ([key, endpoint]) => [key, await fetchModule(key, endpoint)]));
+    for (const [key, rows] of results) categories[key] = rows;
+    providers.offerwallMe = Object.values(moduleStatus).some((s) => s === "ok");
+
+    const safeImage = (value) => { try { const u = new URL(value); return u.protocol === "https:" ? u.toString() : null; } catch { return null; } };
+    const safeLaunch = (value) => { try { const u = new URL(value); return u.protocol === "https:" && ["offerwall.me", "www.offerwall.me"].includes(u.hostname) ? u.toString() : null; } catch { return null; } };
+    const makeMeItem = (kind, item) => {
+      const url = safeLaunch(item?.url);
+      if (!url) return null;
+      const id = String(item.id ?? item.campaign_id ?? item.title ?? "");
+      if (!id || id.length > 180) return null;
+      const rawReward = Number(item.reward);
+      const reward = Number.isFinite(rawReward) && rawReward > 0 ? Math.floor(rawReward * 400 / 1000) : 0;
+      const name = String(item.title || item.name || item.shortlink || (kind === "ptc" ? "PTC" : kind)).slice(0, 180);
+      const launchUrl = (() => {
+        if (kind === "offers") {
+          const expires = String(Math.floor(Date.now() / 1000) + 600);
+          const message = [userId, id, expires, url].join("\\n");
+          const signature = createHmac("sha256", meSecret).update(message, "utf8").digest("hex");
+          const params = new URLSearchParams({ u: userId, o: id, n: name, e: expires, d: url, s: signature });
+          return "/api/offerwall-me/click?" + params.toString();
+        }
+        return url;
+      })();
+      return {
+        id: "me:" + kind + ":" + id, provider: "me", sourceId: id,
+        kind, category: kind, type: kind, name, image: safeImage(item.image),
+        description: typeof item.description === "string" ? item.description : null,
+        requirements: typeof item.instructions === "string" ? item.instructions : (typeof item.description === "string" ? item.description : null),
+        proofType: item.proof_type || null, proofText: item.proof_text || null,
+        hasUrl: Boolean(item.has_url), duration: Number(item.duration) || null,
+        loi: Number(item.loi) || null, conversionRate: Number(item.conversion_rate) || null,
+        remainingViews: Number(item.remaining_views) || null,
+        rewardIsVariable: Boolean(item.is_multi_step),
+        reward, launchUrl,
+        // Keep original partner data only for server-side task submission workflow.
+        taskId: kind === "tasks" ? id : null
+      };
+    };
+    for (const kind of Object.keys(categories)) {
+      for (const item of categories[kind]) {
+        const normalized = makeMeItem(kind, item);
+        if (normalized && (kind === "tasks" || normalized.reward > 0)) offers.push(normalized);
+      }
     }
   } else if (mePublic && meToken && meSecret) {
     errors.push("me-inputs");
+    for (const key of Object.keys(moduleStatus)) moduleStatus[key] = "error";
   }
+
+
+  const counts = {
+    all: offers.length,
+    gg: offers.filter((o) => o.provider === "gg").length,
+    offerwallMe: offers.filter((o) => o.provider === "me").length,
+    offers: offers.filter((o) => o.kind === "offers" || (o.provider === "gg" && o.kind !== "surveys" && o.kind !== "tasks")).length,
+    surveys: offers.filter((o) => o.kind === "surveys").length,
+    ptc: offers.filter((o) => o.kind === "ptc").length,
+    shortlinks: offers.filter((o) => o.kind === "shortlinks").length,
+    tasks: offers.filter((o) => o.kind === "tasks").length
+  };
 
   offers.sort((a, b) => (Number(b.reward) || 0) - (Number(a.reward) || 0));
   if (!providers.offerwallGG && !providers.offerwallMe) {
     return NextResponse.json({ error: "تعذر تحميل العروض حالياً. تحقق من اتصالك وحاول مجدداً." }, { status: 502 });
   }
-  return NextResponse.json({ offers, providers }, { headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.json({ offers, providers, counts, moduleStatus }, { headers: { "Cache-Control": "private, no-store" } });
 }
