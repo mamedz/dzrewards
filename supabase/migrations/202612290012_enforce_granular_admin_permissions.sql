@@ -138,7 +138,7 @@ create or replace function public.admin_list_tasks()
 returns table (
  id uuid,title text,description text,reward_points bigint,action_url text,is_active boolean,
  assign_to_new_users boolean,expires_at timestamptz,assigned_count bigint,
- submitted_count bigint,approved_count bigint,created_at timestamptz
+ submitted_count bigint,approved_count bigint,created_at timestamptz,proof_type text
 )
 language plpgsql security definer set search_path=public,auth
 as $$
@@ -148,15 +148,16 @@ begin
   select t.id,t.title,t.description,t.reward_points,t.action_url,t.is_active,t.assign_to_new_users,
     t.expires_at,count(a.id)::bigint,
     count(a.id) filter(where a.status='submitted')::bigint,
-    count(a.id) filter(where a.status='approved')::bigint,t.created_at
+    count(a.id) filter(where a.status='approved')::bigint,t.created_at,t.proof_type
   from public.dz_tasks t left join public.dz_task_assignments a on a.task_id=t.id
   group by t.id order by t.created_at desc;
 end;
 $$;
 
+drop function if exists public.admin_save_task(uuid,text,text,bigint,text,boolean,boolean,timestamptz,text);
 create or replace function public.admin_save_task(
  p_task_id uuid,p_title text,p_description text,p_reward_points bigint,p_action_url text,
- p_is_active boolean,p_assign_to_new_users boolean,p_expires_at timestamptz
+ p_is_active boolean,p_assign_to_new_users boolean,p_expires_at timestamptz,p_proof_type text default 'text'
 )
 returns uuid language plpgsql security definer set search_path=public,auth
 as $$
@@ -166,16 +167,16 @@ begin
   if p_title is null or length(trim(p_title)) not between 3 and 120 then raise exception 'Task title must be 3 to 120 characters'; end if;
   if p_reward_points is null or p_reward_points<0 or p_reward_points>1000000 then raise exception 'Reward must be between 0 and 1,000,000 points'; end if;
   if p_action_url is not null and length(trim(p_action_url))>1000 then raise exception 'Task URL is too long'; end if;
+  if coalesce(p_proof_type,'text') not in ('text','image') then raise exception 'Invalid proof type'; end if;
   if p_task_id is null then
-    insert into public.dz_tasks(title,description,reward_points,action_url,is_active,assign_to_new_users,expires_at,created_by)
-    values(trim(p_title),coalesce(p_description,''),p_reward_points,nullif(trim(coalesce(p_action_url,'')),''),
-      coalesce(p_is_active,true),coalesce(p_assign_to_new_users,false),p_expires_at,auth.uid())
+    insert into public.dz_tasks(title,description,reward_points,action_url,is_active,assign_to_new_users,expires_at,created_by,proof_type)
+    values(trim(p_title),coalesce(p_description,''),p_reward_points,nullif(trim(coalesce(p_action_url,'')),''),coalesce(p_is_active,true),coalesce(p_assign_to_new_users,false),p_expires_at,auth.uid(),coalesce(p_proof_type,'text'))
     returning id into saved_id;
   else
-    update public.dz_tasks set title=trim(p_title),description=coalesce(p_description,''),
-      reward_points=p_reward_points,action_url=nullif(trim(coalesce(p_action_url,'')),''),
-      is_active=coalesce(p_is_active,true),assign_to_new_users=coalesce(p_assign_to_new_users,false),
-      expires_at=p_expires_at,updated_at=now()
+    update public.dz_tasks set title=trim(p_title),description=coalesce(p_description,''),reward_points=p_reward_points,
+      action_url=nullif(trim(coalesce(p_action_url,'')),''),is_active=coalesce(p_is_active,true),
+      assign_to_new_users=coalesce(p_assign_to_new_users,false),expires_at=p_expires_at,
+      proof_type=coalesce(p_proof_type,'text'),updated_at=now()
     where id=p_task_id returning id into saved_id;
     if saved_id is null then raise exception 'Task not found'; end if;
   end if;
@@ -214,7 +215,7 @@ begin
   perform public.dz_require_admin_permission('review_tasks');
   return query
   select a.id,t.id,a.user_id,t.title,t.reward_points,a.proof,a.status,a.assigned_at,
-    a.submitted_at,p.username,p.full_name,u.email::text
+    a.submitted_at,p.username,p.full_name,u.email::text,t.proof_type,a.proof_image_path
   from public.dz_task_assignments a join public.dz_tasks t on t.id=a.task_id
   join auth.users u on u.id=a.user_id left join public.profiles p on p.id=a.user_id
   where a.status='submitted' order by a.submitted_at asc;
@@ -411,7 +412,7 @@ revoke all on function public.admin_add_user_credit(uuid,bigint,text) from publi
 revoke all on function public.admin_list_withdrawal_requests() from public,anon;
 revoke all on function public.admin_process_withdrawal(uuid,text,text) from public,anon;
 revoke all on function public.admin_list_tasks() from public,anon;
-revoke all on function public.admin_save_task(uuid,text,text,bigint,text,boolean,boolean,timestamptz) from public,anon;
+revoke all on function public.admin_save_task(uuid,text,text,bigint,text,boolean,boolean,timestamptz,text) from public,anon;
 revoke all on function public.admin_assign_task(uuid,text,uuid[]) from public,anon;
 revoke all on function public.admin_list_task_submissions() from public,anon;
 revoke all on function public.admin_review_task_submission(uuid,text,text) from public,anon;
@@ -428,7 +429,7 @@ grant execute on function public.admin_add_user_credit(uuid,bigint,text) to auth
 grant execute on function public.admin_list_withdrawal_requests() to authenticated;
 grant execute on function public.admin_process_withdrawal(uuid,text,text) to authenticated;
 grant execute on function public.admin_list_tasks() to authenticated;
-grant execute on function public.admin_save_task(uuid,text,text,bigint,text,boolean,boolean,timestamptz) to authenticated;
+grant execute on function public.admin_save_task(uuid,text,text,bigint,text,boolean,boolean,timestamptz,text) to authenticated;
 grant execute on function public.admin_assign_task(uuid,text,uuid[]) to authenticated;
 grant execute on function public.admin_list_task_submissions() to authenticated;
 grant execute on function public.admin_review_task_submission(uuid,text,text) to authenticated;
