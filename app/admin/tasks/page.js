@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../../lib/supabase";
+import { BrandLogo } from "../../../components/BrandProvider";
 
 const blank = { id:null,title:"",description:"",reward_points:"100",action_url:"",is_active:true,assign_to_new_users:false,expires_at:"" };
 
@@ -40,7 +41,7 @@ export default function AdminTasksPage(){
  }
  async function remove(task){if(!window.confirm("أرشفة المهمة وإيقاف إسنادها؟ ستبقى سجلات الإنجاز والمكافآت محفوظة."))return;const {error}=await supabase.rpc("admin_delete_task",{p_task_id:task.id});if(error){setError(error.message);return;}setNotice("تمت أرشفة المهمة وإيقاف إسنادها.");await refresh();}
  return <main className="container" style={{maxWidth:1100,paddingTop:28,minHeight:"70vh"}}>
-  <header className="site-header"><Link href="/" className="logo">DZ <span style={{color:"var(--gold)"}}>REWARDS</span></Link><Link href="/admin" className="btn btn-outline">لوحة الإدارة</Link></header>
+  <header className="site-header"><Link href="/" className="logo"><BrandLogo className="global-brand-logo" alt="DZ Rewards" /></Link><Link href="/admin" className="btn btn-outline">لوحة الإدارة</Link></header>
   <section className="admin-hero"><p className="admin-kicker">DZ REWARDS / TASK CONTROL</p><h1>إدارة المهام والتوزيع</h1><p>أنشئ قوالب للأعضاء الجدد أو أرسل المهام إلى الأعضاء الحاليين.</p></section>
   {error?<p role="alert" style={{color:"#f99"}}>{error}</p>:null}{notice?<p role="status" style={{color:"#36d889"}}>{notice}</p>:null}
   <section className="card" style={{marginTop:18}}>
