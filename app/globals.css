@@ -4475,3 +4475,51 @@ button.btn:disabled,
     max-height:none !important;
   }
 }
+
+
+/* Mobile header: show the complete supplied logo, never crop its height. */
+@media (max-width:760px) {
+  .global-header { overflow:visible !important; }
+  .global-header-inner {
+    height:82px !important;
+    min-height:82px !important;
+    max-height:none !important;
+    overflow:visible !important;
+    align-items:center !important;
+  }
+  .global-header .global-brand {
+    position:relative !important;
+    inset:auto !important;
+    display:flex !important;
+    flex:0 1 205px !important;
+    width:205px !important;
+    max-width:52vw !important;
+    height:72px !important;
+    min-height:0 !important;
+    max-height:none !important;
+    align-items:center !important;
+    justify-content:center !important;
+    overflow:visible !important;
+    padding:0 !important;
+    margin:0 !important;
+  }
+  .global-header .global-brand-logo {
+    display:block !important;
+    position:static !important;
+    width:100% !important;
+    height:auto !important;
+    max-width:100% !important;
+    max-height:72px !important;
+    min-height:0 !important;
+    object-fit:contain !important;
+    object-position:center !important;
+    flex:none !important;
+    clip-path:none !important;
+    transform:none !important;
+  }
+}
+/* Keep every word and the Algerian subtitle inside the hero artwork. */
+.dz-home-hero .dz-promo-banner-image .dz-home-banner-reference {
+  object-fit:contain !important;
+  object-position:center !important;
+}
