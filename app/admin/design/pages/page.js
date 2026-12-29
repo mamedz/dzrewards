@@ -27,6 +27,7 @@ const pages = [
   ["/admin", "لوحة الإدارة الرئيسية"],
   ["/admin/withdrawals", "إدارة طلبات السحب"],
   ["/admin/tasks", "إدارة المهام"],
+  ["/admin/offer-progress", "متابعة تقدم العروض"],
   ["/admin/banners", "إدارة البنرات"],
   ["/admin/brand", "إدارة الشعار والهوية"],
   ["/admin/notifications", "إدارة الإشعارات"],
