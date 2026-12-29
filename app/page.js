@@ -44,27 +44,8 @@ export default function Home() {
     <main>
       <section className="dz-home-hero">
         <div className="container">
-          <div className="dz-promo-banner">
-            <img className="dz-home-banner-reference" src="/brand/home-banner-reference.svg" alt="DZ Rewards — منصة المكافآت الجزائرية" />
-            <div className="dz-banner-glow dz-banner-glow-one" />
-            <div className="dz-banner-glow dz-banner-glow-two" />
-            <div className="dz-banner-copy">
-              <img className="dz-banner-logo" src="/brand/dz-rewards-logo.svg" alt="شعار المنصة" />
-              <strong className="dz-banner-wordmark">DZ Rewards</strong>
-              <p>منصة المكافآت الجزائرية</p>
-              <div className="dz-banner-actions">
-                <span>🎮 الألعاب</span><span>☑ المهام</span><span>▶ العروض</span><span>♟ دعوة الأصدقاء</span>
-              </div>
-            </div>
-            <div className="dz-banner-gift" aria-hidden="true">
-              <div className="dz-gift-bow">✧</div><div className="dz-gift-box">★</div>
-              <div className="dz-gift-coins">◉　◉　◉</div>
-            </div>
-            <div className="dz-banner-flag" aria-label="علم الجزائر"><i></i><b>☪</b><em>★</em></div>
-            <div className="dz-banner-phone" aria-hidden="true">
-              <img className="dz-phone-logo-image" src="/brand/dz-rewards-logo.svg" alt="شعار المنصة" />
-              <span>✓ أكمل العروض</span><span>✓ نفذ المهام</span><span>✓ اجمع النقاط</span><span>✓ اطلب المكافآت</span>
-            </div>
+          <div className="dz-promo-banner dz-promo-banner-image">
+            <img className="dz-home-banner-reference" src="/brand/dz-rewards-home-banner.webp" alt="DZ Rewards — منصة المكافآت الجزائرية" />
           </div>
           <div className="dz-banner-dots"><i className="active"></i><i></i><i></i></div>
           <div className="dz-home-intro">
