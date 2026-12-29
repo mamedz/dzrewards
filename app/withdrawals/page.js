@@ -150,18 +150,18 @@ export default function WithdrawalsPage() {
         </div>
       </section>
       <section className="withdrawal-rules-grid" aria-label="تفاصيل السحب">
+        <div className="withdrawal-rule-card withdrawal-referral-rule">
+          <span aria-hidden="true">♧</span>
+          <div><small>شرط السحب</small><strong>{withdrawalReferralExempt ? "استثناء إداري" : referralsLoadError ? "تعذر التحقق" : <>5 إحالات</>}</strong></div>
+        </div>
         <div className="withdrawal-rule-card">
           <span aria-hidden="true">↻</span>
-          <div><small>سعر التحويل</small><strong>1,000 نقطة = 100 دج</strong></div>
+          <div><small>سعر التحويل</small><strong>1,000 = 100 دج</strong></div>
         </div>
         <div className="withdrawal-rule-card withdrawal-rule-minimum">
           <span aria-hidden="true">◉</span>
-          <div><small>الحد الأدنى للسحب</small><strong>10,000 نقطة (1,000 دج)</strong></div>
+          <div><small>الحد الأدنى</small><strong>10,000 نقطة (1,000 دج)</strong></div>
         </div>
-      </section>
-      <section className="withdrawal-eligibility">
-        <strong>شرط السحب</strong>
-        <span>{withdrawalReferralExempt ? "حسابك مستثنى إدارياً من شرط الإحالات." : referralsLoadError ? "تعذر التحقق من الإحالات حالياً؛ حدّث الصفحة." : <>5 إحالات مؤهلة على الأقل · لديك {qualifiedReferrals} من 5</>}</span>
       </section>
 
       <section className="card withdrawal-form-card">
@@ -171,10 +171,14 @@ export default function WithdrawalsPage() {
           <input id="withdraw-amount" type="number" min="10000" step="1" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} required />
 
           <label htmlFor="withdraw-method" style={{ display: "block", marginTop: 16 }}>{t("طريقة الاستلام")}</label>
-          <select id="withdraw-method" value={method} onChange={(e) => { setMethod(e.target.value); setDetails(""); }} style={{ width: "100%", padding: 13, marginTop: 8, background: "var(--surface2)", color: "var(--text)", border: "1px solid var(--border)", borderRadius: 10 }}>
-            <option value="baridimob">{t("بريدي موب")}</option>
-            <option value="flexy">{t("فليكسي")}</option>
-          </select>
+          <div className="withdrawal-method-picker" role="group" aria-label="طريقة الاستلام">
+            <button type="button" className={method === "baridimob" ? "withdrawal-method-option is-selected" : "withdrawal-method-option"} aria-pressed={method === "baridimob"} onClick={() => { setMethod("baridimob"); setDetails(""); }}>
+              <span className="withdrawal-method-radio" aria-hidden="true" /> <strong>{t("بريدي موب")}</strong> <span className="withdrawal-method-mark" aria-hidden="true">▣</span>
+            </button>
+            <button type="button" className={method === "flexy" ? "withdrawal-method-option is-selected" : "withdrawal-method-option"} aria-pressed={method === "flexy"} onClick={() => { setMethod("flexy"); setDetails(""); }}>
+              <span className="withdrawal-method-radio" aria-hidden="true" /> <strong>{t("فليكسي")}</strong> <span className="withdrawal-method-mark flexy-mark" aria-hidden="true">Flexy</span>
+            </button>
+          </div>
 
           {method === "flexy" ? (
             <>
@@ -197,7 +201,6 @@ export default function WithdrawalsPage() {
           </button>
         </form>
         {message ? <p role="status" aria-live="polite">{message}</p> : null}
-        <p className="withdrawal-form-note"><strong>ملاحظة:</strong> يُحجز المبلغ أثناء مراجعة الطلب، ولا يمكن إرسال طلب جديد يتجاوز رصيدك المتاح. إرسال الطلب لا يعني تنفيذ الدفع.</p>
       </section>
 
       <section className="card withdrawal-history-card" style={{ marginTop: 24 }}>
@@ -211,7 +214,9 @@ export default function WithdrawalsPage() {
             {item.admin_note ? <p>{item.admin_note}</p> : null}
           </div>
         ))}
-      </section>
+      </se
+
+      <section className="withdrawal-final-note"><strong>ملاحظة:</strong> يتم حجز المبلغ أثناء معالجة الطلب، ولا يمكن تقديم طلب جديد في حالة وجود طلب قيد المراجعة.</section>ction>
     </main>
   );
 }
