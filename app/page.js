@@ -82,7 +82,7 @@ export default function Home() {
 
       <section className="section" id="how">
         <div className="container">
-          <h2 className="section-title">{t("كيف تعمل DZ Rewards؟")}</h2>
+          <h2 className="section-title">{t("كيف تعمل المنصة؟")}</h2>
           <div className="cards">
             <article className="card"><h3>{t("01 — أنشئ حسابك")}</h3><p>{t("أنشئ حسابك للوصول إلى خدمات المنصة.")}</p></article>
             <article className="card"><h3>{t("02 — اختر نشاطاً")}</h3><p>{t("تصفح الأنشطة والعروض المتاحة لك.")}</p></article>
