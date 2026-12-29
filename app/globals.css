@@ -7010,3 +7010,65 @@ input:focus, textarea:focus, select:focus {
   .withdrawal-method-option { flex-wrap:wrap; }
   .withdrawal-method-option strong { font-size:12px; }
 }
+
+
+/* Full-page visual match for the supplied DZ Rewards withdrawal reference. */
+.withdrawals-heading {
+  min-height:170px; display:flex !important; flex-direction:row-reverse !important;
+  align-items:center !important; justify-content:space-between !important; gap:12px !important;
+  padding:20px 22px !important; text-align:right !important;
+  border:1px solid rgba(15,224,92,.58) !important; border-radius:22px !important;
+  background:radial-gradient(ellipse at 100% 0%,rgba(0,255,92,.17),transparent 55%),linear-gradient(145deg,#06321c,#03150c 80%) !important;
+}
+.withdrawals-heading-copy { display:flex; flex-direction:row; align-items:flex-start; gap:12px; min-width:0; }
+.withdrawals-heading-copy h1 { margin:0 0 8px !important; color:#f4fff6 !important; font-size:clamp(25px,5vw,34px) !important; }
+.withdrawals-heading-copy p { margin:0 !important; color:#c5d5ca !important; font-size:16px !important; line-height:1.8 !important; }
+.withdrawals-heading .withdrawals-heading-icon {
+  flex:0 0 54px; width:54px !important; height:54px !important; margin:0 !important;
+  border:2px solid #f0cf43 !important; border-radius:15px !important; color:#f2d34c !important;
+  background:rgba(242,205,61,.07) !important; font-size:28px !important;
+}
+.withdrawals-wallet-art {
+  position:relative; flex:0 0 150px; width:150px; height:122px; display:flex;
+  align-items:center; justify-content:center; color:#f4d34b;
+  filter:drop-shadow(0 7px 10px rgba(0,255,95,.15));
+}
+.withdrawals-wallet-body {
+  display:grid; place-items:center; width:112px; height:76px; border:5px solid #1a2923;
+  border-radius:13px 13px 18px 18px; background:linear-gradient(145deg,#263b31,#050c09 65%);
+  box-shadow:0 7px 0 #101a14, inset 0 0 0 2px #526c57; color:#d7b83e; font-size:30px;
+}
+.withdrawals-wallet-coin { position:absolute; z-index:2; top:0; left:53px; font-size:36px; text-shadow:0 2px 2px #594500; }
+.withdrawals-wallet-coins { position:absolute; bottom:0; left:4px; font-size:27px; letter-spacing:-8px; text-shadow:0 2px 2px #594500; }
+.withdrawal-amount-wrap { position:relative; margin-top:8px; }
+.withdrawal-amount-wrap>span { position:absolute; z-index:1; left:16px; top:50%; transform:translateY(-50%); font-size:25px; pointer-events:none; }
+.withdrawal-amount-wrap input { padding-left:54px !important; }
+.withdrawal-amount-wrap input::placeholder { color:#879b8d !important; }
+.withdrawal-history-card h2 { display:flex; align-items:center; gap:10px; margin:0 0 5px !important; }
+.withdrawal-history-card h2 span { display:grid; place-items:center; width:42px; height:42px; border:1px solid rgba(242,205,61,.65); border-radius:13px; color:#f2d34c; }
+.withdrawal-history-subtitle { margin:4px 0 15px !important; color:#b9cbbf !important; font-size:13px !important; }
+.withdrawal-empty-state {
+  display:flex; justify-content:center; align-items:center; gap:10px;
+  padding:17px 12px !important; margin:0 !important; border:1px solid rgba(20,190,90,.4);
+  border-radius:15px; background:rgba(0,65,33,.24); color:#d3e2d8 !important;
+}
+.withdrawal-empty-state span { color:#b7c9bd; font-size:22px; }
+.withdrawal-final-note { text-align:right !important; padding:16px 18px !important; }
+@media(max-width:760px) {
+  .withdrawals-page { gap:18px !important; }
+  .withdrawals-heading { min-height:150px; padding:16px 13px !important; }
+  .withdrawals-heading-copy { gap:8px; }
+  .withdrawals-heading-copy h1 { font-size:27px !important; }
+  .withdrawals-heading-copy p { font-size:14px !important; }
+  .withdrawals-heading .withdrawals-heading-icon { flex-basis:46px; width:46px !important; height:46px !important; }
+  .withdrawals-wallet-art { flex-basis:118px; width:118px; height:105px; }
+  .withdrawals-wallet-body { width:90px; height:64px; }
+  .withdrawals-wallet-coin { left:39px; font-size:31px; }
+  .withdrawals-wallet-coins { font-size:23px; }
+}
+@media(max-width:390px) {
+  .withdrawals-wallet-art { flex-basis:92px; width:92px; transform:scale(.86); transform-origin:center; }
+  .withdrawals-heading { gap:4px !important; }
+  .withdrawals-heading-copy h1 { font-size:24px !important; }
+  .withdrawals-heading-copy p { font-size:12px !important; }
+}

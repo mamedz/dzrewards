@@ -143,10 +143,17 @@ export default function WithdrawalsPage() {
   return (
     <main className="container withdrawals-page" style={{ paddingTop: 25, maxWidth: 900 }}>
       <section className="withdrawals-heading">
-        <div className="withdrawals-heading-icon" aria-hidden="true">▣</div>
-        <div>
-          <h1>{t("طلبات السحب")}</h1>
-          <p>حوّل نقاطك إلى رصيد حقيقي بسهولة.</p>
+        <div className="withdrawals-heading-copy">
+          <span className="withdrawals-heading-icon" aria-hidden="true">▣</span>
+          <div>
+            <h1>السحب</h1>
+            <p>حوّل نقاطك إلى رصيد حقيقي بسهولة وسرعة.</p>
+          </div>
+        </div>
+        <div className="withdrawals-wallet-art" aria-hidden="true">
+          <span className="withdrawals-wallet-coin">●</span>
+          <span className="withdrawals-wallet-body">▰</span>
+          <span className="withdrawals-wallet-coins">● ●</span>
         </div>
       </section>
       <section className="withdrawal-rules-grid" aria-label="تفاصيل السحب">
@@ -168,7 +175,7 @@ export default function WithdrawalsPage() {
         <h2><span aria-hidden="true">➤</span> {t("إنشاء طلب سحب")}</h2>
         <form onSubmit={submitRequest}>
           <label htmlFor="withdraw-amount">{t("المبلغ بالنقاط")}</label>
-          <input id="withdraw-amount" type="number" min="10000" step="1" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+          <div className="withdrawal-amount-wrap"><span aria-hidden="true">🪙</span><input id="withdraw-amount" type="number" min="10000" step="1" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} required placeholder="أدخل عدد النقاط (الحد الأدنى 10,000)" /></div>
 
           <label htmlFor="withdraw-method" style={{ display: "block", marginTop: 16 }}>{t("طريقة الاستلام")}</label>
           <div className="withdrawal-method-picker" role="group" aria-label="طريقة الاستلام">
@@ -192,7 +199,7 @@ export default function WithdrawalsPage() {
           ) : (
             <>
               <label htmlFor="withdraw-details" style={{ display: "block", marginTop: 16 }}>{t("بيانات بريدي موب")}</label>
-              <input id="withdraw-details" value={details} onChange={(e) => setDetails(e.target.value)} maxLength={120} minLength={5} required placeholder="أدخل بيانات الاستلام اللازمة" />
+              <input id="withdraw-details" value={details} onChange={(e) => setDetails(e.target.value)} maxLength={120} minLength={5} required placeholder="أدخل رقم هاتف بريدي موب" />
             </>
           )}
 
@@ -204,8 +211,8 @@ export default function WithdrawalsPage() {
       </section>
 
       <section className="card withdrawal-history-card" style={{ marginTop: 24 }}>
-        <h2>{t("سجل طلباتي")}</h2>
-        {requests.length === 0 ? <p>{t("لا توجد طلبات سحب بعد.")}</p> : requests.map((item) => (
+        <h2><span aria-hidden="true">◷</span> سجل طلبات السحب</h2><p className="withdrawal-history-subtitle">تابع حالة جميع طلبات السحب الخاصة بك.</p>
+        {requests.length === 0 ? <p className="withdrawal-empty-state"><span aria-hidden="true">▤</span> لا توجد طلبات حالياً</p> : requests.map((item) => (
           <div id={"withdrawal-" + item.id} key={item.id} style={{ padding: "15px 0", borderBottom: "1px solid var(--border)", scrollMarginTop: 110 }}>
             <strong>{Number(item.amount_points).toLocaleString("en-US")} نقطة</strong>
             <p>{item.payout_method === "baridimob" ? "بريدي موب" : "فليكسي"} — {statusLabels[item.status] || item.status}</p>
