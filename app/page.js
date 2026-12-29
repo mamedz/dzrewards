@@ -15,6 +15,8 @@ export default function Home() {
   const { t } = useLocale();
   const router = useRouter();
   const [sessionUser, setSessionUser] = useState(null);
+  const [banners, setBanners] = useState([]);
+  const [activeBanner, setActiveBanner] = useState(0);
   useEffect(() => {
     let active = true;
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -33,6 +35,20 @@ export default function Home() {
   }, [router]);
 
   useEffect(() => {
+    let active = true;
+    supabase.rpc("get_active_dz_banners").then(({ data, error }) => {
+      if (active && !error) setBanners(data || []);
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (banners.length < 2) return;
+    const timer = window.setInterval(() => setActiveBanner((current) => (current + 1) % banners.length), 5000);
+    return () => window.clearInterval(timer);
+  }, [banners.length]);
+
+  useEffect(() => {
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch (error) {
@@ -45,9 +61,15 @@ export default function Home() {
       <section className="dz-home-hero">
         <div className="container">
           <div className="dz-promo-banner dz-promo-banner-image">
-            <img className="dz-home-banner-reference" src="/brand/dz-rewards-home-banner.svg" alt="DZ Rewards — منصة المكافآت الجزائرية" />
+            {banners.length > 0 ? (
+              <a href={banners[activeBanner]?.link_url || "#"} onClick={(event) => { if (!banners[activeBanner]?.link_url) event.preventDefault(); }} target={banners[activeBanner]?.link_url ? "_blank" : undefined} rel="noopener noreferrer" aria-label={banners[activeBanner]?.title || "DZ Rewards"}>
+                <img className="dz-home-banner-reference" src={banners[activeBanner]?.image_url} alt={banners[activeBanner]?.alt_text || "DZ Rewards"} />
+              </a>
+            ) : (
+              <img className="dz-home-banner-reference" src="/brand/dz-rewards-home-banner.svg" alt="DZ Rewards — منصة المكافآت الجزائرية" />
+            )}
           </div>
-          <div className="dz-banner-dots"><i className="active"></i><i></i><i></i></div>
+          {banners.length > 1 ? <div className="dz-banner-dots" aria-label="اختيار البنر">{banners.map((banner, index) => <button key={banner.id} type="button" className={index === activeBanner ? "active" : ""} aria-label={"البنر " + (index + 1)} onClick={() => setActiveBanner(index)} />)}</div> : null}
           <div className="dz-home-intro">
             <h2>اربح المكافآت بكل <em>سهولة</em></h2>
             <p>أكمل العروض والمهام البسيطة، اجمع النقاط، ثم اسحب أرباحك عبر وسائل دفع محلية موثوقة في الجزائر.</p>
