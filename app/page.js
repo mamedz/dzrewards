@@ -69,10 +69,10 @@ export default function Home() {
             <a href="/withdrawals" className="dz-feature-card"><span className="dz-feature-icon">▣</span><strong>اسحب أرباحك</strong><small>عبر BaridiMob أو Flexy</small></a>
           </div>
           <div className="dz-home-stats">
-            <div><strong>100%</strong><span>دفع آمن وموثوق</span></div>
+            <div><strong>10,000 نقطة</strong><span>الحد الأدنى للسحب</span></div>
             <div><strong>1,000 = 100 دج</strong><span>سعر التحويل</span></div>
-            <div><strong>+50,000</strong><span>عرض ومهمة</span></div>
-            <div><strong>+10,000</strong><span>مستخدم نشط</span></div>
+            <div><strong>BaridiMob</strong><span>وسيلة سحب</span></div>
+            <div><strong>Flexy</strong><span>وسيلة سحب</span></div>
           </div>
           <div className="dz-home-cta">
             <a href="/about" className="dz-cta-secondary">اعرف المزيد　ⓘ</a>
