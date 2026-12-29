@@ -94,8 +94,6 @@ export default function DashboardPage() {
     <main className="container dashboard-page" style={{ paddingTop: "12px" }}>
 
       <section className="hero dashboard-welcome">
-        <p>{t("لوحة المستخدم")}</p>
-
         <h1>
           {t("مرحباً")} {user?.user_metadata?.full_name || t("بك")} 👋
         </h1>
