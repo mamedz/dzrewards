@@ -3815,3 +3815,16 @@ main.container .btn:active, main.container button.btn:active { transform: scale(
   .dz-feature-icon.gold svg { stroke:#e6c63d !important; }
   .dz-feature-icon { font-size:0 !important; }
 }
+
+
+/* Final mobile header and banner details */
+@media (max-width:760px) {
+  .global-brand-logo { width:42px !important;height:42px !important;max-width:42px !important;max-height:42px !important; }
+  .global-brand-wordmark { font-size:16px !important; }
+  .global-brand-wordmark small { font-size:8px !important; }
+  .dz-banner-dots i { background:#78877e !important;opacity:.8 !important; }
+  .dz-banner-dots i.active { background:#00ed79 !important;opacity:1 !important; }
+  .dz-feature-card { min-height:66px !important;border-radius:16px !important; }
+  .dz-feature-card strong { font-size:14px !important; }
+  .dz-feature-card small { font-size:10px !important; }
+}
