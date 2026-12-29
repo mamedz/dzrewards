@@ -1,8 +1,9 @@
 -- Centralized DZ Rewards brand identity. Existing assets remain the defaults.
+-- Keep this public bucket raster-only: SVG can contain active content when served publicly.
 insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
-values ('dz-brand-assets','dz-brand-assets',true,2097152,array['image/png','image/jpeg','image/webp','image/svg+xml'])
+values ('dz-brand-assets','dz-brand-assets',true,2097152,array['image/png','image/jpeg','image/webp'])
 on conflict (id) do update set public=true,file_size_limit=2097152,
-  allowed_mime_types=array['image/png','image/jpeg','image/webp','image/svg+xml'];
+  allowed_mime_types=array['image/png','image/jpeg','image/webp'];
 
 drop policy if exists "DZ brand public read" on storage.objects;
 create policy "DZ brand public read" on storage.objects for select
