@@ -6599,3 +6599,106 @@ input:focus, textarea:focus, select:focus {
   .global-header-actions .hamburger-btn,.global-header-actions .notification-bell{width:38px!important;height:38px!important;flex-basis:38px!important}
   .global-header-actions .global-balance{padding:6px 8px!important}
 }
+
+
+/* Premium mobile header controls: menu, live balance and notifications. */
+@media (max-width:760px){
+  .global-header-inner>.global-header-actions{
+    display:grid!important;
+    grid-template-columns:46px minmax(0,1fr) 46px!important;
+    grid-template-areas:"menu balance bell"!important;
+    align-items:center!important;
+    justify-content:stretch!important;
+    gap:clamp(8px,2.6vw,16px)!important;
+    padding:0 2px!important;
+  }
+  .global-header-actions .hamburger-btn{
+    grid-area:menu!important;
+    width:46px!important;height:46px!important;flex:none!important;
+    display:flex!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;
+    gap:5px!important;padding:0!important;
+    border:1px solid rgba(54,255,105,.9)!important;
+    border-radius:14px!important;
+    background:linear-gradient(145deg,rgba(2,38,16,.96),rgba(0,12,5,.94))!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 14px rgba(20,255,75,.18)!important;
+  }
+  .global-header-actions .hamburger-btn span{
+    display:block!important;width:21px!important;height:2.5px!important;
+    border-radius:99px!important;background:#f3fff5!important;
+    box-shadow:0 0 5px rgba(255,255,255,.2)!important;
+  }
+  .global-header-actions .global-balance{
+    grid-area:balance!important;
+    justify-self:center!important;
+    width:min(100%,270px)!important;max-width:100%!important;
+    min-height:54px!important;flex:none!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    gap:9px!important;padding:6px 13px!important;
+    border:1px solid rgba(255,211,74,.9)!important;
+    border-radius:16px!important;
+    background:linear-gradient(135deg,rgba(1,31,12,.97),rgba(0,12,5,.96))!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 13px rgba(255,196,40,.15),0 0 20px rgba(24,255,75,.12)!important;
+    text-decoration:none!important;
+  }
+  .global-header-actions .balance-icon{
+    display:grid!important;place-items:center!important;
+    width:28px!important;height:28px!important;flex:0 0 28px!important;
+    border-radius:9px!important;
+    color:#ffd34f!important;font-size:21px!important;
+    background:rgba(255,190,30,.1)!important;
+    text-shadow:0 0 9px rgba(255,204,65,.45)!important;
+  }
+  .global-header-actions .balance-copy{
+    min-width:0!important;display:flex!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;gap:2px!important;
+    line-height:1.12!important;
+  }
+  .global-header-actions .balance-copy>small{
+    color:#dcefe1!important;font-size:10px!important;font-weight:700!important;
+    letter-spacing:.1px!important;
+  }
+  .global-header-actions .balance-copy strong{
+    color:#fff!important;font-size:clamp(13px,3.7vw,17px)!important;
+    font-weight:900!important;line-height:1.15!important;
+    white-space:nowrap!important;font-variant-numeric:tabular-nums!important;
+    text-shadow:0 1px 7px rgba(255,255,255,.13)!important;
+  }
+  .global-header-actions .balance-copy strong small{
+    color:#26ed65!important;font-size:10px!important;font-weight:800!important;
+  }
+  .global-header-actions .notification-bell-wrap{
+    grid-area:bell!important;justify-self:end!important;
+    width:46px!important;height:46px!important;flex:none!important;
+    display:grid!important;place-items:center!important;
+  }
+  .global-header-actions .notification-bell{
+    position:relative!important;width:46px!important;height:46px!important;
+    display:grid!important;place-items:center!important;padding:0!important;
+    border:1px solid rgba(54,255,105,.9)!important;border-radius:14px!important;
+    color:#f4fff5!important;
+    background:linear-gradient(145deg,rgba(2,38,16,.96),rgba(0,12,5,.94))!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 14px rgba(20,255,75,.18)!important;
+  }
+  .global-header-actions .notification-bell-icon{
+    width:22px!important;height:22px!important;display:block!important;
+    fill:none!important;stroke:#f5fff6!important;stroke-width:1.8!important;
+    stroke-linecap:round!important;stroke-linejoin:round!important;
+    filter:drop-shadow(0 0 4px rgba(255,255,255,.18))!important;
+  }
+  .global-header-actions .notification-bell-badge{
+    position:absolute!important;top:-5px!important;right:-5px!important;
+    min-width:17px!important;height:17px!important;padding:0 4px!important;
+    display:grid!important;place-items:center!important;
+    border:2px solid #031108!important;border-radius:99px!important;
+    background:#f04438!important;color:#fff!important;
+    font-size:9px!important;font-weight:900!important;line-height:1!important;
+    box-shadow:0 0 8px rgba(240,68,56,.45)!important;
+  }
+}
+@media(max-width:390px){
+  .global-header-inner>.global-header-actions{grid-template-columns:40px minmax(0,1fr) 40px!important;gap:7px!important}
+  .global-header-actions .hamburger-btn,.global-header-actions .notification-bell,.global-header-actions .notification-bell-wrap{width:40px!important;height:40px!important}
+  .global-header-actions .global-balance{min-height:49px!important;padding:5px 8px!important;border-radius:13px!important}
+  .global-header-actions .balance-copy strong{font-size:12px!important}
+}
