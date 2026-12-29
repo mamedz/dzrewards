@@ -223,7 +223,7 @@ export default function SiteHeader() {
           {user ? (
             <div className="notification-bell-wrap">
               <button type="button" className={`notification-bell ${notificationOpen ? "is-open" : ""}`} onClick={toggleNotifications} aria-label="الإشعارات" aria-expanded={notificationOpen}>
-                <span aria-hidden="true">🔔</span>
+                <svg className="notification-bell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
                 {unreadNotifications > 0 ? <span className="notification-bell-badge">{unreadNotifications > 99 ? "99+" : unreadNotifications}</span> : null}
               </button>
               {notificationOpen ? (
