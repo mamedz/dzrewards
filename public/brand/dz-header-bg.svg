@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#001407"/><stop offset=".48" stop-color="#001006"/><stop offset="1" stop-color="#000803"/></linearGradient>
+ <linearGradient id="green"><stop stop-color="#00a92e"/><stop offset=".45" stop-color="#54ff61"/><stop offset="1" stop-color="#008c2b"/></linearGradient>
+ <linearGradient id="gold"><stop stop-color="#7b4b00"/><stop offset=".5" stop-color="#ffe47a"/><stop offset="1" stop-color="#a96b00"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#16ff4b" stop-opacity=".34"/><stop offset="1" stop-color="#00ff44" stop-opacity="0"/></radialGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<ellipse cx="800" cy="0" rx="780" ry="260" fill="url(#glow)"/>
+<ellipse cx="800" cy="900" rx="780" ry="260" fill="url(#glow)"/>
+<path d="M-80 170 C260 -10 440 220 800 155 S1320 240 1680 40" fill="none" stroke="#00e943" stroke-width="34" opacity=".15" filter="url(#blur)"/>
+<path d="M-80 170 C260 -10 440 220 800 155 S1320 240 1680 40" fill="none" stroke="url(#green)" stroke-width="5" opacity=".9"/>
+<path d="M-80 240 C240 40 460 270 800 205 S1310 280 1680 120" fill="none" stroke="url(#gold)" stroke-width="2.5" opacity=".78"/>
+<path d="M-80 710 C260 890 440 660 800 735 S1320 650 1680 850" fill="none" stroke="#00e943" stroke-width="34" opacity=".13" filter="url(#blur)"/>
+<path d="M-80 710 C260 890 440 660 800 735 S1320 650 1680 850" fill="none" stroke="url(#green)" stroke-width="5" opacity=".9"/>
+<path d="M-80 650 C240 850 460 620 800 685 S1310 610 1680 770" fill="none" stroke="url(#gold)" stroke-width="2.5" opacity=".78"/>
+<path d="M0 8H1600M0 892H1600" stroke="#16ed4c" stroke-width="5" opacity=".8"/>
+<rect x="0" y="0" width="1600" height="900" fill="none" stroke="#0a6f27" stroke-opacity=".35" stroke-width="10"/>
+</svg>
