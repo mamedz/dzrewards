@@ -5,7 +5,7 @@ on:
     branches: [main, branding/dz-rewards-logo, feature/brand-identity-settings]
   workflow_dispatch:
   push:
-    branches: [main, dzrewards-development, cloudflare-preview, admin-content-management, feature/brand-identity-settings, feature/site-design-studio]
+    branches: [main, dzrewards-development, cloudflare-preview, admin-content-management, feature/brand-identity-settings, feature/site-design-studio, fix/design-studio-build]
 
 jobs:
   build:
