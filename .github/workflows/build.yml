@@ -2,9 +2,9 @@ name: Build check
 
 on:
   pull_request:
-    branches: [main, branding/dz-rewards-logo]
+    branches: [main, branding/dz-rewards-logo, feature/brand-identity-settings]
   push:
-    branches: [main, dzrewards-development, cloudflare-preview, admin-content-management, feature/brand-identity-settings]
+    branches: [main, dzrewards-development, cloudflare-preview, admin-content-management, feature/brand-identity-settings, feature/site-design-studio]
 
 jobs:
   build:
