@@ -4404,3 +4404,41 @@ button.btn:disabled,
     width: 100% !important;
   }
 }
+
+
+/* Final mobile reference alignment: use the banner's native 9:4 ratio. */
+@media (max-width:760px) {
+  .dz-home-hero .dz-promo-banner-image {
+    display:block !important;
+    position:relative !important;
+    width:100% !important;
+    height:auto !important;
+    aspect-ratio:9 / 4 !important;
+    overflow:hidden !important;
+    background:#00150c !important;
+    border:1px solid rgba(0,255,105,.8) !important;
+    border-radius:17px !important;
+  }
+  .dz-home-hero .dz-promo-banner-image .dz-home-banner-reference {
+    display:block !important;
+    position:absolute !important;
+    inset:0 !important;
+    width:100% !important;
+    height:100% !important;
+    object-fit:contain !important;
+    object-position:center !important;
+  }
+  .global-header .global-brand {
+    width:clamp(165px,49vw,205px) !important;
+    max-width:52vw !important;
+    overflow:visible !important;
+  }
+  .global-header .global-brand-logo {
+    display:block !important;
+    width:100% !important;
+    height:auto !important;
+    max-height:66px !important;
+    object-fit:contain !important;
+  }
+  .global-header .global-brand-wordmark { display:none !important; }
+}
