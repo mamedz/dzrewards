@@ -15,6 +15,7 @@ const sections = [
   { href: "/admin/tasks", permission: ["manage_tasks", "review_tasks"], icon: "☑️", title: "إدارة المهام", description: "إنشاء المهام، إعداد مهام الأعضاء الجدد، وإسناد مهام جماعية ومراجعة الإنجاز." },
   { href: "/admin/offer-progress", permission: "view_offer_progress", icon: "📈", title: "متابعة تقدم العروض", description: "عرض العروض التي بدأها المستخدمون ومراحل الإنجاز وتأكيدات الشريك والنقاط المستلمة." },
   { href: "/admin/banners", permission: "manage_banners", icon: "🖼️", title: "إدارة البنرات", description: "رفع حتى أربعة بنرات، وتحديد ترتيب العرض والروابط من لوحة الإدارة." },
+  { href: "/admin/ads", permission: "manage_ads", icon: "📢", title: "إدارة الإعلانات", description: "إعداد AdSense والشبكات الخارجية واختيار أماكن ظهور الإعلانات." },
   { href: "/admin/brand", permission: "manage_brand", icon: "🎨", title: "الهوية البصرية والشعار", description: "تغيير الشعار الرئيسي وأيقونة الموقع واسم المنصة من مكان واحد." },
 ];
 
