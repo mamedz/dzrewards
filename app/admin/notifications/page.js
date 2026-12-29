@@ -8,7 +8,7 @@ export default function AdminNotificationsPage(){
  const [users,setUsers]=useState([]),[selected,setSelected]=useState([]),[search,setSearch]=useState("");
  const [title,setTitle]=useState("إشعار من DZ Rewards"),[message,setMessage]=useState("");
  const [target,setTarget]=useState("all"),[loading,setLoading]=useState(true),[sending,setSending]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
- useEffect(()=>{(async()=>{const {data:admin}=await supabase.rpc("is_current_user_admin");if(admin!==true){window.location.href="/dashboard";return;}const {data,error}=await supabase.rpc("admin_list_users");if(error)setError("تعذر تحميل قائمة المستخدمين.");else setUsers(data||[]);setLoading(false);})();},[]);
+ useEffect(()=>{(async()=>{const {data:canNotify,error:notifyError}=await supabase.rpc("dz_has_admin_permission",{p_permission:"manage_notifications"});if(notifyError||canNotify!==true){window.location.href="/admin";return;}const {data:canViewUsers,error:viewError}=await supabase.rpc("dz_has_admin_permission",{p_permission:"view_users"});if(viewError||canViewUsers!==true){setError("تحتاج إلى صلاحية عرض المستخدمين لاختيار مستلمي الإشعار.");setLoading(false);return;}const {data,error}=await supabase.rpc("admin_list_users");if(error)setError("تعذر تحميل قائمة المستخدمين.");else setUsers(data||[]);setLoading(false);})();},[]);
  const filtered=useMemo(()=>users.filter(u=>[u.email,u.full_name,u.username,u.user_id].some(v=>String(v||"").toLowerCase().includes(search.toLowerCase().trim()))),[users,search]);
  function toggle(id){setSelected(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);}
  async function send(){
