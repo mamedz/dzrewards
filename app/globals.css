@@ -4604,3 +4604,149 @@ button.btn:disabled,
     column-gap:5px !important;
   }
 }
+
+
+/* Final mobile reference pass: exact reference banner + compact matching action cards. */
+@media (max-width:760px) {
+  .global-header,
+  .global-header-inner {
+    height:84px !important;
+    min-height:84px !important;
+    max-height:84px !important;
+  }
+  .global-header-inner {
+    display:grid !important;
+    grid-template-columns:40px minmax(0,1fr) minmax(0,185px) !important;
+    grid-template-rows:84px !important;
+    align-items:center !important;
+    gap:7px !important;
+    width:calc(100% - 24px) !important;
+    padding:0 !important;
+  }
+  .global-header-inner > .global-brand {
+    grid-column:3 !important;
+    grid-row:1 !important;
+    width:100% !important;
+    max-width:185px !important;
+    height:auto !important;
+    max-height:none !important;
+    min-width:0 !important;
+    overflow:visible !important;
+    align-self:center !important;
+    justify-self:end !important;
+    padding:0 !important;
+    margin:0 !important;
+  }
+  .global-header-inner > .global-brand > .global-brand-logo {
+    display:block !important;
+    width:100% !important;
+    height:auto !important;
+    max-width:100% !important;
+    max-height:54px !important;
+    object-fit:contain !important;
+    object-position:center !important;
+    clip-path:none !important;
+    transform:none !important;
+  }
+  .global-header-inner > .global-header-actions {
+    grid-column:2 !important;
+    grid-row:1 !important;
+    width:auto !important;
+    min-width:0 !important;
+    justify-self:center !important;
+    align-self:center !important;
+    overflow:visible !important;
+  }
+  .dz-home-hero .dz-promo-banner-image {
+    width:100% !important;
+    height:auto !important;
+    aspect-ratio:706 / 382 !important;
+    overflow:hidden !important;
+    border-radius:16px !important;
+    background:#00170b !important;
+  }
+  .dz-home-hero .dz-promo-banner-image .dz-home-banner-reference {
+    position:absolute !important;
+    inset:0 !important;
+    display:block !important;
+    width:100% !important;
+    height:100% !important;
+    object-fit:contain !important;
+    object-position:center !important;
+  }
+  .dz-home-features {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    gap:8px !important;
+    width:100% !important;
+  }
+  .dz-home-features .dz-feature-card {
+    display:grid !important;
+    grid-template-columns:26px minmax(0,1fr) 30px !important;
+    grid-template-rows:1fr 1fr !important;
+    width:100% !important;
+    height:64px !important;
+    min-height:64px !important;
+    max-height:64px !important;
+    box-sizing:border-box !important;
+    padding:6px 12px !important;
+    column-gap:8px !important;
+    row-gap:0 !important;
+    overflow:hidden !important;
+    border-radius:14px !important;
+  }
+  .dz-home-features .dz-feature-card::before,
+  .dz-home-features .dz-feature-card::after { display:none !important; }
+  .dz-home-features .dz-feature-card strong {
+    grid-column:2 !important;
+    grid-row:1 !important;
+    align-self:end !important;
+    justify-self:end !important;
+    margin:0 !important;
+    font-size:14px !important;
+    line-height:1.15 !important;
+    white-space:nowrap !important;
+  }
+  .dz-home-features .dz-feature-card small {
+    grid-column:2 !important;
+    grid-row:2 !important;
+    align-self:start !important;
+    justify-self:end !important;
+    margin:1px 0 0 !important;
+    font-size:10px !important;
+    line-height:1.2 !important;
+    white-space:nowrap !important;
+  }
+  .dz-home-features .dz-feature-icon {
+    grid-column:3 !important;
+    grid-row:1 / span 2 !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:30px !important;
+    height:30px !important;
+    margin:0 !important;
+  }
+  .dz-home-features .dz-feature-icon svg {
+    display:block !important;
+    width:23px !important;
+    height:23px !important;
+    max-width:23px !important;
+    max-height:23px !important;
+    fill:none !important;
+    stroke:currentColor !important;
+    stroke-width:2.1 !important;
+    stroke-linecap:round !important;
+    stroke-linejoin:round !important;
+  }
+}
+@media (max-width:380px) {
+  .global-header-inner {
+    grid-template-columns:36px minmax(0,1fr) minmax(0,165px) !important;
+    gap:5px !important;
+  }
+  .global-header-inner > .global-brand { max-width:165px !important; }
+  .dz-home-features .dz-feature-card strong { font-size:13px !important; }
+  .dz-home-features .dz-feature-card small { font-size:9px !important; }
+}
