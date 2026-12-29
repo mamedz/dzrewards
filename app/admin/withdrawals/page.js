@@ -36,7 +36,8 @@ export default function AdminWithdrawalsPage() {
   const [activeUserAction, setActiveUserAction] = useState("");
   const [openWithdrawalMenu, setOpenWithdrawalMenu] = useState("");
 
-  async function loadWithdrawals() {
+  async function loadWithdrawals(canView = permissions.view_withdrawals) {
+    if (!canView) { setItems([]); setLoading(false); return; }
     const { data, error: rpcError } = await supabase.rpc("admin_list_withdrawal_requests");
     if (rpcError) {
       setError("تعذر تحميل طلبات السحب. تحقق من صلاحيات المدير وإعداد قاعدة البيانات.");
@@ -47,8 +48,8 @@ export default function AdminWithdrawalsPage() {
     setLoading(false);
   }
 
-  async function loadUsers() {
-    if (!permissions.view_users) { setUsers([]); setUsersLoading(false); return; }
+  async function loadUsers(canView = permissions.view_users) {
+    if (!canView) { setUsers([]); setUsersLoading(false); return; }
     setUsersLoading(true);
     const { data, error: rpcError } = await supabase.rpc("admin_list_users");
     if (rpcError) {
@@ -60,11 +61,11 @@ export default function AdminWithdrawalsPage() {
     setUsersLoading(false);
   }
 
-  async function loadOwnerControls() {
+  async function loadOwnerControls(access = permissions) {
     const { data: authData } = await supabase.auth.getUser();
     const owner = authData?.user?.id === "759cc57e-4808-4513-9bbe-7d3772cd03a3";
     setIsOwner(owner);
-    const { data: banData, error: banError } = permissions.view_users ? await supabase.rpc("admin_list_bans") : { data: [], error: null };
+    const { data: banData, error: banError } = access.view_users ? await supabase.rpc("admin_list_bans") : { data: [], error: null };
     if (banError) setError("تعذر تحميل قائمة الحظر.");
     else setBans(banData || []);
     if (owner) {
@@ -88,7 +89,7 @@ export default function AdminWithdrawalsPage() {
     const checks = await Promise.all(keys.map((key) => supabase.rpc("dz_has_admin_permission", { p_permission: key })));
     const next = Object.fromEntries(keys.map((key, index) => [key, owner || checks[index].data === true]));
     setPermissions(next); setIsOwner(owner);
-    await Promise.all([loadWithdrawals(), loadUsers(), loadOwnerControls()]);
+    await Promise.all([loadWithdrawals(next.view_withdrawals), loadUsers(next.view_users), loadOwnerControls(next)]);
   }
 
   async function toggleBan(user) {
