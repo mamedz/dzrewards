@@ -45,7 +45,7 @@ export default function TasksPage(){
  const status={assigned:"متاحة",submitted:"قيد المراجعة",approved:"مكتملة",rejected:"تحتاج إعادة الإرسال"};
  return <main className="container dz-tasks-page">
   <section className="dz-tasks-hero"><div className="dz-tasks-hero-icon">☑</div><div><span className="dz-tasks-kicker">DZ REWARDS · TASK CENTER</span><h1>{t("المهام اليومية")}</h1><p>أنجز المهام المسندة إليك وأرسلها للمراجعة لتحصل على نقاطك.</p></div></section>
-  <div className="dz-tasks-tabs" aria-label="حالات المهام"><span className="is-active">مهامي</span><Link href="/offers">العروض</Link></div>
+  <div className="dz-tasks-tabs" aria-label="حالات المهام"><span className="is-active">مهامي</span></div>
   {error?<p role="alert" style={{color:"#f99"}}>{error}</p>:null}
   {loading?<section className="dz-tasks-notice">جارٍ تحميل مهامك...</section>:tasks.length===0?<section className="dz-tasks-notice"><span className="dz-tasks-notice-icon">ⓘ</span><div><strong>لا توجد مهام مسندة إليك حالياً</strong><p>ستظهر هنا المهام التي تضيفها الإدارة أو تُسند تلقائياً عند التسجيل.</p></div></section>:<section className="dz-task-list">{tasks.map(task=><article className="dz-task-card" key={task.assignment_id}>
    <div className="dz-task-icon" aria-hidden="true">{task.status==="approved"?"✓":"☑"}</div><div className="dz-task-copy"><span className="dz-task-tag">{status[task.status]||task.status}</span><h2>{task.title}</h2><p>{task.description}</p>{task.expires_at?<small>ينتهي: {new Date(task.expires_at).toLocaleString("ar-DZ")}</small>:null}{task.admin_note?<small style={{display:"block"}}>ملاحظة الإدارة: {task.admin_note}</small>:null}
