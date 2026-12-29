@@ -120,6 +120,7 @@ test("migration documentation includes the complete final feature sequence", asy
 test("final migration 18 removes delegated financial permissions and retains ads", async () => {
   const sql = await read("20261229100018_keep_financial_permissions_owner_only");
   assert.match(sql, /'manage_ads'/);
+  assert.doesNotMatch(sql, /'manage_registration'/);
   assert.match(sql, /'manage_credits','process_withdrawals'/);
   assert.match(sql, /delete from public\.dz_admin_permissions[\s\S]*'manage_credits','process_withdrawals'/i);
   assert.match(sql, /auth\.uid\(\) is distinct from '[0-9a-f-]+'::uuid/i);
