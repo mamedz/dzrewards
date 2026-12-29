@@ -54,6 +54,9 @@ export async function POST(request) {
     const signature = params.get("signature") || "";
     const status = params.get("status") || "1";
     const offerName = (params.get("offer_name") || "Offerwall.me task").slice(0, 180);
+    // Preserve partner-supplied milestone identifiers when the callback includes them.
+    const goalId = (params.get("goal_id") || params.get("goalId") || params.get("step_id") || params.get("stepId") || params.get("level_id") || params.get("levelId") || "").slice(0, 160);
+    const goalLabel = (params.get("goal_name") || params.get("goalName") || params.get("step_name") || params.get("stepName") || params.get("level_name") || params.get("levelName") || "").slice(0, 180);
     const rewardValueText = params.get("reward_value");
 
     if (!subId || !transId || !rewardText || !signature) {
@@ -119,7 +122,8 @@ export async function POST(request) {
         .order("started_at", { ascending: false }).limit(1).maybeSingle();
       const payload = {
         user_id: subId, provider: "me", transaction_id: "offerwallme:" + transId,
-        offer_name: offerName, status: "completed", points: Number(points),
+        offer_name: offerName, goal_id: goalId || null, status: "completed", points: Number(points),
+        metadata: goalLabel ? { goal_label: goalLabel, partner_stage: true } : { partner_stage: Boolean(goalId) },
         confirmed_at: new Date().toISOString()
       };
       const trackingResult = pending
