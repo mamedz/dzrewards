@@ -49,9 +49,10 @@ export default function Home() {
             <div className="dz-banner-glow dz-banner-glow-two" />
             <div className="dz-banner-copy">
               <img className="dz-banner-logo" src="/brand/dz-rewards-logo.svg" alt="شعار المنصة" />
+              <strong className="dz-banner-wordmark">DZ Rewards</strong>
               <p>منصة المكافآت الجزائرية</p>
               <div className="dz-banner-actions">
-                <span>🎮 ألعاب</span><span>☑ مهام</span><span>▶ عروض</span><span>♟ دعوة الأصدقاء</span>
+                <span>🎮 الألعاب</span><span>☑ المهام</span><span>▶ العروض</span><span>♟ دعوة الأصدقاء</span>
               </div>
             </div>
             <div className="dz-banner-gift" aria-hidden="true">
