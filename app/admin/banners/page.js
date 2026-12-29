@@ -10,8 +10,8 @@ export default function AdminBannersPage(){
  const [rows,setRows]=useState([]),[form,setForm]=useState(empty),[file,setFile]=useState(null);
  const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState(""),[previewUrl,setPreviewUrl]=useState("");
  async function load(){
-  const {data:admin,error:authError}=await supabase.rpc("is_current_user_admin");
-  if(authError||admin!==true){window.location.href="/dashboard";return;}
+  const {data:allowed,error:authError}=await supabase.rpc("dz_has_admin_permission",{p_permission:"manage_banners"});
+  if(authError||allowed!==true){window.location.href="/admin";return;}
   const {data,error}=await supabase.rpc("admin_list_dz_banners");
   if(error)setError("تعذر تحميل البنرات. تأكد من تطبيق تحديث قاعدة البيانات.");
   else setRows(data||[]);
