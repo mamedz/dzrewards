@@ -6415,3 +6415,8 @@ input:focus, textarea:focus, select:focus {
   .dz-dash-banner-art{font-size:39px}
   .dz-dash-bottom-actions a{font-size:9px}
 }
+
+
+/* Live offer thumbnails in the signed-in dashboard recommendations. */
+.dz-dash-offer-image{width:37px;height:37px;flex:0 0 37px;object-fit:cover;border:1px solid rgba(18,235,88,.45);border-radius:10px;background:#07170c}
+@media(max-width:600px){.dz-dash-offer-image{width:32px;height:32px;flex-basis:32px;border-radius:9px}}
