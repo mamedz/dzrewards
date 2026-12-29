@@ -4442,3 +4442,36 @@ button.btn:disabled,
   }
   .global-header .global-brand-wordmark { display:none !important; }
 }
+
+
+/* Use the user's exact horizontal logo asset without a second text wordmark. */
+.global-header .global-brand {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:flex-end !important;
+  width:min(220px,38vw) !important;
+  max-width:220px !important;
+  min-width:0 !important;
+  overflow:visible !important;
+}
+.global-header .global-brand-logo {
+  display:block !important;
+  width:100% !important;
+  height:auto !important;
+  max-width:100% !important;
+  max-height:none !important;
+  object-fit:contain !important;
+  flex:0 1 auto !important;
+}
+.global-header .global-brand-wordmark { display:none !important; }
+@media (max-width:760px) {
+  .global-header .global-brand {
+    width:clamp(170px,48vw,205px) !important;
+    max-width:52vw !important;
+  }
+  .global-header .global-brand-logo {
+    width:100% !important;
+    height:auto !important;
+    max-height:none !important;
+  }
+}
