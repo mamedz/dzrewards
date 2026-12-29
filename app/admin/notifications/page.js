@@ -13,7 +13,8 @@ export default function AdminNotificationsPage(){
  function toggle(id){setSelected(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);}
  async function send(){
   if(!title.trim()||!message.trim()){setError("أدخل عنوان الإشعار ونصه.");return;}
-  if(target==="selected"&&!canViewUsers){setError("تحتاج إلى صلاحية عرض المستخدمين لاختيار مستلمين محددين.");return;}\n  if(target==="selected"&&!selected.length){setError("اختر مستخدماً واحداً على الأقل.");return;}
+  if(target==="selected"&&!canViewUsers){setError("تحتاج إلى صلاحية عرض المستخدمين لاختيار مستلمين محددين.");return;}
+  if(target==="selected"&&!selected.length){setError("اختر مستخدماً واحداً على الأقل.");return;}
   const count=target==="all"?(canViewUsers?users.length:null):selected.length;
   if(!window.confirm(target==="all"?(count===null?"إرسال الإشعار إلى جميع المستخدمين؟":`إرسال هذا الإشعار إلى ${count} مستخدم؟`):`إرسال هذا الإشعار إلى ${count} مستخدم؟`))return;
   setSending(true);setError("");setNotice("");
