@@ -18,7 +18,7 @@ Run these migrations in the Supabase SQL Editor for the existing project. Do not
 12. `migrations/202612240001_offerwall_postbacks.sql`
 13. `migrations/202612250001_fractional_offerwall_points.sql`
 14. `migrations/202612270001_referral_rewards_1000.sql`
-15. `migrations/202612270002_referral_commission_and_withdrawal_gate.sql`
+15. `migrations/202612270002_referral_commission_and_withdrawal_gate.sql`\n16. `migrations/202612290001_admin_task_management.sql`
 
 Follow this list, not the alphabetical order of the files. Do not re-run step 4, 5, 6 or 11 on its own later: each contains an older version of a withdrawal function that a later step replaces.
 
@@ -62,11 +62,11 @@ Do not use an email address in place of the UUID. Do not add a user you do not c
 - The constants live in `lib/reward-policy.js` and apply only to Offerwall.GG conversions credited after deployment. Existing balances, admin credits, and withdrawals are not affected.
 - `payoutUsd` is read from the partner's authenticated conversions API because the callback signature does not cover it. If that lookup fails, the callback answers with an error and the partner retries. `currencyAmount` is used only to verify the callback.
 - Reversals debit the exact points stored with the original credit in `offerwall_postbacks`, whatever the current policy is.
-- The referral reward and commission policies require steps 14 and 15 above.
+- The referral reward and commission policies require steps 14 and 15 above. The task-management migration (step 16) adds admin-created task templates, automatic assignment to newly registered members, bulk assignment to existing members, member submissions, and admin approval with a single audited wallet credit.
 
 ## Current limitations
 
 - This is a development branch, not the production deployment.
 - No automated payout integration exists.
-- No exchange rate between points and Algerian dinars is configured.
+- No exchange rate between points and Algerian dinars is configured.\n- Task rewards remain pending until an administrator reviews and approves the member's submission.
 - Offerwall credits and referral bonuses depend on verified partner conversions. Never issue referral commissions from unverified callback fields.
