@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
@@ -45,6 +45,7 @@ function formatPoints(value) {
 export default function OffersPage() {
   const { t, locale } = useLocale();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [offers, setOffers] = useState([]);
   const [activeView, setActiveView] = useState("available");
   const [myOffers, setMyOffers] = useState([]);
@@ -162,14 +163,16 @@ export default function OffersPage() {
   }, [router]);
 
   useEffect(() => {
-    const requestedView = new URLSearchParams(window.location.search).get("view");
+    const requestedView = searchParams.get("view");
     if (requestedView === "mine") {
       setActiveView("mine");
       loadMyOffers();
     } else {
+      // Returning to /offers from the dashboard or bottom navigation must
+      // always restore the available-offers catalogue.
       setActiveView("available");
     }
-  }, [loadMyOffers]);
+  }, [searchParams, loadMyOffers]);
 
   const groupedMyOffers = useMemo(() => {
     const groups = new Map();
