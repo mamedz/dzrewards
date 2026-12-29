@@ -21,12 +21,21 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
-  useEffect(() => { let active = true; supabase.rpc("get_dz_registration_settings").then(({data}) => { if(active && data) setRegistrationSettings(prev => ({...prev,...data})); }); return () => { active = false; }; }, []);\n\n  async function handleRegister(e) {
+  useEffect(() => { let active = true; supabase.rpc("get_dz_registration_settings").then(({data}) => { if(active && data) setRegistrationSettings(prev => ({...prev,...data})); }); return () => { active = false; }; }, []);
+
+  async function handleRegister(e) {
     e.preventDefault();
     setLoading(true);
     setMessage("");
 
-    const fields = registrationSettings;\n    if (fields.birth_date?.visible && fields.birth_date?.required && !birthDate) { setLoading(false); setMessage(t("يرجى إدخال تاريخ الميلاد.")); return; }\n    if (fields.wilaya?.visible && fields.wilaya?.required && !wilaya) { setLoading(false); setMessage(t("يرجى اختيار ولاية الإقامة.")); return; }\n    const normalizedPhone = phone.replace(/[\\s()-]/g, "");\n    if (fields.phone?.visible && fields.phone?.required && !normalizedPhone) { setLoading(false); setMessage(t("يرجى إدخال رقم الهاتف.")); return; }\n    if (fields.phone?.visible && normalizedPhone && !/^(?:\\+213|0)(?:[5-7]\\d{8})$/.test(normalizedPhone)) { setLoading(false); setMessage(t("رقم الهاتف الجزائري غير صحيح.")); return; }\n\n    if (password !== confirmPassword) {
+    const fields = registrationSettings;
+    if (fields.birth_date?.visible && fields.birth_date?.required && !birthDate) { setLoading(false); setMessage(t("يرجى إدخال تاريخ الميلاد.")); return; }
+    if (fields.wilaya?.visible && fields.wilaya?.required && !wilaya) { setLoading(false); setMessage(t("يرجى اختيار ولاية الإقامة.")); return; }
+    const normalizedPhone = phone.replace(/[\s()-]/g, "");
+    if (fields.phone?.visible && fields.phone?.required && !normalizedPhone) { setLoading(false); setMessage(t("يرجى إدخال رقم الهاتف.")); return; }
+    if (fields.phone?.visible && normalizedPhone && !/^(?:\+213|0)(?:[5-7]\d{8})$/.test(normalizedPhone)) { setLoading(false); setMessage(t("رقم الهاتف الجزائري غير صحيح.")); return; }
+
+    if (password !== confirmPassword) {
       setLoading(false);
       setMessage(t("كلمتا المرور غير متطابقتين."));
       return;
@@ -67,7 +76,10 @@ export default function RegisterPage() {
         data: {
           full_name: name.trim(),
           username: cleanUsername,
-          referral_code: chosenReferral,\n          birth_date: fields.birth_date?.visible ? (birthDate || null) : null,\n          wilaya: fields.wilaya?.visible ? (wilaya || null) : null,\n          phone: fields.phone?.visible ? (normalizedPhone ? (normalizedPhone.startsWith("+213") ? normalizedPhone : "+213" + normalizedPhone.slice(1)) : null) : null
+          referral_code: chosenReferral,
+          birth_date: fields.birth_date?.visible ? (birthDate || null) : null,
+          wilaya: fields.wilaya?.visible ? (wilaya || null) : null,
+          phone: fields.phone?.visible ? (normalizedPhone ? (normalizedPhone.startsWith("+213") ? normalizedPhone : "+213" + normalizedPhone.slice(1)) : null) : null
         },
         emailRedirectTo: typeof window !== "undefined" ? `${window.location.origin}/login` : undefined
       }
@@ -127,6 +139,10 @@ export default function RegisterPage() {
               <button className="auth-password-toggle" type="button" aria-label={showConfirmPassword ? t("إخفاء كلمة المرور") : t("إظهار كلمة المرور")} title={showConfirmPassword ? t("إخفاء كلمة المرور") : t("إظهار كلمة المرور")} onClick={() => setShowConfirmPassword(v => !v)}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#e0bd68" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3" fill="#e0bd68" stroke="#e0bd68"/>{!showConfirmPassword && <path d="m3 3 18 18" stroke="#e0bd68" strokeWidth="2.2"/>}</svg></button>
             </div>
           </div>
+
+          {registrationSettings.birth_date?.visible !== false && <div className="auth-field"><label htmlFor="register-birth-date">{t("تاريخ الميلاد")} {registrationSettings.birth_date?.required && <span>*</span>}</label><input id="register-birth-date" type="date" value={birthDate} onChange={e=>setBirthDate(e.target.value)} required={registrationSettings.birth_date?.required===true} max={new Date().toISOString().slice(0,10)} autoComplete="bday"/></div>}
+          {registrationSettings.wilaya?.visible !== false && <div className="auth-field"><label htmlFor="register-wilaya">{t("ولاية الإقامة")} {registrationSettings.wilaya?.required && <span>*</span>}</label><select id="register-wilaya" value={wilaya} onChange={e=>setWilaya(e.target.value)} required={registrationSettings.wilaya?.required===true}><option value="">{t("اختر ولايتك")}</option><option value="أدرار">01 - أدرار</option><option value="الشلف">02 - الشلف</option><option value="الأغواط">03 - الأغواط</option><option value="أم البواقي">04 - أم البواقي</option><option value="باتنة">05 - باتنة</option><option value="بجاية">06 - بجاية</option><option value="بسكرة">07 - بسكرة</option><option value="بشار">08 - بشار</option><option value="البليدة">09 - البليدة</option><option value="البويرة">10 - البويرة</option><option value="تمنراست">11 - تمنراست</option><option value="تبسة">12 - تبسة</option><option value="تلمسان">13 - تلمسان</option><option value="تيارت">14 - تيارت</option><option value="تيزي وزو">15 - تيزي وزو</option><option value="الجزائر">16 - الجزائر</option><option value="الجلفة">17 - الجلفة</option><option value="جيجل">18 - جيجل</option><option value="سطيف">19 - سطيف</option><option value="سعيدة">20 - سعيدة</option><option value="سكيكدة">21 - سكيكدة</option><option value="سيدي بلعباس">22 - سيدي بلعباس</option><option value="عنابة">23 - عنابة</option><option value="قالمة">24 - قالمة</option><option value="قسنطينة">25 - قسنطينة</option><option value="المدية">26 - المدية</option><option value="مستغانم">27 - مستغانم</option><option value="المسيلة">28 - المسيلة</option><option value="معسكر">29 - معسكر</option><option value="ورقلة">30 - ورقلة</option><option value="وهران">31 - وهران</option><option value="البيض">32 - البيض</option><option value="إليزي">33 - إليزي</option><option value="برج بوعريريج">34 - برج بوعريريج</option><option value="بومرداس">35 - بومرداس</option><option value="الطارف">36 - الطارف</option><option value="تندوف">37 - تندوف</option><option value="تيسمسيلت">38 - تيسمسيلت</option><option value="الوادي">39 - الوادي</option><option value="خنشلة">40 - خنشلة</option><option value="سوق أهراس">41 - سوق أهراس</option><option value="تيبازة">42 - تيبازة</option><option value="ميلة">43 - ميلة</option><option value="عين الدفلى">44 - عين الدفلى</option><option value="النعامة">45 - النعامة</option><option value="عين تموشنت">46 - عين تموشنت</option><option value="غرداية">47 - غرداية</option><option value="غليزان">48 - غليزان</option><option value="تيميمون">49 - تيميمون</option><option value="برج باجي مختار">50 - برج باجي مختار</option><option value="أولاد جلال">51 - أولاد جلال</option><option value="بني عباس">52 - بني عباس</option><option value="عين صالح">53 - عين صالح</option><option value="عين قزام">54 - عين قزام</option><option value="تقرت">55 - تقرت</option><option value="جانت">56 - جانت</option><option value="المغير">57 - المغير</option><option value="المنيعة">58 - المنيعة</option></select></div>}
+          {registrationSettings.phone?.visible !== false && <div className="auth-field"><label htmlFor="register-phone">{t("رقم الهاتف")} {registrationSettings.phone?.required && <span>*</span>}</label><div style={{display:"flex",gap:8,alignItems:"center"}}><span dir="ltr" style={{padding:"12px",border:"1px solid var(--border)",borderRadius:10}}>+213</span><input id="register-phone" type="tel" inputMode="tel" dir="ltr" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="05XXXXXXXX" required={registrationSettings.phone?.required===true} autoComplete="tel-national"/></div><small>{t("أدخل رقمك بصيغة 05 أو 06 أو 07.")}</small></div>}
 
           <div className="auth-field">
             <label htmlFor="register-referral">{t("كود الإحالة")} <span>({t("اختياري")})</span></label>
