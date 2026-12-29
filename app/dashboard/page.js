@@ -108,7 +108,13 @@ export default function DashboardPage() {
   const recentActivity = useMemo(() => [
     ...transactions.slice(0, 8).map(item => ({
       key: "tx-" + item.id,
-      title: item.description || (item.transaction_type === "credit" ? "مكافأة وإضافة نقاط" : "خصم نقاط"),
+      title: (() => {
+        const description = String(item.description || "").trim();
+        const looksLikeId = /^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(description) || /^[0-9a-f]{16,}$/i.test(description);
+        return !description || looksLikeId
+          ? (item.transaction_type === "credit" ? "مكافأة وإضافة نقاط" : "خصم نقاط")
+          : description;
+      })(),
       detail: (item.transaction_type === "credit" ? "+" : "−") + number(item.amount) + " نقطة",
       status: item.transaction_type === "credit" ? "credit" : "debit",
       date: item.created_at,
@@ -180,7 +186,7 @@ export default function DashboardPage() {
         </article>
         <article className="dz-dash-panel dz-dash-progress">
           <div className="dz-dash-panel-heading"><span className="dz-dash-panel-icon gold">◎</span><div><h2>{t("تقدمك في المنصة")}</h2><p>{t("تابع عروضك ومهامك المكتملة.")}</p></div></div>
-          <div className="dz-dash-progress-number"><strong>{number(completedToday)} / 3</strong><span>عروض مكتملة اليوم</span></div>
+          <div className="dz-dash-progress-number" dir="ltr"><strong>{number(completedToday)} / 3</strong><span>عروض مكتملة اليوم</span></div>
           <div className="dz-dash-progress-track"><span style={{ width: Math.min(100, completedToday / 3 * 100) + "%" }} /></div>
           <Link className="dz-dash-panel-link" href="/offers?view=mine">متابعة إنجازاتي ←</Link>
         </article>
@@ -196,7 +202,7 @@ export default function DashboardPage() {
       <section className="dz-dash-lower-grid">
         <article className="dz-dash-panel dz-dash-activity">
           <div className="dz-dash-section-heading"><h2>◷ {t("آخر النشاطات")}</h2><Link href="/wallet">{t("عرض الكل")} ←</Link></div>
-          {recentActivity.length ? <div className="dz-dash-activity-list">{recentActivity.map(item => <Link href={item.href} className="dz-dash-activity-row" key={item.key}><span className={"dz-dash-activity-mark " + item.status}>{item.status === "credit" ? "+" : item.status === "debit" ? "−" : "◷"}</span><span className="dz-dash-activity-copy"><strong>{item.title}</strong><small>{item.date ? new Date(item.date).toLocaleDateString(locale === "ar" ? "ar-DZ" : locale) : ""}</small></span><b className={item.status}>{item.detail}</b></Link>)}</div> : <p className="dz-dash-empty">لا يوجد نشاط حديث حتى الآن؛ ابدأ باستكشاف العروض والمهام.</p>}
+          {recentActivity.length ? <div className="dz-dash-activity-list">{recentActivity.map(item => <Link href={item.href} className="dz-dash-activity-row" key={item.key}><span className={"dz-dash-activity-mark " + item.status}>{item.status === "credit" ? "+" : item.status === "debit" ? "−" : "◷"}</span><span className="dz-dash-activity-copy"><strong>{item.title}</strong><small>{item.date ? new Date(item.date).toLocaleDateString(locale === "ar" ? "ar-DZ" : locale) : ""}</small></span><b className={item.status} dir="auto">{item.detail}</b></Link>)}</div> : <p className="dz-dash-empty">لا يوجد نشاط حديث حتى الآن؛ ابدأ باستكشاف العروض والمهام.</p>}
         </article>
         <article className="dz-dash-panel dz-dash-discover">
           <div className="dz-dash-section-heading"><h2>✦ {t("اكتشف طرق الربح")}</h2><Link href="/offers">{t("كل العروض")} ←</Link></div>
