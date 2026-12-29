@@ -36,7 +36,7 @@ const pages = [
   ["/admin/design/pages", "محرر الصفحات"],
   ["/admin/registration", "إعدادات إنشاء الحساب"],
 ];
-const defaults = { label:"", pageTitle:"", pageDescription:"", visible:true, bg:"", surface:"", green:"", gold:"", contentWidth:"1180", radius:"16", contentWidthMobile:"100%", radiusMobile:"14" };
+const defaults = { label:"", pageTitle:"", pageDescription:"", visible:true, bg:"", surface:"", green:"", gold:"", contentWidth:"1180", radius:"16", contentWidthMobile:"360", radiusMobile:"14" };
 const iconDefaults = { "/":"🏠", "/offers":"🎁", "/tasks":"📋", "/wallet":"👛", "/withdrawals":"💸", "/referrals":"👥", "/dashboard":"📊", "/profile":"👤", "/community":"💬", "/about":"ℹ️", "/contact":"✉️", "/support":"🛟", "/notifications":"🔔" };
 const iconOptions = ["🏠","🎁","📋","👛","💸","👥","📊","👤","💬","🔔","✉️","🛟","ℹ️","⚙️","⭐","🔒","📄","🎯","💎","🔹"];
 const baseMenu = pages.slice(0,9).map(([href,label],i)=>({href,label,icon:iconDefaults[href]||"🔹",visible:true,order:i+1}));
@@ -58,7 +58,7 @@ export default function PageEditor() {
     (async()=>{
       const {data:user}=await supabase.auth.getUser();
       if(!user?.user){window.location.href="/login";return;}
-      const {data:admin,error:authError}=await supabase.rpc("is_current_user_admin");
+      const {data:admin,error:authError}=await supabase.rpc("dz_has_admin_permission",{p_permission:"manage_design"});
       if(authError||admin!==true){window.location.href="/dashboard";return;}
       const {data,error:loadError}=await supabase.rpc("admin_get_dz_page_layout_draft");
       if(!active)return;
