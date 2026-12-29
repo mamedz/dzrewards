@@ -17,21 +17,15 @@ to authenticated with check (
 drop policy if exists "DZ banner admin update" on storage.objects;
 create policy "DZ banner admin update" on storage.objects for update
 to authenticated using (
-  bucket_id='dz-banners' and exists(
-    select 1 from public.dz_admin_users a where a.user_id=auth.uid()
-  )
+  bucket_id='dz-banners' and public.is_current_user_admin()
 ) with check (
-  bucket_id='dz-banners' and exists(
-    select 1 from public.dz_admin_users a where a.user_id=auth.uid()
-  )
+  bucket_id='dz-banners' and public.is_current_user_admin()
 );
 
 drop policy if exists "DZ banner admin delete" on storage.objects;
 create policy "DZ banner admin delete" on storage.objects for delete
 to authenticated using (
-  bucket_id='dz-banners' and exists(
-    select 1 from public.dz_admin_users a where a.user_id=auth.uid()
-  )
+  bucket_id='dz-banners' and public.is_current_user_admin()
 );
 
 create table if not exists public.dz_banners (
@@ -67,7 +61,7 @@ returns table(id uuid,title text,image_url text,image_path text,link_url text,al
 language plpgsql security definer set search_path=public,auth
 as $$
 begin
- if auth.uid() is null or not exists(select 1 from public.dz_admin_users a where a.user_id=auth.uid()) then
+ if auth.uid() is null or not public.is_current_user_admin() then
   raise exception 'Admin access required';
  end if;
  return query select b.id,b.title,b.image_url,b.image_path,b.link_url,b.alt_text,
@@ -84,7 +78,7 @@ returns uuid language plpgsql security definer set search_path=public,auth
 as $$
 declare saved_id uuid; active_count integer;
 begin
- if auth.uid() is null or not exists(select 1 from public.dz_admin_users a where a.user_id=auth.uid()) then
+ if auth.uid() is null or not public.is_current_user_admin() then
   raise exception 'Admin access required';
  end if;
  if p_title is null or length(trim(p_title)) not between 2 and 120 then raise exception 'عنوان البنر مطلوب (2 إلى 120 حرفاً)'; end if;
@@ -121,7 +115,7 @@ create or replace function public.admin_archive_dz_banner(p_id uuid)
 returns void language plpgsql security definer set search_path=public,auth
 as $$
 begin
- if auth.uid() is null or not exists(select 1 from public.dz_admin_users a where a.user_id=auth.uid()) then
+ if auth.uid() is null or not public.is_current_user_admin() then
   raise exception 'Admin access required';
  end if;
  update public.dz_banners set is_active=false,updated_at=now() where id=p_id;
