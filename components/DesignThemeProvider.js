@@ -53,6 +53,23 @@ export default function DesignThemeProvider({ children }) {
       if (desktopRadius !== null) desktop["--page-radius"] = desktopRadius + "px";
       if (mobileRadius !== null) mobile["--page-radius"] = mobileRadius + "px";
 
+      const safeLength = (value,min,max,unit="px") => { const n=Number(value); return Number.isFinite(n)&&n>=min&&n<=max?n+unit:null; };
+      const buttonBg=safeColor(config.buttonBg),buttonText=safeColor(config.buttonText),buttonBorder=safeColor(config.buttonBorder);
+      const menuBg=safeColor(config.menuBg),menuText=safeColor(config.menuText);
+      if(buttonBg)desktop["--dz-button-bg"]=buttonBg;
+      if(buttonText)desktop["--dz-button-text"]=buttonText;
+      if(buttonBorder)desktop["--dz-button-border"]=buttonBorder;
+      if(menuBg)desktop["--dz-menu-bg"]=menuBg;
+      if(menuText)desktop["--dz-menu-text"]=menuText;
+      const buttonRadius=safeLength(config.buttonRadius,0,40),buttonHeight=safeLength(config.buttonHeight,32,72),menuWidth=safeLength(config.menuWidth,240,520),menuRadius=safeLength(config.menuRadius,0,36),menuGap=safeLength(config.menuItemGap,0,24);
+      const menuHeight=safeLength(config.menuMaxHeight,35,90,"%");
+      if(buttonRadius)desktop["--dz-button-radius"]=buttonRadius;
+      if(buttonHeight)desktop["--dz-button-height"]=buttonHeight;
+      if(config.buttonWidth==="100%")desktop["--dz-button-width"]="100%";
+      if(menuWidth)desktop["--dz-menu-width"]=menuWidth;
+      if(menuHeight)desktop["--dz-menu-max-height"]=menuHeight;
+      if(menuRadius)desktop["--dz-menu-radius"]=menuRadius;
+      if(menuGap)desktop["--dz-menu-gap"]=menuGap;
       const toCss = values => Object.entries(values).map(([key, value]) => key + ":" + value).join(";");
       const desktopCss = toCss(desktop);
       const mobileCss = toCss(mobile);
