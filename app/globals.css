@@ -4926,3 +4926,19 @@ button.btn:disabled,
 
 /* Admin brand identity preview */
 .brand-admin-preview-logo{display:block;width:min(100%,360px);max-height:110px;object-fit:contain;margin:auto}.brand-admin-preview-icon{display:block;width:88px;height:88px;object-fit:contain;margin:auto}
+
+
+/* Per-page design studio overrides: only the selected route receives these tokens. */
+body {
+  background-color: var(--page-bg, var(--bg));
+  color: var(--text);
+}
+.card,
+.dz-feature-card,
+.global-menu {
+  background-color: var(--page-surface, var(--surface));
+}
+.btn,
+.dz-cta-primary {
+  --page-action-color: var(--page-green, var(--green));
+}
