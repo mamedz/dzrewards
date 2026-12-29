@@ -2916,3 +2916,55 @@ main.container .btn:active, main.container button.btn:active { transform: scale(
   .site-footer { margin-bottom:12px; }
 }
 @media (min-width:761px) { .dz-mobile-bottom-nav { display:none !important; } }
+
+
+/* Reference correction: fixed mobile navigation must be viewport-fixed,
+   not trapped by the sticky header's backdrop-filter containing block. */
+@media (max-width: 760px) {
+  .global-header {
+    position: relative !important;
+    top: auto !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    overflow: visible !important;
+  }
+  .dz-mobile-bottom-nav {
+    position: fixed !important;
+    top: auto !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    inset: auto 0 0 !important;
+    z-index: 9999 !important;
+    width: 100vw !important;
+    min-height: 70px !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    padding-bottom: calc(7px + env(safe-area-inset-bottom)) !important;
+    background: rgba(5,13,9,.98) !important;
+    border-top: 1px solid rgba(22,199,132,.38) !important;
+    box-shadow: 0 -8px 26px rgba(0,0,0,.42) !important;
+    transform: none !important;
+  }
+  body { padding-bottom: calc(82px + env(safe-area-inset-bottom)) !important; }
+  .dz-home-hero { padding-top: 12px !important; }
+  .dz-promo-banner {
+    min-height: 0 !important;
+    height: clamp(150px, 38vw, 190px) !important;
+    padding: 10px 12px !important;
+    overflow: hidden !important;
+  }
+  .dz-banner-copy { width: 58% !important; margin-inline: auto !important; }
+  .dz-banner-logo { width: min(100%, 190px) !important; max-height: 76px !important; margin-bottom: 4px !important; }
+  .dz-banner-copy p { font-size: 12px !important; margin: 3px 0 9px !important; }
+  .dz-banner-actions { gap: 5px !important; flex-wrap: nowrap !important; }
+  .dz-banner-actions span { min-width: 0 !important; padding: 5px 6px !important; font-size: 9px !important; white-space: nowrap !important; }
+  .dz-banner-phone { display: grid !important; left: 3% !important; bottom: 7% !important; width: 70px !important; padding: 5px !important; gap: 3px !important; }
+  .dz-banner-gift { display: grid !important; right: 3% !important; bottom: 7% !important; transform: scale(.48) !important; transform-origin: bottom right !important; }
+  .dz-banner-flag { width: 32px !important; height: 22px !important; }
+  .dz-home-intro { padding: 10px 0 16px !important; }
+  .dz-home-intro h2 { font-size: clamp(24px, 6vw, 30px) !important; }
+  .dz-home-intro p { font-size: 13px !important; line-height: 1.85 !important; }
+  .dz-home-features { gap: 8px !important; }
+  .dz-feature-card { min-height: 66px !important; padding: 8px 13px !important; border-radius: 17px !important; }
+}
