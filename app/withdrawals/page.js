@@ -141,8 +141,8 @@ export default function WithdrawalsPage() {
   if (loading) return <main className="container" style={{ paddingTop: 40 }}>{t("جارٍ تحميل طلبات السحب...")}</main>;
 
   return (
-    <main className="container" style={{ paddingTop: 25, maxWidth: 900 }}>
-      <section className="hero">
+    <main className="container withdrawals-page" style={{ paddingTop: 25, maxWidth: 900 }}>
+      <section className="hero withdrawals-hero">
         <p>{t("السحب اليدوي")}</p>
         <h1>{t("طلبات السحب")}</h1>
         <p>يمكنك تقديم طلب عبر بريدي موب أو فليكسي. تتم مراجعة الطلبات يدوياً، ولا يعتبر إرسال الطلب دليلاً على تنفيذ الدفع.</p>
@@ -150,7 +150,7 @@ export default function WithdrawalsPage() {
         <p><strong>شرط السحب:</strong> {withdrawalReferralExempt ? "تم منح حسابك استثناءً إدارياً؛ يمكنك تقديم طلب سحب دون إكمال 5 إحالات." : <>5 إحالات مؤهلة على الأقل. {referralsLoadError ? "تعذر التحقق من العدد حالياً؛ حدّث الصفحة." : <>إحالاتك المؤهلة حالياً: {qualifiedReferrals} من 5. {qualifiedReferrals < 5 ? `باقي لك ${5 - qualifiedReferrals} إحالات مؤهلة.` : "أصبحت مؤهلاً لتقديم طلب سحب."}</>}</>}</p>
       </section>
 
-      <section className="card">
+      <section className="card withdrawal-form-card">
         <h2>{t("إنشاء طلب سحب")}</h2>
         <form onSubmit={submitRequest}>
           <label htmlFor="withdraw-amount">{t("المبلغ بالنقاط")} — الحد الأدنى 10,000 نقطة (1,000 دج)</label>
@@ -186,7 +186,7 @@ export default function WithdrawalsPage() {
         <p>يتم حجز المبلغ المطلوب أثناء حالة الطلب «قيد المراجعة» أو «تمت الموافقة»، لمنع تقديم طلبات تتجاوز الرصيد المتاح. لا يوجد تحويل تلقائي للنقاط إلى الدينار في هذه المرحلة.</p>
       </section>
 
-      <section className="card" style={{ marginTop: 24 }}>
+      <section className="card withdrawal-history-card" style={{ marginTop: 24 }}>
         <h2>{t("سجل طلباتي")}</h2>
         {requests.length === 0 ? <p>{t("لا توجد طلبات سحب بعد.")}</p> : requests.map((item) => (
           <div key={item.id} style={{ padding: "15px 0", borderBottom: "1px solid var(--border)" }}>
