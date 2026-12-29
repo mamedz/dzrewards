@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 import { useLocale } from "../components/LocaleProvider";
 
@@ -12,17 +13,24 @@ const activities = [
 
 export default function Home() {
   const { t } = useLocale();
+  const router = useRouter();
   const [sessionUser, setSessionUser] = useState(null);
   useEffect(() => {
     let active = true;
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (active) setSessionUser(session?.user || null);
+      if (active) {
+        setSessionUser(session?.user || null);
+        if (session?.user) router.replace("/dashboard");
+      }
     });
     supabase.auth.getSession().then(({ data }) => {
-      if (active) setSessionUser(data?.session?.user || null);
+      if (active) {
+        setSessionUser(data?.session?.user || null);
+        if (data?.session?.user) router.replace("/dashboard");
+      }
     });
     return () => { active = false; listener.subscription.unsubscribe(); };
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     try {
