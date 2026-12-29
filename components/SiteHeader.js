@@ -232,13 +232,13 @@ export default function SiteHeader() {
                   <Link href="/notifications" className={pathname === "/notifications" ? "active" : ""}><span>♧</span>الإشعارات {unreadNotifications > 0 ? <i>{unreadNotifications}</i> : null}</Link>
                   <Link href="/wallet" className={pathname === "/wallet" ? "active" : ""}><span>▤</span>سجل النقاط</Link>
                   <Link href="/withdrawals" className={pathname === "/withdrawals" ? "active" : ""}><span>▣</span>سجل السحب</Link>
+                  {isAdmin ? <Link href="/admin/withdrawals" className="admin-menu-link"><span>⌘</span>لوحة الإدارة</Link> : null}
+                  {isAdmin ? <Link href="/admin/notifications" className="admin-menu-link"><span>✉</span>إرسال الإشعارات</Link> : null}
                 </div>
               </>
             ) : menuLinks.map((item) => (
               <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}><span className="global-menu-item-icon" aria-hidden="true">{String(item.icon||"").startsWith("data:image/") ? <img src={item.icon} alt="" /> : (item.icon || "🔹")}</span><span>{t(item.label)}</span></Link>
             ))}
-            {user ? <Link href="/notifications" className="global-notifications-link">الإشعارات {unreadNotifications > 0 ? <span className="global-notifications-count">{unreadNotifications > 99 ? "99+" : unreadNotifications}</span> : null}</Link> : null}
-            {isAdmin ? <><Link href="/admin/withdrawals" className="admin-menu-link">لوحة الإدارة</Link><Link href="/admin/notifications" className="admin-menu-link">إرسال الإشعارات</Link></> : null}
             <div className="global-menu-footer">
               {user ? <button type="button" onClick={logout}>{t("تسجيل الخروج")}</button> : <Link href="/register">{t("إنشاء حساب جديد")}</Link>}
             </div>
