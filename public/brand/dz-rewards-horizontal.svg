@@ -1,1 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 97"><image width="320" height="97" href="data:image/jpeg;base64,PUT_BASE64_HERE"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 218" role="img" aria-labelledby="t">
+<title id="t">DZ Rewards - منصة المكافآت الجزائرية</title>
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff6a8"/><stop offset=".42" stop-color="#ffc928"/><stop offset=".72" stop-color="#ff9e00"/><stop offset="1" stop-color="#9c5700"/></linearGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#c9d0d5"/><stop offset="1" stop-color="#69737b"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b5ff24"/><stop offset=".45" stop-color="#00df59"/><stop offset="1" stop-color="#00813a"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g transform="translate(10 8)">
+ <path d="M34 137 63 52Q70 37 87 37H207Q225 37 215 54L184 140H34Z" fill="#050906" stroke="url(#gold)" stroke-width="9"/>
+ <path d="M50 140 81 55H188L159 140Z" fill="#101a13" stroke="url(#green)" stroke-width="7"/>
+ <path d="M92 31C34 -18 26 38 91 48M119 31C176 -20 189 35 120 48" fill="none" stroke="url(#gold)" stroke-width="11" stroke-linecap="round"/>
+ <path d="M105 48 112 67 134 69 117 83 122 105 105 94 87 105 93 83 76 69 98 67Z" fill="url(#gold)" stroke="#8a4c00" stroke-width="3"/>
+ <path d="M21 157Q112 184 226 145" fill="none" stroke="url(#green)" stroke-width="13" stroke-linecap="round" filter="url(#shadow)"/>
+</g>
+<text x="258" y="127" fill="url(#silver)" stroke="#202b2d" stroke-width="3" paint-order="stroke" font-family="Arial,sans-serif" font-size="106" font-weight="900" font-style="italic">DZ</text>
+<text x="393" y="127" fill="url(#gold)" stroke="#613800" stroke-width="2" paint-order="stroke" font-family="Arial,sans-serif" font-size="99" font-weight="900" font-style="italic">Rewards</text>
+<path d="M250 157H278M684 157H710" stroke="url(#green)" stroke-width="7" stroke-linecap="round"/>
+<text x="478" y="180" text-anchor="middle" fill="#f4f5f1" font-family="Arial,sans-serif" font-size="30" font-weight="700">منصة المكافآت الجزائرية</text>
+</svg>
