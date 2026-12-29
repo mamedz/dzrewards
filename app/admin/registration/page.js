@@ -34,7 +34,7 @@ export default function RegistrationSettingsPage(){
  {fields.map(([key,label])=><section className="card" key={key} style={{marginTop:14,display:"flex",justifyContent:"space-between",gap:14,alignItems:"center",flexWrap:"wrap"}}>
  <strong>{label}</strong><div style={{display:"flex",gap:18,flexWrap:"wrap"}}>
  <label><input type="checkbox" checked={settings[key]?.visible!==false} onChange={e=>change(key,"visible",e.target.checked)}/> إظهار الحقل</label>
- <label style={{opacity:settings[key]?.visible===false?.5:1}}><input type="checkbox" disabled={settings[key]?.visible===false} checked={settings[key]?.required===true} onChange={e=>change(key,"required",e.target.checked)}/> إجبار المستخدم على تعبئته</label>
+ <label style={{opacity:settings[key]?.visible === false ? 0.5 : 1}}><input type="checkbox" disabled={settings[key]?.visible===false} checked={settings[key]?.required===true} onChange={e=>change(key,"required",e.target.checked)}/> إجبار المستخدم على تعبئته</label>
  </div></section>)}
  <p style={{color:"var(--muted)",marginTop:14}}>إخفاء الحقل يعطّل إلزاميته تلقائياً. لا تؤثر هذه الخيارات في الحسابات الموجودة.</p>
  <div style={{display:"flex",gap:10,flexWrap:"wrap",marginTop:18}}><button className="btn btn-outline" disabled={busy} onClick={save}>حفظ كمسودة</button><button className="btn" disabled={busy} onClick={publish}>اعتماد الإعدادات</button></div>
