@@ -325,8 +325,10 @@ export default function OffersPage() {
                             {offer.image ? <img className="offer-card-image" src={offer.image} alt={displayOfferName(offer.name)} loading="lazy" referrerPolicy="no-referrer" /> : <div className="offer-icon">{categoryFor(offer) === "games" ? "🎮" : categoryFor(offer) === "surveys" ? "📝" : categoryFor(offer) === "apps" ? "📱" : "⚡"}</div>}
                             <span className="offer-available"><i /> متاح</span>
                           </div>
-                          <h3 dir="auto">{displayOfferName(offer.name)}</h3>
-                          {(offer.description || offer.requirements) ? <p className="offer-card-description" dir="auto">{offer.description || offer.requirements}</p> : null}
+                          <div className="offer-card-copy">
+                            <h3 dir="auto">{displayOfferName(offer.name)}</h3>
+                            {(offer.description || offer.requirements) ? <p className="offer-card-description" dir="auto">{offer.description || offer.requirements}</p> : null}
+                          </div>
           
                           <div className="offer-card-bottom">
                             <div className="offer-reward"><strong>{formatPoints(offer.reward)} نقطة</strong></div>
