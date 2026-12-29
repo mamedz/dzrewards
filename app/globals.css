@@ -6498,7 +6498,7 @@ input:focus, textarea:focus, select:focus {
 }
 
 
-/* DZ Rewards — refined mobile header hierarchy and dashboard finish. */
+/* DZ Rewards — mobile top navigation order only. */
 @media (max-width:760px){
   .global-header-inner{
     direction:rtl!important;
@@ -6525,49 +6525,6 @@ input:focus, textarea:focus, select:focus {
   .global-header-actions .notification-bell{width:38px!important;height:38px!important}
   .global-header-actions .language-select{height:38px!important;min-height:38px!important}
   .global-header-actions .hamburger-btn{width:38px!important;height:38px!important;flex-basis:38px!important}
-  .dz-home-dashboard{padding-top:20px!important;padding-bottom:26px!important}
-  .dz-dash-welcome{
-    align-items:center!important;
-    gap:14px!important;
-    padding:12px 3px 20px!important;
-  }
-  .dz-dash-welcome-copy{flex:1!important}
-  .dz-dash-eyebrow{font-size:9px!important;letter-spacing:1.15px!important}
-  .dz-dash-welcome h1{font-size:clamp(21px,5.8vw,27px)!important;line-height:1.55!important}
-  .dz-dash-welcome p{font-size:12px!important;line-height:1.8!important}
-  .dz-dash-avatar{width:58px!important;height:58px!important;flex-basis:58px!important}
-  .dz-dash-stats{gap:10px!important;margin-bottom:16px!important}
-  .dz-dash-stat{
-    min-height:104px!important;
-    padding:14px!important;
-    border-radius:16px!important;
-    box-shadow:0 8px 22px rgba(0,0,0,.18)!important;
-  }
-  .dz-dash-stat small{font-size:11px!important}
-  .dz-dash-stat strong{font-size:clamp(19px,5.2vw,24px)!important}
-  .dz-dash-banner{margin-bottom:15px!important;border-radius:17px!important}
-  .dz-dash-banner>a,.dz-dash-banner>a img{min-height:150px!important}
-  .dz-dash-main-grid,.dz-dash-lower-grid{gap:13px!important;margin-top:13px!important}
-  .dz-dash-panel{
-    padding:16px!important;
-    border-radius:18px!important;
-    background:linear-gradient(145deg,rgba(9,31,17,.98),rgba(5,15,9,.98))!important;
-    border-color:rgba(28,130,65,.42)!important;
-    box-shadow:0 10px 28px rgba(0,0,0,.2)!important;
-  }
-  .dz-dash-panel-heading{margin-bottom:13px!important}
-  .dz-dash-panel-heading h2,.dz-dash-section-heading h2{font-size:15px!important}
-  .dz-dash-referral-link{min-height:44px!important;padding:12px!important;font-size:11px!important}
-  .dz-dash-referral button{min-height:44px!important;font-size:13px!important}
-  .dz-dash-progress-number strong{font-size:30px!important}
-  .dz-dash-activity-row{gap:9px!important;padding:11px 5px!important}
-  .dz-dash-activity-copy strong{font-size:11px!important}
-  .dz-dash-activity-copy small,.dz-dash-activity-row>b{font-size:10px!important}
-  .dz-dash-discover-item{padding:11px 4px!important}
-  .dz-dash-discover-item strong{font-size:12px!important}
-  .dz-dash-discover-item small{font-size:10px!important}
-  .dz-dash-bottom-actions{gap:8px!important;margin:14px 0!important}
-  .dz-dash-bottom-actions a{min-height:70px!important;border-radius:14px!important;font-size:11px!important}
 }
 @media(max-width:390px){
   .global-header-inner{gap:5px!important}
@@ -6575,5 +6532,4 @@ input:focus, textarea:focus, select:focus {
   .global-header-actions{gap:4px!important}
   .global-header-actions .global-balance{padding:4px 5px!important}
   .global-header-actions .balance-copy strong{font-size:9px!important}
-  .dz-dash-panel{padding:13px!important}
 }
