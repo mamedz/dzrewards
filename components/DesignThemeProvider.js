@@ -4,24 +4,42 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { supabase } from "../lib/supabase";
 
-const keys = ["bg","surface","green","gold"];
+const colorKeys = ["bg","surface","green","gold"];
 
 export default function DesignThemeProvider({ children }) {
   const pathname = usePathname();
   useEffect(() => {
     let active = true;
     const root = document.documentElement;
-    keys.forEach(key => root.style.removeProperty("--page-" + key));
+    colorKeys.forEach(key => root.style.removeProperty("--page-" + key));
+    root.style.removeProperty("--page-content-width");
+    root.style.removeProperty("--page-radius");
     supabase.rpc("get_dz_page_layout_settings").then(({ data, error }) => {
       if (!active || error) return;
       const config = data?.pages?.[pathname];
       if (!config) return;
-      keys.forEach(key => {
+      colorKeys.forEach(key => {
         const value = config[key];
         if (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) {
           root.style.setProperty("--page-" + key, value);
         }
       });
+      const width = Number(config.contentWidth);
+      if (Number.isFinite(width) && width >= 320 && width <= 1600) {
+        root.style.setProperty("--page-content-width", width + "px");
+      }
+      const radius = Number(config.radius);
+      if (Number.isFinite(radius) && radius >= 0 && radius <= 40) {
+        root.style.setProperty("--page-radius", radius + "px");
+      }
+      if (typeof config.pageTitle === "string" && config.pageTitle.trim()) {
+        document.title = config.pageTitle.trim() + " | DZ Rewards";
+      }
+      if (typeof config.pageDescription === "string") {
+        let meta = document.querySelector('meta[name="description"]');
+        if (!meta) { meta = document.createElement("meta"); meta.name = "description"; document.head.appendChild(meta); }
+        meta.content = config.pageDescription;
+      }
     });
     return () => { active = false; };
   }, [pathname]);
