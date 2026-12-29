@@ -27,6 +27,8 @@ export default function SiteHeader() {
   const { locale, setLocale, t } = useLocale();
   const [user, setUser] = useState(null);
   const [balance, setBalance] = useState(0);
+  const [menuRecent, setMenuRecent] = useState([]);
+  const [completedOffers, setCompletedOffers] = useState(0);
   const [isAdmin, setIsAdmin] = useState(false);
   const [userAvatar, setUserAvatar] = useState("");
   const isOwner = user?.id === "759cc57e-4808-4513-9bbe-7d3772cd03a3";
@@ -48,9 +50,11 @@ export default function SiteHeader() {
       if (!active) return;
       setUser(current);
       if (current) {
-        const [{ data: tx }, { data: admin }] = await Promise.all([
+        const [{ data: tx }, { data: admin }, { data: recent }, { count: completedCount }] = await Promise.all([
           supabase.from("wallet_transactions").select("transaction_type, amount, description").eq("user_id", current.id),
-          supabase.rpc("is_current_user_admin")
+          supabase.rpc("is_current_user_admin"),
+          supabase.from("wallet_transactions").select("id,transaction_type,amount,description,created_at").eq("user_id", current.id).order("created_at", { ascending: false }).limit(3),
+          supabase.from("offer_completion_tracking").select("id", { count: "exact", head: true }).eq("user_id", current.id).eq("status", "completed")
         ]);
         if (!active) return;
         const total = (tx || []).filter(item => !String(item.description || "").startsWith("TEST ONLY:")).reduce((sum, item) => {
@@ -58,6 +62,8 @@ export default function SiteHeader() {
           return sum + (item.transaction_type === "credit" ? amount : -amount);
         }, 0);
         setBalance(total);
+        setMenuRecent(recent || []);
+        setCompletedOffers(completedCount || 0);
         setIsAdmin(admin === true);
         const { data: profile } = await supabase.from("profiles").select("avatar_url").eq("id", current.id).maybeSingle();
         if (active) setUserAvatar(profile?.avatar_url || current.user_metadata?.avatar_url || "");
@@ -65,6 +71,8 @@ export default function SiteHeader() {
         if (active) setUnreadNotifications(count || 0);
       } else {
         setBalance(0);
+        setMenuRecent([]);
+        setCompletedOffers(0);
         setUserAvatar("");
         setIsAdmin(false);
         setUnreadNotifications(0);
@@ -205,7 +213,28 @@ export default function SiteHeader() {
               <div className="global-menu-user-identity">{user ? (userAvatar ? <img className="global-menu-user-avatar" src={userAvatar} alt="الصورة الشخصية" /> : <span className="global-menu-user-avatar global-menu-user-avatar-fallback">{(user.user_metadata?.username || user.user_metadata?.full_name || "ح").trim().charAt(0).toUpperCase()}</span>) : <BrandLogo compact className="global-menu-brand-logo" alt="شعار DZ Rewards" />}<span className="global-menu-heading-copy">{user ? <strong className="global-menu-user-name">{user.user_metadata?.username || user.user_metadata?.full_name || "حسابي"}</strong> : null}{isOwner ? <em className="owner-crown-badge">✦ OWNER</em> : null}</span></div>
               <button type="button" onClick={() => setMenuOpen(false)} aria-label="إغلاق">×</button>
             </div>
-            {menuLinks.map((item) => (
+            {user ? (
+              <>
+                <section className="dz-menu-stats" aria-label="إحصائيات الحساب">
+                  <div><small>رصيد النقاط</small><strong>{balance.toLocaleString("en-US")}</strong></div>
+                  <div><small>العروض المكتملة</small><strong>{completedOffers}</strong></div>
+                  <div><small>إجمالي الإحالات</small><strong>—</strong></div>
+                  <div><small>السحوبات</small><strong>—</strong></div>
+                </section>
+                <section className="dz-menu-activity">
+                  <h3>نشاطك الأخير <span>♙</span></h3>
+                  {menuRecent.length ? menuRecent.map(item => <div className="dz-menu-activity-row" key={item.id}><span className={item.transaction_type === "credit" ? "credit" : "debit"}>{item.transaction_type === "credit" ? "+" : "−"}{Number(item.amount || 0).toLocaleString("en-US")} نقطة</span><strong>{item.description || "عملية محفظة"}</strong></div>) : <p>لا يوجد نشاط حديث حتى الآن</p>}
+                </section>
+                <div className="dz-menu-shortcuts">
+                  <Link href="/dashboard" className={pathname === "/dashboard" ? "active" : ""}><span>▦</span>لوحة التحكم</Link>
+                  <Link href="/profile" className={pathname === "/profile" ? "active" : ""}><span>♙</span>الملف الشخصي</Link>
+                  <Link href="/profile"><span>⚙</span>إعدادات الحساب</Link>
+                  <Link href="/notifications" className={pathname === "/notifications" ? "active" : ""}><span>♧</span>الإشعارات {unreadNotifications > 0 ? <i>{unreadNotifications}</i> : null}</Link>
+                  <Link href="/wallet" className={pathname === "/wallet" ? "active" : ""}><span>▤</span>سجل النقاط</Link>
+                  <Link href="/withdrawals" className={pathname === "/withdrawals" ? "active" : ""}><span>▣</span>سجل السحب</Link>
+                </div>
+              </>
+            ) : menuLinks.map((item) => (
               <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}><span className="global-menu-item-icon" aria-hidden="true">{String(item.icon||"").startsWith("data:image/") ? <img src={item.icon} alt="" /> : (item.icon || "🔹")}</span><span>{t(item.label)}</span></Link>
             ))}
             {user ? <Link href="/notifications" className="global-notifications-link">الإشعارات {unreadNotifications > 0 ? <span className="global-notifications-count">{unreadNotifications > 99 ? "99+" : unreadNotifications}</span> : null}</Link> : null}
