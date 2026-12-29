@@ -6293,3 +6293,13 @@ input:focus, textarea:focus, select:focus {
 .global-menu-footer>button{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:10px 13px;border:1px solid rgba(255,75,58,.4);border-radius:12px;background:rgba(35,12,8,.45);color:#ff5148;font-size:15px;font-weight:900;flex-direction:row-reverse}
 .global-menu-footer>button::before{content:"↪";font-size:22px}
 @media(max-width:600px){.global-menu{right:10px;width:calc(100vw - 20px);max-height:calc(100dvh - 86px);padding:12px 10px;border-radius:22px}.global-menu-heading{min-height:86px}.global-menu-user-avatar{width:64px;height:64px;flex-basis:64px}.dz-menu-stats>div{min-height:55px}.dz-menu-shortcuts a{min-height:32px;font-size:12px}}
+
+/* Sidebar final alignment: no duplicated links and keep logout below scrollable items. */
+.global-menu { box-sizing:border-box; max-height:calc(100dvh - 180px); padding-bottom:14px; }
+.global-menu-footer { position:relative !important; inset:auto !important; z-index:1; flex:0 0 auto; margin-top:6px; padding:10px 0 0; background:linear-gradient(180deg,rgba(0,10,4,.92),#000b05 35%); }
+.global-menu-footer > button { width:100%; min-height:48px; }
+.dz-menu-shortcuts { flex:0 0 auto; }
+@media(max-width:600px) {
+ .global-menu { max-height:calc(100dvh - 185px); }
+ .global-menu-footer { position:relative !important; }
+}
