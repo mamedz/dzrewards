@@ -4523,3 +4523,84 @@ button.btn:disabled,
   object-fit:contain !important;
   object-position:center !important;
 }
+
+
+/* Definitive mobile header layout: reserve a real grid column for the logo. */
+@media (max-width:760px) {
+  .global-header {
+    min-height:82px !important;
+    height:82px !important;
+    padding:0 !important;
+    overflow:visible !important;
+  }
+  .global-header-inner {
+    display:grid !important;
+    grid-template-columns:42px minmax(0,1fr) minmax(170px,205px) !important;
+    grid-template-rows:82px !important;
+    align-items:center !important;
+    column-gap:8px !important;
+    width:calc(100% - 24px) !important;
+    height:82px !important;
+    min-height:82px !important;
+    max-height:82px !important;
+    padding:0 !important;
+    overflow:visible !important;
+  }
+  .global-header-inner > .global-brand {
+    grid-column:3 !important;
+    grid-row:1 !important;
+    position:static !important;
+    inset:auto !important;
+    transform:none !important;
+    justify-self:end !important;
+    align-self:center !important;
+    display:flex !important;
+    width:100% !important;
+    min-width:0 !important;
+    max-width:205px !important;
+    height:auto !important;
+    max-height:none !important;
+    flex:none !important;
+    overflow:visible !important;
+    padding:0 !important;
+    margin:0 !important;
+  }
+  .global-header-inner > .global-brand > .global-brand-logo {
+    display:block !important;
+    position:static !important;
+    width:100% !important;
+    height:auto !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    max-height:none !important;
+    object-fit:contain !important;
+    clip-path:none !important;
+    transform:none !important;
+    flex:none !important;
+  }
+  .global-header-inner > .global-header-actions {
+    grid-column:2 !important;
+    grid-row:1 !important;
+    position:static !important;
+    inset:auto !important;
+    transform:none !important;
+    justify-self:center !important;
+    align-self:center !important;
+    display:flex !important;
+    width:auto !important;
+    min-width:0 !important;
+    overflow:visible !important;
+  }
+  .global-header-actions .language-select {
+    width:auto !important;
+    min-width:94px !important;
+    max-width:104px !important;
+    font-size:13px !important;
+  }
+}
+@media (max-width:380px) {
+  .global-header-inner {
+    grid-template-columns:38px minmax(0,1fr) minmax(150px,175px) !important;
+    column-gap:5px !important;
+  }
+}
