@@ -99,7 +99,7 @@ export default function Home() {
       <section className="section" id="about">
         <div className="container">
           <div className="card home-about-card">
-            <div className="logo-mark home-about-mark">DZ</div>
+            <img className="home-about-logo" src="/brand/dz-rewards-logo.svg" alt="DZ Rewards" />
             <h2>{t("مرحباً بك في")} <span>DZ Rewards</span></h2>
             <p>{t("نحن نعمل على بناء منصة مكافآت رقمية تهدف إلى جمع الأنشطة والعروض في تجربة سهلة ومنظمة للمستخدمين.")}</p>
             <a href="/about" className="btn btn-outline">{t("تعرف علينا أكثر")}</a>
@@ -109,7 +109,7 @@ export default function Home() {
 
       <footer className="site-footer">
         <div className="container">
-          <div className="logo home-footer-logo"><span className="logo-mark">DZ</span>DZ REWARDS</div>
+          <div className="logo home-footer-logo"><img className="home-footer-logo-image" src="/brand/dz-rewards-logo.svg" alt="DZ Rewards" /><span>DZ REWARDS</span></div>
           <p>{t("منصة المكافآت الجزائرية")}</p>
           <nav className="home-footer-links">
             <a href="/about">{t("من نحن")}</a>
