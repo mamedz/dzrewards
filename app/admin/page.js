@@ -12,7 +12,7 @@ const sections = [
   { href: "/admin/withdrawals", permission: "view_withdrawals", icon: "💳", title: "المستخدمون وطلبات السحب", description: "إدارة الحسابات والأرصدة وطلبات السحب والصلاحيات." },
   { href: "/admin/messages", permission: "manage_messages", icon: "✉️", title: "رسائل المستخدمين", description: "عرض محادثات الدعم والرد على كل مستخدم بشكل منفصل." },
   { href: "/admin/notifications", permission: "manage_notifications", icon: "🔔", title: "إرسال الإشعارات", description: "إرسال إعلان عام أو تنبيه لمستخدمين محددين." },
-  { href: "/admin/tasks", permission: "manage_tasks", icon: "☑️", title: "إدارة المهام", description: "إنشاء المهام، إعداد مهام الأعضاء الجدد، وإسناد مهام جماعية ومراجعة الإنجاز." },
+  { href: "/admin/tasks", permission: ["manage_tasks", "review_tasks"], icon: "☑️", title: "إدارة المهام", description: "إنشاء المهام، إعداد مهام الأعضاء الجدد، وإسناد مهام جماعية ومراجعة الإنجاز." },
   { href: "/admin/offer-progress", permission: "view_offer_progress", icon: "📈", title: "متابعة تقدم العروض", description: "عرض العروض التي بدأها المستخدمون ومراحل الإنجاز وتأكيدات الشريك والنقاط المستلمة." },
   { href: "/admin/banners", permission: "manage_banners", icon: "🖼️", title: "إدارة البنرات", description: "رفع حتى أربعة بنرات، وتحديد ترتيب العرض والروابط من لوحة الإدارة." },
   { href: "/admin/brand", permission: "manage_brand", icon: "🎨", title: "الهوية البصرية والشعار", description: "تغيير الشعار الرئيسي وأيقونة الموقع واسم المنصة من مكان واحد." },
@@ -36,8 +36,9 @@ export default function AdminHomePage() {
       const checks = await Promise.all(sections.map(async (section) => {
         if (owner) return [section.href, true];
         if (!section.permission) return [section.href, false];
-        const result = await supabase.rpc("dz_has_admin_permission", { p_permission: section.permission });
-        return [section.href, !result.error && result.data === true];
+        const keys = Array.isArray(section.permission) ? section.permission : [section.permission];
+        const results = await Promise.all(keys.map(p_permission => supabase.rpc("dz_has_admin_permission", { p_permission })));
+        return [section.href, results.some(result => !result.error && result.data === true)];
       }));
       if (!active) return;
       const permitted = new Set(checks.filter(([, ok]) => ok).map(([href]) => href));
