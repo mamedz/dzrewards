@@ -4956,3 +4956,15 @@ body {
 body {
   background-color: var(--page-bg, var(--bg));
 }
+
+
+/* Owner-only community member actions */
+.community-user-name-action{border:0;background:transparent;color:inherit;font:inherit;font-weight:inherit;cursor:pointer;padding:0;text-align:inherit}
+.community-user-name-action:hover{color:var(--gold);text-decoration:underline}
+.community-user-kebab{display:inline-grid;place-items:center;width:27px;height:27px;min-height:27px;padding:0;border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,.04);color:var(--text);font-size:20px;line-height:1;cursor:pointer}
+.community-owner-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;padding-top:9px;border-top:1px solid var(--border)}
+.community-owner-actions button{border:1px solid var(--border);border-radius:9px;background:rgba(22,199,132,.09);color:var(--text);padding:7px 10px;font:inherit;font-size:12px;cursor:pointer}
+.community-owner-actions button.danger{border-color:rgba(239,83,80,.35);background:rgba(239,83,80,.09);color:#ffaaa0}
+.community-owner-dm{display:grid;gap:10px;margin:12px 0;padding:14px;border:1px solid rgba(22,199,132,.3);border-radius:14px;background:rgba(22,199,132,.055)}
+.community-owner-dm textarea{width:100%;min-height:82px;resize:vertical}
+.community-owner-dm>div{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
