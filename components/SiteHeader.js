@@ -197,7 +197,7 @@ export default function SiteHeader() {
 
       <nav className="dz-mobile-bottom-nav" aria-label="التنقل السفلي">
         <Link href="/referrals" className={pathname === "/referrals" ? "active" : ""}><span aria-hidden="true">♧</span><small>الإحالات</small></Link>
-        <Link href="/wallet" className={pathname === "/wallet" ? "active" : ""}><span aria-hidden="true">▣</span><small>السحب</small></Link>
+        <Link href="/withdrawals" className={pathname === "/withdrawals" ? "active" : ""}><span aria-hidden="true">▣</span><small>السحب</small></Link>
         <Link href="/offers" className={pathname === "/offers" ? "active" : ""}><span aria-hidden="true">☑</span><small>المهام</small></Link>
         <Link href="/offers" className={pathname === "/offers" ? "active" : ""}><span aria-hidden="true">🎁</span><small>العروض</small></Link>
         <Link href="/" className={pathname === "/" ? "active" : ""}><span aria-hidden="true">⌂</span><small>الرئيسية</small></Link>
