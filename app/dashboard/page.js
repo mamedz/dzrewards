@@ -91,46 +91,9 @@ export default function DashboardPage() {
   }
 
   return (
-    <main className="container" style={{ paddingTop: "25px" }}>
+    <main className="container dashboard-page" style={{ paddingTop: "12px" }}>
 
-      <header className="site-header">
-        <Link href="/" className="logo">
-          DZ <span style={{ color: "var(--gold)" }}>REWARDS</span>
-        </Link>
-
-        <button
-          className="btn btn-outline"
-          onClick={handleLogout}
-        >
-          {t("تسجيل الخروج")}
-        </button>
-      </header>
-
-      <nav
-        className="card"
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "center",
-          gap: "18px",
-          marginTop: "20px",
-          padding: "20px"
-        }}
-      >
-        <Link href="/">{t("الرئيسية")}</Link>
-        <Link href="/wallet">{t("المحفظة")}</Link>
-        <Link href="/profile">{t("ملفي الشخصي")}</Link>
-        <Link href="/community">{t("غرفة المجتمع")}</Link>
-        <Link href="/referrals">{t("الإحالات")}</Link>
-        <Link href="/offers">{t("العروض")}</Link>
-        {isAdmin ? <Link href="/admin/withdrawals" className="btn">{t("لوحة الإدارة")}</Link> : null}
-        <Link href="/about">{t("من نحن")}</Link>
-        <Link href="/contact">{t("اتصل بنا")}</Link>
-        <Link href="/privacy">{t("الخصوصية")}</Link>
-        <Link href="/terms">{t("الشروط")}</Link>
-      </nav>
-
-      <section className="hero">
+      <section className="hero dashboard-welcome">
         <p>{t("لوحة المستخدم")}</p>
 
         <h1>
@@ -140,7 +103,7 @@ export default function DashboardPage() {
         <p>{t("تابع رصيدك واكتشف فرص المكافآت.")}</p>
       </section>
 
-      <section className="cards">
+      <section className="cards dashboard-summary-cards">
         <div className="card">
           <h3>{t("الرصيد القابل للسحب")}</h3>
           <h1>
@@ -157,7 +120,7 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      <section className="cards" style={{ marginTop: "25px" }}>
+      <section className="cards dashboard-action-cards" style={{ marginTop: "18px" }}>
         <div className="card">
           <h2>🎁 {t("العروض والمكافآت")}</h2>
           <p>
