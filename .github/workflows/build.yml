@@ -10,24 +10,30 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22.19
+      - name: Validate Supabase build configuration
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          if [[ -z "$NEXT_PUBLIC_SUPABASE_URL" || -z "$NEXT_PUBLIC_SUPABASE_ANON_KEY" ]]; then
+            echo "::error::Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY repository secret."
+            exit 1
+          fi
+          echo "Supabase build configuration is present."
       - name: Install dependencies
         run: npm install
       - name: Run tests
         run: npm test
       - name: Build Next.js
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: build-check-placeholder-key
         run: npm run build
       - name: Build Cloudflare Worker with OpenNext
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: build-check-placeholder-key
         run: npx opennextjs-cloudflare build
 
       - name: Deploy production Worker
