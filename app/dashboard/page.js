@@ -19,6 +19,8 @@ export default function DashboardPage() {
   const [withdrawalCount, setWithdrawalCount] = useState(null);
   const [transactions, setTransactions] = useState([]);
   const [offerTasks, setOfferTasks] = useState([]);
+  const [suggestedOffers, setSuggestedOffers] = useState([]);
+  const [offersLoading, setOffersLoading] = useState(true);
   const [banners, setBanners] = useState([]);
   const [activeBanner, setActiveBanner] = useState(0);
   const [referralLink, setReferralLink] = useState("");
@@ -65,6 +67,30 @@ export default function DashboardPage() {
 
   useEffect(() => {
     let active = true;
+    async function loadSuggestedOffers() {
+      try {
+        const { data } = await supabase.auth.getSession();
+        const token = data?.session?.access_token;
+        if (!token) { if (active) setOffersLoading(false); return; }
+        const response = await fetch("/api/offerwall-unified", {
+          headers: { Authorization: "Bearer " + token },
+          cache: "no-store"
+        });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload?.error || "تعذر تحميل العروض");
+        if (active) setSuggestedOffers(Array.isArray(payload?.offers) ? payload.offers.slice(0, 3) : []);
+      } catch {
+        if (active) setSuggestedOffers([]);
+      } finally {
+        if (active) setOffersLoading(false);
+      }
+    }
+    loadSuggestedOffers();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
     supabase.rpc("get_active_dz_banners").then(({ data, error }) => {
       if (active && !error) setBanners(Array.isArray(data) ? data : []);
     });
@@ -78,6 +104,7 @@ export default function DashboardPage() {
   }, [banners.length]);
 
   const completedTasks = useMemo(() => offerTasks.filter(item => item.status === "completed").length, [offerTasks]);
+  const completedToday = useMemo(() => offerTasks.filter(item => item.status === "completed" && new Date(item.confirmed_at || item.updated_at || item.started_at || 0).toDateString() === new Date().toDateString()).length, [offerTasks]);
   const recentActivity = useMemo(() => [
     ...transactions.slice(0, 8).map(item => ({
       key: "tx-" + item.id,
@@ -153,8 +180,8 @@ export default function DashboardPage() {
         </article>
         <article className="dz-dash-panel dz-dash-progress">
           <div className="dz-dash-panel-heading"><span className="dz-dash-panel-icon gold">◎</span><div><h2>{t("تقدمك في المنصة")}</h2><p>{t("تابع عروضك ومهامك المكتملة.")}</p></div></div>
-          <div className="dz-dash-progress-number"><strong>{number(completedTasks)}</strong><span>{t("عرضاً ومهمة مكتملة")}</span></div>
-          <div className="dz-dash-progress-track"><span style={{ width: completedTasks ? "100%" : "0%" }} /></div>
+          <div className="dz-dash-progress-number"><strong>{number(completedToday)} / 3</strong><span>عروض مكتملة اليوم</span></div>
+          <div className="dz-dash-progress-track"><span style={{ width: Math.min(100, completedToday / 3 * 100) + "%" }} /></div>
           <Link className="dz-dash-panel-link" href="/offers?view=mine">متابعة إنجازاتي ←</Link>
         </article>
       </section>
@@ -173,9 +200,10 @@ export default function DashboardPage() {
         </article>
         <article className="dz-dash-panel dz-dash-discover">
           <div className="dz-dash-section-heading"><h2>✦ {t("اكتشف طرق الربح")}</h2><Link href="/offers">{t("كل العروض")} ←</Link></div>
-          <Link href="/offers" className="dz-dash-discover-item"><span className="dz-dash-discover-icon game">🎮</span><span><strong>{t("العروض والألعاب")}</strong><small>{t("اكتشف عروض الشركاء والألعاب")}</small></span><b>←</b></Link>
-          <Link href="/offers" className="dz-dash-discover-item"><span className="dz-dash-discover-icon survey">▤</span><span><strong>{t("الاستطلاعات")}</strong><small>{t("شارك برأيك في الاستطلاعات المتاحة")}</small></span><b>←</b></Link>
-          <Link href="/tasks" className="dz-dash-discover-item"><span className="dz-dash-discover-icon task">✓</span><span><strong>{t("المهام")}</strong><small>{t("أنجز المهام المسندة إليك")}</small></span><b>←</b></Link>
+          {offersLoading ? <p className="dz-dash-empty">جارٍ تحميل العروض المتاحة...</p> : suggestedOffers.length ? suggestedOffers.map(offer => <a href={offer.launchUrl || "/offers"} target={offer.launchUrl?.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="dz-dash-discover-item" key={offer.id}>
+            {offer.image ? <img className="dz-dash-offer-image" src={offer.image} alt="" /> : <span className={"dz-dash-discover-icon " + (offer.kind === "surveys" ? "survey" : offer.kind === "tasks" ? "task" : "game")}>{offer.kind === "surveys" ? "▤" : offer.kind === "tasks" ? "✓" : "🎮"}</span>}
+            <span><strong>{offer.name}</strong><small>{offer.kind === "surveys" ? "استطلاع" : offer.kind === "tasks" ? "مهمة" : "عرض"} · +{number(offer.reward)} نقطة</small></span><b>←</b>
+          </a>) : <><p className="dz-dash-empty">لا توجد عروض متاحة حالياً لجهازك أو بلدك.</p><Link className="dz-dash-panel-link" href="/offers">تحقق من صفحة العروض ←</Link></>}
         </article>
       </section>
 
