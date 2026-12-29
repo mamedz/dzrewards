@@ -62,6 +62,7 @@ begin
   where t.is_active = true
     and t.assign_to_new_users = true
     and (t.expires_at is null or t.expires_at > now())
+    and not exists (select 1 from public.dz_admin_users da where da.user_id = p_user_id)
   on conflict (task_id, user_id) do nothing;
   get diagnostics inserted_count = row_count;
   return inserted_count;
@@ -181,6 +182,7 @@ begin
     a.status,a.proof,a.admin_note,a.assigned_at,a.submitted_at,t.expires_at
   from public.dz_task_assignments a join public.dz_tasks t on t.id=a.task_id
   where a.user_id=auth.uid()
+    and (t.is_active = true or a.status in ('submitted','approved'))
   order by case a.status when 'assigned' then 0 when 'rejected' then 1 when 'submitted' then 2 else 3 end,
     a.assigned_at desc;
 end;
@@ -261,7 +263,9 @@ returns void language plpgsql security definer set search_path = public, auth
 as $$
 begin
   if not public.dz_is_admin() then raise exception 'Admin access required'; end if;
-  delete from public.dz_tasks where id=p_task_id;
+  -- Archive rather than hard-delete: preserve assignments and reward audit history.
+  update public.dz_tasks set is_active=false, assign_to_new_users=false, updated_at=now()
+  where id=p_task_id;
   if not found then raise exception 'Task not found'; end if;
 end;
 $$;
