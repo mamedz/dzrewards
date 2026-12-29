@@ -189,7 +189,7 @@ export default function WithdrawalsPage() {
       <section className="card withdrawal-history-card" style={{ marginTop: 24 }}>
         <h2>{t("سجل طلباتي")}</h2>
         {requests.length === 0 ? <p>{t("لا توجد طلبات سحب بعد.")}</p> : requests.map((item) => (
-          <div key={item.id} style={{ padding: "15px 0", borderBottom: "1px solid var(--border)" }}>
+          <div id={"withdrawal-" + item.id} key={item.id} style={{ padding: "15px 0", borderBottom: "1px solid var(--border)", scrollMarginTop: 110 }}>
             <strong>{Number(item.amount_points).toLocaleString("en-US")} نقطة</strong>
             <p>{item.payout_method === "baridimob" ? "بريدي موب" : "فليكسي"} — {statusLabels[item.status] || item.status}</p>
             {item.payout_method === "flexy" && item.payout_details ? <small>{item.payout_details}</small> : null}
