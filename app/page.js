@@ -45,6 +45,7 @@ export default function Home() {
       <section className="dz-home-hero">
         <div className="container">
           <div className="dz-promo-banner">
+            <img className="dz-home-banner-reference" src="/brand/home-banner-reference.svg" alt="DZ Rewards — منصة المكافآت الجزائرية" />
             <div className="dz-banner-glow dz-banner-glow-one" />
             <div className="dz-banner-glow dz-banner-glow-two" />
             <div className="dz-banner-copy">
@@ -71,10 +72,10 @@ export default function Home() {
             <p>أكمل العروض والمهام البسيطة، اجمع النقاط، ثم اسحب أرباحك عبر وسائل دفع محلية موثوقة في الجزائر.</p>
           </div>
           <div className="dz-home-features">
-            <a href="/offers" className="dz-feature-card"><span className="dz-feature-icon">🎮</span><strong>اكتشف العروض</strong><small>ألعاب، تطبيقات، استطلاعات وأكثر</small></a>
-            <a href="/offers" className="dz-feature-card"><span className="dz-feature-icon">☑</span><strong>نفذ المهام</strong><small>مهام سهلة وسريعة</small></a>
-            <a href="/wallet" className="dz-feature-card"><span className="dz-feature-icon">🪙</span><strong>اجمع النقاط</strong><small>من العروض والمهام</small></a>
-            <a href="/withdrawals" className="dz-feature-card"><span className="dz-feature-icon">▣</span><strong>اسحب أرباحك</strong><small>عبر BaridiMob أو Flexy</small></a>
+            <a href="/offers" className="dz-feature-card"><span className="dz-feature-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M9 11h14a5 5 0 0 1 4.8 6.4l-1.3 4.2a3 3 0 0 1-4.8 1.4L18 20h-4l-3.7 3a3 3 0 0 1-4.8-1.4l-1.3-4.2A5 5 0 0 1 9 11Z"/><path d="M10 14v6m-3-3h6m9-1h.1m3 3h.1"/></svg></span><strong>اكتشف العروض</strong><small>ألعاب، تطبيقات، استطلاعات وأكثر</small></a>
+            <a href="/offers" className="dz-feature-card"><span className="dz-feature-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="7" y="5" width="18" height="23" rx="2"/><path d="M12 5V3h8v2m-8 9 3 3 6-7m-9 12h10"/></svg></span><strong>نفذ المهام</strong><small>مهام سهلة وسريعة</small></a>
+            <a href="/wallet" className="dz-feature-card"><span className="dz-feature-icon gold" aria-hidden="true"><svg viewBox="0 0 32 32"><ellipse cx="11" cy="9" rx="7" ry="3"/><path d="M4 9v5c0 1.7 3.1 3 7 3 1 0 2-.1 2.9-.3M4 14v5c0 1.7 3.1 3 7 3 1.2 0 2.3-.2 3.2-.4M18 14c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3Zm0 0v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5m-14 5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg></span><strong>اجمع النقاط</strong><small>من العروض والمهام</small></a>
+            <a href="/withdrawals" className="dz-feature-card"><span className="dz-feature-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="8" width="24" height="19" rx="3"/><path d="M4 13h24M10 8V5h12v3m-9 10h6"/></svg></span><strong>اسحب أرباحك</strong><small>عبر BaridiMob أو Flexy</small></a>
           </div>
           <div className="dz-home-stats">
             <div><strong>10,000 نقطة</strong><span>الحد الأدنى للسحب</span></div>
