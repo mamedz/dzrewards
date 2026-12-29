@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../../lib/supabase";
+import { BrandLogo } from "../../../components/BrandProvider";
 
 const labels = {
   pending: "قيد المراجعة",
@@ -20,6 +21,7 @@ export default function AdminWithdrawalsPage() {
   const [exemptionReasons, setExemptionReasons] = useState({});
   const [bans, setBans] = useState([]);
   const [isOwner, setIsOwner] = useState(false);
+  const [permissions, setPermissions] = useState({ view_users: false, ban_users: false, view_withdrawals: false });
   const [loading, setLoading] = useState(true);
   const [usersLoading, setUsersLoading] = useState(true);
   const [error, setError] = useState("");
@@ -34,7 +36,8 @@ export default function AdminWithdrawalsPage() {
   const [activeUserAction, setActiveUserAction] = useState("");
   const [openWithdrawalMenu, setOpenWithdrawalMenu] = useState("");
 
-  async function loadWithdrawals() {
+  async function loadWithdrawals(canView = permissions.view_withdrawals) {
+    if (!canView) { setItems([]); setLoading(false); return; }
     const { data, error: rpcError } = await supabase.rpc("admin_list_withdrawal_requests");
     if (rpcError) {
       setError("تعذر تحميل طلبات السحب. تحقق من صلاحيات المدير وإعداد قاعدة البيانات.");
@@ -45,7 +48,8 @@ export default function AdminWithdrawalsPage() {
     setLoading(false);
   }
 
-  async function loadUsers() {
+  async function loadUsers(canView = permissions.view_users) {
+    if (!canView) { setUsers([]); setUsersLoading(false); return; }
     setUsersLoading(true);
     const { data, error: rpcError } = await supabase.rpc("admin_list_users");
     if (rpcError) {
@@ -57,26 +61,35 @@ export default function AdminWithdrawalsPage() {
     setUsersLoading(false);
   }
 
-  async function loadOwnerControls() {
+  async function loadOwnerControls(access = permissions) {
     const { data: authData } = await supabase.auth.getUser();
     const owner = authData?.user?.id === "759cc57e-4808-4513-9bbe-7d3772cd03a3";
     setIsOwner(owner);
-    const { data: exemptionData, error: exemptionError } = await supabase.rpc("admin_list_withdrawal_referral_exemptions");
-    if (exemptionError) setError("تعذر تحميل استثناءات شرط الإحالات.");
-    else setWithdrawalExemptions(exemptionData || []);
-    const { data: banData, error: banError } = await supabase.rpc("admin_list_bans");
+    const { data: banData, error: banError } = access.view_users ? await supabase.rpc("admin_list_bans") : { data: [], error: null };
     if (banError) setError("تعذر تحميل قائمة الحظر.");
     else setBans(banData || []);
     if (owner) {
+      const { data: exemptionData, error: exemptionError } = await supabase.rpc("admin_list_withdrawal_referral_exemptions");
+      if (exemptionError) setError("تعذر تحميل استثناءات شرط الإحالات.");
+      else setWithdrawalExemptions(exemptionData || []);
       const { data: adminData, error: adminError } = await supabase.rpc("admin_list_admins");
       if (adminError) setError("تعذر تحميل المشرفين.");
       else setAdmins(adminData || []);
+    } else {
+      setWithdrawalExemptions([]); setAdmins([]);
     }
   }
 
   async function refreshAll() {
     setError("");
-    await Promise.all([loadWithdrawals(), loadUsers(), loadOwnerControls()]);
+    const { data: authData } = await supabase.auth.getUser();
+    if (!authData?.user) { window.location.href = "/login"; return; }
+    const owner = authData.user.id === "759cc57e-4808-4513-9bbe-7d3772cd03a3";
+    const keys = ["view_users", "ban_users", "view_withdrawals"];
+    const checks = await Promise.all(keys.map((key) => supabase.rpc("dz_has_admin_permission", { p_permission: key })));
+    const next = Object.fromEntries(keys.map((key, index) => [key, owner || checks[index].data === true]));
+    setPermissions(next); setIsOwner(owner);
+    await Promise.all([loadWithdrawals(next.view_withdrawals), loadUsers(next.view_users), loadOwnerControls(next)]);
   }
 
   async function toggleBan(user) {
@@ -197,7 +210,7 @@ export default function AdminWithdrawalsPage() {
   return (
     <main className="container admin-page" style={{ paddingTop: 25, maxWidth: 1100 }}>
       <header className="site-header admin-tools-header admin-topbar">
-        <Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
+        <Link href="/" className="logo"><BrandLogo className="global-brand-logo" alt="DZ Rewards" /></Link>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <button className="btn btn-outline" onClick={refreshAll}>تحديث البيانات</button>
           <Link href="/admin/messages" className="btn btn-outline">رسائل المستخدمين</Link>
@@ -216,7 +229,7 @@ export default function AdminWithdrawalsPage() {
 
       {error ? <section className="admin-alert" role="alert"><strong>تنبيه</strong><p>{error}</p></section> : null}
 
-      {pageView === "all" ? <section className="admin-stats-grid" aria-label="ملخص طلبات السحب">
+      {pageView === "all" && permissions.view_users && permissions.view_withdrawals ? <section className="admin-stats-grid" aria-label="ملخص طلبات السحب">
         <a href="/admin/withdrawals?view=users" className="admin-stat" style={{ display: "block", width: "100%", textAlign: "right", font: "inherit", cursor: "pointer", color: "inherit", textDecoration: "none" }}><span>إجمالي المستخدمين</span><strong>{users.length.toLocaleString("en-US")}</strong><small>اضغط لعرض الحسابات</small></a>
         <a href="/admin/withdrawals?view=pending" className="admin-stat" style={{ display: "block", width: "100%", textAlign: "right", font: "inherit", cursor: "pointer", color: "inherit", textDecoration: "none" }}><span>طلبات قيد المراجعة</span><strong>{items.filter((x) => x.status === "pending").length.toLocaleString("en-US")}</strong><small>اضغط لعرض الطلبات</small></a>
         <a href="/admin/withdrawals?view=approved" className="admin-stat" style={{ display: "block", width: "100%", textAlign: "right", font: "inherit", cursor: "pointer", color: "inherit", textDecoration: "none" }}><span>طلبات تمت الموافقة</span><strong>{items.filter((x) => x.status === "approved").length.toLocaleString("en-US")}</strong><small>بانتظار تأكيد الدفع</small></a>
@@ -232,7 +245,7 @@ export default function AdminWithdrawalsPage() {
         </section>
       ) : null}
 
-      {pageView === "users" ? <section className="card" id="admin-users-list" style={{ marginBottom: 22, scrollMarginTop: 24 }}>
+      {pageView === "users" && permissions.view_users ? <section className="card" id="admin-users-list" style={{ marginBottom: 22, scrollMarginTop: 24 }}>
         <h2>الحسابات المسجلة ({users.length})</h2>
         <p>تظهر هنا حسابات المستخدمين المسجلين. إضافة الرصيد تُسجّل كعملية credit في سجل المحفظة، ولا تغيّر قاعدة الرصيد مباشرة.</p>
         <label htmlFor="admin-user-search">بحث باسم المستخدم أو البريد أو الهاتف أو UUID</label>
@@ -266,9 +279,9 @@ export default function AdminWithdrawalsPage() {
                           <div className="admin-user-meta"><span>تاريخ التسجيل</span><b>{user.registered_at ? new Date(user.registered_at).toLocaleDateString("ar-DZ") : "غير متوفر"}</b></div>
                           <div className="admin-user-id"><small>معرف الحساب UUID</small><code dir="ltr">{user.user_id}</code><button type="button" onClick={() => { navigator.clipboard?.writeText(user.user_id); window.alert("تم نسخ معرف المستخدم"); }}>نسخ المعرف</button></div>
                           <div className="admin-user-menu-divider"></div>
-                          <button type="button" className="admin-menu-action primary" onClick={() => setActiveUserAction(activeUserAction === user.user_id + ":credit" ? "" : user.user_id + ":credit")}>＋ زيادة نقاط المستخدم</button>
-                          <button type="button" className="admin-menu-action" onClick={() => setActiveUserAction(activeUserAction === user.user_id + ":withdrawal-exemption" ? "" : user.user_id + ":withdrawal-exemption")}>{withdrawalExempt ? "إلغاء استثناء شرط 5 إحالات" : "منح السحب دون 5 إحالات"}</button>
-                          {activeUserAction === user.user_id + ":withdrawal-exemption" ? <div className="admin-action-form">
+                          {isOwner ? <button type="button" className="admin-menu-action primary" onClick={() => setActiveUserAction(activeUserAction === user.user_id + ":credit" ? "" : user.user_id + ":credit")}>＋ زيادة نقاط المستخدم</button> : null}
+                          {isOwner ? <button type="button" className="admin-menu-action" onClick={() => setActiveUserAction(activeUserAction === user.user_id + ":withdrawal-exemption" ? "" : user.user_id + ":withdrawal-exemption")}>{withdrawalExempt ? "إلغاء استثناء شرط 5 إحالات" : "منح السحب دون 5 إحالات"}</button> : null}
+                          {isOwner && activeUserAction === user.user_id + ":withdrawal-exemption" ? <div className="admin-action-form">
                             {!withdrawalExempt ? <><label htmlFor={"exemption-reason-" + user.user_id}>سبب الاستثناء</label><input id={"exemption-reason-" + user.user_id} value={exemptionReasons[user.user_id] || ""} maxLength={500} placeholder="اكتب سبب منح الاستثناء" onChange={(e) => setExemptionReasons((old) => ({ ...old, [user.user_id]: e.target.value }))} /></> : <p className="admin-action-hint">سيعود شرط 5 إحالات لهذا المستخدم.</p>}
                             <button className="admin-menu-action primary" onClick={() => toggleWithdrawalExemption(user)}>{withdrawalExempt ? "تأكيد إلغاء الاستثناء" : "تأكيد منح الاستثناء"}</button>
                           </div> : null}
@@ -278,8 +291,8 @@ export default function AdminWithdrawalsPage() {
                             <input aria-label="سبب إضافة الرصيد" value={form.reason || ""} maxLength={200} placeholder="سبب إضافة الرصيد" onChange={(e) => setCreditForms((old) => ({ ...old, [user.user_id]: { ...old[user.user_id], reason: e.target.value } }))} />
                             <button className="admin-menu-action primary" disabled={creditBusyId === user.user_id} onClick={() => addCredit(user)}>{creditBusyId === user.user_id ? "جارٍ الإضافة..." : "تأكيد إضافة الرصيد"}</button>
                           </div> : null}
-                          <button type="button" className="admin-menu-action danger" onClick={() => setActiveUserAction(activeUserAction === user.user_id + ":ban" ? "" : user.user_id + ":ban")}>{banned ? "إلغاء حظر المستخدم" : "حظر المستخدم"}</button>
-                          {activeUserAction === user.user_id + ":ban" ? <div className="admin-action-form">
+                          {permissions.ban_users ? <button type="button" className="admin-menu-action danger" onClick={() => setActiveUserAction(activeUserAction === user.user_id + ":ban" ? "" : user.user_id + ":ban")}>{banned ? "إلغاء حظر المستخدم" : "حظر المستخدم"}</button> : null}
+                          {permissions.ban_users && activeUserAction === user.user_id + ":ban" ? <div className="admin-action-form">
                             {!banned ? <><label htmlFor={"ban-reason-" + user.user_id}>سبب الحظر</label><input id={"ban-reason-" + user.user_id} value={banReasons[user.user_id] || ""} maxLength={500} placeholder="اكتب سبب الحظر" onChange={(e) => setBanReasons((old) => ({ ...old, [user.user_id]: e.target.value }))} /></> : <p className="admin-action-hint">سيتم إلغاء الحظر المسجل لهذا الحساب.</p>}
                             <button className="admin-menu-action" onClick={() => toggleBan(user)}>{banned ? "تأكيد إلغاء الحظر" : "تأكيد الحظر"}</button>
                           </div> : null}
@@ -296,7 +309,7 @@ export default function AdminWithdrawalsPage() {
         )}
       </section> : null}
 
-      {labels[pageView] ? <section className="card" id="admin-withdrawal-list" style={{ scrollMarginTop: 24 }}>
+      {labels[pageView] && permissions.view_withdrawals ? <section className="card" id="admin-withdrawal-list" style={{ scrollMarginTop: 24 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <h2>طلبات السحب ({filteredWithdrawals.length})</h2>
           
@@ -315,7 +328,7 @@ export default function AdminWithdrawalsPage() {
               <label htmlFor={"note-" + item.id} className="admin-withdrawal-note-label">ملاحظة إدارية</label>
               <input id={"note-" + item.id} value={notes[item.id] || ""} onChange={(e) => setNotes((old) => ({ ...old, [item.id]: e.target.value }))} maxLength={500} placeholder="أضف ملاحظة داخلية (اختياري)" />
             </div>
-            {item.status === "pending" || item.status === "approved" ? (
+            {isOwner && (item.status === "pending" || item.status === "approved") ? (
               <div className="admin-withdrawal-actions">
                 {item.status === "pending" ? <button className="admin-menu-action primary" disabled={busyId === item.id} onClick={() => process(item.id, "approved")}>{busyId === item.id ? "جارٍ التنفيذ..." : "الموافقة على الطلب"}</button> : null}
                 <button className="admin-menu-action danger" disabled={busyId === item.id} onClick={() => process(item.id, "rejected")}>{busyId === item.id ? "جارٍ التنفيذ..." : "رفض الطلب وإرجاع النقاط"}</button>

@@ -13,6 +13,8 @@ export default function ProfilePage() {
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
   const [phone, setPhone] = useState("");
+  const [birthDate, setBirthDate] = useState("");
+  const [wilaya, setWilaya] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -38,7 +40,7 @@ export default function ProfilePage() {
 
       const { data, error } = await supabase
         .from("profiles")
-        .select("username, full_name, phone, avatar_url")
+        .select("username, full_name, phone, birth_date, wilaya, avatar_url")
         .eq("id", currentUser.id)
         .maybeSingle();
 
@@ -50,6 +52,8 @@ export default function ProfilePage() {
         setUsername(data.username || currentUser.user_metadata?.username || "");
         setName(data.full_name || currentUser.user_metadata?.full_name || "");
         setPhone(data.phone || "");
+        setBirthDate(data.birth_date || "");
+        setWilaya(data.wilaya || "");
         setAvatarUrl(data.avatar_url || currentUser.user_metadata?.avatar_url || "");
       } else {
         // Create the missing profile row for accounts registered before profile provisioning.
@@ -57,6 +61,9 @@ export default function ProfilePage() {
           id: currentUser.id,
           username: currentUser.user_metadata?.username || null,
           full_name: currentUser.user_metadata?.full_name || null,
+          phone: currentUser.user_metadata?.phone || null,
+          birth_date: currentUser.user_metadata?.birth_date || null,
+          wilaya: currentUser.user_metadata?.wilaya || null,
           avatar_url: currentUser.user_metadata?.avatar_url || null
         }, { onConflict: "id" });
         if (createError) {
@@ -134,6 +141,8 @@ export default function ProfilePage() {
       full_name: name.trim(),
       username: cleanUsername,
       phone: phone.trim() || null,
+      birth_date: birthDate || null,
+      wilaya: wilaya || null,
       avatar_url: avatarUrl || null
     }).eq("id", user.id);
 
@@ -147,7 +156,7 @@ export default function ProfilePage() {
     }
 
     const { error: authUpdateError } = await supabase.auth.updateUser({
-      data: { full_name: name.trim(), username: cleanUsername, avatar_url: avatarUrl || null }
+      data: { full_name: name.trim(), username: cleanUsername, phone: phone.trim() || null, birth_date: birthDate || null, wilaya: wilaya || null, avatar_url: avatarUrl || null }
     });
     setSaving(false);
     setMessage(authUpdateError
@@ -212,6 +221,8 @@ export default function ProfilePage() {
             <label htmlFor="profile-phone">{t("رقم الهاتف")} <span>({t("اختياري")})</span></label>
             <input id="profile-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} placeholder={t("أدخل رقم هاتفك")} />
           </div>
+          <div className="auth-field"><label htmlFor="profile-birth-date">{t("تاريخ الميلاد")}</label><input id="profile-birth-date" type="date" value={birthDate} onChange={e=>setBirthDate(e.target.value)} max={new Date().toISOString().slice(0,10)}/></div>
+          <div className="auth-field"><label htmlFor="profile-wilaya">{t("ولاية الإقامة")}</label><select id="profile-wilaya" value={wilaya} onChange={e=>setWilaya(e.target.value)}><option value="">{t("اختر ولايتك")}</option><option value="أدرار">01 - أدرار</option><option value="الشلف">02 - الشلف</option><option value="الأغواط">03 - الأغواط</option><option value="أم البواقي">04 - أم البواقي</option><option value="باتنة">05 - باتنة</option><option value="بجاية">06 - بجاية</option><option value="بسكرة">07 - بسكرة</option><option value="بشار">08 - بشار</option><option value="البليدة">09 - البليدة</option><option value="البويرة">10 - البويرة</option><option value="تمنراست">11 - تمنراست</option><option value="تبسة">12 - تبسة</option><option value="تلمسان">13 - تلمسان</option><option value="تيارت">14 - تيارت</option><option value="تيزي وزو">15 - تيزي وزو</option><option value="الجزائر">16 - الجزائر</option><option value="الجلفة">17 - الجلفة</option><option value="جيجل">18 - جيجل</option><option value="سطيف">19 - سطيف</option><option value="سعيدة">20 - سعيدة</option><option value="سكيكدة">21 - سكيكدة</option><option value="سيدي بلعباس">22 - سيدي بلعباس</option><option value="عنابة">23 - عنابة</option><option value="قالمة">24 - قالمة</option><option value="قسنطينة">25 - قسنطينة</option><option value="المدية">26 - المدية</option><option value="مستغانم">27 - مستغانم</option><option value="المسيلة">28 - المسيلة</option><option value="معسكر">29 - معسكر</option><option value="ورقلة">30 - ورقلة</option><option value="وهران">31 - وهران</option><option value="البيض">32 - البيض</option><option value="إليزي">33 - إليزي</option><option value="برج بوعريريج">34 - برج بوعريريج</option><option value="بومرداس">35 - بومرداس</option><option value="الطارف">36 - الطارف</option><option value="تندوف">37 - تندوف</option><option value="تيسمسيلت">38 - تيسمسيلت</option><option value="الوادي">39 - الوادي</option><option value="خنشلة">40 - خنشلة</option><option value="سوق أهراس">41 - سوق أهراس</option><option value="تيبازة">42 - تيبازة</option><option value="ميلة">43 - ميلة</option><option value="عين الدفلى">44 - عين الدفلى</option><option value="النعامة">45 - النعامة</option><option value="عين تموشنت">46 - عين تموشنت</option><option value="غرداية">47 - غرداية</option><option value="غليزان">48 - غليزان</option><option value="تيميمون">49 - تيميمون</option><option value="برج باجي مختار">50 - برج باجي مختار</option><option value="أولاد جلال">51 - أولاد جلال</option><option value="بني عباس">52 - بني عباس</option><option value="عين صالح">53 - عين صالح</option><option value="عين قزام">54 - عين قزام</option><option value="تقرت">55 - تقرت</option><option value="جانت">56 - جانت</option><option value="المغير">57 - المغير</option><option value="المنيعة">58 - المنيعة</option></select></div>
           <button className="btn profile-save-btn" type="submit" disabled={saving}>{saving ? t("جارٍ الحفظ...") : t("حفظ التغييرات")}</button>
         </form>
         {message ? <p className={`form-message ${messageType}`} role="status" aria-live="polite">{message}</p> : null}

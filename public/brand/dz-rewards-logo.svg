@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">DZ Rewards</title><desc id="desc">شعار منصة المكافآت الجزائرية</desc>
+<defs>
+ <radialGradient id="bg"><stop offset="0" stop-color="#10291b"/><stop offset="1" stop-color="#030705"/></radialGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a5ff62"/><stop offset=".48" stop-color="#00d85a"/><stop offset="1" stop-color="#087d36"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0a0"/><stop offset=".45" stop-color="#f3c64f"/><stop offset="1" stop-color="#a86a09"/></linearGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9ba9a6"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<circle cx="256" cy="256" r="246" fill="#020503" stroke="url(#green)" stroke-width="12"/>
+<circle cx="256" cy="256" r="229" fill="url(#bg)" stroke="#1c7e42" stroke-width="2"/>
+<path d="M118 145 Q256 35 394 145" fill="none" stroke="#0c542b" stroke-width="2"/>
+<g transform="translate(256 116)" stroke="url(#gold)" stroke-width="9" fill="none" stroke-linejoin="round">
+ <path d="M-12 -12 C-80 -84 -94 5 -10 8 M12 -12 C80 -84 94 5 10 8"/>
+ <rect x="-91" y="4" width="182" height="92" rx="12" fill="#07110b"/>
+ <path d="M-91 30 L-122 52 L-122 76 L-91 65 M91 30 L122 52 L122 76 L91 65" fill="#142319"/>
+ <path d="M0 22 L12 48 L40 51 L19 70 L24 97 L0 83 L-24 97 L-19 70 L-40 51 L-12 48Z" fill="url(#gold)" stroke="none"/>
+</g>
+<g transform="translate(402 88)">
+ <path d="M0 0 Q54 22 66 78 Q45 117 0 127Z" fill="#f2f2ed" opacity=".95"/>
+ <path d="M0 0 Q-42 18 -40 65 Q-28 110 0 127Z" fill="#087d39"/>
+ <path d="M20 43 A24 24 0 1 0 36 78 A19 19 0 1 1 20 43" fill="#d71920"/>
+ <path d="M36 47 L42 63 L59 63 L45 73 L50 90 L36 80 L22 90 L27 73 L13 63 L30 63Z" fill="#d71920" transform="translate(-3 -2) scale(.7)"/>
+</g>
+<text x="256" y="278" text-anchor="middle" font-family="Arial, sans-serif" font-size="128" font-weight="900" fill="url(#silver)" stroke="#26372e" stroke-width="3" paint-order="stroke">DZ</text>
+<path d="M137 294 Q255 329 375 290" fill="none" stroke="url(#green)" stroke-width="13" stroke-linecap="round" filter="url(#glow)"/>
+<text x="256" y="374" text-anchor="middle" font-family="Arial, sans-serif" font-size="67" font-style="italic" font-weight="800" fill="url(#gold)" stroke="#442900" stroke-width="2" paint-order="stroke">Rewards</text>
+<path d="M95 395 Q256 421 417 395" fill="none" stroke="url(#green)" stroke-width="4"/>
+<text x="256" y="443" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#f5f5ef">منصة المكافآت الجزائرية</text>
+<g fill="url(#gold)" stroke="#81520b" stroke-width="2">
+ <path d="M105 325 Q78 289 96 264 Q117 288 105 325 M113 352 Q77 329 80 302 Q112 316 113 352 M407 325 Q434 289 416 264 Q395 288 407 325 M399 352 Q435 329 432 302 Q400 316 399 352"/>
+</g>
+</svg>

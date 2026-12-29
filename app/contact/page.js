@@ -16,13 +16,8 @@ export default function ContactPage() {
       fontFamily: "'Cairo', sans-serif"
     }}>
       <div style={{ maxWidth: "800px", margin: "auto" }}>
-        <a href="/" style={{
-          color: "#d9b957",
-          textDecoration: "none",
-          fontWeight: "bold",
-          fontSize: "24px"
-        }}>
-          DZ REWARDS
+        <a href="/" aria-label="العودة إلى الرئيسية" style={{ display: "inline-flex", alignItems: "center" }}>
+          <img src="/brand/dz-rewards-logo.svg" alt="شعار المنصة" style={{ width: 76, height: 76, objectFit: "contain" }} />
         </a>
 
         <section style={{
@@ -39,7 +34,7 @@ export default function ContactPage() {
 
           <p>
             نرحب بجميع استفساراتكم وملاحظاتكم
-            المتعلقة بمنصة DZ Rewards.
+            المتعلقة بالمنصة.
           </p>
 
           <h2>الدعم والمساعدة</h2>
@@ -84,7 +79,7 @@ export default function ContactPage() {
           color: "#89968e",
           marginTop: "30px"
         }}>
-          © 2026 DZ Rewards — جميع الحقوق محفوظة
+          © 2026 — جميع الحقوق محفوظة
         </p>
       </div>
     </main>
