@@ -44,8 +44,8 @@ export default function AdminPermissionsPage() {
   useEffect(()=>{load();},[]);
   function choose(id){const row=rows.find(x=>x.user_id===id);setSelected(id);setKeys(row?.permission_keys||[]);setNotice("");}
   function toggle(key){setKeys(old=>old.includes(key)?old.filter(x=>x!==key):[...old,key]);}
-  async function save(){if(!selected)return;setSaving(true);setError("");setNotice("");const {error}=await supabase.rpc("owner_set_admin_permissions",{p_user_id:selected,p_permission_keys:keys});setSaving(false);if(error){setError(error.message);return;}setNotice("تم حفظ صلاحيات المشرف.");await load();choose(selected);}
-  async function clear(){if(!selected||!window.confirm("سحب جميع صلاحيات هذا المشرف؟"))return;setSaving(true);const {error}=await supabase.rpc("owner_remove_admin_permissions",{p_user_id:selected});setSaving(false);if(error){setError(error.message);return;}setKeys([]);setNotice("تم سحب جميع الصلاحيات.");await load();choose(selected);}
+  async function save(){if(!selected)return;setSaving(true);setError("");setNotice("");const {error}=await supabase.rpc("owner_set_admin_permissions",{p_user_id:selected,p_permission_keys:keys});setSaving(false);if(error){setError(error.message);return;}setNotice("تم حفظ صلاحيات المشرف.");await load();}
+  async function clear(){if(!selected||!window.confirm("سحب جميع صلاحيات هذا المشرف؟"))return;setSaving(true);const {error}=await supabase.rpc("owner_remove_admin_permissions",{p_user_id:selected});setSaving(false);if(error){setError(error.message);return;}setKeys([]);setNotice("تم سحب جميع الصلاحيات.");await load();}
   if(loading)return <main className="container" style={{paddingTop:40}}>جارٍ تحميل صلاحيات المشرفين...</main>;
   if(!isOwner)return null;
   return <main className="container" style={{maxWidth:1050,paddingTop:26,minHeight:"70vh"}}>
