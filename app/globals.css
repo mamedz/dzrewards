@@ -3771,3 +3771,47 @@ main.container .btn:active, main.container button.btn:active { transform: scale(
   }
   .dz-home-stats,.dz-home-cta { display:none !important; }
 }
+
+
+/* Pixel-accurate supplied mobile reference artwork */
+@media (max-width:760px) {
+  .dz-promo-banner {
+    aspect-ratio:353 / 191 !important;
+    height:auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+    border:0 !important;
+    border-radius:0 !important;
+    background:transparent !important;
+    box-shadow:none !important;
+    overflow:hidden !important;
+  }
+  .dz-home-banner-reference {
+    display:block !important;
+    position:absolute !important;
+    inset:0 !important;
+    width:100% !important;
+    height:100% !important;
+    object-fit:fill !important;
+    z-index:10 !important;
+  }
+  .dz-promo-banner > .dz-banner-glow,
+  .dz-promo-banner > .dz-banner-copy,
+  .dz-promo-banner > .dz-banner-gift,
+  .dz-promo-banner > .dz-banner-flag,
+  .dz-promo-banner > .dz-banner-phone { display:none !important; }
+  .dz-banner-dots i:first-child { background:#00ed79 !important;opacity:1 !important; }
+  .dz-banner-dots i.active { background:#8b9b92 !important;opacity:.8 !important; }
+  .dz-feature-icon svg {
+    display:block !important;
+    width:29px !important;
+    height:29px !important;
+    fill:none !important;
+    stroke:#00ed68 !important;
+    stroke-width:2.2 !important;
+    stroke-linecap:round !important;
+    stroke-linejoin:round !important;
+  }
+  .dz-feature-icon.gold svg { stroke:#e6c63d !important; }
+  .dz-feature-icon { font-size:0 !important; }
+}
