@@ -5758,8 +5758,12 @@ input:focus, textarea:focus, select:focus {
     font-size: 9px !important;
     line-height: 1.4 !important;
   }
-  .offers-page .offer-card h3 {
+  .offers-page .offer-card-copy {
     grid-area: content !important;
+    align-self: center !important;
+    min-width: 0 !important;
+  }
+  .offers-page .offer-card-copy h3 {
     align-self: end !important;
     width: 100% !important;
     min-width: 0 !important;
@@ -5770,10 +5774,7 @@ input:focus, textarea:focus, select:focus {
     overflow-wrap: anywhere !important;
   }
   .offers-page .offer-card-description {
-    grid-area: content !important;
-    align-self: end !important;
-    min-width: 0 !important;
-    margin: 21px 0 0 !important;
+    margin: 3px 0 0 !important;
     color: #c4d6c8 !important;
     font-size: 10px !important;
     line-height: 1.55 !important;
