@@ -59,3 +59,45 @@ $$;
 
 revoke all on function public.owner_set_admin_permissions(uuid,text[]) from public, anon, authenticated;
 grant execute on function public.owner_set_admin_permissions(uuid,text[]) to authenticated;
+
+-- Targeted notifications reveal/select individual account IDs and require view_users.
+-- Broad announcements remain available to manage_notifications staff.
+create or replace function public.admin_send_notification(
+  p_title text,
+  p_message text,
+  p_user_ids uuid[] default null
+)
+returns integer
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  inserted_count integer;
+begin
+  perform public.dz_require_admin_permission('manage_notifications');
+
+  if p_title is null or length(trim(p_title)) not between 1 and 120
+     or p_message is null or length(trim(p_message)) not between 1 and 2000 then
+    raise exception 'Invalid notification title or message';
+  end if;
+
+  if p_user_ids is not null and cardinality(p_user_ids) > 0 then
+    perform public.dz_require_admin_permission('view_users');
+    insert into public.user_notifications(user_id,title,message,notification_type)
+    select distinct u.id,trim(p_title),trim(p_message),'general'
+    from auth.users u
+    where u.id = any(p_user_ids);
+  else
+    insert into public.user_notifications(user_id,title,message,notification_type)
+    select id,trim(p_title),trim(p_message),'general'
+    from auth.users;
+  end if;
+
+  get diagnostics inserted_count = row_count;
+  return inserted_count;
+end;
+$$;
+
+revoke all on function public.admin_send_notification(text,text,uuid[]) from public, anon;
+grant execute on function public.admin_send_notification(text,text,uuid[]) to authenticated;
