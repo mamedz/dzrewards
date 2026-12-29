@@ -1,33 +1,30 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { supabase } from "../lib/supabase";
 
-const fallback = {
-  bg: "#070c0a",
-  surface: "#101a15",
-  green: "#16c784",
-  gold: "#e0bd68",
-  text: "#f5f8f6",
-  muted: "#a4b2aa",
-  border: "rgba(125, 165, 143, .22)",
-};
+const keys = ["bg","surface","green","gold"];
 
 export default function DesignThemeProvider({ children }) {
+  const pathname = usePathname();
   useEffect(() => {
     let active = true;
-    supabase.rpc("get_dz_design_settings").then(({ data, error }) => {
-      if (!active || error || !data?.[0]) return;
-      const root = document.documentElement;
-      for (const key of Object.keys(fallback)) {
-        const value = data[0][key];
+    const root = document.documentElement;
+    keys.forEach(key => root.style.removeProperty("--page-" + key));
+    supabase.rpc("get_dz_page_layout_settings").then(({ data, error }) => {
+      if (!active || error) return;
+      const config = data?.pages?.[pathname];
+      if (!config) return;
+      keys.forEach(key => {
+        const value = config[key];
         if (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) {
-          root.style.setProperty("--" + key, value);
+          root.style.setProperty("--page-" + key, value);
         }
-      }
+      });
     });
     return () => { active = false; };
-  }, []);
+  }, [pathname]);
 
   return children;
 }
