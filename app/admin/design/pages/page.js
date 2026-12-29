@@ -36,7 +36,7 @@ const pages = [
   ["/admin/design/pages", "محرر الصفحات"],
   ["/admin/registration", "إعدادات إنشاء الحساب"],
 ];
-const defaults = { label:"", pageTitle:"", pageDescription:"", visible:true, bg:"", surface:"", green:"", gold:"", contentWidth:"1180", radius:"16", contentWidthMobile:"360", radiusMobile:"14" };
+const defaults = { label:"", pageTitle:"", pageDescription:"", visible:true, bg:"", surface:"", green:"", gold:"", contentWidth:"1180", radius:"16", contentWidthMobile:"360", radiusMobile:"14", buttonBg:"", buttonText:"", buttonRadius:"12", buttonHeight:"46", buttonWidth:"auto", buttonBorder:"", menuBg:"", menuText:"", menuWidth:"320", menuMaxHeight:"70", menuRadius:"18", menuItemGap:"8" };
 const iconDefaults = { "/":"🏠", "/offers":"🎁", "/tasks":"📋", "/wallet":"👛", "/withdrawals":"💸", "/referrals":"👥", "/dashboard":"📊", "/profile":"👤", "/community":"💬", "/about":"ℹ️", "/contact":"✉️", "/support":"🛟", "/notifications":"🔔" };
 const iconOptions = ["🏠","🎁","📋","👛","💸","👥","📊","👤","💬","🔔","✉️","🛟","ℹ️","⚙️","⭐","🔒","📄","🎯","💎","🔹"];
 const baseMenu = pages.slice(0,9).map(([href,label],i)=>({href,label,icon:iconDefaults[href]||"🔹",visible:true,order:i+1}));
@@ -51,6 +51,8 @@ export default function PageEditor() {
   const [error,setError]=useState("");
   const [newBlockTitle,setNewBlockTitle]=useState("");
   const [newBlockBody,setNewBlockBody]=useState("");
+  const [newMenuLabel,setNewMenuLabel]=useState("");
+  const [newMenuHref,setNewMenuHref]=useState("");
   const config=useMemo(()=>({...defaults,...(configs[selected]||{})}),[configs,selected]);
 
   useEffect(()=>{
@@ -71,6 +73,8 @@ export default function PageEditor() {
 
   function change(key,value){setConfigs(old=>({...old,[selected]:{...defaults,...(old[selected]||{}),[key]:value}}));}
   function changeMenu(href,key,value){setMenu(old=>old.map(item=>item.href===href?{...item,[key]:value}:item));}
+  function addMenuItem(){const label=newMenuLabel.trim(),href=newMenuHref.trim();if(!label||!/^\\/[a-zA-Z0-9/_-]*$/.test(href)||menu.some(item=>item.href===href)){setError("أدخل اسماً ورابطاً داخلياً صحيحاً وغير مكرر.");return;}setMenu(old=>[...old,{href,label,icon:"🔹",visible:true,order:old.length+1,custom:true}]);setNewMenuLabel("");setNewMenuHref("");setError("");}
+  function removeMenuItem(href){if(!window.confirm("حذف هذا الرابط من القائمة؟"))return;setMenu(old=>old.filter(item=>item.href!==href));}
   async function uploadMenuIcon(href,file){
     if(!file)return;
     if(!file.type.startsWith("image/")){setError("يرجى اختيار ملف صورة.");return;}
@@ -168,6 +172,31 @@ export default function PageEditor() {
           </div>
         </div>
       </section>
+      {selected==="/" ? <section className="card" style={{marginTop:18}}>
+        <h2>التخصيص المتقدم للأزرار والقائمة</h2>
+        <p style={{color:"var(--muted)"}}>تطبق هذه الخيارات على الموقع، مع أحجام منفصلة للهاتف عبر قواعد العرض المتجاوب.</p>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:12,marginTop:14}}>
+          <label>خلفية الأزرار<input type="color" value={config.buttonBg||"#16c784"} onChange={e=>change("buttonBg",e.target.value)} style={inputStyle}/></label>
+          <label>لون نص الأزرار<input type="color" value={config.buttonText||"#07110b"} onChange={e=>change("buttonText",e.target.value)} style={inputStyle}/></label>
+          <label>لون حدود الأزرار<input type="color" value={config.buttonBorder||"#16c784"} onChange={e=>change("buttonBorder",e.target.value)} style={inputStyle}/></label>
+          <label>استدارة الأزرار (0–40)<input type="number" min="0" max="40" value={config.buttonRadius||12} onChange={e=>change("buttonRadius",e.target.value)} style={inputStyle}/></label>
+          <label>ارتفاع الأزرار (32–72px)<input type="number" min="32" max="72" value={config.buttonHeight||46} onChange={e=>change("buttonHeight",e.target.value)} style={inputStyle}/></label>
+          <label>عرض الأزرار<select value={config.buttonWidth||"auto"} onChange={e=>change("buttonWidth",e.target.value)} style={inputStyle}><option value="auto">حسب المحتوى</option><option value="100%">بعرض كامل</option></select></label>
+          <label>خلفية القائمة<input type="color" value={config.menuBg||"#101a15"} onChange={e=>change("menuBg",e.target.value)} style={inputStyle}/></label>
+          <label>لون نص القائمة<input type="color" value={config.menuText||"#f5f8f6"} onChange={e=>change("menuText",e.target.value)} style={inputStyle}/></label>
+          <label>عرض القائمة (240–520px)<input type="number" min="240" max="520" value={config.menuWidth||320} onChange={e=>change("menuWidth",e.target.value)} style={inputStyle}/></label>
+          <label>أقصى ارتفاع القائمة (%)<input type="number" min="35" max="90" value={config.menuMaxHeight||70} onChange={e=>change("menuMaxHeight",e.target.value)} style={inputStyle}/></label>
+          <label>استدارة القائمة<input type="number" min="0" max="36" value={config.menuRadius||18} onChange={e=>change("menuRadius",e.target.value)} style={inputStyle}/></label>
+          <label>المسافة بين عناصر القائمة<input type="number" min="0" max="24" value={config.menuItemGap||8} onChange={e=>change("menuItemGap",e.target.value)} style={inputStyle}/></label>
+        </div>
+        <div style={{marginTop:18,padding:14,border:"1px solid var(--border)",borderRadius:14}}>
+          <strong>معاينة مباشرة</strong>
+          <div style={{display:"flex",gap:10,flexWrap:"wrap",marginTop:12,background:config.menuBg||"#101a15",color:config.menuText||"#f5f8f6",padding:14,borderRadius:Number(config.menuRadius)||18,width:"min(100%,520px)"}}>
+            <span style={{flexBasis:"100%"}}>☰ القائمة التجريبية</span><span>🏠 الرئيسية</span><span>🎁 العروض</span>
+          </div>
+          <button type="button" style={{marginTop:12,background:config.buttonBg||"#16c784",color:config.buttonText||"#07110b",border:"1px solid "+(config.buttonBorder||"#16c784"),borderRadius:Number(config.buttonRadius)||12,height:Number(config.buttonHeight)||46,padding:"0 22px",width:config.buttonWidth||"auto"}}>زر تجريبي</button>
+        </div>
+      </section> : null}
       <section className="card" style={{marginTop:18}}>
         <h2>إدارة عناصر قائمة ☰</h2><p style={{color:"var(--muted)"}}>غيّر الاسم، أظهر أو أخفِ العنصر، وحدد ترتيبه. الروابط الأصلية ووظائف الحساب تبقى محفوظة.</p>
         <div style={{display:"grid",gap:10,marginTop:14}}>
@@ -188,8 +217,14 @@ export default function PageEditor() {
               {String(item.icon||"").startsWith("data:image/")?<button type="button" className="btn btn-outline" onClick={()=>changeMenu(item.href,"icon",iconDefaults[item.href]||"🔹")}>إزالة الصورة</button>:null}
             </div>
             <input type="number" min="1" max="30" value={item.order??i+1} onChange={e=>changeMenu(item.href,"order",Number(e.target.value))} aria-label="الترتيب" style={inputStyle}/>
-            <label style={{whiteSpace:"nowrap"}}><input type="checkbox" checked={item.visible!==false} onChange={e=>changeMenu(item.href,"visible",e.target.checked)}/> ظاهر</label>
+            <label style={{whiteSpace:"nowrap"}}><input type="checkbox" checked={item.visible!==false} onChange={e=>changeMenu(item.href,"visible",e.target.checked)}/> ظاهر</label>{item.custom?<button type="button" className="btn btn-outline" onClick={()=>removeMenuItem(item.href)}>حذف</button>:null}
           </div>)}
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:8,padding:12,border:"1px dashed var(--border)",borderRadius:12}}>
+            <strong style={{gridColumn:"1/-1"}}>إضافة زر / رابط جديد إلى القائمة</strong>
+            <input value={newMenuLabel} onChange={e=>setNewMenuLabel(e.target.value)} placeholder="اسم الزر" style={inputStyle}/>
+            <input value={newMenuHref} onChange={e=>setNewMenuHref(e.target.value)} placeholder="الرابط الداخلي مثل /about" style={inputStyle}/>
+            <button type="button" className="btn" onClick={addMenuItem} disabled={!newMenuLabel.trim()||!newMenuHref.trim()}>＋ إضافة الزر</button>
+          </div>
         </div>
       </section>
       <div style={{display:"flex",gap:10,flexWrap:"wrap",marginTop:18}}>
