@@ -30,9 +30,9 @@ export default function AboutPage() {
             من نحن
           </h1>
 
-          <h2>ما هي DZ Rewards؟</h2>
+          <h2>ما هي المنصة؟</h2>
           <p>
-            DZ Rewards منصة رقمية جزائرية قيد التطوير،
+            منصة رقمية جزائرية قيد التطوير،
             تهدف إلى جمع فرص المشاركة في الألعاب
             والاستطلاعات والعروض الرقمية في مكان واحد.
           </p>
@@ -62,7 +62,7 @@ export default function AboutPage() {
           color: "#89968e",
           marginTop: "30px"
         }}>
-          © 2026 DZ Rewards — جميع الحقوق محفوظة
+          © 2026 — جميع الحقوق محفوظة
         </p>
       </div>
     </main>
