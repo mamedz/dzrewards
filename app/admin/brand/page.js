@@ -88,7 +88,7 @@ export default function AdminBrandPage() {
       <label>اسم المنصة<input required minLength={2} maxLength={80} value={siteName} onChange={e => setSiteName(e.target.value)} /></label>
       <label>الشعار الرئيسي (PNG / JPG / WebP، حتى 2MB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e => setLogoFile(e.target.files?.[0] || null)} /></label>
       {logoPreview ? <img src={logoPreview} alt="معاينة الشعار الجديد" style={{ width: "100%", maxHeight: 150, objectFit: "contain", background: "#07140e", borderRadius: 12, padding: 12 }} /> : null}
-      <label>أيقونة الموقع وFavicon (PNG / JPG / WebP / SVG، حتى 2MB)<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={e => setIconFile(e.target.files?.[0] || null)} /></label>
+      <label>أيقونة الموقع وFavicon (PNG / JPG / WebP، حتى 2MB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e => setIconFile(e.target.files?.[0] || null)} /></label>
       {iconPreview ? <img src={iconPreview} alt="معاينة الأيقونة الجديدة" style={{ width: 96, height: 96, objectFit: "contain", background: "#07140e", borderRadius: 12, padding: 10 }} /> : null}
       <p style={{ color: "var(--muted, #a8b5ad)", lineHeight: 1.8, margin: 0 }}>اترك خانة الصورة فارغة للاحتفاظ بالشعار الحالي. لن يتغير الشعار الحالي إلا بعد حفظ صورة جديدة.</p>
       <button className="btn" disabled={saving}>{saving ? "جارٍ الحفظ..." : "حفظ الهوية البصرية"}</button>
