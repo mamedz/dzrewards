@@ -19,7 +19,7 @@ on public.admin_messages for insert to authenticated
 with check (
   sender_id = auth.uid()
   and (
-    (user_id = auth.uid() and not public.dz_has_admin_permission('manage_messages'))
+    user_id = auth.uid()
     or
     (user_id <> auth.uid() and public.dz_has_admin_permission('manage_messages'))
   )
