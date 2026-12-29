@@ -6507,15 +6507,15 @@ input:focus, textarea:focus, select:focus {
     min-height:72px!important;
     padding:6px 0!important;
   }
-  .global-header-inner>.global-brand{order:1!important;flex:0 0 auto!important}
   .global-header-inner>.global-header-actions{
-    order:2!important;
+    order:1!important;
     flex:1 1 auto!important;
     min-width:0!important;
     justify-content:flex-start!important;
     direction:rtl!important;
     gap:6px!important;
   }
+  .global-header-inner>.global-brand{order:2!important;flex:0 0 auto!important}
   .global-header-actions .hamburger-btn{order:1!important}
   .global-header-actions .global-balance{order:2!important}
   .global-header-actions .notification-bell-wrap{order:3!important}
