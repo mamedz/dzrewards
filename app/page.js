@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 import { useLocale } from "../components/LocaleProvider";
 import { BrandLogo } from "../components/BrandProvider";
+import AdPlacement from "../components/AdPlacement";
 
 const activities = [
   { icon: "🎮", title: "الألعاب", description: "اكتشف ألعاباً جديدة وأكمل التحديات المتاحة.", tag: "Gaming" },
@@ -48,14 +49,6 @@ export default function Home() {
     const timer = window.setInterval(() => setActiveBanner((current) => (current + 1) % banners.length), 5000);
     return () => window.clearInterval(timer);
   }, [banners.length]);
-
-  useEffect(() => {
-    try {
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-    } catch (error) {
-      console.warn("AdSense unit could not be initialized yet.", error);
-    }
-  }, []);
 
   return (
     <main>
@@ -105,19 +98,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="home-ad-section" aria-label="إعلان">
-        <div className="container">
-          <div className="home-ad-label">إعلان</div>
-          <ins
-            className="adsbygoogle home-adsense-unit"
-            style={{ display: "block" }}
-            data-ad-client="ca-pub-6248505352568833"
-            data-ad-slot="3629860337"
-            data-ad-format="auto"
-            data-full-width-responsive="true"
-          />
-        </div>
-      </section>
+      <AdPlacement placementKey="home_mid" />
 
       <section className="section" id="about">
         <div className="container">
@@ -129,6 +110,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <AdPlacement placementKey="home_bottom" />
 
       <footer className="site-footer">
         <div className="container">

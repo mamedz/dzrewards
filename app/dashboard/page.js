@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
+import AdPlacement from "../../components/AdPlacement";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -214,6 +215,8 @@ export default function DashboardPage() {
           );
         })}
       </section>
+
+      <AdPlacement placementKey="dashboard_bottom" allowAdSense={false} />
 
       <footer className="site-footer">
         <div className="logo" style={{ justifyContent: "center" }}>

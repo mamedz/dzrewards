@@ -7,6 +7,8 @@ import { supabase } from "../lib/supabase";
 import { useLocale } from "./LocaleProvider";
 import { BrandLogo } from "./BrandProvider";
 
+const iconDefaults = { "/":"🏠", "/offers":"🎁", "/tasks":"📋", "/wallet":"👛", "/withdrawals":"💸", "/referrals":"👥", "/dashboard":"📊", "/profile":"👤", "/community":"💬", "/about":"ℹ️", "/contact":"✉️", "/support":"🛟", "/notifications":"🔔" };
+
 const links = [
   { href: "/", label: "الصفحة الرئيسية" },
   { href: "/offers", label: "العروض والمهام" },
@@ -33,6 +35,7 @@ export default function SiteHeader() {
   const [recentNotifications, setRecentNotifications] = useState([]);
   const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuLinks, setMenuLinks] = useState(links);
   const [loading, setLoading] = useState(true);
   const pathname = usePathname();
   const router = useRouter();
@@ -75,6 +78,25 @@ export default function SiteHeader() {
       listener?.subscription?.unsubscribe();
     };
   }, [pathname]);
+
+  useEffect(() => {
+    let active = true;
+    supabase.rpc("get_dz_page_layout_settings").then(({ data, error }) => {
+      if (!active || error || !Array.isArray(data?.menu) || !data.menu.length) return;
+      const configured = data.menu
+        .filter(item => item && item.visible !== false && typeof item.href === "string")
+        .sort((a,b) => (Number(a.order)||0) - (Number(b.order)||0))
+        .map(item => {
+          const original = links.find(link => link.href === item.href);
+          const safeCustom = item.custom === true && typeof item.href === "string" && /^\\/[a-zA-Z0-9/_-]*$/.test(item.href);
+          if (!original && !safeCustom) return null;
+          return { ...(original || {}), href:item.href, label: typeof item.label === "string" && item.label.trim() ? item.label : (original?.label || item.href), icon: typeof item.icon === "string" && item.icon ? item.icon : (iconDefaults[item.href] || "🔹") };
+        })
+        .filter(Boolean);
+      if (active && configured.length) setMenuLinks(configured);
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => { setMenuOpen(false); setNotificationOpen(false); }, [pathname]);
 
@@ -183,8 +205,8 @@ export default function SiteHeader() {
               <div className="global-menu-user-identity">{user ? (userAvatar ? <img className="global-menu-user-avatar" src={userAvatar} alt="الصورة الشخصية" /> : <span className="global-menu-user-avatar global-menu-user-avatar-fallback">{(user.user_metadata?.username || user.user_metadata?.full_name || "ح").trim().charAt(0).toUpperCase()}</span>) : <BrandLogo compact className="global-menu-brand-logo" alt="شعار DZ Rewards" />}<span className="global-menu-heading-copy">{user ? <strong className="global-menu-user-name">{user.user_metadata?.username || user.user_metadata?.full_name || "حسابي"}</strong> : null}{isOwner ? <em className="owner-crown-badge">✦ OWNER</em> : null}</span></div>
               <button type="button" onClick={() => setMenuOpen(false)} aria-label="إغلاق">×</button>
             </div>
-            {links.map((item) => (
-              <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}>{t(item.label)}</Link>
+            {menuLinks.map((item) => (
+              <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}><span className="global-menu-item-icon" aria-hidden="true">{String(item.icon||"").startsWith("data:image/") ? <img src={item.icon} alt="" /> : (item.icon || "🔹")}</span><span>{t(item.label)}</span></Link>
             ))}
             {user ? <Link href="/notifications" className="global-notifications-link">الإشعارات {unreadNotifications > 0 ? <span className="global-notifications-count">{unreadNotifications > 99 ? "99+" : unreadNotifications}</span> : null}</Link> : null}
             {isAdmin ? <><Link href="/admin/withdrawals" className="admin-menu-link">لوحة الإدارة</Link><Link href="/admin/notifications" className="admin-menu-link">إرسال الإشعارات</Link></> : null}

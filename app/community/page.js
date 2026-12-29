@@ -18,6 +18,11 @@ export default function CommunityPage() {
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState("");
   const [ownerAvatar, setOwnerAvatar] = useState("");
+  const [isOwner, setIsOwner] = useState(false);
+  const [openUserActions, setOpenUserActions] = useState("");
+  const [messageTarget, setMessageTarget] = useState(null);
+  const [ownerMessageDraft, setOwnerMessageDraft] = useState("");
+  const [ownerMessageSending, setOwnerMessageSending] = useState(false);
   const bottomRef = useRef(null);
   const messagesBoxRef = useRef(null);
 
@@ -44,6 +49,7 @@ export default function CommunityPage() {
       }
       if (!active) return;
       setUser(data.user);
+      setIsOwner(data.user.id === OWNER_ID);
       const { data: ownerProfile } = await supabase.from("profiles").select("avatar_url").eq("id", OWNER_ID).maybeSingle();
       if (active) setOwnerAvatar(ownerProfile?.avatar_url || "");
       await loadMessages();
@@ -108,6 +114,7 @@ export default function CommunityPage() {
             const mine = item.user_id === user?.id;
             const ownerMessage = item.user_id === OWNER_ID;
             const avatar = ownerMessage ? (ownerAvatar || item.avatar_url) : item.avatar_url;
+            const actionOpen = openUserActions === item.user_id;
             return (
               <article key={item.id} className={`community-message ${mine ? "mine" : ""} ${ownerMessage ? "owner-message" : ""}`}>
                 {avatar
@@ -115,16 +122,19 @@ export default function CommunityPage() {
                   : <div className={`community-avatar community-avatar-fallback ${ownerMessage ? "community-owner-avatar" : ""}`}>{(ownerMessage ? "D" : item.author_name || "D").slice(0,1).toUpperCase()}</div>}
                 <div className="community-message-body">
                   <div className="community-message-meta">
-                    <strong>{ownerMessage ? "DZ Rewards" : mine ? t("أنت") : item.author_name}{ownerMessage ? <span className="community-owner-badge">✦ OWNER</span> : null}</strong>
+                    <strong>{isOwner && !ownerMessage ? <button type="button" className="community-user-name-action" onClick={() => { setOpenUserActions(actionOpen ? "" : item.user_id); setMessageTarget(null); }}>{mine ? t("أنت") : item.author_name}</button> : (ownerMessage ? "DZ Rewards" : mine ? t("أنت") : item.author_name)}{ownerMessage ? <span className="community-owner-badge">✦ OWNER</span> : null}</strong>
+                    {isOwner && !ownerMessage ? <button type="button" className="community-user-kebab" aria-label="إعدادات المستخدم" aria-expanded={actionOpen} onClick={() => { setOpenUserActions(actionOpen ? "" : item.user_id); setMessageTarget(null); }}>⋮</button> : null}
                     <time dateTime={item.created_at}>{new Date(item.created_at).toLocaleTimeString("ar-DZ", { hour: "2-digit", minute: "2-digit" })}</time>
                   </div>
                   <p>{item.message}</p>
+                  {actionOpen && isOwner && !ownerMessage ? <div className="community-owner-actions"><button type="button" onClick={() => { setMessageTarget({ id: item.user_id, name: item.author_name || "المستخدم" }); setOwnerMessageDraft(""); }}>✉ مراسلة المستخدم</button><button type="button" className="danger" onClick={async () => { if (!window.confirm("هل تريد حذف هذه الرسالة من المجتمع لدى جميع المستخدمين؟")) return; const { error } = await supabase.from("community_messages").delete().eq("id", item.id); if (error) setNotice("تعذر حذف الرسالة: " + error.message); else { setMessages((old) => old.filter((row) => row.id !== item.id)); setNotice("تم حذف الرسالة من المجتمع لدى الجميع."); } setOpenUserActions(""); }}>حذف الرسالة للجميع</button></div> : null}
                 </div>
               </article>
             );
           })}
           <div ref={bottomRef} />
         </div>
+        {messageTarget && isOwner ? <form className="community-owner-dm" onSubmit={async (event) => { event.preventDefault(); const message = ownerMessageDraft.trim(); if (!message || ownerMessageSending) return; setOwnerMessageSending(true); const { error } = await supabase.from("admin_messages").insert({ user_id: messageTarget.id, sender_id: user.id, message }); setOwnerMessageSending(false); if (error) setNotice("تعذر إرسال الرسالة الخاصة: " + error.message); else { setNotice("تم إرسال رسالة خاصة إلى " + messageTarget.name + "."); setMessageTarget(null); setOwnerMessageDraft(""); } }}><strong>مراسلة خاصة إلى {messageTarget.name}</strong><textarea value={ownerMessageDraft} onChange={(event) => setOwnerMessageDraft(event.target.value)} rows={3} maxLength={2000} placeholder="اكتب رسالة خاصة للمستخدم..." /><div><button type="button" className="btn btn-outline" onClick={() => setMessageTarget(null)}>إلغاء</button><button type="submit" className="btn" disabled={ownerMessageSending || !ownerMessageDraft.trim()}>{ownerMessageSending ? "جارٍ الإرسال..." : "إرسال خاص"}</button></div></form> : null}
         {notice ? <p className="community-notice" role="status">{notice}</p> : null}
         <form className="community-compose" onSubmit={sendMessage}>
           <textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={t("اكتب رسالتك هنا...")} maxLength={1000} rows={2} />

@@ -19,12 +19,36 @@ Run these migrations in the Supabase SQL Editor for the existing project. Do not
 13. `migrations/202612250001_fractional_offerwall_points.sql`
 14. `migrations/202612270001_referral_rewards_1000.sql`
 15. `migrations/202612270002_referral_commission_and_withdrawal_gate.sql`
-16. `migrations/202612290001_admin_task_management.sql`
-17. `migrations/202612290002_admin_banner_management.sql`
+16. `migrations/20261229045621_admin_task_management.sql`
+17. `migrations/20261229045625_admin_banner_management.sql`
 
 Follow this list, not the alphabetical order of the files. Do not re-run step 4, 5, 6 or 11 on its own later: each contains an older version of a withdrawal function that a later step replaces.
 
 Run one file at a time and confirm Supabase reports success before moving to the next. These files create referral tracking, withdrawal request storage, admin-only withdrawal processing, and the explicit read grants needed by the authenticated app pages. The admin-status migration exposes only a boolean admin-status check so the dashboard can show the admin link to verified administrators. The account/credit migration adds an admin-only account directory and an audited manual credit RPC. Credits are ledger entries and are limited to 1,000,000 points per operation. The owner-controls migration allows only the fixed project-owner UUID to grant or revoke admin roles, and adds account suspension records managed by admins. The referral reward migration credits 1,000 points once after a referred user’s first confirmed offer. The referral commission migration adds 1% of each confirmed offer reward earned by referred users and reverses that commission if the original offer is reversed. New withdrawal requests require at least five qualified referrals; existing requests are not cancelled.
+
+## Additional feature migrations — pending review
+
+The following files belong to the site-design and delegated-admin feature branch. They follow the two production-aligned task and banner migrations above, in this exact order:
+
+1. `migrations/20261229100000_admin_brand_identity.sql`
+2. `migrations/20261229100001_site_design_settings.sql`
+3. `migrations/20261229100002_page_layout_settings.sql`
+4. `migrations/20261229100003_registration_profile_fields.sql`
+5. `migrations/20261229100004_registration_profile_storage.sql`
+6. `migrations/20261229100005_owner_community_moderation.sql`
+7. `migrations/20261229100006_admin_offer_progress.sql`
+8. `migrations/20261229100007_task_proof_modes.sql`
+9. `migrations/20261229100008_granular_admin_permissions.sql`
+10. `migrations/20261229100009_enforce_granular_admin_permissions.sql`
+11. `migrations/20261229100010_enforce_design_and_community_permissions.sql`
+12. `migrations/20261229100011_secure_financial_admin_actions.sql`
+13. `migrations/20261229100012_harden_owner_admin_and_withdrawal_approval.sql`
+14. `migrations/20261229100013_enforce_support_and_notification_permissions.sql`
+15. `migrations/20261229100014_support_inbox_scoped_contacts.sql`
+16. `migrations/20261229100015_require_user_view_for_selected_task_assignment.sql`
+17. `migrations/20261229100016_enforce_permission_dependencies.sql`
+
+These are pending review and are not part of the already-applied production migration history. Do not apply them to the production database until the complete SQL review is finished and the project owner explicitly approves that separate operation.
 
 ## Optional development-only test controls
 
