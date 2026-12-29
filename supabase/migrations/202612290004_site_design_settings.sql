@@ -22,14 +22,14 @@ $$;
 
 create or replace function public.admin_get_dz_design_draft()
 returns jsonb language plpgsql stable security definer set search_path = public, auth
-as $
+as $$
 declare result jsonb;
 begin
   if auth.uid() is null or not public.is_current_user_admin() then raise exception 'Admin access required'; end if;
   select coalesce(draft_settings, settings) into result from public.dz_design_settings where id=1;
   return result;
 end;
-$;
+$$;
 
 create or replace function public.admin_save_dz_design_settings(p_settings jsonb)
 returns void language plpgsql security definer set search_path = public, auth
