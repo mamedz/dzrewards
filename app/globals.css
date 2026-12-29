@@ -4901,14 +4901,21 @@ button.btn:disabled,
 }
 @media (max-width:390px) {
   .global-header-inner {
-    grid-template-columns:34px minmax(130px,1fr) minmax(145px,150px) !important;
+    grid-template-columns:34px 128px minmax(0,1fr) !important;
     column-gap:4px !important;
   }
-  .global-header-inner > .global-brand { max-width:150px !important; }
+  .global-header-inner > .global-brand {
+    grid-column:3 !important;
+    max-width:100% !important;
+  }
   .global-header-inner > .global-brand > .global-brand-logo { max-height:58px !important; }
-  .global-header-actions { gap:4px !important; }
-  .global-header-actions .language-select { min-width:88px !important; max-width:96px !important; height:42px !important; }
-  .global-header-actions .hamburger-btn { width:36px !important; height:36px !important; min-width:36px !important; }
+  .global-header-inner > .global-header-actions {
+    grid-column:2 !important;
+    justify-self:start !important;
+    gap:4px !important;
+  }
+  .global-header-actions .language-select { min-width:88px !important; max-width:90px !important; height:42px !important; }
+  .global-header-actions .hamburger-btn { width:34px !important; height:36px !important; min-width:34px !important; }
   .dz-home-features .dz-feature-card strong { font-size:17px !important; }
   .dz-home-features .dz-feature-card small { font-size:12px !important; }
   .dz-home-features .dz-feature-icon svg { width:42px !important; height:42px !important; }
