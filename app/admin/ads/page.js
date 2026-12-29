@@ -77,7 +77,7 @@ export default function AdminAdsPage(){
             <label>الأجهزة<select value={f.device_target} onChange={e=>change(key,"device_target",e.target.value)}><option value="all">الهاتف والحاسوب</option><option value="mobile">الهاتف فقط</option><option value="desktop">الحاسوب فقط</option></select></label>
           </div>
           {f.network_type==="adsense"?<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:12}}>
-            <label>Publisher ID<input value={f.publisher_id||""} onChange={e=>change(key,"publisher_id",e.target.value.trim())} placeholder="ca-pub-0000000000000000"/></label>
+            <label>Publisher ID<input value={f.publisher_id||""} readOnly aria-readonly="true"/><small style={{color:"var(--muted)"}}>يُستخدم معرّف الناشر المعتمد للموقع نفسه في جميع وحدات AdSense.</small></label>
             <label>Ad Slot ID<input inputMode="numeric" value={f.ad_slot||""} onChange={e=>change(key,"ad_slot",e.target.value.trim())} placeholder="رقم الوحدة الإعلانية"/></label>
           </div>:<label>رابط التضمين HTTPS<input type="url" value={f.iframe_url||""} onChange={e=>change(key,"iframe_url",e.target.value.trim())} placeholder="https://..."/></label>}
           <label style={{display:"flex",alignItems:"center",gap:10}}><input type="checkbox" checked={!!f.is_enabled} onChange={e=>change(key,"is_enabled",e.target.checked)}/> تفعيل هذا الموضع</label>
