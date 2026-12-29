@@ -8,6 +8,7 @@ const colorKeys = ["bg","surface","green","gold"];
 
 export default function DesignThemeProvider({ children }) {
   const pathname = usePathname();
+  const [contentBlocks, setContentBlocks] = useState([]);
   useEffect(() => {
     let active = true;
     const root = document.documentElement;
@@ -17,7 +18,8 @@ export default function DesignThemeProvider({ children }) {
     supabase.rpc("get_dz_page_layout_settings").then(({ data, error }) => {
       if (!active || error) return;
       const config = data?.pages?.[pathname];
-      if (!config) return;
+      if (!config) { setContentBlocks([]); return; }
+      setContentBlocks(Array.isArray(config.contentBlocks) ? config.contentBlocks.filter(block => block && block.visible !== false) : []);
       colorKeys.forEach(key => {
         const value = config[key];
         if (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) {
@@ -44,5 +46,13 @@ export default function DesignThemeProvider({ children }) {
     return () => { active = false; };
   }, [pathname]);
 
-  return children;
+  return <>
+    {children}
+    {contentBlocks.length ? <section className="container" aria-label="محتوى إضافي" style={{maxWidth:"var(--page-content-width, 1180px)",paddingTop:20,paddingBottom:32,display:"grid",gap:14}}>
+      {contentBlocks.map((block,index)=><article key={block.id || index} className="card" style={{borderRadius:"var(--page-radius, 16px)"}}>
+        {block.title ? <h2>{block.title}</h2> : null}
+        {block.body ? <p style={{whiteSpace:"pre-wrap",lineHeight:1.9}}>{block.body}</p> : null}
+      </article>)}
+    </section> : null}
+  </>;
 }
