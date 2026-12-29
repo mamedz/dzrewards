@@ -5099,3 +5099,171 @@ body {
     line-height:1;
   }
 }
+
+
+/* Unified DZ Rewards mobile visual system — based on supplied 9-screen reference. */
+@media (max-width:760px) {
+  :root {
+    --bg:#020704;
+    --surface:#03140b;
+    --surface2:#061d10;
+    --green:#12f05a;
+    --green-dark:#079b3d;
+    --gold:#f4d51b;
+    --text:#f5fff7;
+    --muted:#b8c9bd;
+    --border:rgba(27,235,91,.62);
+    --shadow:0 0 13px rgba(0,255,75,.12);
+  }
+  html,body { background:#010503 !important; color:#f5fff7 !important; }
+  body {
+    background:
+      radial-gradient(ellipse at 8% 18%,rgba(0,255,70,.13),transparent 30%),
+      radial-gradient(ellipse at 95% 68%,rgba(0,255,70,.10),transparent 28%),
+      #010503 !important;
+    padding-bottom:76px !important;
+  }
+  main.container,.container.page-shell,.dashboard-page,.withdrawals-page,.referrals-page,.community-page,.auth-page {
+    width:calc(100% - 18px) !important;
+    max-width:560px !important;
+    margin-left:auto !important;
+    margin-right:auto !important;
+    padding-top:14px !important;
+    padding-bottom:28px !important;
+  }
+  .global-header,.global-header-inner {
+    background:rgba(0,8,3,.97) !important;
+    border-bottom:1px solid rgba(20,245,83,.8) !important;
+    box-shadow:0 2px 12px rgba(0,255,70,.10) !important;
+  }
+  .global-header { padding:0 !important; }
+  .global-header-inner {
+    width:calc(100% - 18px) !important;
+    min-height:66px !important;
+    height:66px !important;
+    max-height:66px !important;
+    grid-template-columns:34px minmax(0,1fr) minmax(90px,130px) !important;
+    grid-template-rows:66px !important;
+    gap:5px !important;
+  }
+  .global-header-inner > .global-brand { grid-column:3 !important; max-width:130px !important; }
+  .global-header-inner > .global-brand > .global-brand-logo { max-height:48px !important; }
+  .global-header-inner > .global-header-actions { grid-column:2 !important; gap:6px !important; }
+  .global-header-actions .language-select {
+    min-width:76px !important; max-width:94px !important; height:34px !important;
+    padding:3px 7px !important; border:1px solid #13e956 !important;
+    border-radius:18px !important; background:#03160a !important; color:#fff !important;
+    font-size:11px !important;
+  }
+  .global-header-actions .hamburger-btn {
+    width:30px !important; height:32px !important; min-width:30px !important;
+    background:transparent !important; color:#f4fff6 !important;
+  }
+  .global-balance,.notification-bell { color:#fff !important; }
+  .dz-mobile-bottom-nav {
+    position:fixed !important; z-index:10010 !important; left:0 !important; right:0 !important; bottom:0 !important;
+    display:grid !important; grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+    height:62px !important; padding:5px 3px calc(5px + env(safe-area-inset-bottom,0px)) !important;
+    background:rgba(0,7,3,.98) !important; border-top:1px solid #12e951 !important;
+    box-shadow:0 -4px 18px rgba(0,255,70,.13) !important;
+  }
+  .dz-mobile-bottom-nav a {
+    display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important;
+    gap:2px !important; color:#e9f4ec !important; font-size:10px !important;
+  }
+  .dz-mobile-bottom-nav a svg { width:21px !important; height:21px !important; fill:none !important; stroke:currentColor !important; stroke-width:1.8 !important; }
+  .dz-mobile-bottom-nav a.active { color:#16f45b !important; text-shadow:0 0 9px rgba(0,255,80,.6) !important; }
+  .global-menu {
+    background:linear-gradient(180deg,#03190a,#010905) !important;
+    border:1px solid #14ed53 !important; box-shadow:0 0 20px rgba(0,255,70,.22),0 18px 40px #000 !important;
+  }
+  .page-heading { padding:18px 5px 15px !important; text-align:center !important; }
+  .page-heading h1,.hero h1,.page-shell h1 { color:#f7fff8 !important; font-size:24px !important; line-height:1.45 !important; }
+  .page-heading p,.hero p,.page-shell p { color:#c3d2c7 !important; line-height:1.75 !important; }
+  .eyebrow { color:#f5d91a !important; }
+  .hero,.dz-home-hero {
+    background:radial-gradient(ellipse at 8% 10%,rgba(0,255,75,.18),transparent 42%) !important;
+    padding:14px 0 18px !important;
+  }
+  .card,.community-card,.withdrawal-form-card,.withdrawal-history-card,.referral-link-card,
+  .profile-summary,.profile-form-card,.account-id-card,.auth-card,.loading-panel,
+  .dashboard-summary-cards>.card,.dashboard-action-cards>.card {
+    background:linear-gradient(155deg,rgba(2,25,11,.98),rgba(0,10,5,.99)) !important;
+    color:#f4fff6 !important;
+    border:1px solid rgba(22,239,83,.76) !important;
+    border-radius:15px !important;
+    box-shadow:inset 0 0 14px rgba(0,255,70,.055),0 0 12px rgba(0,255,70,.10) !important;
+    padding:14px !important;
+  }
+  .cards,.dashboard-summary-cards,.dashboard-action-cards,.referrals-stats {
+    display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:8px !important;
+  }
+  .dashboard-action-cards { grid-template-columns:1fr !important; }
+  .card h1,.card h2,.card h3,.section-heading h2,.section-title { color:#f5fff7 !important; }
+  .card p,.card small,.card label,.section-heading p { color:#c1d2c5 !important; }
+  .btn,.btn:not(:disabled),button.btn,a.btn,.dz-cta-primary,.dz-cta-secondary,
+  .auth-form>button,.community-compose button {
+    min-height:40px !important; border:1px solid #16f35a !important; border-radius:10px !important;
+    background:linear-gradient(180deg,#16f75b,#079c3c) !important;
+    color:#001b08 !important; font-weight:900 !important;
+    box-shadow:0 0 10px rgba(0,255,70,.25),inset 0 1px rgba(255,255,255,.2) !important;
+  }
+  .btn-outline,.dz-cta-secondary {
+    background:rgba(0,18,7,.9) !important; color:#f4d51b !important;
+    border-color:#d6bd19 !important; box-shadow:0 0 8px rgba(255,220,0,.12) !important;
+  }
+  input,textarea,select,.auth-field input,.profile-form input,.card input,.card textarea,.card select,
+  .auth-form input {
+    background:#010a05 !important; color:#f5fff7 !important;
+    border:1px solid rgba(159,194,169,.58) !important; border-radius:9px !important;
+    min-height:42px !important; box-shadow:none !important;
+  }
+  input::placeholder,textarea::placeholder { color:#91a99a !important; }
+  .auth-page { padding-top:18px !important; }
+  .auth-card { padding:18px 14px !important; }
+  .auth-card>h1 { font-size:23px !important; }
+  .auth-form { gap:11px !important; }
+  .auth-form .auth-field { gap:5px !important; }
+  .auth-form .auth-field label { color:#f2f8f3 !important; font-size:13px !important; }
+  .auth-form .auth-field input { min-height:43px !important; }
+  .dz-home-hero .container { width:calc(100% - 18px) !important; }
+  .dz-home-hero .dz-promo-banner-image {
+    border:1px solid #12ef52 !important; border-radius:16px !important;
+    box-shadow:0 0 16px rgba(0,255,70,.22) !important;
+    aspect-ratio:706/382 !important; overflow:hidden !important;
+  }
+  .dz-home-intro { margin:14px 0 !important; text-align:center !important; }
+  .dz-home-intro h2 { font-size:20px !important; color:#f4d51b !important; }
+  .dz-home-features { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:7px !important; }
+  .dz-home-features .dz-feature-card {
+    display:flex !important; flex-direction:column !important; justify-content:center !important; align-items:center !important;
+    min-height:82px !important; height:auto !important; max-height:none !important; padding:9px 5px !important;
+    border:1px solid #12e951 !important; border-radius:12px !important;
+    background:linear-gradient(145deg,#06200d,#010905) !important; text-align:center !important;
+  }
+  .dz-home-features .dz-feature-card strong { font-size:12px !important; white-space:normal !important; }
+  .dz-home-features .dz-feature-card small { font-size:10px !important; white-space:normal !important; }
+  .dz-home-features .dz-feature-icon { width:30px !important; height:30px !important; }
+  .dz-home-features .dz-feature-icon svg { width:25px !important; height:25px !important; }
+  .dz-home-stats { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:6px !important; }
+  .dz-home-stats>div { border:1px solid #13d94b !important; border-radius:10px !important; background:#031309 !important; padding:8px 5px !important; }
+  .dz-home-stats strong { color:#f4d51b !important; font-size:13px !important; }
+  .dz-home-cta { display:grid !important; grid-template-columns:1fr 1fr !important; gap:7px !important; }
+  .dz-home-cta a { min-height:40px !important; display:flex !important; align-items:center !important; justify-content:center !important; font-size:12px !important; }
+  .offer-card,.offer-item,.task-card,.task-item,.community-message,.community-room-heading,
+  .withdrawal-row,.transaction-row,.referral-stat-card {
+    background:rgba(1,15,6,.92) !important; border:1px solid rgba(20,220,72,.65) !important;
+    border-radius:12px !important; color:#f4fff6 !important;
+  }
+  .community-messages { background:#010804 !important; border:1px solid rgba(20,220,72,.45) !important; border-radius:12px !important; }
+  .community-compose { background:#020c05 !important; border:1px solid #13dc4b !important; border-radius:12px !important; }
+  .community-compose textarea { background:#010704 !important; color:#fff !important; }
+  .site-footer { margin-top:22px !important; padding:20px 8px 80px !important; color:#b6c8bb !important; border-top:1px solid #12df4b !important; }
+  .site-footer a { color:#f3d51a !important; }
+  .table-wrap,.table-container { max-width:100% !important; overflow-x:auto !important; }
+  table { color:#effff2 !important; border-color:rgba(20,220,72,.45) !important; }
+  th { color:#f4d51b !important; background:#05200d !important; }
+  td { border-color:rgba(20,220,72,.28) !important; }
+  .form-message.success { color:#9bffb3 !important; background:rgba(0,220,70,.09) !important; }
+  .form-message.error { color:#ffb7ad !important; background:rgba(220,50,40,.10) !important; }
+}
