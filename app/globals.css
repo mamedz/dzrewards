@@ -6814,3 +6814,29 @@ input:focus, textarea:focus, select:focus {
     font-size: 13px !important;
   }
 }
+
+
+/* Simplified offers hero: retain brand and reward assurance only */
+.offers-hero {
+  min-height: 170px;
+}
+.offers-hero-copy {
+  max-width: 100%;
+}
+.offers-trust {
+  margin-top: 16px;
+}
+@media (max-width: 560px) {
+  .offers-hero {
+    min-height: 94px !important;
+    padding: 15px 14px !important;
+  }
+  .offers-hero-copy {
+    width: 100%;
+  }
+  .offers-trust {
+    margin-top: 10px !important;
+    font-size: 11px !important;
+    line-height: 1.65 !important;
+  }
+}

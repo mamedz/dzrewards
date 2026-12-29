@@ -270,8 +270,6 @@ function OffersPageContent() {
       <section className="offers-hero">
         <div className="offers-hero-copy">
           <span className="offers-eyebrow">DZ REWARDS · مركز المكافآت</span>
-          <h1>اكتشف العروض،<br /><em>واجمع نقاطك.</em></h1>
-          <p>اختر المهمة المناسبة لك، اقرأ شروطها، وأكملها لتحصل على نقاط تُضاف إلى محفظتك بعد تأكيد الشريك.</p>
           <div className="offers-trust"><span>✓</span> مكافآتك تُسجّل مباشرة في رصيد DZ Rewards بعد التحقق</div>
         </div>
         <div className="offers-hero-art" aria-hidden="true">
