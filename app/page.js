@@ -36,6 +36,7 @@ export default function Home() {
     <main>
       <section className="hero">
         <div className="container">
+          <img className="home-hero-brand" src="/brand/dz-rewards-logo.svg" alt="شعار DZ Rewards" />
           <div className="home-kicker">✦ {t("منصة المكافآت الرقمية")}</div>
           <h1>{t("اكتشف. أنجز.")}<span> {t("واكسب المكافآت.")}</span></h1>
           <p>{t("مرحباً بك في DZ Rewards، منصتك لاكتشاف الألعاب والاستطلاعات والعروض الرقمية في مكان واحد.")}</p>
@@ -109,7 +110,7 @@ export default function Home() {
 
       <footer className="site-footer">
         <div className="container">
-          <div className="logo home-footer-logo"><img className="home-footer-logo-image" src="/brand/dz-rewards-logo.svg" alt="DZ Rewards" /><span>DZ REWARDS</span></div>
+          <div className="logo home-footer-logo"><img className="home-footer-logo-image" src="/brand/dz-rewards-logo.svg" alt="DZ Rewards" /></div>
           <p>{t("منصة المكافآت الجزائرية")}</p>
           <nav className="home-footer-links">
             <a href="/about">{t("من نحن")}</a>
