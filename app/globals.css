@@ -2370,3 +2370,29 @@ body {
   .global-brand-logo { width: 36px; height: 36px; flex-basis: 36px; }
   .home-about-logo { width: 68px; height: 68px; }
 }
+
+
+/* Menu brand mark replaces the text heading; keep the mobile menu compact. */
+.global-menu-heading-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.global-menu-brand-logo {
+  display: block;
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(0, 220, 90, .18));
+}
+.global-menu-heading-copy > strong {
+  line-height: 1.5;
+}
+@media (max-width: 600px) {
+  .global-menu-brand-logo {
+    width: 58px;
+    height: 58px;
+  }
+}
