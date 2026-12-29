@@ -86,7 +86,7 @@ export default function SiteHeader() {
         .sort((a,b) => (Number(a.order)||0) - (Number(b.order)||0))
         .map(item => {
           const original = links.find(link => link.href === item.href);
-          return original ? { ...original, label: typeof item.label === "string" && item.label.trim() ? item.label : original.label } : null;
+          return original ? { ...original, label: typeof item.label === "string" && item.label.trim() ? item.label : original.label, icon: typeof item.icon === "string" ? item.icon : "" } : null;
         })
         .filter(Boolean);
       if (active && configured.length) setMenuLinks(configured);
@@ -202,7 +202,7 @@ export default function SiteHeader() {
               <button type="button" onClick={() => setMenuOpen(false)} aria-label="إغلاق">×</button>
             </div>
             {menuLinks.map((item) => (
-              <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}>{t(item.label)}</Link>
+              <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}><span className="global-menu-item-icon" aria-hidden="true">{item.icon || "🔹"}</span><span>{t(item.label)}</span></Link>
             ))}
             {user ? <Link href="/notifications" className="global-notifications-link">الإشعارات {unreadNotifications > 0 ? <span className="global-notifications-count">{unreadNotifications > 99 ? "99+" : unreadNotifications}</span> : null}</Link> : null}
             {isAdmin ? <><Link href="/admin/withdrawals" className="admin-menu-link">لوحة الإدارة</Link><Link href="/admin/notifications" className="admin-menu-link">إرسال الإشعارات</Link></> : null}
