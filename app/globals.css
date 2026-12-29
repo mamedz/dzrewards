@@ -6485,7 +6485,7 @@ input:focus, textarea:focus, select:focus {
   .notification-popover{inset-inline-end:-5px!important;top:calc(100% + 9px)!important;width:min(340px,calc(100vw - 20px))!important}
   /* Keep the exact reference order from left to right: account, referrals,
      withdrawals, offers, home. The page itself remains RTL. */
-  .dz-mobile-bottom-nav{direction:ltr!important}
+  .dz-mobile-bottom-nav{direction:rtl!important}
   .dz-mobile-bottom-nav>a{direction:rtl!important}
 }
 @media(max-width:390px){
