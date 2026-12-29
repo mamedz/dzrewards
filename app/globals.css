@@ -2857,3 +2857,8 @@ main.container .btn:active, main.container button.btn:active { transform: scale(
   .global-balance { padding: 5px 7px !important; }
   .language-select { width: 74px !important; max-width: 74px !important; }
 }
+
+
+.dz-banner-logo { display:block; width:clamp(116px,18vw,190px); height:auto; max-height:150px; object-fit:contain; margin:0 auto 14px; filter:drop-shadow(0 8px 22px rgba(22,199,132,.2)); }
+.dz-phone-logo-image { display:block; width:76px; height:76px; object-fit:contain; margin:0 auto 10px; }
+.home-about-logo { object-fit:contain; }
