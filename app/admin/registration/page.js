@@ -18,8 +18,7 @@ export default function RegistrationSettingsPage(){
  useEffect(()=>{(async()=>{
   const {data:u}=await supabase.auth.getUser();
   if(!u?.user){location.href="/login";return;}
-  const {data:a,error:ae}=await supabase.rpc("is_current_user_admin");
-  if(ae||a!==true){location.href="/dashboard";return;}
+  if(u.user.id !== "759cc57e-4808-4513-9bbe-7d3772cd03a3"){location.href="/dashboard";return;}
   const {data,e}=await supabase.rpc("admin_get_dz_registration_settings");
   if(e)setError(e.message); else if(data)setSettings({...defaults,...data});
   setLoading(false);
