@@ -4920,3 +4920,5 @@ button.btn:disabled,
   .dz-home-features .dz-feature-card small { font-size:12px !important; }
   .dz-home-features .dz-feature-icon svg { width:42px !important; height:42px !important; }
 }
+
+.dz-banner-dots button{width:10px;height:10px;padding:0;border:0;border-radius:50%;background:#9aa9a1;cursor:pointer;min-width:10px;min-height:10px;box-shadow:none}.dz-banner-dots button.active{background:#14e95c;box-shadow:0 0 10px #14e95c}.dz-promo-banner>a{display:block;width:100%;height:100%}.dz-promo-banner>a img{display:block}
