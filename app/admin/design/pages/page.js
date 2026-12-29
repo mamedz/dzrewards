@@ -49,6 +49,8 @@ export default function PageEditor() {
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
+  const [newBlockTitle,setNewBlockTitle]=useState("");
+  const [newBlockBody,setNewBlockBody]=useState("");
   const config=useMemo(()=>({...defaults,...(configs[selected]||{})}),[configs,selected]);
 
   useEffect(()=>{
@@ -69,6 +71,10 @@ export default function PageEditor() {
 
   function change(key,value){setConfigs(old=>({...old,[selected]:{...defaults,...(old[selected]||{}),[key]:value}}));}
   function changeMenu(href,key,value){setMenu(old=>old.map(item=>item.href===href?{...item,[key]:value}:item));}
+  function addContentBlock(){const title=newBlockTitle.trim();const body=newBlockBody.trim();if(!title&&!body)return;const blocks=Array.isArray(config.contentBlocks)?config.contentBlocks:[];change("contentBlocks",[...blocks,{id:crypto.randomUUID(),title,body,visible:true}]);setNewBlockTitle("");setNewBlockBody("");}
+  function updateContentBlock(id,key,value){const blocks=Array.isArray(config.contentBlocks)?config.contentBlocks:[];change("contentBlocks",blocks.map(block=>block.id===id?{...block,[key]:value}:block));}
+  function deleteContentBlock(id){if(!window.confirm("هل تريد حذف هذا العنصر من الصفحة؟"))return;change("contentBlocks",(Array.isArray(config.contentBlocks)?config.contentBlocks:[]).filter(block=>block.id!==id));}
+  function moveContentBlock(id,direction){const blocks=[...(Array.isArray(config.contentBlocks)?config.contentBlocks:[])];const index=blocks.findIndex(block=>block.id===id);const next=index+direction;if(index<0||next<0||next>=blocks.length)return;[blocks[index],blocks[next]]=[blocks[next],blocks[index]];change("contentBlocks",blocks);}
   async function save(){
     setBusy(true);setError("");setMessage("");
     const {error:e}=await supabase.rpc("admin_save_dz_page_layout_draft",{p_pages:configs,p_menu:menu});
@@ -108,6 +114,24 @@ export default function PageEditor() {
           {["bg","surface","green","gold"].map(k=><label key={k}>{({bg:"خلفية الصفحة",surface:"لون البطاقات",green:"اللون الأخضر",gold:"اللون الذهبي"})[k]}<div><input type="color" value={config[k]||({bg:"#070c0a",surface:"#101a15",green:"#16c784",gold:"#e0bd68"})[k]} onChange={e=>change(k,e.target.value)}/><button className="btn btn-outline" type="button" onClick={()=>change(k,"")} style={{marginInlineStart:8}}>افتراضي</button></div></label>)}
         </div>
         <p style={{color:"var(--muted)",marginTop:14}}>هذه الألوان تخص الصفحة المحددة فقط، وتترك بقية الصفحات على إعداداتها.</p>
+      </section>
+      <section className="card" style={{marginTop:18}}>
+        <h2>محرر محتوى الصفحة</h2>
+        <p style={{color:"var(--muted)"}}>أضف عناوين ونصوصاً وأقساماً، وعدّلها أو احذفها. تظهر العناصر المنشورة أسفل محتوى الصفحة المحددة دون استبدال وظائفها الأصلية.</p>
+        <div style={{display:"grid",gap:10,marginTop:14}}>
+          {(Array.isArray(config.contentBlocks)?config.contentBlocks:[]).map((block,index)=><article key={block.id} style={{border:"1px solid var(--border)",borderRadius:12,padding:12,display:"grid",gap:9}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,flexWrap:"wrap"}}><strong>عنصر {index+1}</strong><div style={{display:"flex",gap:6}}><button type="button" className="btn btn-outline" onClick={()=>moveContentBlock(block.id,-1)} disabled={index===0}>↑</button><button type="button" className="btn btn-outline" onClick={()=>moveContentBlock(block.id,1)} disabled={index===(config.contentBlocks.length-1)}>↓</button><button type="button" className="btn btn-outline" onClick={()=>deleteContentBlock(block.id)}>حذف</button></div></div>
+            <label>العنوان<input value={block.title||""} onChange={event=>updateContentBlock(block.id,"title",event.target.value)} style={inputStyle}/></label>
+            <label>النص أو الوصف<textarea value={block.body||""} rows={3} onChange={event=>updateContentBlock(block.id,"body",event.target.value)} style={inputStyle}/></label>
+            <label><input type="checkbox" checked={block.visible!==false} onChange={event=>updateContentBlock(block.id,"visible",event.target.checked)}/> إظهار هذا العنصر عند النشر</label>
+          </article>)}
+          <div style={{border:"1px dashed var(--border)",borderRadius:12,padding:12,display:"grid",gap:9}}>
+            <strong>إضافة عنصر جديد</strong>
+            <input value={newBlockTitle} onChange={event=>setNewBlockTitle(event.target.value)} placeholder="عنوان العنصر" style={inputStyle}/>
+            <textarea value={newBlockBody} onChange={event=>setNewBlockBody(event.target.value)} placeholder="اكتب النص أو الوصف هنا" rows={3} style={inputStyle}/>
+            <button type="button" className="btn" onClick={addContentBlock} disabled={!newBlockTitle.trim()&&!newBlockBody.trim()}>＋ إضافة إلى الصفحة</button>
+          </div>
+        </div>
       </section>
       <section className="card" style={{marginTop:18}}>
         <h2>إدارة عناصر قائمة ☰</h2><p style={{color:"var(--muted)"}}>غيّر الاسم، أظهر أو أخفِ العنصر، وحدد ترتيبه. الروابط الأصلية ووظائف الحساب تبقى محفوظة.</p>
