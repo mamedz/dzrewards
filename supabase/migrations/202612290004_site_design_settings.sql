@@ -76,7 +76,9 @@ $$;
 
 revoke all on function public.get_dz_design_settings() from public;
 grant execute on function public.get_dz_design_settings() to anon, authenticated;
-revoke all on function public.admin_get_dz_design_draft() from public, anon;\ngrant execute on function public.admin_get_dz_design_draft() to authenticated;\nrevoke all on function public.admin_save_dz_design_settings(jsonb) from public, anon;
+revoke all on function public.admin_get_dz_design_draft() from public, anon;
+grant execute on function public.admin_get_dz_design_draft() to authenticated;
+revoke all on function public.admin_save_dz_design_settings(jsonb) from public, anon;
 grant execute on function public.admin_save_dz_design_settings(jsonb) to authenticated;
 revoke all on function public.admin_publish_dz_design_settings() from public, anon;
 grant execute on function public.admin_publish_dz_design_settings() to authenticated;
