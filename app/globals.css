@@ -4294,3 +4294,113 @@ main.container .btn:active, main.container button.btn:active { transform: scale(
   .dz-home-features .dz-feature-card::after { display:none !important; }
   .dz-home-features .dz-feature-card:active { transform:scale(.99) !important; }
 }
+
+
+/* Unified DZ Rewards action buttons — one consistent size and visual treatment. */
+:root {
+  --dz-button-height: 48px;
+  --dz-button-radius: 13px;
+  --dz-button-bg: linear-gradient(135deg, #16c784 0%, #0b9c66 100%);
+  --dz-button-text: #04150d;
+  --dz-button-border: rgba(65, 235, 151, .72);
+}
+.btn,
+button.btn,
+a.btn,
+.btn-outline,
+.offer-start,
+.offer-modal-launch,
+.profile-save-btn,
+.copy-id-btn,
+.auth-form > button,
+.withdrawal-form-card button[type="submit"] {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-height: var(--dz-button-height) !important;
+  height: var(--dz-button-height) !important;
+  padding: 0 22px !important;
+  border: 1px solid var(--dz-button-border) !important;
+  border-radius: var(--dz-button-radius) !important;
+  background: var(--dz-button-bg) !important;
+  color: var(--dz-button-text) !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  box-shadow: 0 7px 18px rgba(10, 180, 111, .16) !important;
+  transition: transform .18s ease, filter .18s ease, box-shadow .18s ease !important;
+}
+.btn-outline {
+  background: var(--dz-button-bg) !important;
+  color: var(--dz-button-text) !important;
+  border-color: var(--dz-button-border) !important;
+  box-shadow: 0 7px 18px rgba(10, 180, 111, .16) !important;
+}
+.btn:hover,
+.offer-start:hover,
+.offer-modal-launch:hover {
+  filter: brightness(1.07) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 10px 22px rgba(10, 180, 111, .23) !important;
+}
+.btn:active,
+.offer-start:active,
+.offer-modal-launch:active {
+  transform: translateY(0) scale(.985) !important;
+}
+.btn:focus-visible,
+.offer-start:focus-visible,
+.offer-modal-launch:focus-visible {
+  outline: 3px solid rgba(22, 199, 132, .28) !important;
+  outline-offset: 3px !important;
+}
+.btn:disabled,
+button.btn:disabled,
+.offer-start:disabled,
+.offer-modal-launch:disabled {
+  opacity: .58 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+.auth-password-toggle,
+.notification-bell,
+.hamburger-btn,
+.offers-refresh,
+.offer-modal-close {
+  /* Icon-only controls keep their compact functional shape. */
+  min-height: unset !important;
+  height: auto !important;
+  padding: initial !important;
+}
+@media (max-width: 760px) {
+  .btn,
+  button.btn,
+  a.btn,
+  .btn-outline,
+  .offer-start,
+  .offer-modal-launch,
+  .profile-save-btn,
+  .copy-id-btn,
+  .auth-form > button,
+  .withdrawal-form-card button[type="submit"] {
+    min-height: 46px !important;
+    height: 46px !important;
+    padding: 0 16px !important;
+    border-radius: 12px !important;
+    font-size: 13px !important;
+  }
+  .dashboard-action-cards .btn,
+  .profile-save-btn,
+  .copy-id-btn,
+  .auth-form > button,
+  .withdrawal-form-card button[type="submit"] {
+    width: 100% !important;
+  }
+}
