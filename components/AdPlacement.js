@@ -8,7 +8,7 @@ const fallback = {
   publisher_id:"ca-pub-6248505352568833",ad_slot:"3629860337",device_target:"all"
 };
 
-export default function AdPlacement({ placementKey="home_mid" }){
+export default function AdPlacement({ placementKey="home_mid", allowAdSense=true }){
   const [placement,setPlacement]=useState(null);
   const [mobile,setMobile]=useState(false);
   useEffect(()=>{
@@ -28,13 +28,13 @@ export default function AdPlacement({ placementKey="home_mid" }){
     return()=>{active=false;};
   },[placementKey]);
   useEffect(()=>{
-    if(!placement||placement.network_type!=="adsense")return;
+    if(!placement||placement.network_type!=="adsense"||!allowAdSense)return;
     if(placement.device_target==="mobile"&&!mobile)return;
     if(placement.device_target==="desktop"&&mobile)return;
     try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}
     catch(error){console.warn("Ad unit is not ready yet.",error);}
-  },[placement,mobile]);
-  if(!placement||(placement.device_target==="mobile"&&!mobile)||(placement.device_target==="desktop"&&mobile))return null;
+  },[placement,mobile,allowAdSense]);
+  if(!placement||(!allowAdSense&&placement.network_type==="adsense")||(placement.device_target==="mobile"&&!mobile)||(placement.device_target==="desktop"&&mobile))return null;
   return <section className="home-ad-section" aria-label="إعلان">
     <div className="container">
       <div className="home-ad-label">{placement.label||"إعلان"}</div>
