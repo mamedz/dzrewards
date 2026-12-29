@@ -5267,3 +5267,265 @@ body {
   .form-message.success { color:#9bffb3 !important; background:rgba(0,220,70,.09) !important; }
   .form-message.error { color:#ffb7ad !important; background:rgba(220,50,40,.10) !important; }
 }
+
+
+/* =========================================================
+   DZ Rewards — unified reference skin for every user page
+   Black / neon green / gold, mobile-first, RTL.
+   ========================================================= */
+:root {
+  --dz-ref-bg:#020704;
+  --dz-ref-panel:rgba(2,18,9,.94);
+  --dz-ref-panel-2:rgba(5,28,14,.92);
+  --dz-ref-green:#16ff58;
+  --dz-ref-green-soft:#08bd43;
+  --dz-ref-gold:#f2d500;
+  --dz-ref-line:rgba(32,255,91,.66);
+  --dz-ref-muted:#b9c8bd;
+}
+html, body { background-color:var(--dz-ref-bg); }
+body {
+  background:
+    radial-gradient(ellipse at 8% 22%,rgba(0,255,64,.13),transparent 29%),
+    radial-gradient(ellipse at 92% 68%,rgba(0,255,64,.09),transparent 30%),
+    linear-gradient(180deg,#020704 0%,#031008 55%,#020704 100%) !important;
+}
+.global-header {
+  background:rgba(0,8,3,.97) !important;
+  border-bottom:1px solid rgba(24,255,75,.62) !important;
+  box-shadow:0 2px 15px rgba(0,255,70,.12);
+}
+.global-header-inner { min-height:68px !important; }
+.global-brand-logo { max-height:48px; max-width:104px; object-fit:contain; }
+.global-menu {
+  border:1.5px solid var(--dz-ref-green) !important;
+  border-radius:17px !important;
+  background:linear-gradient(180deg,rgba(0,20,8,.99),rgba(0,8,3,.99)) !important;
+  box-shadow:0 0 18px rgba(0,255,70,.23),0 20px 55px rgba(0,0,0,.62) !important;
+}
+.global-menu > a {
+  border-radius:0 !important;
+  border-bottom:1px solid rgba(184,214,190,.28) !important;
+  padding:9px 7px !important;
+  min-height:39px;
+  color:#f4fff6 !important;
+  font-weight:800 !important;
+}
+.global-menu > a.active { color:var(--dz-ref-green) !important; background:rgba(14,255,69,.07) !important; }
+.global-menu-footer { border-color:rgba(184,214,190,.3) !important; }
+.global-menu-footer > button { color:#ff5145 !important; font-weight:900 !important; }
+.dz-mobile-bottom-nav {
+  background:rgba(0,7,3,.98) !important;
+  border-top:1px solid rgba(27,255,74,.78) !important;
+  box-shadow:0 -5px 20px rgba(0,255,70,.12) !important;
+  backdrop-filter:blur(16px);
+}
+.dz-mobile-bottom-nav a { color:#d8e5dc !important; }
+.dz-mobile-bottom-nav a.active { color:var(--dz-ref-green) !important; }
+.dz-mobile-bottom-nav svg { stroke:currentColor !important; }
+main { color:#f5fff7; }
+main .container, main.page-shell { position:relative; }
+.page-shell, .page-heading, .section-heading { color:#f5fff7; }
+.page-heading h1, .page-heading h2, .section-heading h2 { text-shadow:0 0 14px rgba(18,255,73,.15); }
+.page-heading p, .section-heading p, .admin-help { color:var(--dz-ref-muted) !important; }
+.card, .community-card, .withdrawal-form-card, .withdrawal-history-card,
+.referral-link-card, .profile-form-card, .account-id-card,
+.dashboard-summary-cards > .card, .dashboard-action-cards > .card {
+  background:linear-gradient(145deg,rgba(1,24,10,.96),rgba(2,12,6,.98)) !important;
+  border:1px solid var(--dz-ref-line) !important;
+  border-radius:17px !important;
+  box-shadow:0 0 13px rgba(0,255,68,.09),inset 0 0 18px rgba(0,255,68,.025) !important;
+  color:#f4fff6;
+}
+.card p, .card small, .community-guideline { color:var(--dz-ref-muted); }
+.btn, button.btn, a.btn, .offer-start, .offer-modal-launch {
+  min-height:43px;
+  border:1px solid #26ff5d !important;
+  border-radius:11px !important;
+  background:linear-gradient(180deg,#19f34f,#078c2b) !important;
+  color:#fff !important;
+  font-weight:900 !important;
+  box-shadow:0 0 12px rgba(19,255,75,.25),inset 0 1px rgba(255,255,255,.22) !important;
+}
+.btn-outline, a.btn-outline {
+  background:rgba(0,18,7,.65) !important;
+  color:#f4e000 !important;
+  border-color:#b7a900 !important;
+  box-shadow:0 0 9px rgba(235,214,0,.12) !important;
+}
+input, textarea, select, .auth-field input, .card input, .card textarea, .card select {
+  background:rgba(0,10,4,.92) !important;
+  color:#f4fff6 !important;
+  border:1px solid rgba(133,196,148,.65) !important;
+  border-radius:10px !important;
+  caret-color:var(--dz-ref-green);
+}
+input::placeholder, textarea::placeholder { color:#91a99a !important; }
+input:focus, textarea:focus, select:focus {
+  outline:1px solid var(--dz-ref-green) !important;
+  border-color:var(--dz-ref-green) !important;
+  box-shadow:0 0 0 3px rgba(22,255,88,.12) !important;
+}
+.auth-page { padding-top:18px !important; padding-bottom:90px !important; }
+.auth-card {
+  max-width:480px;
+  margin:18px auto 30px;
+  padding:clamp(18px,4vw,28px) !important;
+  background:linear-gradient(145deg,rgba(1,24,10,.97),rgba(0,9,4,.99)) !important;
+  border:1.5px solid var(--dz-ref-green) !important;
+  border-radius:19px !important;
+  box-shadow:0 0 18px rgba(0,255,70,.16) !important;
+}
+.auth-card h1 { color:#fff !important; }
+.auth-card > p { color:var(--dz-ref-muted) !important; }
+.auth-form { gap:12px !important; }
+.auth-form .auth-field { gap:6px !important; }
+.auth-form .auth-field label { color:#f3fff5; }
+.auth-form .auth-field input { min-height:45px !important; }
+.auth-password-wrap { border:1px solid rgba(133,196,148,.65); border-radius:10px; background:#000a04; }
+.auth-password-wrap input { border:0 !important; background:transparent !important; }
+.auth-password-toggle { color:var(--dz-ref-green) !important; }
+.auth-forgot-link, .auth-card a:not(.btn) { color:#f1df00 !important; }
+.dz-home-hero { padding-top:18px !important; }
+.dz-promo-banner, .dz-promo-banner-image {
+  overflow:hidden;
+  border:1.5px solid var(--dz-ref-green) !important;
+  border-radius:18px !important;
+  box-shadow:0 0 17px rgba(0,255,72,.22) !important;
+}
+.dz-home-intro h2 em { color:var(--dz-ref-green) !important; }
+.dz-feature-card, .dz-home-stats > div {
+  background:linear-gradient(145deg,rgba(1,24,10,.97),rgba(0,10,4,.98)) !important;
+  border:1px solid rgba(31,255,83,.62) !important;
+  border-radius:13px !important;
+  box-shadow:0 0 10px rgba(0,255,68,.08);
+}
+.dz-feature-icon, .dz-home-stats strong { color:var(--dz-ref-green) !important; }
+.dz-home-cta a { border-radius:10px !important; }
+.offers-page { padding-top:15px !important; padding-bottom:95px !important; }
+.offers-hero, .dz-tasks-hero, .dashboard-welcome, .referrals-hero, .withdrawals-hero {
+  border:1px solid var(--dz-ref-green) !important;
+  border-radius:17px !important;
+  background:
+    radial-gradient(ellipse at 0 0,rgba(0,255,67,.16),transparent 50%),
+    linear-gradient(145deg,rgba(1,24,10,.97),rgba(0,9,4,.98)) !important;
+  box-shadow:0 0 14px rgba(0,255,68,.12) !important;
+}
+.offers-hero h1, .dz-tasks-hero h1, .dashboard-welcome h1 { color:#fff !important; }
+.offers-eyebrow, .offers-trust, .dz-tasks-kicker, .eyebrow { color:#f1df00 !important; }
+.offers-view-tabs button, .dz-tasks-tabs button {
+  border:1px solid rgba(26,255,80,.55) !important;
+  border-radius:9px !important;
+  background:#001006 !important;
+  color:#eaffed !important;
+}
+.offers-view-tabs button.active, .dz-tasks-tabs .is-active {
+  background:linear-gradient(180deg,#18e94b,#087b28) !important;
+  color:white !important;
+}
+.offer-card, .dz-task-card, .my-offer-row, .offers-how, .offers-note {
+  background:linear-gradient(145deg,rgba(1,22,9,.98),rgba(0,9,4,.98)) !important;
+  border:1px solid rgba(28,255,81,.7) !important;
+  border-radius:14px !important;
+  box-shadow:0 0 10px rgba(0,255,70,.08) !important;
+}
+.offer-reward, .dz-task-side, .my-offer-earned { color:#f2e000 !important; }
+.offers-toolbar, .offers-category-counts { gap:8px; }
+.offers-search { border:1px solid var(--dz-ref-green) !important; border-radius:11px !important; }
+.offer-modal {
+  background:#031008 !important;
+  border:1px solid var(--dz-ref-green) !important;
+  border-radius:18px !important;
+  color:#f4fff6 !important;
+}
+.offer-modal-section, .offer-goals-list li { border-color:rgba(30,255,80,.25) !important; }
+.dashboard-summary-cards, .dashboard-action-cards, .referrals-stats { gap:10px !important; }
+.dashboard-summary-cards .card strong, .referrals-stats strong { color:#f2df00 !important; }
+.test-points-note, .test-transaction-label {
+  border:1px solid rgba(241,220,0,.5) !important;
+  background:rgba(241,220,0,.06) !important;
+  color:#f6e85a !important;
+  border-radius:10px !important;
+}
+.community-messages {
+  background:rgba(0,10,4,.85) !important;
+  border:1px solid rgba(24,255,77,.5) !important;
+  border-radius:14px !important;
+}
+.community-message-body, .community-compose {
+  background:rgba(1,23,9,.95) !important;
+  border:1px solid rgba(24,255,77,.38) !important;
+  border-radius:12px !important;
+  color:#f4fff6 !important;
+}
+.community-compose textarea { background:#000a04 !important; }
+.profile-avatar { background:linear-gradient(135deg,#1cff5b,#087d2b) !important; color:#001b08 !important; }
+.profile-summary-copy h2, .account-id-card strong { color:#f5fff7 !important; }
+.site-footer { color:var(--dz-ref-muted) !important; border-color:rgba(26,255,80,.35) !important; }
+.site-footer a { color:#e6ed00 !important; }
+@media (max-width:760px) {
+  body { padding-bottom:66px; }
+  .global-header-inner {
+    width:calc(100% - 18px) !important;
+    min-height:62px !important;
+    gap:7px !important;
+  }
+  .global-brand-logo { max-width:82px; max-height:43px; }
+  .global-header-actions { gap:7px !important; }
+  .language-select { max-width:78px; min-height:31px; font-size:11px; padding:3px 5px; }
+  .notification-bell { min-width:30px; }
+  .hamburger-btn { width:34px !important; height:34px !important; border-radius:8px !important; }
+  .dz-mobile-bottom-nav {
+    position:fixed !important;
+    inset:auto 0 0 !important;
+    z-index:1200 !important;
+    display:grid !important;
+    grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+    min-height:58px !important;
+    padding:5px 3px max(5px,env(safe-area-inset-bottom)) !important;
+  }
+  .dz-mobile-bottom-nav a { min-width:0; gap:2px; font-size:10px; }
+  .dz-mobile-bottom-nav svg { width:20px !important; height:20px !important; }
+  .dz-mobile-bottom-nav small { font-size:9px !important; white-space:nowrap; }
+  .page-shell, .container.page-shell { width:calc(100% - 22px) !important; padding-top:14px !important; padding-bottom:86px !important; }
+  .page-heading { padding:18px 0 14px !important; }
+  .page-heading h1 { font-size:24px !important; }
+  .section { padding:24px 0 !important; }
+  .hero { padding:25px 0 !important; }
+  .card { padding:15px !important; }
+  .cards { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px !important; }
+  .auth-page { width:calc(100% - 22px) !important; }
+  .auth-card { margin:10px auto 24px !important; padding:16px 13px !important; }
+  .auth-card > h1 { font-size:24px !important; }
+  .auth-form { gap:10px !important; }
+  .btn, button.btn, a.btn { min-height:40px; padding:9px 13px !important; }
+  .dz-home-hero .container { width:calc(100% - 20px) !important; }
+  .dz-home-intro { margin-top:14px !important; }
+  .dz-home-intro h2 { font-size:21px !important; }
+  .dz-home-intro p { font-size:12px !important; line-height:1.9 !important; }
+  .dz-home-features { grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:6px !important; }
+  .dz-feature-card { padding:9px 4px !important; min-width:0; }
+  .dz-feature-card strong { font-size:10px !important; }
+  .dz-feature-card small { font-size:8px !important; }
+  .dz-home-stats { grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:5px !important; }
+  .dz-home-stats > div { padding:7px 3px !important; }
+  .dz-home-stats strong { font-size:10px !important; }
+  .dz-home-stats span { font-size:8px !important; }
+  .offers-page { width:calc(100% - 20px) !important; }
+  .offers-hero { padding:14px !important; }
+  .offers-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:8px !important; }
+  .offer-card { padding:10px !important; min-width:0; }
+  .offer-card h3 { font-size:13px !important; }
+  .offer-card p { font-size:10px !important; }
+  .dz-task-card { gap:8px !important; padding:11px !important; }
+  .dz-task-copy h3 { font-size:13px !important; }
+  .dz-task-copy p { font-size:10px !important; }
+  .dashboard-summary-cards, .referrals-stats { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .dashboard-action-cards { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .withdrawals-page .withdrawal-form-card, .withdrawals-page .withdrawal-history-card { padding:14px !important; }
+}
+@media (max-width:380px) {
+  .dz-home-features { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .dz-home-stats { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .offers-grid { grid-template-columns:1fr !important; }
+}
