@@ -3278,3 +3278,163 @@ main.container .btn:active, main.container button.btn:active { transform: scale(
   .table-wrap { max-width:100% !important; overflow-x:auto !important; }
   .site-footer { margin-bottom:10px !important; padding-bottom:20px !important; }
 }
+
+
+/* Page-specific mobile layouts matching the supplied DZ Rewards screen set */
+@media (max-width:760px) {
+  /* Shared compact top bar / screen rhythm */
+  .global-header { min-height:62px !important; }
+  .global-header-inner { min-height:62px !important; padding:7px 12px !important; }
+  .global-brand-logo { max-width:74px !important; max-height:42px !important; }
+  .global-header-actions { gap:7px !important; }
+  .language-select { min-height:34px !important; font-size:11px !important; }
+  .hamburger-btn { width:34px !important; height:34px !important; }
+  .dz-mobile-bottom-nav { min-height:66px !important; padding:5px 5px calc(5px + env(safe-area-inset-bottom)) !important; }
+  .dz-mobile-bottom-nav a { gap:2px !important; }
+  .dz-mobile-bottom-nav a span { font-size:21px !important; }
+  .dz-mobile-bottom-nav a small { font-size:9px !important; }
+
+  /* Hero panels: compact emerald glow and gold icon accents */
+  .withdrawals-hero, .referrals-hero, .offers-hero, .community-page .page-heading {
+    min-height:94px !important;
+    padding:15px 14px !important;
+    background:
+      radial-gradient(ellipse at 8% 10%,rgba(0,255,84,.25),transparent 42%),
+      linear-gradient(125deg,#062d19 0%,#04160d 68%,#031009 100%) !important;
+  }
+  .withdrawals-hero h1, .referrals-hero h1,
+  .community-page .page-heading h1, .offers-hero h1 {
+    font-size:21px !important;
+    letter-spacing:-.25px !important;
+  }
+  .withdrawals-hero p, .referrals-hero p,
+  .community-page .page-heading p, .offers-hero-copy>p {
+    font-size:11px !important;
+    line-height:1.65 !important;
+  }
+
+  /* Withdrawal page: summary/instructions first, payout form, then history */
+  .withdrawals-page { display:flex !important; flex-direction:column !important; gap:10px !important; }
+  .withdrawals-page .withdrawals-hero { margin-bottom:0 !important; }
+  .withdrawals-page .withdrawal-form-card,
+  .withdrawals-page .withdrawal-history-card {
+    margin:0 !important;
+    padding:14px !important;
+    border-radius:16px !important;
+  }
+  .withdrawal-form-card h2, .withdrawal-history-card h2 {
+    display:flex !important;
+    align-items:center !important;
+    gap:8px !important;
+    padding-bottom:9px !important;
+    margin-bottom:10px !important;
+    border-bottom:1px solid rgba(218,184,70,.25) !important;
+    color:#f1d46e !important;
+    font-size:16px !important;
+  }
+  .withdrawal-form-card form { display:flex !important; flex-direction:column !important; gap:7px !important; }
+  .withdrawal-form-card form label { margin:4px 0 0 !important; font-size:11px !important; }
+  .withdrawal-form-card form input, .withdrawal-form-card form select {
+    min-height:43px !important;
+    margin:0 !important;
+    padding:9px 11px !important;
+    border-radius:10px !important;
+  }
+  .withdrawal-form-card form button { margin-top:8px !important; }
+  .withdrawal-history-card > div { padding:10px 0 !important; border-bottom:1px solid rgba(37,93,61,.55) !important; }
+  .withdrawal-history-card strong { color:#f1d46e !important; font-size:14px !important; }
+
+  /* Referrals page: compact metrics, copyable invite link and share actions */
+  .referrals-page { display:flex !important; flex-direction:column !important; gap:10px !important; }
+  .referrals-page .referrals-hero { margin-bottom:0 !important; }
+  .referrals-page .referrals-stats { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:8px !important; margin:0 !important; }
+  .referrals-page .referrals-stats > .card { padding:12px 10px !important; min-height:106px !important; text-align:center !important; }
+  .referrals-page .referrals-stats h3 { font-size:11px !important; line-height:1.5 !important; color:#d8e8dc !important; }
+  .referrals-page .referrals-stats h1 { margin:5px 0 !important; font-size:24px !important; color:#f2d46b !important; }
+  .referrals-page .referrals-stats p { font-size:10px !important; line-height:1.6 !important; }
+  .referrals-page .referral-link-card { margin:0 !important; padding:14px !important; }
+  .referral-link-card h2 { color:#f1d46e !important; font-size:16px !important; margin-bottom:10px !important; }
+  .referral-link-card p[style*="direction: ltr"] {
+    padding:11px !important;
+    border:1px solid rgba(22,220,100,.55) !important;
+    border-radius:10px !important;
+    background:#03150b !important;
+    color:#e9fff0 !important;
+    font-size:11px !important;
+  }
+  .referral-link-card .btn { margin-top:8px !important; }
+
+  /* Community: room title, chat messages and composer */
+  .community-page { gap:10px !important; }
+  .community-page .community-topbar { justify-content:space-between !important; }
+  .community-page .page-heading { margin:6px 0 0 !important; }
+  .community-card { padding:10px !important; }
+  .community-room-heading {
+    min-height:48px !important;
+    margin:-2px -2px 8px !important;
+    padding:8px 10px !important;
+    border-radius:11px !important;
+    background:rgba(0,40,20,.65) !important;
+  }
+  .community-room-heading strong { font-size:13px !important; }
+  .community-room-heading small { font-size:9px !important; }
+  .community-messages { min-height:260px !important; max-height:52dvh !important; gap:9px !important; }
+  .community-message { padding:8px !important; border-radius:12px !important; }
+  .community-message-body p { font-size:12px !important; }
+  .community-avatar { width:34px !important; height:34px !important; flex-basis:34px !important; }
+  .community-compose { padding:8px !important; border-radius:12px !important; }
+  .community-compose textarea { min-height:58px !important; font-size:12px !important; }
+  .community-compose-footer { align-items:center !important; }
+
+  /* Authentication screens: branded top artwork, compact fields and glowing CTA */
+  .auth-page { width:calc(100% - 24px) !important; max-width:500px !important; padding-top:14px !important; }
+  .auth-page .auth-card {
+    position:relative !important;
+    overflow:hidden !important;
+    margin:0 auto 20px !important;
+    padding:18px 15px 16px !important;
+    border:1px solid rgba(28,220,100,.62) !important;
+    border-radius:18px !important;
+    background:
+      radial-gradient(ellipse at 50% 0%,rgba(0,255,72,.16),transparent 36%),
+      linear-gradient(155deg,#062b18,#03110a 65%) !important;
+  }
+  .auth-page .auth-card::before {
+    content:"";
+    display:block;
+    width:100%;
+    height:112px;
+    margin:0 auto 8px;
+    background:url("/brand/dz-rewards-logo.svg") center/contain no-repeat;
+    filter:drop-shadow(0 0 14px rgba(15,255,80,.25));
+  }
+  .auth-page .auth-card h1 { text-align:center !important; font-size:21px !important; color:#f4d66e !important; }
+  .auth-page .auth-card > p { text-align:center !important; font-size:11px !important; }
+  .auth-page .auth-form { gap:9px !important; }
+  .auth-page .auth-field label { font-size:11px !important; }
+  .auth-page .auth-field input { min-height:42px !important; }
+  .auth-page .auth-form .btn { min-height:44px !important; font-size:14px !important; }
+  .auth-page .auth-card > a, .auth-page .auth-card p a { color:#f1d46e !important; }
+
+  /* Offers: provider categories and offer cards stay readable on narrow screens */
+  .offers-page .offers-hero { display:flex !important; flex-direction:row !important; min-height:118px !important; }
+  .offers-page .offers-hero-art { min-width:64px !important; width:64px !important; }
+  .offers-page .offers-hero-copy { min-width:0 !important; }
+  .offers-page .offers-hero-copy h1 { font-size:20px !important; }
+  .offers-page .offers-trust { font-size:9px !important; line-height:1.5 !important; }
+  .offers-page .offers-view-tabs { display:grid !important; grid-template-columns:1fr 1fr !important; gap:6px !important; }
+  .offers-page .offers-view-tabs button { min-height:38px !important; padding:7px 5px !important; font-size:10px !important; }
+  .offers-page .offers-category-counts { display:flex !important; flex-wrap:nowrap !important; overflow-x:auto !important; gap:6px !important; padding:3px 1px 8px !important; }
+  .offers-page .offers-count-button { flex:0 0 74px !important; min-height:58px !important; padding:6px !important; }
+  .offers-page .offers-search { width:100% !important; }
+  .offers-page .offer-card { display:grid !important; grid-template-columns:48px minmax(0,1fr) !important; gap:8px !important; align-items:center !important; }
+  .offers-page .offer-card-top { min-width:0 !important; }
+  .offers-page .offer-card-bottom { grid-column:1/-1 !important; display:flex !important; justify-content:space-between !important; align-items:center !important; }
+  .offers-page .offer-start { width:auto !important; min-width:112px !important; }
+  .offers-page .offer-card-image, .offers-page .offer-icon { width:44px !important; height:44px !important; border-radius:10px !important; }
+}
+
+/* Desktop remains on its own reference layout. */
+@media (min-width:761px) {
+  .withdrawals-page, .referrals-page, .auth-page { max-width:900px; }
+}
