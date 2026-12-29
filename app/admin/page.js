@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 
 const sections = [
+  { href: "/admin/design", icon: "✨", title: "استوديو تصميم الموقع", description: "التحكم في الألوان والشعار والبنرات ومعاينة التصميم من مكان واحد." },
   { href: "/admin/withdrawals", icon: "💳", title: "المستخدمون وطلبات السحب", description: "إدارة الحسابات والأرصدة وطلبات السحب والصلاحيات." },
   { href: "/admin/messages", icon: "✉️", title: "رسائل المستخدمين", description: "عرض محادثات الدعم والرد على كل مستخدم بشكل منفصل." },
   { href: "/admin/notifications", icon: "🔔", title: "إرسال الإشعارات", description: "إرسال إعلان عام أو تنبيه لمستخدمين محددين." },
