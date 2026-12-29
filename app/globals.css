@@ -4979,7 +4979,7 @@ body {
   .global-menu {
     position:fixed !important;
     top:auto !important;
-    bottom:calc(82px + env(safe-area-inset-bottom, 0px) + 10px) !important;
+    bottom:calc(82px + env(safe-area-inset-bottom, 0px) + 20px) !important;
     right:12px !important;
     max-height:calc(100dvh - 112px - env(safe-area-inset-bottom, 0px)) !important;
     overflow-y:auto !important;
