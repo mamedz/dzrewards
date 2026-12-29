@@ -5997,3 +5997,39 @@ input:focus, textarea:focus, select:focus {
   .offers-page .my-offer-art,
   .dz-tasks-page .dz-task-icon { width: 42px !important; height: 42px !important; min-width: 42px !important; }
 }
+
+
+/* Keep the complete offer-details dialog scrollable above the fixed mobile navigation. */
+@media (max-width: 760px) {
+  .offer-modal-backdrop {
+    box-sizing: border-box !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    padding: max(12px, env(safe-area-inset-top, 0px))
+      10px
+      calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+  }
+  .offer-modal {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-height: calc(100dvh - 124px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+    min-height: 0 !important;
+    margin: 0 auto !important;
+    padding: 22px 17px calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-gutter: stable !important;
+  }
+}
+@media (max-width: 380px) {
+  .offer-modal-backdrop {
+    padding-left: 7px !important;
+    padding-right: 7px !important;
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .offer-modal { padding-left: 13px !important; padding-right: 13px !important; }
+}
