@@ -7,7 +7,7 @@ import { supabase } from "../../../lib/supabase";
 const empty={id:null,title:"",image_url:"",image_path:"",link_url:"",alt_text:"DZ Rewards",is_active:true,sort_order:0};
 export default function AdminBannersPage(){
  const [rows,setRows]=useState([]),[form,setForm]=useState(empty),[file,setFile]=useState(null);
- const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
+ const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState(""),[previewUrl,setPreviewUrl]=useState("");
  async function load(){
   const {data:admin,error:authError}=await supabase.rpc("is_current_user_admin");
   if(authError||admin!==true){window.location.href="/dashboard";return;}
@@ -16,7 +16,7 @@ export default function AdminBannersPage(){
   else setRows(data||[]);
   setLoading(false);
  }
- useEffect(()=>{load();},[]);
+ useEffect(()=>{load();},[]);\n useEffect(()=>{if(!file){setPreviewUrl("");return;}const url=URL.createObjectURL(file);setPreviewUrl(url);return()=>URL.revokeObjectURL(url);},[file]);
  function edit(row){setForm({...row});setFile(null);window.scrollTo({top:0,behavior:"smooth"});}
  async function save(e){
   e.preventDefault();setSaving(true);setError("");setNotice("");
@@ -56,7 +56,7 @@ export default function AdminBannersPage(){
    <form onSubmit={save} style={{display:"grid",gap:13}}>
     <label>اسم البنر<input required minLength={2} maxLength={120} value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="مثال: عروض الأسبوع"/></label>
     <label>صورة البنر (JPG / PNG / WebP، حتى 5MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setFile(e.target.files?.[0]||null)}/></label>
-    {(file||form.image_url)?<div style={{border:"1px solid #294438",borderRadius:14,padding:8}}><img src={file?URL.createObjectURL(file):form.image_url} alt="معاينة البنر" style={{width:"100%",maxHeight:220,objectFit:"contain",borderRadius:10}}/></div>:null}
+    {(file||form.image_url)?<div style={{border:"1px solid #294438",borderRadius:14,padding:8}}><img src={file?previewUrl:form.image_url} alt="معاينة البنر" style={{width:"100%",maxHeight:220,objectFit:"contain",borderRadius:10}}/></div>:null}
     <label>الرابط عند الضغط (اختياري)<input type="url" maxLength={2000} value={form.link_url||""} onChange={e=>setForm({...form,link_url:e.target.value})} placeholder="https://..."/></label>
     <label>النص البديل للصورة<input maxLength={160} value={form.alt_text||""} onChange={e=>setForm({...form,alt_text:e.target.value})}/></label>
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:12}}>
