@@ -97,14 +97,14 @@ export default function ReferralsPage() {
   if (loading) return <main className="container" style={{ paddingTop: 40 }}>{t("جارٍ تحميل الإحالات...")}</main>;
 
   return (
-    <main className="container" style={{ paddingTop: 25, maxWidth: 900 }}>
-      <section className="hero">
+    <main className="container referrals-page" style={{ paddingTop: 25, maxWidth: 900 }}>
+      <section className="hero referrals-hero">
         <p>{t("شارك المنصة مع أصدقائك")}</p>
         <h1>{t("نظام الإحالات")}</h1>
         <p>لكل حساب رمز إحالة خاص. تحصل على 1000 نقطة عند تأهل كل إحالة، إضافة إلى عمولة 1% من نقاط العروض المؤكدة التي يحصل عليها كل شخص دعوته.</p>
       </section>
 
-      <section className="cards">
+      <section className="cards referrals-stats">
         <div className="card">
           <h3>{t("إجمالي الإحالات المسجلة")}</h3>
           <h1>{count}</h1>
@@ -120,7 +120,7 @@ export default function ReferralsPage() {
         </div>
       </section>
 
-      <section className="card" style={{ marginTop: 24 }}>
+      <section className="card referral-link-card" style={{ marginTop: 24 }}>
         <h2>{t("رابط دعوتك")}</h2>
         {error ? <p role="alert">{error}</p> : null}
         {code ? (
