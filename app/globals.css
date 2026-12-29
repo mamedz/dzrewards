@@ -6767,3 +6767,50 @@ input:focus, textarea:focus, select:focus {
     z-index:1005!important;
   }
 }
+
+/* Compact refresh control on the offers page */
+.offers-section-head .offers-refresh {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: flex-start !important;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 40px !important;
+  height: 40px !important;
+  padding: 0 18px !important;
+  gap: 8px !important;
+  border: 1px solid rgba(22, 199, 132, .55) !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, rgba(22, 199, 132, .16), rgba(22, 199, 132, .06)) !important;
+  color: #20df79 !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .04) !important;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease !important;
+}
+.offers-section-head .offers-refresh:hover:not(:disabled) {
+  border-color: rgba(22, 223, 121, .9) !important;
+  background: rgba(22, 199, 132, .2) !important;
+  box-shadow: 0 7px 20px rgba(22, 199, 132, .12) !important;
+  transform: translateY(-1px);
+}
+.offers-section-head .offers-refresh:active:not(:disabled) {
+  transform: translateY(0) scale(.98);
+}
+.offers-section-head .offers-refresh:disabled {
+  opacity: .65 !important;
+  cursor: wait !important;
+  box-shadow: none !important;
+}
+@media (max-width: 760px) {
+  .offers-section-head .offers-refresh {
+    width: auto !important;
+    align-self: flex-start !important;
+    min-height: 40px !important;
+    height: 40px !important;
+    padding: 0 18px !important;
+    font-size: 13px !important;
+  }
+}
