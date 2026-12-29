@@ -4750,3 +4750,164 @@ button.btn:disabled,
   .dz-home-features .dz-feature-card strong { font-size:13px !important; }
   .dz-home-features .dz-feature-card small { font-size:9px !important; }
 }
+
+
+/* Reference-matched mobile brand pass (2026-12-29). */
+@media (max-width:760px) {
+  .global-header,
+  .global-header-inner {
+    height:88px !important;
+    min-height:88px !important;
+    max-height:88px !important;
+  }
+  .global-header-inner {
+    display:grid !important;
+    grid-template-columns:42px minmax(150px,1fr) minmax(220px,280px) !important;
+    grid-template-rows:88px !important;
+    align-items:center !important;
+    column-gap:8px !important;
+    width:calc(100% - 28px) !important;
+    padding:0 !important;
+  }
+  .global-header-inner > .global-brand {
+    grid-column:3 !important;
+    grid-row:1 !important;
+    width:100% !important;
+    max-width:280px !important;
+    height:auto !important;
+    max-height:none !important;
+    justify-self:end !important;
+    align-self:center !important;
+    overflow:visible !important;
+  }
+  .global-header-inner > .global-brand > .global-brand-logo {
+    display:block !important;
+    width:100% !important;
+    height:auto !important;
+    max-width:100% !important;
+    max-height:76px !important;
+    object-fit:contain !important;
+    object-position:center !important;
+    clip-path:none !important;
+    transform:none !important;
+  }
+  .global-header-inner > .global-header-actions {
+    grid-column:2 !important;
+    grid-row:1 !important;
+    justify-self:start !important;
+    align-self:center !important;
+    display:flex !important;
+    flex-direction:row !important;
+    align-items:center !important;
+    gap:10px !important;
+    width:auto !important;
+    min-width:0 !important;
+    overflow:visible !important;
+  }
+  .global-header-actions .language-select {
+    min-width:112px !important;
+    max-width:145px !important;
+    height:48px !important;
+    font-size:15px !important;
+  }
+  .global-header-actions .hamburger-btn {
+    width:42px !important;
+    height:42px !important;
+    min-width:42px !important;
+    padding:0 !important;
+  }
+  .dz-home-hero .dz-promo-banner-image {
+    width:100% !important;
+    height:auto !important;
+    min-height:0 !important;
+    aspect-ratio:900 / 400 !important;
+    padding:0 !important;
+    border-radius:28px !important;
+    overflow:hidden !important;
+    background:#00150c !important;
+  }
+  .dz-home-hero .dz-promo-banner-image .dz-home-banner-reference {
+    position:absolute !important;
+    inset:0 !important;
+    display:block !important;
+    width:100% !important;
+    height:100% !important;
+    object-fit:cover !important;
+    object-position:center !important;
+  }
+  .dz-home-features {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    gap:10px !important;
+    width:100% !important;
+  }
+  .dz-home-features .dz-feature-card {
+    display:grid !important;
+    grid-template-columns:42px minmax(0,1fr) 58px !important;
+    grid-template-rows:1fr 1fr !important;
+    width:100% !important;
+    height:84px !important;
+    min-height:84px !important;
+    max-height:84px !important;
+    padding:9px 14px !important;
+    column-gap:10px !important;
+    row-gap:0 !important;
+    overflow:hidden !important;
+    border-radius:19px !important;
+  }
+  .dz-home-features .dz-feature-card strong {
+    grid-column:2 !important;
+    grid-row:1 !important;
+    align-self:end !important;
+    justify-self:end !important;
+    margin:0 !important;
+    font-size:20px !important;
+    line-height:1.2 !important;
+    white-space:nowrap !important;
+  }
+  .dz-home-features .dz-feature-card small {
+    grid-column:2 !important;
+    grid-row:2 !important;
+    align-self:start !important;
+    justify-self:end !important;
+    margin:2px 0 0 !important;
+    font-size:14px !important;
+    line-height:1.3 !important;
+    white-space:nowrap !important;
+  }
+  .dz-home-features .dz-feature-icon {
+    grid-column:3 !important;
+    grid-row:1 / span 2 !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:54px !important;
+    height:54px !important;
+    margin:0 !important;
+  }
+  .dz-home-features .dz-feature-icon svg {
+    display:block !important;
+    width:48px !important;
+    height:48px !important;
+    max-width:48px !important;
+    max-height:48px !important;
+    fill:none !important;
+    stroke:currentColor !important;
+    stroke-width:2.2 !important;
+    stroke-linecap:round !important;
+    stroke-linejoin:round !important;
+  }
+}
+@media (max-width:390px) {
+  .global-header-inner {
+    grid-template-columns:36px minmax(132px,1fr) minmax(190px,235px) !important;
+    column-gap:5px !important;
+  }
+  .global-header-inner > .global-brand { max-width:235px !important; }
+  .global-header-inner > .global-brand > .global-brand-logo { max-height:66px !important; }
+  .global-header-actions .language-select { min-width:94px !important; max-width:112px !important; }
+  .dz-home-features .dz-feature-card strong { font-size:17px !important; }
+  .dz-home-features .dz-feature-card small { font-size:12px !important; }
+  .dz-home-features .dz-feature-icon svg { width:42px !important; height:42px !important; }
+}
