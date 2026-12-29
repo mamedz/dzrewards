@@ -73,7 +73,7 @@ export default function PageEditor() {
 
   function change(key,value){setConfigs(old=>({...old,[selected]:{...defaults,...(old[selected]||{}),[key]:value}}));}
   function changeMenu(href,key,value){setMenu(old=>old.map(item=>item.href===href?{...item,[key]:value}:item));}
-  function addMenuItem(){const label=newMenuLabel.trim(),href=newMenuHref.trim();if(!label||!/^\\/[a-zA-Z0-9/_-]*$/.test(href)||menu.some(item=>item.href===href)){setError("أدخل اسماً ورابطاً داخلياً صحيحاً وغير مكرر.");return;}setMenu(old=>[...old,{href,label,icon:"🔹",visible:true,order:old.length+1,custom:true}]);setNewMenuLabel("");setNewMenuHref("");setError("");}
+  function addMenuItem(){const label=newMenuLabel.trim(),href=newMenuHref.trim();if(!label||!/^\/[a-zA-Z0-9/_-]*$/.test(href)||menu.some(item=>item.href===href)){setError("أدخل اسماً ورابطاً داخلياً صحيحاً وغير مكرر.");return;}setMenu(old=>[...old,{href,label,icon:"🔹",visible:true,order:old.length+1,custom:true}]);setNewMenuLabel("");setNewMenuHref("");setError("");}
   function removeMenuItem(href){if(!window.confirm("حذف هذا الرابط من القائمة؟"))return;setMenu(old=>old.filter(item=>item.href!==href));}
   async function uploadMenuIcon(href,file){
     if(!file)return;
