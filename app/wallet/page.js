@@ -106,7 +106,7 @@ export default function WalletPage() {
           const credit = item.transaction_type === "credit";
           const debit = item.transaction_type === "debit";
           return (
-            <div key={item.id} style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12, padding: "15px 0", borderBottom: "1px solid #244238" }}>
+            <div id={"transaction-" + item.id} key={item.id} style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12, padding: "15px 0", borderBottom: "1px solid #244238", scrollMarginTop: 110 }}>
               <div>
                 <strong>{item.description || (credit ? "إضافة نقاط" : debit ? "خصم نقاط" : "معاملة")}</strong>
                 <p style={{ margin: "6px 0 0" }}>{new Date(item.created_at).toLocaleString("ar-DZ")}</p>
