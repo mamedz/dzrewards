@@ -98,25 +98,25 @@ export default function ReferralsPage() {
 
   return (
     <main className="container referrals-page" style={{ paddingTop: 25, maxWidth: 900 }}>
-      <section className="hero referrals-hero">
-        <p>{t("شارك المنصة مع أصدقائك")}</p>
-        <h1>{t("نظام الإحالات")}</h1>
-        <p>لكل حساب رمز إحالة خاص. تحصل على 1000 نقطة عند تأهل كل إحالة، إضافة إلى عمولة 1% من نقاط العروض المؤكدة التي يحصل عليها كل شخص دعوته.</p>
-      </section>
+
 
       <section className="cards referrals-stats">
-        <div className="card">
-          <h3>{t("إجمالي الإحالات المسجلة")}</h3>
+        <div className="card referral-stat-card">
+          <span className="referral-stat-icon">♧</span>
+          <h3>إجمالي الإحالات</h3>
           <h1>{count}</h1>
-          <p>الإحالات المؤهلة: <strong>{qualifiedCount}</strong>. كل إحالة مؤهلة تمنحك 1000 نقطة.</p>
+          <p>المؤهلة: <strong>{qualifiedCount}</strong></p>
         </div>
-        <div className="card">
-          <h3>{t("مكافآت الإحالة")}</h3>
+        <div className="card referral-stat-card referral-reward-card">
+          <span className="referral-stat-icon">🎁</span>
+          <h3>مكافأة كل إحالة مؤهلة</h3>
           <h1>1000 {t("نقطة")}</h1>
-          <p>مكافآت مؤهلة حتى الآن: <strong>{qualifiedCount * 1000}</strong> نقطة.</p>
-          <p>تُضاف 1000 نقطة لكل إحالة مؤهلة بعد تأكيد أول عرض مكتمل ومقبول، ولا تُحتسب الحسابات الوهمية أو الإحالات المكررة.</p>
-          <p>عمولة العروض المكتسبة من الإحالات (1%): <strong>{commissionPoints.toFixed(4)}</strong> نقطة صافية بعد عكس العمليات الملغاة.</p>
-          <p>شرط السحب: 5 إحالات مؤهلة على الأقل. لديك {qualifiedCount} من 5.</p>
+          <div className="referral-terms">
+            <p>تُضاف بعد قبول أول عرض مكتمل.</p>
+            <p>عمولة إضافية: <strong>1%</strong> من نقاط العروض.</p>
+            <p>السحب يتطلب <strong>5 إحالات مؤهلة</strong>.</p>
+          </div>
+          <small>مكافآتك المكتسبة: <strong>{(qualifiedCount * 1000).toLocaleString("en-US")} نقطة</strong> · عمولاتك: <strong>{commissionPoints.toFixed(2)} نقطة</strong></small>
         </div>
       </section>
 

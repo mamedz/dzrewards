@@ -6840,3 +6840,39 @@ input:focus, textarea:focus, select:focus {
     line-height: 1.65 !important;
   }
 }
+
+
+/* Referrals page refresh: remove the oversized intro and simplify reward details. */
+.referrals-page { gap:18px !important; padding-top:22px !important; }
+.referrals-page .referrals-stats { display:grid !important; grid-template-columns:1fr !important; gap:16px !important; }
+.referrals-page .referral-stat-card {
+  position:relative; overflow:hidden; padding:24px 20px !important; min-height:0 !important;
+  border:1px solid rgba(19,235,91,.48) !important; border-radius:22px !important;
+  background:radial-gradient(ellipse at 100% 0%,rgba(0,255,92,.13),transparent 52%),linear-gradient(145deg,#062719,#03130c 78%) !important;
+  box-shadow:0 10px 28px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.025) !important;
+  text-align:center !important;
+}
+.referrals-page .referral-stat-icon {
+  display:grid; place-items:center; width:46px; height:46px; margin:0 auto 12px;
+  border:1px solid rgba(242,205,61,.55); border-radius:14px;
+  color:#f5d34d; background:rgba(242,205,61,.08); font-size:24px;
+}
+.referrals-page .referral-stat-card h3 { margin:0 0 7px !important; color:#e9f5ed !important; font-size:17px !important; }
+.referrals-page .referral-stat-card h1 { margin:4px 0 8px !important; color:#f2d34c !important; font-size:34px !important; }
+.referrals-page .referral-stat-card p { margin:5px 0 !important; color:#c5d5ca !important; font-size:14px !important; line-height:1.8 !important; }
+.referrals-page .referral-stat-card strong { color:#f4d64f !important; }
+.referrals-page .referral-terms { margin:12px 0; display:grid; gap:7px; }
+.referrals-page .referral-terms p {
+  margin:0 !important; padding:9px 12px; border:1px solid rgba(20,190,90,.25);
+  border-radius:12px; background:rgba(0,70,34,.18);
+}
+.referrals-page .referral-stat-card > small { display:block; margin-top:12px; color:#aebfb4; font-size:12px; line-height:1.8; }
+.referrals-page .referral-link-card {
+  margin:0 !important; padding:20px !important; border:1px solid rgba(19,235,91,.5) !important;
+  border-radius:22px !important; background:linear-gradient(145deg,#062719,#03130c 78%) !important;
+}
+.referrals-page .referral-link-card h2 { color:#f2d34c !important; font-size:19px !important; }
+@media (max-width:760px) {
+  .referrals-page { width:calc(100% - 28px) !important; padding-top:18px !important; }
+  .referrals-page .referral-stat-card { padding:20px 16px !important; }
+}
