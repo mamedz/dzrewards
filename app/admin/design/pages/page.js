@@ -34,7 +34,7 @@ const pages = [
   ["/admin/design", "استوديو تصميم الموقع"],
   ["/admin/design/pages", "محرر الصفحات"],
 ];
-const defaults = { label:"", visible:true, bg:"", surface:"", green:"", gold:"" };
+const defaults = { label:"", pageTitle:"", pageDescription:"", visible:true, bg:"", surface:"", green:"", gold:"", contentWidth:"1180", radius:"16" };
 const baseMenu = pages.slice(0,9).map(([href,label],i)=>({href,label,visible:true,order:i+1}));
 
 export default function PageEditor() {
@@ -97,6 +97,10 @@ export default function PageEditor() {
         </select>
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(210px,1fr))",gap:12,marginTop:18}}>
           <label>اسم الصفحة في القائمة<input value={config.label} onChange={e=>change("label",e.target.value)} placeholder={pages.find(x=>x[0]===selected)?.[1]||""} style={inputStyle}/></label>
+          <label>عنوان الصفحة<input value={config.pageTitle||""} onChange={e=>change("pageTitle",e.target.value)} placeholder="العنوان الظاهر في الصفحة" style={inputStyle}/></label>
+          <label>وصف الصفحة<textarea value={config.pageDescription||""} onChange={e=>change("pageDescription",e.target.value)} placeholder="وصف أو مقدمة الصفحة" style={inputStyle}/></label>
+          <label>عرض المحتوى<input type="number" min="320" max="1600" value={config.contentWidth||"1180"} onChange={e=>change("contentWidth",e.target.value)} style={inputStyle}/></label>
+          <label>استدارة البطاقات<input type="number" min="0" max="40" value={config.radius||"16"} onChange={e=>change("radius",e.target.value)} style={inputStyle}/></label>
           {["bg","surface","green","gold"].map(k=><label key={k}>{({bg:"خلفية الصفحة",surface:"لون البطاقات",green:"اللون الأخضر",gold:"اللون الذهبي"})[k]}<div><input type="color" value={config[k]||({bg:"#070c0a",surface:"#101a15",green:"#16c784",gold:"#e0bd68"})[k]} onChange={e=>change(k,e.target.value)}/><button className="btn btn-outline" type="button" onClick={()=>change(k,"")} style={{marginInlineStart:8}}>افتراضي</button></div></label>)}
         </div>
         <p style={{color:"var(--muted)",marginTop:14}}>هذه الألوان تخص الصفحة المحددة فقط، وتترك بقية الصفحات على إعداداتها.</p>
