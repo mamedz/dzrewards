@@ -88,7 +88,9 @@ export default function SiteHeader() {
         .sort((a,b) => (Number(a.order)||0) - (Number(b.order)||0))
         .map(item => {
           const original = links.find(link => link.href === item.href);
-          return original ? { ...original, label: typeof item.label === "string" && item.label.trim() ? item.label : original.label, icon: typeof item.icon === "string" && item.icon ? item.icon : (iconDefaults[item.href] || "🔹") } : null;
+          const safeCustom = item.custom === true && typeof item.href === "string" && /^\\/[a-zA-Z0-9/_-]*$/.test(item.href);
+          if (!original && !safeCustom) return null;
+          return { ...(original || {}), href:item.href, label: typeof item.label === "string" && item.label.trim() ? item.label : (original?.label || item.href), icon: typeof item.icon === "string" && item.icon ? item.icon : (iconDefaults[item.href] || "🔹") };
         })
         .filter(Boolean);
       if (active && configured.length) setMenuLinks(configured);
