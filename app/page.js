@@ -34,40 +34,49 @@ export default function Home() {
 
   return (
     <main>
-      <section className="hero">
+      <section className="dz-home-hero">
         <div className="container">
-          <img className="home-hero-brand" src="/brand/dz-rewards-logo.svg" alt="شعار DZ Rewards" />
-          <div className="home-kicker">✦ {t("منصة المكافآت الرقمية")}</div>
-          <h1>{t("اكتشف. أنجز.")}<span> {t("واكسب المكافآت.")}</span></h1>
-          <p>{t("مرحباً بك في DZ Rewards، منصتك لاكتشاف الألعاب والاستطلاعات والعروض الرقمية في مكان واحد.")}</p>
-          <div className="home-hero-actions">
-            <a href={sessionUser ? "/dashboard" : "/register"} className="btn">
-              {sessionUser ? t("العودة إلى حسابي ←") : t("ابدأ الآن ←")}
-            </a>
-            <a href="#how" className="btn btn-outline">{t("اكتشف كيف تعمل المنصة")}</a>
+          <div className="dz-promo-banner">
+            <div className="dz-banner-glow dz-banner-glow-one" />
+            <div className="dz-banner-glow dz-banner-glow-two" />
+            <div className="dz-banner-copy">
+              <div className="dz-banner-mark">✦ DZ REWARDS</div>
+              <h1><span>DZ</span> Rewards</h1>
+              <p>منصة المكافآت الجزائرية</p>
+              <div className="dz-banner-actions">
+                <span>🎮 ألعاب</span><span>☑ مهام</span><span>▶ عروض</span><span>♟ دعوة الأصدقاء</span>
+              </div>
+            </div>
+            <div className="dz-banner-gift" aria-hidden="true">
+              <div className="dz-gift-bow">✧</div><div className="dz-gift-box">★</div>
+              <div className="dz-gift-coins">◉　◉　◉</div>
+            </div>
+            <div className="dz-banner-flag" aria-label="علم الجزائر"><i></i><b>☪</b><em>★</em></div>
+            <div className="dz-banner-phone" aria-hidden="true">
+              <div className="dz-phone-logo">DZ <b>Rewards</b></div>
+              <span>✓ أكمل العروض</span><span>✓ نفذ المهام</span><span>✓ اجمع النقاط</span><span>✓ اطلب المكافآت</span>
+            </div>
           </div>
-          <div className="home-feature-list">
-            <span>🎮 {t("ألعاب")}</span>
-            <span>📊 {t("استطلاعات")}</span>
-            <span>🎁 {t("عروض")}</span>
-            <span>💎 {t("مكافآت")}</span>
+          <div className="dz-banner-dots"><i></i><i className="active"></i><i></i></div>
+          <div className="dz-home-intro">
+            <h2>اربح المكافآت بكل <em>سهولة</em></h2>
+            <p>أكمل العروض والمهام البسيطة، اجمع النقاط، ثم اسحب أرباحك عبر وسائل دفع محلية موثوقة في الجزائر.</p>
           </div>
-        </div>
-      </section>
-
-      <section className="section" id="activities">
-        <div className="container">
-          <h2 className="section-title">{t("اكتشف طرق المشاركة")}</h2>
-          <p className="home-section-intro">{t("اختر النشاط الذي يناسبك واكتشف الفرص المتاحة.")}</p>
-          <div className="cards">
-            {activities.map((item) => (
-              <article className="card" key={item.tag}>
-                <div className="home-activity-icon">{item.icon}</div>
-                <span className="home-activity-tag">{item.tag}</span>
-                <h3>{t(item.title)}</h3>
-                <p>{t(item.description)}</p>
-              </article>
-            ))}
+          <div className="dz-home-features">
+            <a href="/offers" className="dz-feature-card"><span className="dz-feature-icon">🎮</span><strong>اكتشف العروض</strong><small>ألعاب، تطبيقات، استطلاعات وأكثر</small></a>
+            <a href="/offers" className="dz-feature-card"><span className="dz-feature-icon">☑</span><strong>نفذ المهام</strong><small>مهام سهلة وسريعة</small></a>
+            <a href="/wallet" className="dz-feature-card"><span className="dz-feature-icon">🪙</span><strong>اجمع النقاط</strong><small>من العروض والمهام</small></a>
+            <a href="/withdrawals" className="dz-feature-card"><span className="dz-feature-icon">▣</span><strong>اسحب أرباحك</strong><small>عبر BaridiMob أو Flexy</small></a>
+          </div>
+          <div className="dz-home-stats">
+            <div><strong>100%</strong><span>دفع آمن وموثوق</span></div>
+            <div><strong>1,000 = 100 دج</strong><span>سعر التحويل</span></div>
+            <div><strong>+50,000</strong><span>عرض ومهمة</span></div>
+            <div><strong>+10,000</strong><span>مستخدم نشط</span></div>
+          </div>
+          <div className="dz-home-cta">
+            <a href="/about" className="dz-cta-secondary">اعرف المزيد　ⓘ</a>
+            <a href={sessionUser ? "/dashboard" : "/register"} className="dz-cta-primary">{sessionUser ? "العودة إلى حسابي" : "ابدأ الآن مجاناً"}　➜</a>
           </div>
         </div>
       </section>
