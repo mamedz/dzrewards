@@ -2341,3 +2341,32 @@ body {
   .offers-view-tabs button { min-height: 40px; padding: 8px 5px; font-size: 11px; gap: 5px; }
   .offers-view-tabs button span { min-width: 19px; height: 19px; }
 }
+
+
+/* DZ Rewards official brand logo */
+.global-brand-logo {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  display: block;
+  object-fit: contain;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 7px rgba(0, 220, 90, .24));
+}
+.home-about-logo {
+  display: block;
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  margin: 0 auto 18px;
+}
+.home-footer-logo-image {
+  display: block;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+@media (max-width: 600px) {
+  .global-brand-logo { width: 36px; height: 36px; flex-basis: 36px; }
+  .home-about-logo { width: 68px; height: 68px; }
+}
