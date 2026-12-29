@@ -34,7 +34,7 @@ export default function ContactPage() {
 
           <p>
             نرحب بجميع استفساراتكم وملاحظاتكم
-            المتعلقة بمنصة DZ Rewards.
+            المتعلقة بالمنصة.
           </p>
 
           <h2>الدعم والمساعدة</h2>
@@ -79,7 +79,7 @@ export default function ContactPage() {
           color: "#89968e",
           marginTop: "30px"
         }}>
-          © 2026 DZ Rewards — جميع الحقوق محفوظة
+          © 2026 — جميع الحقوق محفوظة
         </p>
       </div>
     </main>
