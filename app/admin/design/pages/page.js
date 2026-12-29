@@ -36,7 +36,7 @@ const pages = [
   ["/admin/design/pages", "محرر الصفحات"],
   ["/admin/registration", "إعدادات إنشاء الحساب"],
 ];
-const defaults = { label:"", pageTitle:"", pageDescription:"", visible:true, bg:"", surface:"", green:"", gold:"", contentWidth:"1180", radius:"16" };
+const defaults = { label:"", pageTitle:"", pageDescription:"", visible:true, bg:"", surface:"", green:"", gold:"", contentWidth:"1180", radius:"16", contentWidthMobile:"100%", radiusMobile:"14" };
 const iconDefaults = { "/":"🏠", "/offers":"🎁", "/tasks":"📋", "/wallet":"👛", "/withdrawals":"💸", "/referrals":"👥", "/dashboard":"📊", "/profile":"👤", "/community":"💬", "/about":"ℹ️", "/contact":"✉️", "/support":"🛟", "/notifications":"🔔" };
 const iconOptions = ["🏠","🎁","📋","👛","💸","👥","📊","👤","💬","🔔","✉️","🛟","ℹ️","⚙️","⭐","🔒","📄","🎯","💎","🔹"];
 const baseMenu = pages.slice(0,9).map(([href,label],i)=>({href,label,icon:iconDefaults[href]||"🔹",visible:true,order:i+1}));
@@ -113,7 +113,16 @@ export default function PageEditor() {
           <label>استدارة البطاقات<input type="number" min="0" max="40" value={config.radius||"16"} onChange={e=>change("radius",e.target.value)} style={inputStyle}/></label>
           {["bg","surface","green","gold"].map(k=><label key={k}>{({bg:"خلفية الصفحة",surface:"لون البطاقات",green:"اللون الأخضر",gold:"اللون الذهبي"})[k]}<div><input type="color" value={config[k]||({bg:"#070c0a",surface:"#101a15",green:"#16c784",gold:"#e0bd68"})[k]} onChange={e=>change(k,e.target.value)}/><button className="btn btn-outline" type="button" onClick={()=>change(k,"")} style={{marginInlineStart:8}}>افتراضي</button></div></label>)}
         </div>
-        <p style={{color:"var(--muted)",marginTop:14}}>هذه الألوان تخص الصفحة المحددة فقط، وتترك بقية الصفحات على إعداداتها.</p>
+        <div style={{marginTop:20,padding:16,border:"1px solid var(--border)",borderRadius:14}}>
+          <h3>إعدادات الهاتف المستقلة</h3>
+          <p style={{color:"var(--muted)",marginTop:6}}>هذه القيم تطبق على الشاشات الصغيرة فقط، ولا تغيّر تصميم الحاسوب.</p>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:12,marginTop:14}}>
+            {["bg","surface","green","gold"].map(k=><label key={k}>{({bg:"خلفية الهاتف",surface:"بطاقات الهاتف",green:"الأخضر للهاتف",gold:"الذهبي للهاتف"})[k]}<div><input type="color" value={config[k+"Mobile"]||({bg:"#070c0a",surface:"#101a15",green:"#16c784",gold:"#e0bd68"})[k]} onChange={e=>change(k+"Mobile",e.target.value)}/><button className="btn btn-outline" type="button" onClick={()=>change(k+"Mobile","")} style={{marginInlineStart:8}}>مطابقة الحاسوب</button></div></label>)}
+            <label>عرض المحتوى على الهاتف (بكسل)<input type="number" min="280" max="900" value={config.contentWidthMobile||"360"} onChange={e=>change("contentWidthMobile",e.target.value)} style={inputStyle}/></label>
+            <label>استدارة البطاقات على الهاتف<input type="number" min="0" max="40" value={config.radiusMobile||"14"} onChange={e=>change("radiusMobile",e.target.value)} style={inputStyle}/></label>
+          </div>
+        </div>
+        <p style={{color:"var(--muted)",marginTop:14}}>إعدادات الحاسوب والهاتف محفوظة بشكل مستقل لكل صفحة. اترك لون الهاتف على «مطابقة الحاسوب» لاستخدام اللون العام.</p>
       </section>
       <section className="card" style={{marginTop:18}}>
         <h2>محرر محتوى الصفحة</h2>
