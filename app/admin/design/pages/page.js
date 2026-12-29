@@ -71,6 +71,32 @@ export default function PageEditor() {
 
   function change(key,value){setConfigs(old=>({...old,[selected]:{...defaults,...(old[selected]||{}),[key]:value}}));}
   function changeMenu(href,key,value){setMenu(old=>old.map(item=>item.href===href?{...item,[key]:value}:item));}
+  async function uploadMenuIcon(href,file){
+    if(!file)return;
+    if(!file.type.startsWith("image/")){setError("يرجى اختيار ملف صورة.");return;}
+    setError("");setMessage("");
+    try{
+      const dataUrl=await new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(reader.result);
+        reader.onerror=()=>reject(new Error("تعذرت قراءة الصورة."));
+        reader.readAsDataURL(file);
+      });
+      const image=await new Promise((resolve,reject)=>{
+        const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error("الصورة غير صالحة."));
+        img.src=dataUrl;
+      });
+      const canvas=document.createElement("canvas");
+      const scale=Math.min(1,128/Math.max(image.width,image.height));
+      canvas.width=Math.max(1,Math.round(image.width*scale));
+      canvas.height=Math.max(1,Math.round(image.height*scale));
+      canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
+      const optimized=canvas.toDataURL("image/webp",0.78);
+      if(optimized.length>180000){setError("حجم الصورة بعد الضغط كبير. اختر صورة أصغر.");return;}
+      changeMenu(href,"icon",optimized);
+      setMessage("تم تجهيز الأيقونة. اضغط «حفظ كمسودة» لحفظها.");
+    }catch(err){setError(err.message||"تعذر تجهيز الصورة.");}
+  }
   function addContentBlock(){const title=newBlockTitle.trim();const body=newBlockBody.trim();if(!title&&!body)return;const blocks=Array.isArray(config.contentBlocks)?config.contentBlocks:[];change("contentBlocks",[...blocks,{id:crypto.randomUUID(),title,body,visible:true}]);setNewBlockTitle("");setNewBlockBody("");}
   function updateContentBlock(id,key,value){const blocks=Array.isArray(config.contentBlocks)?config.contentBlocks:[];change("contentBlocks",blocks.map(block=>block.id===id?{...block,[key]:value}:block));}
   function deleteContentBlock(id){if(!window.confirm("هل تريد حذف هذا العنصر من الصفحة؟"))return;change("contentBlocks",(Array.isArray(config.contentBlocks)?config.contentBlocks:[]).filter(block=>block.id!==id));}
@@ -148,7 +174,19 @@ export default function PageEditor() {
           {menu.map((item,i)=><div key={item.href} style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(90px,1fr))",gap:8,alignItems:"center",padding:10,border:"1px solid var(--border)",borderRadius:10}}>
             <strong>{pages.find(p=>p[0]===item.href)?.[1]||item.href}</strong>
             <input value={item.label||""} onChange={e=>changeMenu(item.href,"label",e.target.value)} aria-label={"اسم "+item.href} style={inputStyle}/>
-            <select value={item.icon||iconDefaults[item.href]||"🔹"} onChange={e=>changeMenu(item.href,"icon",e.target.value)} aria-label={"أيقونة "+item.href} style={inputStyle}>{iconOptions.map(icon=><option key={icon} value={icon}>{icon}</option>)}</select>
+            <div style={{display:"grid",gap:6}}>
+              <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+                {String(item.icon||"").startsWith("data:image/")?<img src={item.icon} alt="" style={{width:34,height:34,objectFit:"contain",borderRadius:8,background:"rgba(255,255,255,.06)"}}/>:<span style={{fontSize:24,minWidth:34,textAlign:"center"}}>{item.icon||iconDefaults[item.href]||"🔹"}</span>}
+                <select value={String(item.icon||"").startsWith("data:image/")?"custom":(item.icon||iconDefaults[item.href]||"🔹")} onChange={e=>changeMenu(item.href,"icon",e.target.value)} aria-label={"أيقونة "+item.href} style={{...inputStyle,flex:1,minWidth:90}}>
+                  {iconOptions.map(icon=><option key={icon} value={icon}>{icon}</option>)}
+                  {String(item.icon||"").startsWith("data:image/")?<option value="custom">أيقونتي المرفوعة</option>:null}
+                </select>
+              </div>
+              <label style={{fontSize:12,color:"var(--muted)"}}>رفع أيقونة من جهازك
+                <input type="file" accept="image/*" onChange={event=>{uploadMenuIcon(item.href,event.target.files?.[0]);event.target.value="";}} style={{...inputStyle,fontSize:12}}/>
+              </label>
+              {String(item.icon||"").startsWith("data:image/")?<button type="button" className="btn btn-outline" onClick={()=>changeMenu(item.href,"icon",iconDefaults[item.href]||"🔹")}>إزالة الصورة</button>:null}
+            </div>
             <input type="number" min="1" max="30" value={item.order??i+1} onChange={e=>changeMenu(item.href,"order",Number(e.target.value))} aria-label="الترتيب" style={inputStyle}/>
             <label style={{whiteSpace:"nowrap"}}><input type="checkbox" checked={item.visible!==false} onChange={e=>changeMenu(item.href,"visible",e.target.checked)}/> ظاهر</label>
           </div>)}
