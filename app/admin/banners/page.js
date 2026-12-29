@@ -16,7 +16,8 @@ export default function AdminBannersPage(){
   else setRows(data||[]);
   setLoading(false);
  }
- useEffect(()=>{load();},[]);\n useEffect(()=>{if(!file){setPreviewUrl("");return;}const url=URL.createObjectURL(file);setPreviewUrl(url);return()=>URL.revokeObjectURL(url);},[file]);
+ useEffect(()=>{load();},[]);
+ useEffect(()=>{if(!file){setPreviewUrl("");return;}const url=URL.createObjectURL(file);setPreviewUrl(url);return()=>URL.revokeObjectURL(url);},[file]);
  function edit(row){setForm({...row});setFile(null);window.scrollTo({top:0,behavior:"smooth"});}
  async function save(e){
   e.preventDefault();setSaving(true);setError("");setNotice("");
