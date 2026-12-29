@@ -5,11 +5,34 @@ import Link from "next/link";
 import { supabase } from "../../../../lib/supabase";
 
 const pages = [
-  ["/", "الصفحة الرئيسية"], ["/dashboard", "لوحة المستخدم"], ["/offers", "العروض"],
-  ["/tasks", "المهام"], ["/wallet", "المحفظة"], ["/withdrawals", "السحب"],
-  ["/referrals", "الإحالات"], ["/community", "المجتمع"], ["/profile", "الملف الشخصي"],
-  ["/login", "تسجيل الدخول"], ["/register", "إنشاء حساب"], ["/about", "من نحن"],
-  ["/contact", "اتصل بنا"], ["/support", "الدعم الفني"]
+  ["/", "الصفحة الرئيسية"],
+  ["/dashboard", "لوحة المستخدم"],
+  ["/offers", "العروض"],
+  ["/tasks", "المهام"],
+  ["/wallet", "المحفظة"],
+  ["/withdrawals", "السحب"],
+  ["/referrals", "الإحالات"],
+  ["/community", "المجتمع"],
+  ["/profile", "الملف الشخصي"],
+  ["/notifications", "الإشعارات"],
+  ["/login", "تسجيل الدخول"],
+  ["/register", "إنشاء حساب"],
+  ["/forgot-password", "نسيت كلمة المرور"],
+  ["/reset-password", "إعادة تعيين كلمة المرور"],
+  ["/about", "من نحن"],
+  ["/contact", "اتصل بنا"],
+  ["/support", "الدعم الفني"],
+  ["/privacy", "سياسة الخصوصية"],
+  ["/terms", "شروط الاستخدام"],
+  ["/admin", "لوحة الإدارة الرئيسية"],
+  ["/admin/withdrawals", "إدارة طلبات السحب"],
+  ["/admin/tasks", "إدارة المهام"],
+  ["/admin/banners", "إدارة البنرات"],
+  ["/admin/brand", "إدارة الشعار والهوية"],
+  ["/admin/notifications", "إدارة الإشعارات"],
+  ["/admin/messages", "رسائل الإدارة"],
+  ["/admin/design", "استوديو تصميم الموقع"],
+  ["/admin/design/pages", "محرر الصفحات"],
 ];
 const defaults = { label:"", visible:true, bg:"", surface:"", green:"", gold:"" };
 const baseMenu = pages.slice(0,9).map(([href,label],i)=>({href,label,visible:true,order:i+1}));
