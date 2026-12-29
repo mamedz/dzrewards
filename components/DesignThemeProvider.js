@@ -32,8 +32,10 @@ export default function DesignThemeProvider({ children }) {
     supabase.rpc("get_dz_page_layout_settings").then(({ data, error }) => {
       if (!active) return;
       if (error) { setContentBlocks([]); return; }
-      const config = data?.pages?.[pathname];
-      if (!config) { setContentBlocks([]); return; }
+      const globalConfig = data?.pages?.["/"] || {};
+      const routeConfig = data?.pages?.[pathname] || {};
+      const config = { ...globalConfig, ...routeConfig };
+      if (!Object.keys(config).length) { setContentBlocks([]); return; }
       setContentBlocks(Array.isArray(config.contentBlocks) ? config.contentBlocks.filter(block => block && block.visible !== false) : []);
 
       const desktop = {};
