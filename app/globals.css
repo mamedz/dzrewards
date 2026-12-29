@@ -3907,3 +3907,39 @@ main.container .btn:active, main.container button.btn:active { transform: scale(
   .global-header-actions .hamburger-btn { order:0 !important; }
   .global-header-actions .language-select { order:1 !important;min-width:82px !important; }
 }
+
+
+/* Fix homepage feature-card descriptions escaping their cards on mobile. */
+@media (max-width:760px) {
+  .dz-home-features .dz-feature-card {
+    height:auto !important;
+    min-height:74px !important;
+    grid-template-columns:30px minmax(0,1fr) 34px !important;
+    grid-template-rows:auto auto !important;
+    align-content:center !important;
+    align-items:center !important;
+    row-gap:3px !important;
+    padding:10px 12px !important;
+  }
+  .dz-home-features .dz-feature-card strong {
+    grid-column:2 !important;
+    grid-row:1 !important;
+    align-self:end !important;
+    margin:0 !important;
+    line-height:1.35 !important;
+  }
+  .dz-home-features .dz-feature-card small {
+    grid-column:2 !important;
+    grid-row:2 !important;
+    align-self:start !important;
+    margin:0 !important;
+    line-height:1.4 !important;
+    white-space:normal !important;
+    overflow-wrap:anywhere !important;
+  }
+  .dz-home-features .dz-feature-icon,
+  .dz-home-features .dz-feature-card::before {
+    grid-row:1 / span 2 !important;
+    align-self:center !important;
+  }
+}
