@@ -111,7 +111,7 @@ export default function PageEditor() {
       <section className="card" style={{marginTop:18}}>
         <h2>إدارة عناصر قائمة ☰</h2><p style={{color:"var(--muted)"}}>غيّر الاسم، أظهر أو أخفِ العنصر، وحدد ترتيبه. الروابط الأصلية ووظائف الحساب تبقى محفوظة.</p>
         <div style={{display:"grid",gap:10,marginTop:14}}>
-          {menu.map((item,i)=><div key={item.href} style={{display:"grid",gridTemplateColumns:"minmax(90px,1fr) minmax(90px,1.3fr) 82px 64px auto",gap:8,alignItems:"center",padding:10,border:"1px solid var(--border)",borderRadius:10}}>
+          {menu.map((item,i)=><div key={item.href} style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(90px,1fr))",gap:8,alignItems:"center",padding:10,border:"1px solid var(--border)",borderRadius:10}}>
             <strong>{pages.find(p=>p[0]===item.href)?.[1]||item.href}</strong>
             <input value={item.label||""} onChange={e=>changeMenu(item.href,"label",e.target.value)} aria-label={"اسم "+item.href} style={inputStyle}/>
             <select value={item.icon||iconDefaults[item.href]||"🔹"} onChange={e=>changeMenu(item.href,"icon",e.target.value)} aria-label={"أيقونة "+item.href} style={inputStyle}>{iconOptions.map(icon=><option key={icon} value={icon}>{icon}</option>)}</select>
