@@ -61,6 +61,11 @@ begin
 end;
 $$;
 
+-- Remove any legacy delegated financial grants as soon as this migration is applied.
+-- Future calls are also protected by the restricted whitelist above.
+delete from public.dz_admin_permissions
+where permission_key in ('manage_credits','process_withdrawals');
+
 revoke all on function public.owner_set_admin_permissions(uuid,text[]) from public, anon, authenticated;
 grant execute on function public.owner_set_admin_permissions(uuid,text[]) to authenticated;
 
