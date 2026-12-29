@@ -72,6 +72,7 @@ export default function SiteHeader() {
             : rawDescription;
           return {
             id: "wallet-" + item.id,
+            rawId: item.id,
             title: readableTitle,
             amount: Number(item.amount || 0),
             kind: isCredit ? "credit" : "debit",
@@ -82,6 +83,7 @@ export default function SiteHeader() {
         });
         const withdrawalActivity = (withdrawals || []).map(item => ({
           id: "withdrawal-" + item.id,
+          rawId: item.id,
           title: "طلب سحب: " + (item.payout_method === "baridimob" ? "بريدي موب" : "فليكسي"),
           amount: Number(item.amount_points || 0),
           kind: "withdrawal",
@@ -250,11 +252,11 @@ export default function SiteHeader() {
                 </section>
                 <section className="dz-menu-activity">
                   <h3>نشاطك الأخير <span>♙</span></h3>
-                  {menuRecent.length ? menuRecent.map(item => <div className={"dz-menu-activity-row " + item.kind} key={item.id}>
+                  {menuRecent.length ? menuRecent.map(item => <Link href={item.kind === "withdrawal" ? "/withdrawals#withdrawal-" + item.rawId : "/wallet#transaction-" + item.rawId} className={"dz-menu-activity-row " + item.kind} key={item.id} aria-label={"عرض تفاصيل " + item.title}>
                     <span className="dz-menu-activity-icon" aria-hidden="true">{item.icon}</span>
                     <strong>{item.title}</strong>
                     <span className={"dz-menu-activity-amount " + item.kind}>{item.kind === "withdrawal" ? item.detail : (item.kind === "credit" ? "+" : "−") + item.amount.toLocaleString("en-US") + " نقطة"}</span>
-                  </div>) : <p>لا يوجد نشاط حديث حتى الآن</p>}
+                  </Link>) : <p>لا يوجد نشاط حديث حتى الآن</p>}
                 </section>
                 <div className="dz-menu-shortcuts">
                   <Link href="/dashboard" className={pathname === "/dashboard" ? "active" : ""}><span>▦</span>لوحة التحكم</Link>
