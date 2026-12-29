@@ -6312,3 +6312,8 @@ input:focus, textarea:focus, select:focus {
 .dz-menu-activity-amount.credit { color:#e5d51c !important; }
 .dz-menu-activity-amount.debit { color:#ffb45c !important; }
 .dz-menu-activity-amount.withdrawal { color:#16ed65 !important; }
+
+.dz-menu-activity-row { width:100%; color:inherit; text-decoration:none; cursor:pointer; transition:border-color .15s ease,background .15s ease,transform .15s ease; }
+.dz-menu-activity-row:focus-visible { outline:2px solid #16ef65; outline-offset:2px; }
+.dz-menu-activity-row:active { background:rgba(0,120,43,.24); border-color:#16ef65; transform:scale(.99); }
+.dz-menu-activity-row strong { text-decoration:none; }

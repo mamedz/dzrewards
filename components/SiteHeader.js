@@ -63,17 +63,27 @@ export default function SiteHeader() {
           return sum + (item.transaction_type === "credit" ? amount : -amount);
         }, 0);
         setBalance(total);
-        const walletActivity = (recent || []).map(item => ({
-          id: "wallet-" + item.id,
-          title: item.description || (item.transaction_type === "credit" ? "إضافة نقاط" : item.transaction_type === "debit" ? "خصم نقاط" : "معاملة محفظة"),
-          amount: Number(item.amount || 0),
-          kind: item.transaction_type === "credit" ? "credit" : "debit",
-          icon: item.transaction_type === "credit" ? "🎉" : "🗓️",
-          created_at: item.created_at,
-          detail: item.transaction_type === "credit" ? "إضافة نقاط" : "خصم نقاط"
-        }));
+        const walletActivity = (recent || []).map(item => {
+          const rawDescription = String(item.description || "").trim();
+          const looksLikeId = /^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(rawDescription) || /^[0-9a-f]{16,}$/i.test(rawDescription);
+          const isCredit = item.transaction_type === "credit";
+          const readableTitle = !rawDescription || looksLikeId
+            ? (isCredit ? "مكافأة وإضافة نقاط" : "خصم نقاط")
+            : rawDescription;
+          return {
+            id: "wallet-" + item.id,
+            rawId: item.id,
+            title: readableTitle,
+            amount: Number(item.amount || 0),
+            kind: isCredit ? "credit" : "debit",
+            icon: isCredit ? "🎁" : "➖",
+            created_at: item.created_at,
+            detail: isCredit ? "تمت إضافة النقاط" : "تم خصم النقاط"
+          };
+        });
         const withdrawalActivity = (withdrawals || []).map(item => ({
           id: "withdrawal-" + item.id,
+          rawId: item.id,
           title: "طلب سحب: " + (item.payout_method === "baridimob" ? "بريدي موب" : "فليكسي"),
           amount: Number(item.amount_points || 0),
           kind: "withdrawal",
@@ -242,11 +252,11 @@ export default function SiteHeader() {
                 </section>
                 <section className="dz-menu-activity">
                   <h3>نشاطك الأخير <span>♙</span></h3>
-                  {menuRecent.length ? menuRecent.map(item => <div className={"dz-menu-activity-row " + item.kind} key={item.id}>
+                  {menuRecent.length ? menuRecent.map(item => <Link href={item.kind === "withdrawal" ? "/withdrawals#withdrawal-" + item.rawId : "/wallet#transaction-" + item.rawId} className={"dz-menu-activity-row " + item.kind} key={item.id} aria-label={"عرض تفاصيل " + item.title}>
                     <span className="dz-menu-activity-icon" aria-hidden="true">{item.icon}</span>
                     <strong>{item.title}</strong>
                     <span className={"dz-menu-activity-amount " + item.kind}>{item.kind === "withdrawal" ? item.detail : (item.kind === "credit" ? "+" : "−") + item.amount.toLocaleString("en-US") + " نقطة"}</span>
-                  </div>) : <p>لا يوجد نشاط حديث حتى الآن</p>}
+                  </Link>) : <p>لا يوجد نشاط حديث حتى الآن</p>}
                 </section>
                 <div className="dz-menu-shortcuts">
                   <Link href="/dashboard" className={pathname === "/dashboard" ? "active" : ""}><span>▦</span>لوحة التحكم</Link>
