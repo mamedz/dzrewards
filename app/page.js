@@ -45,7 +45,7 @@ export default function Home() {
       <section className="dz-home-hero">
         <div className="container">
           <div className="dz-promo-banner dz-promo-banner-image">
-            <img className="dz-home-banner-reference" src="/brand/home-banner-reference.svg" alt="DZ Rewards — منصة المكافآت الجزائرية" />
+            <img className="dz-home-banner-reference" src="/brand/dz-rewards-home-banner.svg" alt="DZ Rewards — منصة المكافآت الجزائرية" />
           </div>
           <div className="dz-banner-dots"><i className="active"></i><i></i><i></i></div>
           <div className="dz-home-intro">
