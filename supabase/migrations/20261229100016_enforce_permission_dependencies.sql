@@ -30,8 +30,8 @@ begin
   select array_agg(k) into invalid_keys
   from unnest(p_permission_keys) k
   where k not in (
-    'view_users','edit_users','ban_users','manage_credits',
-    'view_withdrawals','process_withdrawals',
+    'view_users','edit_users','ban_users',
+    'view_withdrawals',
     'manage_tasks','review_tasks','view_offer_progress','manage_offer_sources',
     'manage_design','manage_registration','manage_brand','manage_banners','manage_site_settings',
     'manage_notifications','manage_messages','moderate_community',
@@ -49,6 +49,10 @@ begin
      and not ('view_users' = any(p_permission_keys)) then
     raise exception 'The ban_users permission requires view_users';
   end if;
+
+  -- Financial grants are owner-only; purge any legacy delegated grants as well.
+  delete from public.dz_admin_permissions
+  where permission_key in ('manage_credits','process_withdrawals');
 
   delete from public.dz_admin_permissions where user_id = p_user_id;
   insert into public.dz_admin_permissions(user_id, permission_key, granted_by)
