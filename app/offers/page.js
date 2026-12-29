@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
@@ -42,7 +42,7 @@ function formatPoints(value) {
   return amount.toLocaleString("en-US", { maximumFractionDigits: 0 });
 }
 
-export default function OffersPage() {
+function OffersPageContent() {
   const { t, locale } = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -520,5 +520,14 @@ export default function OffersPage() {
         <p style={{ marginTop: "20px" }}>DZ Rewards © 2026 — جميع الحقوق محفوظة</p>
       </footer>
     </main>
+  );
+}
+
+
+export default function OffersPage() {
+  return (
+    <Suspense fallback={<main className="container offers-page" style={{ paddingTop: "22px" }}><div className="offers-state"><strong>جارٍ تحميل العروض...</strong></div></main>}>
+      <OffersPageContent />
+    </Suspense>
   );
 }
