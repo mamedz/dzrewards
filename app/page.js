@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 import { useLocale } from "../components/LocaleProvider";
 import { BrandLogo } from "../components/BrandProvider";
+import AdPlacement from "../components/AdPlacement";
 
 const activities = [
   { icon: "🎮", title: "الألعاب", description: "اكتشف ألعاباً جديدة وأكمل التحديات المتاحة.", tag: "Gaming" },
@@ -105,19 +106,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="home-ad-section" aria-label="إعلان">
-        <div className="container">
-          <div className="home-ad-label">إعلان</div>
-          <ins
-            className="adsbygoogle home-adsense-unit"
-            style={{ display: "block" }}
-            data-ad-client="ca-pub-6248505352568833"
-            data-ad-slot="3629860337"
-            data-ad-format="auto"
-            data-full-width-responsive="true"
-          />
-        </div>
-      </section>
+      <AdPlacement placementKey="home_mid" />
 
       <section className="section" id="about">
         <div className="container">
