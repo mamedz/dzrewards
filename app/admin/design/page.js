@@ -50,12 +50,12 @@ export default function DesignStudioPage() {
       if (!user?.user) { window.location.href = "/login"; return; }
       const { data: admin, error: authError } = await supabase.rpc("is_current_user_admin");
       if (authError || admin !== true) { window.location.href = "/dashboard"; return; }
-      const { data, error: loadError } = await supabase.rpc("get_dz_design_settings");
+      const { data, error: loadError } = await supabase.rpc("admin_get_dz_design_draft");
       if (!active) return;
       if (loadError) {
         setError("إعدادات التصميم غير مفعّلة بعد. يلزم تطبيق تحديث قاعدة البيانات أولاً.");
-      } else if (data?.[0]) {
-        const theme = { ...defaults, ...data[0] };
+      } else if (data) {
+        const theme = { ...defaults, ...data };
         setColors(theme); setSaved(theme); applyTheme(theme);
       }
       setLoading(false);
@@ -77,7 +77,28 @@ export default function DesignStudioPage() {
     setSaving(false);
     if (saveError) { setError(saveError.message); return; }
     setSaved(colors);
-    setMessage("تم حفظ ألوان التصميم. أصبحت الإعدادات محفوظة للموقع.");
+    setMessage("حُفظت المسودة فقط. لن يرى الزوار التغييرات قبل النشر.");
+  }
+
+
+  async function publish() {
+    setSaving(true); setError(""); setMessage("");
+    const { error: publishError } = await supabase.rpc("admin_publish_dz_design_settings");
+    setSaving(false);
+    if (publishError) { setError(publishError.message); return; }
+    setMessage("تم نشر التصميم المحفوظ بنجاح.");
+  }
+
+  async function restorePrevious() {
+    if (!window.confirm("هل تريد استعادة التصميم المنشور السابق؟")) return;
+    setSaving(true); setError(""); setMessage("");
+    const { error: restoreError } = await supabase.rpc("admin_restore_previous_dz_design");
+    if (restoreError) { setSaving(false); setError(restoreError.message); return; }
+    const { data } = await supabase.rpc("admin_get_dz_design_draft");
+    const theme = { ...defaults, ...(data || {}) };
+    setColors(theme); setSaved(theme); applyTheme(theme);
+    setSaving(false);
+    setMessage("تمت استعادة التصميم السابق.");
   }
 
   function reset() {
@@ -113,7 +134,7 @@ export default function DesignStudioPage() {
 
       <section className="card" style={{ marginTop: 20 }}>
         <h2>ألوان التصميم العام</h2>
-        <p>تغييرات الألوان تظهر فوراً في المعاينة على هذه الصفحة، ولا تحفظ للموقع إلا عند الضغط على حفظ التصميم.</p>
+        <p>عاين الألوان هنا، ثم احفظها كمسودة. لا يتغير مظهر الموقع للزوار إلا بعد الضغط على «اعتماد ونشر التصميم».</p>
         {error ? <p role="alert" style={{ color: "#ff9e91" }}>{error}</p> : null}
         {message ? <p role="status" style={{ color: "var(--green)" }}>{message}</p> : null}
         {loading ? <p>جارٍ تحميل إعدادات التصميم...</p> : (
@@ -136,7 +157,9 @@ export default function DesignStudioPage() {
               </div>
             </div>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 18 }}>
-              <button className="btn" onClick={save} disabled={saving}>{saving ? "جارٍ الحفظ..." : "حفظ التصميم"}</button>
+              <button className="btn btn-outline" onClick={save} disabled={saving}>{saving ? "جارٍ الحفظ..." : "حفظ كمسودة"}</button>
+              <button className="btn" onClick={publish} disabled={saving}>اعتماد ونشر التصميم</button>
+              <button className="btn btn-outline" onClick={restorePrevious} disabled={saving}>استعادة التصميم السابق</button>
               <button className="btn btn-outline" onClick={reset}>إلغاء التعديلات</button>
             </div>
           </>
