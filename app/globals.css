@@ -4972,3 +4972,20 @@ body {
 
 /* Configurable icons for owner-managed navigation menu items. */
 .global-menu > a .global-menu-item-icon{display:inline-flex;align-items:center;justify-content:center;width:25px;min-width:25px;margin-inline-end:10px;font-size:17px;line-height:1;}
+
+
+/* Mobile menu sits above the existing bottom navigation; bottom bar itself is unchanged. */
+@media (max-width:760px) {
+  .global-menu {
+    position:fixed !important;
+    top:auto !important;
+    bottom:calc(82px + env(safe-area-inset-bottom, 0px) + 10px) !important;
+    right:12px !important;
+    max-height:calc(100dvh - 112px - env(safe-area-inset-bottom, 0px)) !important;
+    overflow-y:auto !important;
+    overscroll-behavior:contain !important;
+    z-index:10020 !important;
+  }
+  .global-menu-footer { position:sticky; bottom:0; background:#101a15; padding-bottom:4px; }
+  .global-menu > a .global-menu-item-icon img { width:22px; height:22px; object-fit:contain; display:block; }
+}
