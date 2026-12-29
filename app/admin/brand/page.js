@@ -33,9 +33,9 @@ export default function AdminBrandPage() {
     (async () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData?.user) { window.location.href = "/login"; return; }
-      const { data, error: adminError } = await supabase.rpc("is_current_user_admin");
+      const { data, error: adminError } = await supabase.rpc("dz_has_admin_permission", { p_permission: "manage_brand" });
       if (!active) return;
-      if (adminError || data !== true) { window.location.href = "/dashboard"; }
+      if (adminError || data !== true) { window.location.href = "/admin"; }
     })();
     return () => { active = false; };
   }, []);
