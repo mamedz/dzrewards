@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 120" role="img" aria-labelledby="title">
+<title id="title">DZ Rewards - منصة المكافآت الجزائرية</title>
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff18a"/><stop offset=".5" stop-color="#f7cf36"/><stop offset="1" stop-color="#b57a12"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#aaff72"/><stop offset=".5" stop-color="#16d85c"/><stop offset="1" stop-color="#087d39"/></linearGradient>
+</defs>
+<g transform="translate(7 8)">
+ <path d="M19 77 44 19 113 19 87 77Z" fill="none" stroke="url(#green)" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M42 77 69 19 132 19 105 77Z" fill="none" stroke="url(#gold)" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M13 88 Q70 104 130 81" fill="none" stroke="url(#green)" stroke-width="9" stroke-linecap="round"/>
+ <path d="M53 14 61 1 70 13 80 1 88 14" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle cx="71" cy="12" r="3" fill="#fff1a0"/>
+</g>
+<text x="155" y="59" fill="url(#gold)" font-family="Arial,sans-serif" font-size="48" font-style="italic" font-weight="900">DZ Rewards</text>
+<text x="158" y="91" fill="#e7eee9" font-family="Arial,sans-serif" font-size="23" font-weight="700">منصة المكافآت الجزائرية</text>
+</svg>
