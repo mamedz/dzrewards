@@ -13,10 +13,10 @@ const groups = [
     ["view_withdrawals","عرض طلبات السحب"]
   ]},
   { title: "المهام والعروض", items: [
-    ["manage_tasks","إنشاء وتعديل المهام"],["review_tasks","مراجعة إثباتات المهام"],["view_offer_progress","تقارير تقدم العروض"],["manage_offer_sources","إدارة مصادر العروض"]
+    ["manage_tasks","إنشاء وتعديل المهام"],["review_tasks","عرض إثباتات المهام"],["view_offer_progress","تقارير تقدم العروض"],["manage_offer_sources","إدارة مصادر العروض"]
   ]},
   { title: "الموقع والتصميم", items: [
-    ["manage_design","تعديل التصميم"],["manage_registration","إعدادات التسجيل"],["manage_brand","الهوية والشعار"],["manage_banners","البنرات"],["manage_site_settings","إعدادات الموقع"],["manage_ads","إدارة مصادر الإعلانات وأماكن عرضها"]
+    ["manage_design","تعديل التصميم"],["manage_brand","الهوية والشعار"],["manage_banners","البنرات"],["manage_site_settings","إعدادات الموقع"],["manage_ads","إدارة مصادر الإعلانات وأماكن عرضها"]
   ]},
   { title: "التواصل والمجتمع", items: [
     ["manage_notifications","إرسال الإشعارات"],["manage_messages","مراسلة المستخدمين"],["moderate_community","إدارة المجتمع"],["manage_support","تذاكر الدعم"]
