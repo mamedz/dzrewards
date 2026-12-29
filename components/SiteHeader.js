@@ -126,6 +126,9 @@ export default function SiteHeader() {
           <img className="global-brand-logo" src="/brand/dz-rewards-logo.svg" alt="DZ Rewards" />
         </Link>
 
+        <nav className="dz-desktop-nav" aria-label="التنقل الرئيسي">
+          {[{href:"/",label:"الرئيسية"},{href:"/offers",label:"العروض"},{href:"/offers",label:"المهام"},{href:"/withdrawals",label:"السحب"},{href:"/referrals",label:"الإحالات"},{href:"/community",label:"المجتمع"},{href:"/support",label:"المساعدة"}].map((item,index)=><Link key={item.label+index} href={item.href} className={pathname===item.href && index===0 ? "active" : ""}>{item.label}</Link>)}
+        </nav>
         <div className="global-header-actions">
           <select className="language-select" aria-label="Language" value={locale} onChange={(e) => setLocale(e.target.value)}><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select>
           {user ? (
