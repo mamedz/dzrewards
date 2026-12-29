@@ -7,6 +7,8 @@ import { supabase } from "../lib/supabase";
 import { useLocale } from "./LocaleProvider";
 import { BrandLogo } from "./BrandProvider";
 
+const iconDefaults = { "/":"🏠", "/offers":"🎁", "/tasks":"📋", "/wallet":"👛", "/withdrawals":"💸", "/referrals":"👥", "/dashboard":"📊", "/profile":"👤", "/community":"💬", "/about":"ℹ️", "/contact":"✉️", "/support":"🛟", "/notifications":"🔔" };
+
 const links = [
   { href: "/", label: "الصفحة الرئيسية" },
   { href: "/offers", label: "العروض والمهام" },
@@ -86,7 +88,7 @@ export default function SiteHeader() {
         .sort((a,b) => (Number(a.order)||0) - (Number(b.order)||0))
         .map(item => {
           const original = links.find(link => link.href === item.href);
-          return original ? { ...original, label: typeof item.label === "string" && item.label.trim() ? item.label : original.label, icon: typeof item.icon === "string" ? item.icon : "" } : null;
+          return original ? { ...original, label: typeof item.label === "string" && item.label.trim() ? item.label : original.label, icon: typeof item.icon === "string" && item.icon ? item.icon : (iconDefaults[item.href] || "🔹") } : null;
         })
         .filter(Boolean);
       if (active && configured.length) setMenuLinks(configured);
