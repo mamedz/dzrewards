@@ -19,8 +19,8 @@ Run these migrations in the Supabase SQL Editor for the existing project. Do not
 13. `migrations/202612250001_fractional_offerwall_points.sql`
 14. `migrations/202612270001_referral_rewards_1000.sql`
 15. `migrations/202612270002_referral_commission_and_withdrawal_gate.sql`
-16. `migrations/202612290001_admin_task_management.sql`
-17. `migrations/202612290002_admin_banner_management.sql`
+16. `migrations/20261229045621_admin_task_management.sql`
+17. `migrations/20261229045625_admin_banner_management.sql`
 
 Follow this list, not the alphabetical order of the files. Do not re-run step 4, 5, 6 or 11 on its own later: each contains an older version of a withdrawal function that a later step replaces.
 
