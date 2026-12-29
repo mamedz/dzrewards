@@ -36,7 +36,9 @@ const pages = [
   ["/admin/registration", "إعدادات إنشاء الحساب"],
 ];
 const defaults = { label:"", pageTitle:"", pageDescription:"", visible:true, bg:"", surface:"", green:"", gold:"", contentWidth:"1180", radius:"16" };
-const baseMenu = pages.slice(0,9).map(([href,label],i)=>({href,label,visible:true,order:i+1}));
+const iconDefaults = { "/":"🏠", "/offers":"🎁", "/tasks":"📋", "/wallet":"👛", "/withdrawals":"💸", "/referrals":"👥", "/dashboard":"📊", "/profile":"👤", "/community":"💬", "/about":"ℹ️", "/contact":"✉️", "/support":"🛟", "/notifications":"🔔" };
+const iconOptions = ["🏠","🎁","📋","👛","💸","👥","📊","👤","💬","🔔","✉️","🛟","ℹ️","⚙️","⭐","🔒","📄","🎯","💎","🔹"];
+const baseMenu = pages.slice(0,9).map(([href,label],i)=>({href,label,icon:iconDefaults[href]||"🔹",visible:true,order:i+1}));
 
 export default function PageEditor() {
   const [selected,setSelected]=useState("/");
@@ -109,9 +111,10 @@ export default function PageEditor() {
       <section className="card" style={{marginTop:18}}>
         <h2>إدارة عناصر قائمة ☰</h2><p style={{color:"var(--muted)"}}>غيّر الاسم، أظهر أو أخفِ العنصر، وحدد ترتيبه. الروابط الأصلية ووظائف الحساب تبقى محفوظة.</p>
         <div style={{display:"grid",gap:10,marginTop:14}}>
-          {menu.map((item,i)=><div key={item.href} style={{display:"grid",gridTemplateColumns:"minmax(100px,1fr) minmax(100px,1.5fr) 70px auto",gap:8,alignItems:"center",padding:10,border:"1px solid var(--border)",borderRadius:10}}>
+          {menu.map((item,i)=><div key={item.href} style={{display:"grid",gridTemplateColumns:"minmax(90px,1fr) minmax(90px,1.3fr) 82px 64px auto",gap:8,alignItems:"center",padding:10,border:"1px solid var(--border)",borderRadius:10}}>
             <strong>{pages.find(p=>p[0]===item.href)?.[1]||item.href}</strong>
             <input value={item.label||""} onChange={e=>changeMenu(item.href,"label",e.target.value)} aria-label={"اسم "+item.href} style={inputStyle}/>
+            <select value={item.icon||iconDefaults[item.href]||"🔹"} onChange={e=>changeMenu(item.href,"icon",e.target.value)} aria-label={"أيقونة "+item.href} style={inputStyle}>{iconOptions.map(icon=><option key={icon} value={icon}>{icon}</option>)}</select>
             <input type="number" min="1" max="30" value={item.order??i+1} onChange={e=>changeMenu(item.href,"order",Number(e.target.value))} aria-label="الترتيب" style={inputStyle}/>
             <label style={{whiteSpace:"nowrap"}}><input type="checkbox" checked={item.visible!==false} onChange={e=>changeMenu(item.href,"visible",e.target.checked)}/> ظاهر</label>
           </div>)}
