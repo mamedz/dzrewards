@@ -29,6 +29,8 @@ export default function SiteHeader() {
   const [balance, setBalance] = useState(0);
   const [menuRecent, setMenuRecent] = useState([]);
   const [completedOffers, setCompletedOffers] = useState(0);
+  const [referralCount, setReferralCount] = useState(null);
+  const [withdrawalCount, setWithdrawalCount] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [userAvatar, setUserAvatar] = useState("");
   const isOwner = user?.id === "759cc57e-4808-4513-9bbe-7d3772cd03a3";
@@ -50,13 +52,15 @@ export default function SiteHeader() {
       if (!active) return;
       setUser(current);
       if (current) {
-        const [{ data: tx }, { data: admin }, { data: recent }, { data: withdrawals }, { data: offerActivityRows }, { count: completedCount }] = await Promise.all([
+        const [{ data: tx }, { data: admin }, { data: recent }, { data: withdrawals }, { data: offerActivityRows }, { count: completedCount }, { count: referrals, error: referralsError }, { count: withdrawalRequests, error: withdrawalsError }] = await Promise.all([
           supabase.from("wallet_transactions").select("transaction_type, amount, description").eq("user_id", current.id),
           supabase.rpc("is_current_user_admin"),
           supabase.from("wallet_transactions").select("id,transaction_type,amount,description,created_at").eq("user_id", current.id).order("created_at", { ascending: false }).limit(5),
           supabase.from("withdrawal_requests").select("id,amount_points,payout_method,status,created_at").eq("user_id", current.id).order("created_at", { ascending: false }).limit(5),
           supabase.from("offer_completion_tracking").select("id,offer_id,offer_name,status,points,provider,started_at,confirmed_at,updated_at").eq("user_id", current.id).order("updated_at", { ascending: false }).limit(5),
-          supabase.from("offer_completion_tracking").select("id", { count: "exact", head: true }).eq("user_id", current.id).eq("status", "completed")
+          supabase.from("offer_completion_tracking").select("id", { count: "exact", head: true }).eq("user_id", current.id).eq("status", "completed"),
+          supabase.from("referrals").select("id", { count: "exact", head: true }).eq("referrer_user_id", current.id),
+          supabase.from("withdrawal_requests").select("id", { count: "exact", head: true }).eq("user_id", current.id)
         ]);
         if (!active) return;
         const total = (tx || []).filter(item => !String(item.description || "").startsWith("TEST ONLY:")).reduce((sum, item) => {
@@ -105,6 +109,8 @@ export default function SiteHeader() {
         }));
         setMenuRecent([...walletActivity, ...withdrawalActivity, ...offerActivity].sort((a,b) => new Date(b.created_at) - new Date(a.created_at)).slice(0,3));
         setCompletedOffers(completedCount || 0);
+        setReferralCount(referralsError ? null : (referrals || 0));
+        setWithdrawalCount(withdrawalsError ? null : (withdrawalRequests || 0));
         setIsAdmin(admin === true);
         const { data: profile } = await supabase.from("profiles").select("avatar_url").eq("id", current.id).maybeSingle();
         if (active) setUserAvatar(profile?.avatar_url || current.user_metadata?.avatar_url || "");
@@ -114,6 +120,8 @@ export default function SiteHeader() {
         setBalance(0);
         setMenuRecent([]);
         setCompletedOffers(0);
+        setReferralCount(0);
+        setWithdrawalCount(0);
         setUserAvatar("");
         setIsAdmin(false);
         setUnreadNotifications(0);
@@ -259,8 +267,8 @@ export default function SiteHeader() {
                 <section className="dz-menu-stats" aria-label="إحصائيات الحساب">
                   <div><small>رصيد النقاط</small><strong>{balance.toLocaleString("en-US")}</strong></div>
                   <div><small>العروض المكتملة</small><strong>{completedOffers}</strong></div>
-                  <div><small>إجمالي الإحالات</small><strong>—</strong></div>
-                  <div><small>السحوبات</small><strong>—</strong></div>
+                  <div><small>إجمالي الإحالات</small><strong>{referralCount === null ? "—" : referralCount.toLocaleString("en-US")}</strong></div>
+                  <div><small>السحوبات</small><strong>{withdrawalCount === null ? "—" : withdrawalCount.toLocaleString("en-US")}</strong></div>
                 </section>
                 <section className="dz-menu-activity">
                   <h3>نشاطك الأخير <span>♙</span></h3>
