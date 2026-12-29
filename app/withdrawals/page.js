@@ -142,18 +142,32 @@ export default function WithdrawalsPage() {
 
   return (
     <main className="container withdrawals-page" style={{ paddingTop: 25, maxWidth: 900 }}>
-      <section className="hero withdrawals-hero">
-        <p>{t("السحب اليدوي")}</p>
-        <h1>{t("طلبات السحب")}</h1>
-        <p>يمكنك تقديم طلب عبر بريدي موب أو فليكسي. تتم مراجعة الطلبات يدوياً، ولا يعتبر إرسال الطلب دليلاً على تنفيذ الدفع.</p>
-        <p><strong>الحد الأدنى للسحب:</strong> 10,000 نقطة = 1,000 دج. كل 1,000 نقطة = 100 دج.</p>
-        <p><strong>شرط السحب:</strong> {withdrawalReferralExempt ? "تم منح حسابك استثناءً إدارياً؛ يمكنك تقديم طلب سحب دون إكمال 5 إحالات." : <>5 إحالات مؤهلة على الأقل. {referralsLoadError ? "تعذر التحقق من العدد حالياً؛ حدّث الصفحة." : <>إحالاتك المؤهلة حالياً: {qualifiedReferrals} من 5. {qualifiedReferrals < 5 ? `باقي لك ${5 - qualifiedReferrals} إحالات مؤهلة.` : "أصبحت مؤهلاً لتقديم طلب سحب."}</>}</>}</p>
+      <section className="withdrawals-heading">
+        <div className="withdrawals-heading-icon" aria-hidden="true">▣</div>
+        <div>
+          <h1>{t("طلبات السحب")}</h1>
+          <p>حوّل نقاطك إلى رصيد حقيقي بسهولة.</p>
+        </div>
+      </section>
+      <section className="withdrawal-rules-grid" aria-label="تفاصيل السحب">
+        <div className="withdrawal-rule-card">
+          <span aria-hidden="true">↻</span>
+          <div><small>سعر التحويل</small><strong>1,000 نقطة = 100 دج</strong></div>
+        </div>
+        <div className="withdrawal-rule-card withdrawal-rule-minimum">
+          <span aria-hidden="true">◉</span>
+          <div><small>الحد الأدنى للسحب</small><strong>10,000 نقطة (1,000 دج)</strong></div>
+        </div>
+      </section>
+      <section className="withdrawal-eligibility">
+        <strong>شرط السحب</strong>
+        <span>{withdrawalReferralExempt ? "حسابك مستثنى إدارياً من شرط الإحالات." : referralsLoadError ? "تعذر التحقق من الإحالات حالياً؛ حدّث الصفحة." : <>5 إحالات مؤهلة على الأقل · لديك {qualifiedReferrals} من 5</>}</span>
       </section>
 
       <section className="card withdrawal-form-card">
-        <h2>{t("إنشاء طلب سحب")}</h2>
+        <h2><span aria-hidden="true">➤</span> {t("إنشاء طلب سحب")}</h2>
         <form onSubmit={submitRequest}>
-          <label htmlFor="withdraw-amount">{t("المبلغ بالنقاط")} — الحد الأدنى 10,000 نقطة (1,000 دج)</label>
+          <label htmlFor="withdraw-amount">{t("المبلغ بالنقاط")}</label>
           <input id="withdraw-amount" type="number" min="10000" step="1" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} required />
 
           <label htmlFor="withdraw-method" style={{ display: "block", marginTop: 16 }}>{t("طريقة الاستلام")}</label>
@@ -183,7 +197,7 @@ export default function WithdrawalsPage() {
           </button>
         </form>
         {message ? <p role="status" aria-live="polite">{message}</p> : null}
-        <p>يتم حجز المبلغ المطلوب أثناء حالة الطلب «قيد المراجعة» أو «تمت الموافقة»، لمنع تقديم طلبات تتجاوز الرصيد المتاح. لا يوجد تحويل تلقائي للنقاط إلى الدينار في هذه المرحلة.</p>
+        <p className="withdrawal-form-note"><strong>ملاحظة:</strong> يُحجز المبلغ أثناء مراجعة الطلب، ولا يمكن إرسال طلب جديد يتجاوز رصيدك المتاح. إرسال الطلب لا يعني تنفيذ الدفع.</p>
       </section>
 
       <section className="card withdrawal-history-card" style={{ marginTop: 24 }}>
