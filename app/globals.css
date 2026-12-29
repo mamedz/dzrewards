@@ -2590,3 +2590,102 @@ body {
  .dz-home-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 0;padding:14px 7px}.dz-home-stats div{border-left:0}.dz-home-stats div:nth-child(odd){border-left:1px solid rgba(91,173,126,.22)}.dz-home-stats strong{font-size:17px}.dz-home-stats span{font-size:11px}
  .dz-home-cta{flex-direction:column-reverse;gap:10px;margin-top:18px}.dz-home-cta a{width:100%;min-width:0;min-height:48px;font-size:15px}
 }
+
+
+
+/* Unified DZ Rewards neon identity across every route */
+:root {
+  --bg: #020906;
+  --surface: #06170f;
+  --surface2: #0a2115;
+  --green: #13e65a;
+  --green-dark: #078b38;
+  --gold: #edc83f;
+  --text: #f4f8f5;
+  --muted: #b5c6bb;
+  --border: rgba(34,220,91,.34);
+}
+html, body { background:#020906; color:var(--text); }
+body {
+  background-image:
+    radial-gradient(ellipse at 50% -15%, rgba(0,255,74,.13), transparent 42%),
+    radial-gradient(ellipse at 0% 55%, rgba(0,145,62,.07), transparent 35%);
+  background-attachment: fixed;
+}
+main.container, main > .container { position:relative; }
+main.container:not(.dz-home-hero), .section > .container { isolation:isolate; }
+.site-header, .global-header {
+  background:rgba(1,9,5,.96) !important;
+  border-bottom:1px solid rgba(25,230,87,.38) !important;
+  box-shadow:0 5px 28px rgba(0,255,70,.07);
+  backdrop-filter:blur(14px);
+}
+.container { max-width:1180px; }
+.section { padding-top:clamp(28px,4vw,54px); padding-bottom:clamp(28px,4vw,54px); }
+.section-title, main h1, main h2 { text-shadow:0 0 18px rgba(0,255,70,.10); }
+.card, .auth-card, .dashboard-card, .stat-card, .panel, .withdrawal-card,
+.offer-card, .task-card, .referral-card, .community-card, .admin-card {
+  background:linear-gradient(145deg,rgba(5,31,17,.96),rgba(2,13,8,.98)) !important;
+  border:1px solid rgba(35,224,91,.38) !important;
+  border-radius:17px !important;
+  box-shadow:inset 0 0 22px rgba(0,255,70,.035),0 8px 28px rgba(0,0,0,.16);
+}
+.card:hover, .offer-card:hover, .task-card:hover {
+  border-color:rgba(237,200,63,.78) !important;
+  box-shadow:0 0 20px rgba(0,255,70,.12);
+}
+button, .btn, [role="button"], input[type="submit"] {
+  border-radius:12px;
+}
+.btn:not(.btn-outline), button[type="submit"], .auth-form button[type="submit"] {
+  background:linear-gradient(100deg,#087e35,#13e65a) !important;
+  border:1px solid #23ed64 !important;
+  color:#fff !important;
+  box-shadow:0 0 14px rgba(0,255,70,.18);
+  font-weight:850;
+}
+.btn-outline, .btn-secondary {
+  background:rgba(0,0,0,.22) !important;
+  border:1px solid var(--gold) !important;
+  color:#ffe16a !important;
+}
+input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+  background:#06170f !important;
+  color:#f4f8f5 !important;
+  border:1px solid rgba(45,216,102,.42) !important;
+  border-radius:11px !important;
+}
+input::placeholder, textarea::placeholder { color:#8fa99a !important; }
+input:focus, select:focus, textarea:focus {
+  outline:2px solid rgba(19,230,90,.20) !important;
+  border-color:#13e65a !important;
+}
+table, .table-wrap { border-color:rgba(35,224,91,.28); }
+th { background:#0a2817 !important; color:#f4d45c !important; }
+td { border-color:rgba(35,224,91,.16) !important; }
+.badge, .status-badge, .pill { border-radius:999px; }
+.site-footer {
+  background:linear-gradient(180deg,transparent,rgba(0,30,14,.55));
+  border-top:1px solid rgba(35,224,91,.28);
+}
+.global-header-inner { max-width:1400px; }
+.global-brand-logo, .global-menu-brand-logo { filter:drop-shadow(0 0 10px rgba(0,255,70,.28)); }
+.global-menu {
+  background:linear-gradient(155deg,rgba(5,27,16,.99),rgba(1,10,6,.99)) !important;
+  border:1px solid rgba(35,224,91,.4) !important;
+  box-shadow:0 20px 60px rgba(0,0,0,.55),0 0 20px rgba(0,255,70,.08) !important;
+}
+.global-menu > a.active, .global-menu > a:hover {
+  background:linear-gradient(90deg,rgba(0,230,80,.17),rgba(0,230,80,.04)) !important;
+  color:#39f27b !important;
+}
+.auth-card { padding:clamp(22px,4vw,38px) !important; }
+.auth-card h1, .page-title, .dashboard-title { color:#f4f8f5; }
+.home-ad-section, .ads-section { background:transparent; }
+@media(max-width:760px) {
+  .container { width:calc(100% - 24px); }
+  main.container { padding-top:22px !important; }
+  .card, .auth-card { border-radius:14px !important; }
+  .section-title { font-size:23px; }
+  .global-header { width:100%; }
+}
