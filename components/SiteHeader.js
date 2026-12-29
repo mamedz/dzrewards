@@ -126,7 +126,7 @@ export default function SiteHeader() {
         </Link>
 
         <nav className="dz-desktop-nav" aria-label="التنقل الرئيسي">
-          {[{href:"/",label:"الرئيسية"},{href:"/offers",label:"العروض"},{href:"/offers",label:"المهام"},{href:"/withdrawals",label:"السحب"},{href:"/referrals",label:"الإحالات"},{href:"/community",label:"المجتمع"},{href:"/support",label:"المساعدة"}].map((item,index)=><Link key={item.label+index} href={item.href} className={pathname===item.href && index===0 ? "active" : ""}>{item.label}</Link>)}
+          {[{href:"/",label:"الرئيسية"},{href:"/offers",label:"العروض"},{href:"/tasks",label:"المهام"},{href:"/withdrawals",label:"السحب"},{href:"/referrals",label:"الإحالات"},{href:"/community",label:"المجتمع"},{href:"/support",label:"المساعدة"}].map((item,index)=><Link key={item.label+index} href={item.href} className={pathname===item.href && index===0 ? "active" : ""}>{item.label}</Link>)}
         </nav>
         <div className="global-header-actions">
           <select className="language-select" aria-label="Language" value={locale} onChange={(e) => setLocale(e.target.value)}><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select>
@@ -197,7 +197,7 @@ export default function SiteHeader() {
       <nav className="dz-mobile-bottom-nav" aria-label="التنقل السفلي">
         <Link href={user ? "/dashboard" : "/"} className={pathname === "/" || pathname === "/dashboard" ? "active" : ""}><span aria-hidden="true">⌂</span><small>الرئيسية</small></Link>
         <Link href="/offers" className={pathname === "/offers" ? "active" : ""}><span aria-hidden="true">🎁</span><small>العروض</small></Link>
-        <Link href="/offers" className={pathname === "/offers" ? "active" : ""}><span aria-hidden="true">☑</span><small>المهام</small></Link>
+        <Link href="/tasks" className={pathname === "/tasks" ? "active" : ""}><span aria-hidden="true">☑</span><small>المهام</small></Link>
         <Link href="/withdrawals" className={pathname === "/withdrawals" ? "active" : ""}><span aria-hidden="true">▣</span><small>السحب</small></Link>
         <Link href="/referrals" className={pathname === "/referrals" ? "active" : ""}><span aria-hidden="true">♧</span><small>الإحالات</small></Link>
       </nav>
