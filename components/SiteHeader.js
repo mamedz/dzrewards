@@ -122,7 +122,7 @@ export default function SiteHeader() {
     <header className="global-header">
       <div className="global-header-inner">
         <Link href="/" className="global-brand" aria-label="DZ Rewards الرئيسية">
-          <img className="global-brand-logo" src="/brand/dz-rewards-horizontal.svg" alt="DZ Rewards" /><span className="global-brand-wordmark">DZ Rewards<small>منصة المكافآت الجزائرية</small></span>
+          <img className="global-brand-logo" src="/brand/dz-rewards-horizontal.svg" alt="DZ Rewards — منصة المكافآت الجزائرية" />
         </Link>
 
         <nav className="dz-desktop-nav" aria-label="التنقل الرئيسي">
