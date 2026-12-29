@@ -6420,3 +6420,79 @@ input:focus, textarea:focus, select:focus {
 /* Live offer thumbnails in the signed-in dashboard recommendations. */
 .dz-dash-offer-image{width:37px;height:37px;flex:0 0 37px;object-fit:cover;border:1px solid rgba(18,235,88,.45);border-radius:10px;background:#07170c}
 @media(max-width:600px){.dz-dash-offer-image{width:32px;height:32px;flex-basis:32px;border-radius:9px}}
+
+
+/* Final mobile header: compact language, notifications and points remain visible. */
+@media(max-width:760px){
+  .global-header-inner{
+    width:calc(100% - 18px)!important;
+    min-height:62px!important;
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:7px!important;
+  }
+  .global-brand{flex:0 0 auto;order:2;justify-self:auto!important}
+  .global-brand-logo{width:clamp(100px,29vw,132px)!important;max-height:42px!important}
+  .global-header-actions{
+    flex:1 1 auto;
+    min-width:0;
+    order:1;
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    gap:5px!important;
+  }
+  .global-header-actions .global-balance,
+  .global-header-actions .notification-bell{display:flex!important}
+  .global-header-actions .global-login-link{display:none!important}
+  .global-header-actions .global-balance{
+    min-width:0!important;
+    gap:4px!important;
+    padding:5px 6px!important;
+    border-radius:10px!important;
+  }
+  .global-header-actions .balance-icon{font-size:15px!important}
+  .global-header-actions .balance-copy{line-height:1.15!important}
+  .global-header-actions .balance-copy>small{font-size:8px!important}
+  .global-header-actions .balance-copy strong{font-size:10px!important;white-space:nowrap}
+  .global-header-actions .balance-copy strong small{font-size:8px!important}
+  .global-header-actions .notification-bell-wrap{display:flex!important;flex:0 0 auto}
+  .global-header-actions .notification-bell{
+    width:34px!important;height:34px!important;border-radius:10px!important;font-size:16px!important;
+  }
+  .global-header-actions .language-select{
+    display:block!important;
+    flex:0 0 43px!important;
+    width:43px!important;
+    min-width:43px!important;
+    max-width:43px!important;
+    min-height:34px!important;
+    padding:4px 2px!important;
+    border-radius:9px!important;
+    font-size:10px!important;
+    text-align:center;
+  }
+  .global-header-actions .hamburger-btn{
+    flex:0 0 34px!important;
+    width:34px!important;height:34px!important;
+    margin-inline-start:1px;
+    border-radius:9px!important;
+  }
+  .global-header-actions .hamburger-btn span{width:18px!important}
+  .notification-popover{inset-inline-end:-5px!important;top:calc(100% + 9px)!important;width:min(340px,calc(100vw - 20px))!important}
+  /* Keep the exact reference order from left to right: account, referrals,
+     withdrawals, offers, home. The page itself remains RTL. */
+  .dz-mobile-bottom-nav{direction:rtl!important}
+  .dz-mobile-bottom-nav>a{direction:rtl!important}
+}
+@media(max-width:390px){
+  .global-header-inner{width:calc(100% - 12px)!important;gap:4px!important}
+  .global-brand-logo{width:96px!important}
+  .global-header-actions{gap:3px!important}
+  .global-header-actions .global-balance{padding:4px 5px!important}
+  .global-header-actions .balance-copy strong{font-size:9px!important}
+  .global-header-actions .hamburger-btn{flex-basis:31px!important;width:31px!important;height:31px!important}
+}
