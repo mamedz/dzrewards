@@ -1,248 +1,146 @@
-
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
 import AdPlacement from "../../components/AdPlacement";
 
+const number = (value) => Number(value || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+
 export default function DashboardPage() {
   const router = useRouter();
   const { t, locale } = useLocale();
-
   const [user, setUser] = useState(null);
+  const [avatar, setAvatar] = useState("");
   const [balance, setBalance] = useState(0);
-  const [testBalance, setTestBalance] = useState(0);
   const [transactions, setTransactions] = useState([]);
   const [offerTasks, setOfferTasks] = useState([]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
     async function loadDashboard() {
       const { data, error } = await supabase.auth.getUser();
+      if (error || !data.user) { router.replace("/login"); return; }
+      const current = data.user;
+      if (active) setUser(current);
 
-      if (error || !data.user) {
-        router.replace("/login");
-        return;
-      }
-
-      setUser(data.user);
-
-      const { data: adminStatus, error: adminStatusError } = await supabase.rpc("is_current_user_admin");
-      if (!adminStatusError) setIsAdmin(adminStatus === true);
-
-      const referralCode = data.user.user_metadata?.referral_code;
-      if (referralCode) {
-        const { error: referralError } = await supabase.rpc("claim_referral_code", { input_code: referralCode });
-        if (referralError) console.error("Referral attribution error:", referralError.message);
-      }
-
-      const { data: records, error: recordsError } = await supabase
-        .from("wallet_transactions")
-        .select("id, transaction_type, amount, description, created_at")
-        .eq("user_id", data.user.id)
-        .order("created_at", { ascending: false });
-
-      const { data: taskRecords, error: taskError } = await supabase
-        .from("offer_completion_tracking")
-        .select("id, offer_name, status, points, started_at, confirmed_at")
-        .eq("user_id", data.user.id)
-        .order("updated_at", { ascending: false })
-        .limit(30);
-      if (taskError) console.error("Offer task history error:", taskError.message);
-      else setOfferTasks(taskRecords || []);
-
-      if (recordsError) {
-        console.error("Wallet error:", recordsError.message);
-      } else {
-        const list = records || [];
-
-        const toScaled = (value) => Math.round((Number(value) || 0) * 10000);
-        const testTotal = list.filter(item => String(item.description || "").startsWith("TEST ONLY:")).reduce((sum, item) => sum + (item.transaction_type === "credit" ? toScaled(item.amount) : -toScaled(item.amount)), 0) / 10000;
-        const total = list.filter(item => !String(item.description || "").startsWith("TEST ONLY:")).reduce((sum, item) => {
-          const amount = toScaled(item.amount);
-          return sum + (item.transaction_type === "credit" ? amount : -amount);
-        }, 0) / 10000;
-
-        setBalance(total);
-        setTestBalance(testTotal);
-        setTransactions(list);
-      }
-
+      const [{ data: adminStatus }, { data: records, error: recordsError }, { data: taskRecords }, { data: profile }] = await Promise.all([
+        supabase.rpc("is_current_user_admin"),
+        supabase.from("wallet_transactions").select("id,transaction_type,amount,description,created_at").eq("user_id", current.id).order("created_at", { ascending: false }),
+        supabase.from("offer_completion_tracking").select("id,offer_name,status,points,started_at,confirmed_at").eq("user_id", current.id).order("updated_at", { ascending: false }).limit(30),
+        supabase.from("profiles").select("avatar_url").eq("id", current.id).maybeSingle()
+      ]);
+      if (!active) return;
+      setIsAdmin(adminStatus === true);
+      setAvatar(profile?.avatar_url || current.user_metadata?.avatar_url || "");
+      const list = recordsError ? [] : (records || []);
+      const total = list.filter(item => !String(item.description || "").startsWith("TEST ONLY:")).reduce((sum, item) => {
+        const amount = Number(item.amount) || 0;
+        return sum + (item.transaction_type === "credit" ? amount : -amount);
+      }, 0);
+      setBalance(total);
+      setTransactions(list);
+      setOfferTasks(taskRecords || []);
       setLoading(false);
     }
-
     loadDashboard();
+    return () => { active = false; };
   }, [router]);
 
-  async function handleLogout() {
-    await supabase.auth.signOut();
-    router.replace("/login");
-  }
+  const completedTasks = useMemo(() => offerTasks.filter(item => item.status === "completed").length, [offerTasks]);
+  const recentActivity = useMemo(() => [
+    ...transactions.slice(0, 4).map(item => ({
+      key: "tx-" + item.id,
+      title: item.description || t("عملية محفظة"),
+      detail: (item.transaction_type === "credit" ? "+" : "−") + number(item.amount) + " " + t("نقطة"),
+      status: item.transaction_type === "credit" ? "credit" : "debit",
+      date: item.created_at
+    })),
+    ...offerTasks.slice(0, 3).map(item => ({
+      key: "task-" + item.id,
+      title: item.offer_name || t("مهمة"),
+      detail: item.status === "completed" ? t("مكتمل") : item.status === "rejected" ? t("مرفوض") : t("قيد المراجعة"),
+      status: item.status === "completed" ? "credit" : "pending",
+      date: item.confirmed_at || item.started_at
+    }))
+  ].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0)).slice(0, 3), [transactions, offerTasks, t]);
 
-  if (loading) {
-    return (
-      <main className="container">
-        {t("جارٍ تحميل لوحة التحكم...")}
-      </main>
-    );
-  }
+  if (loading) return <main className="container dashboard-page"><div className="dz-dashboard-loading">{t("جارٍ تحميل لوحة التحكم...")}</div></main>;
+
+  const username = user?.user_metadata?.username || user?.user_metadata?.full_name || user?.email?.split("@")[0] || t("عضو DZ Rewards");
+  const initials = String(username).trim().charAt(0).toUpperCase() || "S";
 
   return (
-    <main className="container dashboard-page" style={{ paddingTop: "12px" }}>
-
-      <section className="hero dashboard-welcome">
-        <h1>
-          {t("مرحباً")} {user?.user_metadata?.full_name || t("بك")} 👋
-        </h1>
-
-        <p>{t("تابع رصيدك واكتشف فرص المكافآت.")}</p>
+    <main className="container dashboard-page dz-reference-dashboard">
+      <section className="dz-ref-profile">
+        <div className="dz-ref-profile-copy">
+          <h1>{username}</h1>
+          <p>{isAdmin ? "👑 " + t("عضو ذهبي") : t("مرحباً بعودتك إلى DZ Rewards")}</p>
+        </div>
+        {avatar ? <img className="dz-ref-avatar" src={avatar} alt={t("الصورة الشخصية")} /> : <div className="dz-ref-avatar dz-ref-avatar-fallback">{initials}</div>}
       </section>
 
-      <section className="cards dashboard-summary-cards">
-        <div className="card">
-          <h3>{t("الرصيد القابل للسحب")}</h3>
-          <h1>
-            {balance.toLocaleString("en-US", { maximumFractionDigits: 4 })} {t("نقطة")}
-          </h1>
-          <p>{t("النقاط الحقيقية المتاحة للسحب بعد خصم الحجوزات.")}</p>
-          {testBalance > 0 ? <p className="test-points-note">{t("لديك أيضاً")} {testBalance.toLocaleString("en-US", { maximumFractionDigits: 4 })} {t("نقطة")} تجريبية غير قابلة للسحب.</p> : null}
-        </div>
-
-        <div className="card">
-          <h3>{t("عدد العمليات")}</h3>
-          <h1>{transactions.length}</h1>
-          <p>{t("إجمالي معاملات المحفظة.")}</p>
-        </div>
+      <section className="dz-ref-stats" aria-label={t("إحصائيات الحساب")}>
+        <article><span>{t("رصيد النقاط")}</span><strong>{number(balance)}</strong></article>
+        <article><span>{t("إجمالي الإحالات")}</span><strong>—</strong></article>
+        <article><span>{t("الأرباح المسحوبة")}</span><strong>—</strong></article>
+        <article><span>{t("العروض المنجزة")}</span><strong>{completedTasks}</strong></article>
       </section>
 
-      <section className="cards dashboard-action-cards" style={{ marginTop: "18px" }}>
-        <div className="card">
-          <h2>🎁 {t("العروض والمكافآت")}</h2>
-          <p>
-            {t("اكتشف الألعاب والاستطلاعات والمهام المتاحة.")}
-          </p>
-
-          <Link href="/offers" className="btn">
-            {t("استكشاف العروض")}
-          </Link>
-        </div>
-
-        <div className="card">
-          <h2>💰 {t("محفظتي")}</h2>
-          <p>{t("تابع رصيدك وسجل معاملاتك.")}</p>
-          <Link href="/wallet" className="btn btn-outline">{t("فتح المحفظة")}</Link>
-        </div>
-
-        <div className="card">
-          <h2>💬 {t("غرفة المجتمع")}</h2>
-          <p>{t("تواصل مع أعضاء DZ Rewards في دردشة عامة.")}</p>
-          <Link href="/community" className="btn btn-outline">{t("دخول الدردشة")}</Link>
-        </div>
-
-        <div className="card">
-          <h2>👤 {t("ملفي الشخصي")}</h2>
-          <p>{t("حدّث اسمك وبيانات التواصل.")}</p>
-          <Link href="/profile" className="btn btn-outline">{t("إدارة الحساب")}</Link>
-        </div>
-        {isAdmin ? (
-          <div className="card">
-            <h2>🛡️ إدارة المنصة</h2>
-            <p>مراجعة طلبات السحب وإدارة العمليات الإدارية.</p>
-            <Link href="/admin/withdrawals" className="btn">فتح {t("لوحة الإدارة")}</Link>
+      <section className="dz-ref-activity">
+        <h2><span>♙</span>{t("نشاطك الأخير")}</h2>
+        {recentActivity.length ? recentActivity.map(item => (
+          <div className="dz-ref-activity-row" key={item.key}>
+            <span className={"dz-ref-activity-state " + item.status}>{item.detail}</span>
+            <strong>{item.title}</strong>
+            <span className="dz-ref-activity-icon">{item.status === "credit" ? "▣" : item.status === "debit" ? "▤" : "◷"}</span>
           </div>
-        ) : null}
+        )) : <p className="dz-ref-empty">{t("لا يوجد نشاط حديث حتى الآن. ابدأ باستكشاف العروض والمهام.")}</p>}
       </section>
 
-      <section
-        className="card"
-        id="transactions"
-        style={{ marginTop: "25px" }}
-      >
+      <section className="dz-ref-shortcuts" aria-label={t("اختصارات الحساب")}>
+        <Link href="/dashboard"><span>▦</span>{t("لوحة التحكم")}</Link>
+        <Link href="/profile"><span>♙</span>{t("الملف الشخصي")}</Link>
+        <Link href="/profile"><span>⚙</span>{t("إعدادات الحساب")}</Link>
+        <Link href="/notifications"><span>♧</span>{t("الإشعارات")}</Link>
+        <Link href="/wallet"><span>▤</span>{t("سجل النقاط")}</Link>
+        <Link href="/withdrawals"><span>▣</span>{t("سجل السحب")}</Link>
+        {isAdmin ? <Link href="/admin/withdrawals"><span>⌘</span>{t("لوحة الإدارة")}</Link> : null}
+      </section>
+
+      <section className="dz-ref-quick-actions">
+        <Link href="/offers">{t("اكتشف العروض")}</Link>
+        <Link href="/tasks">{t("المهام")}</Link>
+        <Link href="/referrals">{t("الإحالات")}</Link>
+        <Link href="/withdrawals">{t("طلب سحب")}</Link>
+      </section>
+
+      <section className="card dz-ref-history" id="transactions">
         <h2>{t("سجل النقاط")}</h2>
-
-        {transactions.length === 0 ? (
-          <p>{t("لا توجد معاملات حتى الآن.")}</p>
-        ) : (
-          transactions.map((item) => (
-            <div
-              key={item.id}
-              style={{
-                padding: "15px 0",
-                borderBottom: "1px solid #244238"
-              }}
-            >
-              <strong>
-                {item.description || t("عملية محفظة")}
-              </strong>
-
-              <p>
-                {item.transaction_type === "credit" ? "+" : "-"}
-                {Number(item.amount).toLocaleString("en-US", { maximumFractionDigits: 4 })} {t("نقطة")}
-              </p>
-
-              <small>
-                {new Date(item.created_at).toLocaleDateString("ar-DZ")}
-              </small>
-            </div>
-          ))
-        )}
+        {transactions.length === 0 ? <p>{t("لا توجد معاملات حتى الآن.")}</p> : transactions.slice(0, 8).map(item => (
+          <div className="dz-ref-history-row" key={item.id}>
+            <strong>{item.description || t("عملية محفظة")}</strong>
+            <b className={item.transaction_type === "credit" ? "credit" : "debit"}>{item.transaction_type === "credit" ? "+" : "−"}{number(item.amount)} {t("نقطة")}</b>
+            <small>{new Date(item.created_at).toLocaleDateString(locale === "ar" ? "ar-DZ" : locale)}</small>
+          </div>
+        ))}
       </section>
 
-
-      <section className="card" style={{ marginTop: "25px" }} id="offer-history">
-        <h2>🎯 {t("حالة العروض")}</h2>
-        <p>{t("تظهر هنا حالة المهام بعد بدء العرض، ولا تُعتمد المكافأة إلا بعد تأكيد الشريك.")}</p>
-        {offerTasks.length === 0 ? (
-          <p>{t("لم تبدأ أي عرض بعد.")}</p>
-        ) : offerTasks.map((task) => {
-          const labels = {
-            pending: t("قيد الانتظار"),
-            completed: t("مكتمل — تمت إضافة المكافأة"),
-            rejected: t("مرفوض"),
-            reversed: t("تم عكس المكافأة")
-          };
-          return (
-            <div key={task.id} style={{ padding: "14px 0", borderBottom: "1px solid #244238" }}>
-              <strong dir="auto">{task.offer_name}</strong>
-              <p>{labels[task.status] || t("قيد المراجعة")}</p>
-              {task.status === "completed" ? <p>+{Number(task.points || 0).toLocaleString("en-US")} {t("نقطة")}</p> : null}
-              <small>{new Date(task.started_at).toLocaleString(locale === "ar" ? "ar-DZ" : locale)}</small>
-            </div>
-          );
-        })}
+      <section className="card dz-ref-history" id="offer-history">
+        <h2>{t("حالة العروض")}</h2>
+        {offerTasks.length === 0 ? <p>{t("لم تبدأ أي عرض بعد.")}</p> : offerTasks.slice(0, 8).map(task => (
+          <div className="dz-ref-history-row" key={task.id}>
+            <strong>{task.offer_name}</strong>
+            <b>{task.status === "completed" ? t("مكتمل") : task.status === "rejected" ? t("مرفوض") : t("قيد المراجعة")}</b>
+            <small>{task.points ? number(task.points) + " " + t("نقطة") : ""}</small>
+          </div>
+        ))}
       </section>
-
       <AdPlacement placementKey="dashboard_bottom" allowAdSense={false} />
-
-      <footer className="site-footer">
-        <div className="logo" style={{ justifyContent: "center" }}>
-          DZ REWARDS
-        </div>
-
-        <p>{t("منصة المكافآت الجزائرية")}</p>
-
-        <div style={{
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "center",
-          gap: "15px",
-          marginTop: "15px"
-        }}>
-          <Link href="/about">{t("من نحن")}</Link>
-          <Link href="/contact">{t("اتصل بنا")}</Link>
-          <Link href="/privacy">{t("سياسة الخصوصية")}</Link>
-          <Link href="/terms">{t("شروط الاستخدام")}</Link>
-        </div>
-
-        <p style={{ marginTop: "20px" }}>
-          DZ Rewards © 2026
-        </p>
-      </footer>
-
     </main>
   );
 }
