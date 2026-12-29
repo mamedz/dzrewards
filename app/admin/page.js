@@ -7,6 +7,7 @@ import { supabase } from "../../lib/supabase";
 
 const sections = [
   { href: "/admin/design", icon: "✨", title: "استوديو تصميم الموقع", description: "التحكم في الألوان والشعار والبنرات ومعاينة التصميم من مكان واحد." },
+  { href: "/admin/permissions", icon: "🛡️", title: "صلاحيات المشرفين", description: "تحكم المالك في صلاحيات كل مشرف بشكل مستقل." },
   { href: "/admin/registration", icon: "📝", title: "إعدادات إنشاء الحساب", description: "التحكم في حقول تاريخ الميلاد والولاية ورقم الهاتف وجعلها اختيارية أو إجبارية." },
   { href: "/admin/withdrawals", icon: "💳", title: "المستخدمون وطلبات السحب", description: "إدارة الحسابات والأرصدة وطلبات السحب والصلاحيات." },
   { href: "/admin/messages", icon: "✉️", title: "رسائل المستخدمين", description: "عرض محادثات الدعم والرد على كل مستخدم بشكل منفصل." },
