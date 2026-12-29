@@ -7,7 +7,7 @@ import { supabase } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
 import AdPlacement from "../../components/AdPlacement";
 
-const number = (value) => Number(value || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+const number = (value) => Number(value || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -19,6 +19,12 @@ export default function DashboardPage() {
   const [withdrawalCount, setWithdrawalCount] = useState(null);
   const [transactions, setTransactions] = useState([]);
   const [offerTasks, setOfferTasks] = useState([]);
+  const [suggestedOffers, setSuggestedOffers] = useState([]);
+  const [offersLoading, setOffersLoading] = useState(true);
+  const [banners, setBanners] = useState([]);
+  const [activeBanner, setActiveBanner] = useState(0);
+  const [referralLink, setReferralLink] = useState("");
+  const [copied, setCopied] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -30,13 +36,14 @@ export default function DashboardPage() {
       const current = data.user;
       if (active) setUser(current);
 
-      const [{ data: adminStatus }, { data: records, error: recordsError }, { data: taskRecords }, { data: profile }, { count: referrals, error: referralsError }, { count: withdrawals, error: withdrawalsError }] = await Promise.all([
+      const [{ data: adminStatus }, { data: records, error: recordsError }, { data: taskRecords }, { data: profile }, { count: referrals, error: referralsError }, { count: withdrawals, error: withdrawalsError }, { data: codeData }] = await Promise.all([
         supabase.rpc("is_current_user_admin"),
         supabase.from("wallet_transactions").select("id,transaction_type,amount,description,created_at").eq("user_id", current.id).order("created_at", { ascending: false }),
-        supabase.from("offer_completion_tracking").select("id,offer_name,status,points,started_at,confirmed_at").eq("user_id", current.id).order("updated_at", { ascending: false }).limit(30),
+        supabase.from("offer_completion_tracking").select("id,offer_name,status,points,started_at,confirmed_at,updated_at").eq("user_id", current.id).order("updated_at", { ascending: false }).limit(30),
         supabase.from("profiles").select("avatar_url").eq("id", current.id).maybeSingle(),
         supabase.from("referrals").select("id", { count: "exact", head: true }).eq("referrer_user_id", current.id),
-        supabase.from("withdrawal_requests").select("id", { count: "exact", head: true }).eq("user_id", current.id)
+        supabase.from("withdrawal_requests").select("id", { count: "exact", head: true }).eq("user_id", current.id),
+        supabase.rpc("ensure_my_referral_code")
       ]);
       if (!active) return;
       setIsAdmin(adminStatus === true);
@@ -51,102 +58,157 @@ export default function DashboardPage() {
       setOfferTasks(taskRecords || []);
       setReferralCount(referralsError ? null : (referrals || 0));
       setWithdrawalCount(withdrawalsError ? null : (withdrawals || 0));
+      if (codeData) setReferralLink(window.location.origin + "/register?ref=" + encodeURIComponent(codeData));
       setLoading(false);
     }
     loadDashboard();
     return () => { active = false; };
   }, [router]);
 
-  const completedTasks = useMemo(() => offerTasks.filter(item => item.status === "completed").length, [offerTasks]);
-  const recentActivity = useMemo(() => [
-    ...transactions.slice(0, 4).map(item => ({
-      key: "tx-" + item.id,
-      title: item.description || t("عملية محفظة"),
-      detail: (item.transaction_type === "credit" ? "+" : "−") + number(item.amount) + " " + t("نقطة"),
-      status: item.transaction_type === "credit" ? "credit" : "debit",
-      date: item.created_at
-    })),
-    ...offerTasks.slice(0, 3).map(item => ({
-      key: "task-" + item.id,
-      title: item.offer_name || t("مهمة"),
-      detail: item.status === "completed" ? t("مكتمل") : item.status === "rejected" ? t("مرفوض") : t("قيد المراجعة"),
-      status: item.status === "completed" ? "credit" : "pending",
-      date: item.confirmed_at || item.started_at
-    }))
-  ].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0)).slice(0, 3), [transactions, offerTasks, t]);
+  useEffect(() => {
+    let active = true;
+    async function loadSuggestedOffers() {
+      try {
+        const { data } = await supabase.auth.getSession();
+        const token = data?.session?.access_token;
+        if (!token) { if (active) setOffersLoading(false); return; }
+        const response = await fetch("/api/offerwall-unified", {
+          headers: { Authorization: "Bearer " + token },
+          cache: "no-store"
+        });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload?.error || "تعذر تحميل العروض");
+        if (active) setSuggestedOffers(Array.isArray(payload?.offers) ? payload.offers.slice(0, 3) : []);
+      } catch {
+        if (active) setSuggestedOffers([]);
+      } finally {
+        if (active) setOffersLoading(false);
+      }
+    }
+    loadSuggestedOffers();
+    return () => { active = false; };
+  }, []);
 
-  if (loading) return <main className="container dashboard-page"><div className="dz-dashboard-loading">{t("جارٍ تحميل لوحة التحكم...")}</div></main>;
+  useEffect(() => {
+    let active = true;
+    supabase.rpc("get_active_dz_banners").then(({ data, error }) => {
+      if (active && !error) setBanners(Array.isArray(data) ? data : []);
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (banners.length < 2) return;
+    const timer = window.setInterval(() => setActiveBanner(current => (current + 1) % banners.length), 5000);
+    return () => window.clearInterval(timer);
+  }, [banners.length]);
+
+  const completedTasks = useMemo(() => offerTasks.filter(item => item.status === "completed").length, [offerTasks]);
+  const completedToday = useMemo(() => offerTasks.filter(item => item.status === "completed" && new Date(item.confirmed_at || item.updated_at || item.started_at || 0).toDateString() === new Date().toDateString()).length, [offerTasks]);
+  const recentActivity = useMemo(() => [
+    ...transactions.slice(0, 8).map(item => ({
+      key: "tx-" + item.id,
+      title: item.description || (item.transaction_type === "credit" ? "مكافأة وإضافة نقاط" : "خصم نقاط"),
+      detail: (item.transaction_type === "credit" ? "+" : "−") + number(item.amount) + " نقطة",
+      status: item.transaction_type === "credit" ? "credit" : "debit",
+      date: item.created_at,
+      href: "/wallet#transaction-" + item.id
+    })),
+    ...offerTasks.slice(0, 8).map(item => ({
+      key: "task-" + item.id,
+      title: item.offer_name || "عرض أو مهمة",
+      detail: item.status === "completed" ? "مكتمل" : item.status === "rejected" ? "مرفوض" : item.status === "reversed" ? "تم عكس المكافأة" : "قيد المراجعة",
+      status: item.status === "completed" ? "credit" : "pending",
+      date: item.updated_at || item.confirmed_at || item.started_at,
+      href: "/offers?view=mine"
+    }))
+  ].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0)).slice(0, 4), [transactions, offerTasks]);
+
+  async function copyReferral() {
+    if (!referralLink) return;
+    try {
+      await navigator.clipboard.writeText(referralLink);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      router.push("/referrals");
+    }
+  }
+
+  if (loading) return <main className="container dashboard-page dz-home-dashboard"><div className="dz-dashboard-loading">{t("جارٍ تحميل لوحة التحكم...")}</div></main>;
 
   const username = user?.user_metadata?.username || user?.user_metadata?.full_name || user?.email?.split("@")[0] || t("عضو DZ Rewards");
-  const initials = String(username).trim().charAt(0).toUpperCase() || "S";
+  const initials = String(username).trim().charAt(0).toUpperCase() || "D";
+  const banner = banners[activeBanner];
 
   return (
-    <main className="container dashboard-page dz-reference-dashboard">
-      <section className="dz-ref-profile">
-        <div className="dz-ref-profile-copy">
-          <h1>{username}</h1>
-          <p>{isAdmin ? "👑 " + t("عضو ذهبي") : t("مرحباً بعودتك إلى DZ Rewards")}</p>
+    <main className="container dashboard-page dz-home-dashboard">
+      <section className="dz-dash-welcome">
+        <div className="dz-dash-welcome-copy">
+          <span className="dz-dash-eyebrow">DZ REWARDS · MEMBER AREA</span>
+          <h1>{t("مرحباً بعودتك")}, <em>{username}</em> 👋</h1>
+          <p>{t("استكمل العروض والمهام واربح المزيد من النقاط.")}</p>
         </div>
-        {avatar ? <img className="dz-ref-avatar" src={avatar} alt={t("الصورة الشخصية")} /> : <div className="dz-ref-avatar dz-ref-avatar-fallback">{initials}</div>}
+        {avatar ? <img className="dz-dash-avatar" src={avatar} alt={t("الصورة الشخصية")} /> : <div className="dz-dash-avatar dz-dash-avatar-fallback">{initials}</div>}
       </section>
 
-      <section className="dz-ref-stats" aria-label={t("إحصائيات الحساب")}>
-        <article><span>{t("رصيد النقاط")}</span><strong>{number(balance)}</strong></article>
-        <article><span>{t("إجمالي الإحالات")}</span><strong>{referralCount === null ? "—" : number(referralCount)}</strong></article>
-        <article><span>{t("السحوبات")}</span><strong>{withdrawalCount === null ? "—" : number(withdrawalCount)}</strong></article>
-        <article><span>{t("العروض المنجزة")}</span><strong>{completedTasks}</strong></article>
+      <section className="dz-dash-stats" aria-label={t("إحصائيات الحساب")}>
+        <Link href="/wallet" className="dz-dash-stat balance"><span className="dz-dash-stat-icon">◉</span><small>{t("رصيدك الحالي")}</small><strong>{number(balance)} <i>{t("نقطة")}</i></strong></Link>
+        <Link href="/referrals" className="dz-dash-stat referrals"><span className="dz-dash-stat-icon">♧</span><small>{t("إجمالي الإحالات")}</small><strong>{referralCount === null ? "—" : number(referralCount)}</strong></Link>
+        <Link href="/withdrawals" className="dz-dash-stat withdrawals"><span className="dz-dash-stat-icon">➜</span><small>{t("السحوبات")}</small><strong>{withdrawalCount === null ? "—" : number(withdrawalCount)}</strong></Link>
+        <Link href="/offers?view=mine" className="dz-dash-stat completed"><span className="dz-dash-stat-icon">♙</span><small>{t("العروض المنجزة")}</small><strong>{number(completedTasks)}</strong></Link>
       </section>
 
-      <section className="dz-ref-activity">
-        <h2><span>♙</span>{t("نشاطك الأخير")}</h2>
-        {recentActivity.length ? recentActivity.map(item => (
-          <div className="dz-ref-activity-row" key={item.key}>
-            <span className={"dz-ref-activity-state " + item.status}>{item.detail}</span>
-            <strong>{item.title}</strong>
-            <span className="dz-ref-activity-icon">{item.status === "credit" ? "▣" : item.status === "debit" ? "▤" : "◷"}</span>
+      <section className="dz-dash-banner" aria-label="العروض المميزة">
+        {banner?.image_url ? (
+          <a href={banner.link_url || "/offers"} target={banner.link_url ? "_blank" : undefined} rel="noopener noreferrer">
+            <img src={banner.image_url} alt={banner.alt_text || banner.title || "DZ Rewards"} />
+          </a>
+        ) : (
+          <div className="dz-dash-banner-fallback">
+            <div><span>عروض وفرص جديدة</span><h2>أكمل العروض واربح نقاطاً أكثر!</h2><p>اكتشف الفرص المتاحة وابدأ جمع مكافآتك.</p><Link href="/offers">استكشف العروض الآن <b>←</b></Link></div>
+            <span className="dz-dash-banner-art" aria-hidden="true">🎁</span>
           </div>
-        )) : <p className="dz-ref-empty">{t("لا يوجد نشاط حديث حتى الآن. ابدأ باستكشاف العروض والمهام.")}</p>}
+        )}
+        {banners.length > 1 ? <div className="dz-dash-banner-dots">{banners.map((item, index) => <button key={item.id || index} type="button" aria-label={"البنر " + (index + 1)} className={index === activeBanner ? "active" : ""} onClick={() => setActiveBanner(index)} />)}</div> : null}
       </section>
 
-      <section className="dz-ref-shortcuts" aria-label={t("اختصارات الحساب")}>
-        <Link href="/dashboard"><span>▦</span>{t("لوحة التحكم")}</Link>
-        <Link href="/profile"><span>♙</span>{t("الملف الشخصي")}</Link>
-        <Link href="/profile"><span>⚙</span>{t("إعدادات الحساب")}</Link>
-        <Link href="/notifications"><span>♧</span>{t("الإشعارات")}</Link>
-        <Link href="/wallet"><span>▤</span>{t("سجل النقاط")}</Link>
-        <Link href="/withdrawals"><span>▣</span>{t("سجل السحب")}</Link>
-        {isAdmin ? <Link href="/admin/withdrawals"><span>⌘</span>{t("لوحة الإدارة")}</Link> : null}
+      <section className="dz-dash-main-grid">
+        <article className="dz-dash-panel dz-dash-referral">
+          <div className="dz-dash-panel-heading"><span className="dz-dash-panel-icon">♧</span><div><h2>{t("رابط الإحالة الخاص بك")}</h2><p>{t("ادعُ أصدقاءك واكسب نقاطاً إضافية.")}</p></div></div>
+          {referralLink ? <><div className="dz-dash-referral-link" dir="ltr">{referralLink}</div><button type="button" onClick={copyReferral}>{copied ? "تم نسخ الرابط ✓" : "نسخ رابط الإحالة"}</button></> : <Link className="dz-dash-panel-link" href="/referrals">عرض رابط الإحالة وإحصائياته ←</Link>}
+        </article>
+        <article className="dz-dash-panel dz-dash-progress">
+          <div className="dz-dash-panel-heading"><span className="dz-dash-panel-icon gold">◎</span><div><h2>{t("تقدمك في المنصة")}</h2><p>{t("تابع عروضك ومهامك المكتملة.")}</p></div></div>
+          <div className="dz-dash-progress-number"><strong>{number(completedToday)} / 3</strong><span>عروض مكتملة اليوم</span></div>
+          <div className="dz-dash-progress-track"><span style={{ width: Math.min(100, completedToday / 3 * 100) + "%" }} /></div>
+          <Link className="dz-dash-panel-link" href="/offers?view=mine">متابعة إنجازاتي ←</Link>
+        </article>
       </section>
 
-      <section className="dz-ref-quick-actions">
-        <Link href="/offers">{t("اكتشف العروض")}</Link>
-        <Link href="/tasks">{t("المهام")}</Link>
-        <Link href="/referrals">{t("الإحالات")}</Link>
-        <Link href="/withdrawals">{t("طلب سحب")}</Link>
+      <section className="dz-dash-bottom-actions">
+        <Link href="/offers">🎁 {t("العروض")}</Link>
+        <Link href="/tasks">✓ {t("مهامي")}</Link>
+        <Link href="/withdrawals">↗ {t("السحب")}</Link>
+        <Link href="/support">♧ {t("الدعم")}</Link>
       </section>
 
-      <section className="card dz-ref-history" id="transactions">
-        <h2>{t("سجل النقاط")}</h2>
-        {transactions.length === 0 ? <p>{t("لا توجد معاملات حتى الآن.")}</p> : transactions.slice(0, 8).map(item => (
-          <div className="dz-ref-history-row" key={item.id}>
-            <strong>{item.description || t("عملية محفظة")}</strong>
-            <b className={item.transaction_type === "credit" ? "credit" : "debit"}>{item.transaction_type === "credit" ? "+" : "−"}{number(item.amount)} {t("نقطة")}</b>
-            <small>{new Date(item.created_at).toLocaleDateString(locale === "ar" ? "ar-DZ" : locale)}</small>
-          </div>
-        ))}
+      <section className="dz-dash-lower-grid">
+        <article className="dz-dash-panel dz-dash-activity">
+          <div className="dz-dash-section-heading"><h2>◷ {t("آخر النشاطات")}</h2><Link href="/wallet">{t("عرض الكل")} ←</Link></div>
+          {recentActivity.length ? <div className="dz-dash-activity-list">{recentActivity.map(item => <Link href={item.href} className="dz-dash-activity-row" key={item.key}><span className={"dz-dash-activity-mark " + item.status}>{item.status === "credit" ? "+" : item.status === "debit" ? "−" : "◷"}</span><span className="dz-dash-activity-copy"><strong>{item.title}</strong><small>{item.date ? new Date(item.date).toLocaleDateString(locale === "ar" ? "ar-DZ" : locale) : ""}</small></span><b className={item.status}>{item.detail}</b></Link>)}</div> : <p className="dz-dash-empty">لا يوجد نشاط حديث حتى الآن؛ ابدأ باستكشاف العروض والمهام.</p>}
+        </article>
+        <article className="dz-dash-panel dz-dash-discover">
+          <div className="dz-dash-section-heading"><h2>✦ {t("اكتشف طرق الربح")}</h2><Link href="/offers">{t("كل العروض")} ←</Link></div>
+          {offersLoading ? <p className="dz-dash-empty">جارٍ تحميل العروض المتاحة...</p> : suggestedOffers.length ? suggestedOffers.map(offer => <a href={offer.launchUrl || "/offers"} target={offer.launchUrl?.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="dz-dash-discover-item" key={offer.id}>
+            {offer.image ? <img className="dz-dash-offer-image" src={offer.image} alt="" /> : <span className={"dz-dash-discover-icon " + (offer.kind === "surveys" ? "survey" : offer.kind === "tasks" ? "task" : "game")}>{offer.kind === "surveys" ? "▤" : offer.kind === "tasks" ? "✓" : "🎮"}</span>}
+            <span><strong>{offer.name}</strong><small>{offer.kind === "surveys" ? "استطلاع" : offer.kind === "tasks" ? "مهمة" : "عرض"} · +{number(offer.reward)} نقطة</small></span><b>←</b>
+          </a>) : <><p className="dz-dash-empty">لا توجد عروض متاحة حالياً لجهازك أو بلدك.</p><Link className="dz-dash-panel-link" href="/offers">تحقق من صفحة العروض ←</Link></>}
+        </article>
       </section>
 
-      <section className="card dz-ref-history" id="offer-history">
-        <h2>{t("حالة العروض")}</h2>
-        {offerTasks.length === 0 ? <p>{t("لم تبدأ أي عرض بعد.")}</p> : offerTasks.slice(0, 8).map(task => (
-          <div className="dz-ref-history-row" key={task.id}>
-            <strong>{task.offer_name}</strong>
-            <b>{task.status === "completed" ? t("مكتمل") : task.status === "rejected" ? t("مرفوض") : t("قيد المراجعة")}</b>
-            <small>{task.points ? number(task.points) + " " + t("نقطة") : ""}</small>
-          </div>
-        ))}
-      </section>
       <AdPlacement placementKey="dashboard_bottom" allowAdSense={false} />
+      {isAdmin ? <Link className="dz-dash-admin-link" href="/admin/withdrawals">⌘ {t("لوحة الإدارة")}</Link> : null}
     </main>
   );
 }
