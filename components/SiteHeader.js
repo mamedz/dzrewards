@@ -50,11 +50,12 @@ export default function SiteHeader() {
       if (!active) return;
       setUser(current);
       if (current) {
-        const [{ data: tx }, { data: admin }, { data: recent }, { data: withdrawals }, { count: completedCount }] = await Promise.all([
+        const [{ data: tx }, { data: admin }, { data: recent }, { data: withdrawals }, { data: offerActivityRows }, { count: completedCount }] = await Promise.all([
           supabase.from("wallet_transactions").select("transaction_type, amount, description").eq("user_id", current.id),
           supabase.rpc("is_current_user_admin"),
           supabase.from("wallet_transactions").select("id,transaction_type,amount,description,created_at").eq("user_id", current.id).order("created_at", { ascending: false }).limit(5),
           supabase.from("withdrawal_requests").select("id,amount_points,payout_method,status,created_at").eq("user_id", current.id).order("created_at", { ascending: false }).limit(5),
+          supabase.from("offer_completion_tracking").select("id,offer_id,offer_name,status,points,provider,started_at,confirmed_at,updated_at").eq("user_id", current.id).order("updated_at", { ascending: false }).limit(5),
           supabase.from("offer_completion_tracking").select("id", { count: "exact", head: true }).eq("user_id", current.id).eq("status", "completed")
         ]);
         if (!active) return;
@@ -84,14 +85,25 @@ export default function SiteHeader() {
         const withdrawalActivity = (withdrawals || []).map(item => ({
           id: "withdrawal-" + item.id,
           rawId: item.id,
-          title: "طلب سحب: " + (item.payout_method === "baridimob" ? "بريدي موب" : "فليكسي"),
+          title: "طلب السحب — " + (item.status === "paid" ? "تم الدفع" : item.status === "approved" ? "تمت الموافقة" : item.status === "rejected" ? "مرفوض" : "قيد المراجعة"),
           amount: Number(item.amount_points || 0),
           kind: "withdrawal",
           icon: "💳",
           created_at: item.created_at,
-          detail: item.status === "paid" ? "تم الدفع" : item.status === "approved" ? "تمت الموافقة" : item.status === "rejected" ? "مرفوض" : "قيد المراجعة"
+          detail: (item.payout_method === "baridimob" ? "بريدي موب" : "فليكسي") + " · " + Number(item.amount_points || 0).toLocaleString("en-US") + " نقطة"
         }));
-        setMenuRecent([...walletActivity, ...withdrawalActivity].sort((a,b) => new Date(b.created_at) - new Date(a.created_at)).slice(0,3));
+        const offerActivity = (offerActivityRows || []).map(item => ({
+          id: "offer-" + item.id,
+          rawId: item.id,
+          offerId: item.offer_id,
+          title: "العرض: " + (String(item.offer_name || "").trim() || "عرض مكتمل"),
+          amount: Number(item.points || 0),
+          kind: "offer",
+          icon: "🎁",
+          created_at: item.updated_at || item.confirmed_at || item.started_at,
+          detail: item.status === "completed" ? "مكتمل" : item.status === "reversed" ? "تم عكس المكافأة" : item.status === "rejected" ? "مرفوض" : "قيد الإنجاز"
+        }));
+        setMenuRecent([...walletActivity, ...withdrawalActivity, ...offerActivity].sort((a,b) => new Date(b.created_at) - new Date(a.created_at)).slice(0,3));
         setCompletedOffers(completedCount || 0);
         setIsAdmin(admin === true);
         const { data: profile } = await supabase.from("profiles").select("avatar_url").eq("id", current.id).maybeSingle();
@@ -252,7 +264,7 @@ export default function SiteHeader() {
                 </section>
                 <section className="dz-menu-activity">
                   <h3>نشاطك الأخير <span>♙</span></h3>
-                  {menuRecent.length ? menuRecent.map(item => <Link href={item.kind === "withdrawal" ? "/withdrawals#withdrawal-" + item.rawId : "/wallet#transaction-" + item.rawId} className={"dz-menu-activity-row " + item.kind} key={item.id} aria-label={"عرض تفاصيل " + item.title}>
+                  {menuRecent.length ? menuRecent.map(item => <Link href={item.kind === "withdrawal" ? "/withdrawals#withdrawal-" + item.rawId : item.kind === "offer" ? "/offers?view=mine" : "/wallet#transaction-" + item.rawId} className={"dz-menu-activity-row " + item.kind} key={item.id} aria-label={"عرض تفاصيل " + item.title}>
                     <span className="dz-menu-activity-icon" aria-hidden="true">{item.icon}</span>
                     <strong>{item.title}</strong>
                     <span className={"dz-menu-activity-amount " + item.kind}>{item.kind === "withdrawal" ? item.detail : (item.kind === "credit" ? "+" : "−") + item.amount.toLocaleString("en-US") + " نقطة"}</span>
