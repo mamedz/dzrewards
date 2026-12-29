@@ -11,9 +11,7 @@ to public using (bucket_id='dz-banners');
 drop policy if exists "DZ banner admin upload" on storage.objects;
 create policy "DZ banner admin upload" on storage.objects for insert
 to authenticated with check (
-  bucket_id='dz-banners' and exists(
-    select 1 from public.dz_admin_users a where a.user_id=auth.uid()
-  )
+  bucket_id='dz-banners' and public.is_current_user_admin()
 );
 
 drop policy if exists "DZ banner admin update" on storage.objects;
