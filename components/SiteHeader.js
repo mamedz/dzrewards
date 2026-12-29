@@ -50,10 +50,11 @@ export default function SiteHeader() {
       if (!active) return;
       setUser(current);
       if (current) {
-        const [{ data: tx }, { data: admin }, { data: recent }, { count: completedCount }] = await Promise.all([
+        const [{ data: tx }, { data: admin }, { data: recent }, { data: withdrawals }, { count: completedCount }] = await Promise.all([
           supabase.from("wallet_transactions").select("transaction_type, amount, description").eq("user_id", current.id),
           supabase.rpc("is_current_user_admin"),
-          supabase.from("wallet_transactions").select("id,transaction_type,amount,description,created_at").eq("user_id", current.id).order("created_at", { ascending: false }).limit(3),
+          supabase.from("wallet_transactions").select("id,transaction_type,amount,description,created_at").eq("user_id", current.id).order("created_at", { ascending: false }).limit(5),
+          supabase.from("withdrawal_requests").select("id,amount_points,payout_method,status,created_at").eq("user_id", current.id).order("created_at", { ascending: false }).limit(5),
           supabase.from("offer_completion_tracking").select("id", { count: "exact", head: true }).eq("user_id", current.id).eq("status", "completed")
         ]);
         if (!active) return;
@@ -62,7 +63,25 @@ export default function SiteHeader() {
           return sum + (item.transaction_type === "credit" ? amount : -amount);
         }, 0);
         setBalance(total);
-        setMenuRecent(recent || []);
+        const walletActivity = (recent || []).map(item => ({
+          id: "wallet-" + item.id,
+          title: item.description || (item.transaction_type === "credit" ? "إضافة نقاط" : item.transaction_type === "debit" ? "خصم نقاط" : "معاملة محفظة"),
+          amount: Number(item.amount || 0),
+          kind: item.transaction_type === "credit" ? "credit" : "debit",
+          icon: item.transaction_type === "credit" ? "🎉" : "🗓️",
+          created_at: item.created_at,
+          detail: item.transaction_type === "credit" ? "إضافة نقاط" : "خصم نقاط"
+        }));
+        const withdrawalActivity = (withdrawals || []).map(item => ({
+          id: "withdrawal-" + item.id,
+          title: "طلب سحب: " + (item.payout_method === "baridimob" ? "بريدي موب" : "فليكسي"),
+          amount: Number(item.amount_points || 0),
+          kind: "withdrawal",
+          icon: "💳",
+          created_at: item.created_at,
+          detail: item.status === "paid" ? "تم الدفع" : item.status === "approved" ? "تمت الموافقة" : item.status === "rejected" ? "مرفوض" : "قيد المراجعة"
+        }));
+        setMenuRecent([...walletActivity, ...withdrawalActivity].sort((a,b) => new Date(b.created_at) - new Date(a.created_at)).slice(0,3));
         setCompletedOffers(completedCount || 0);
         setIsAdmin(admin === true);
         const { data: profile } = await supabase.from("profiles").select("avatar_url").eq("id", current.id).maybeSingle();
@@ -223,7 +242,11 @@ export default function SiteHeader() {
                 </section>
                 <section className="dz-menu-activity">
                   <h3>نشاطك الأخير <span>♙</span></h3>
-                  {menuRecent.length ? menuRecent.map(item => <div className="dz-menu-activity-row" key={item.id}><span className={item.transaction_type === "credit" ? "credit" : "debit"}>{item.transaction_type === "credit" ? "+" : "−"}{Number(item.amount || 0).toLocaleString("en-US")} نقطة</span><strong>{item.description || "عملية محفظة"}</strong></div>) : <p>لا يوجد نشاط حديث حتى الآن</p>}
+                  {menuRecent.length ? menuRecent.map(item => <div className={"dz-menu-activity-row " + item.kind} key={item.id}>
+                    <span className="dz-menu-activity-icon" aria-hidden="true">{item.icon}</span>
+                    <strong>{item.title}</strong>
+                    <span className={"dz-menu-activity-amount " + item.kind}>{item.kind === "withdrawal" ? item.detail : (item.kind === "credit" ? "+" : "−") + item.amount.toLocaleString("en-US") + " نقطة"}</span>
+                  </div>) : <p>لا يوجد نشاط حديث حتى الآن</p>}
                 </section>
                 <div className="dz-menu-shortcuts">
                   <Link href="/dashboard" className={pathname === "/dashboard" ? "active" : ""}><span>▦</span>لوحة التحكم</Link>
