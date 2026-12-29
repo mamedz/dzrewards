@@ -6541,21 +6541,61 @@ input:focus, textarea:focus, select:focus {
 .global-menu-language .language-select{width:100%;max-width:none;min-height:42px;border-color:rgba(22,220,91,.45);background:#07150b;color:#f2fff4}
 
 
-/* Mobile header uses the full-width DZ Rewards brand artwork as its background. */
+/* Professional full-width DZ Rewards header background and exact RTL control order. */
 @media (max-width:760px){
   .global-header{
-    background-color:#001208!important;
-    background-image:url("/brand/dz-rewards-horizontal.svg")!important;
+    position:sticky!important;
+    isolation:isolate;
+    min-height:78px!important;
+    background-color:#031108!important;
+    background-image:
+      linear-gradient(90deg,rgba(0,10,4,.24),rgba(0,10,4,.06) 48%,rgba(0,10,4,.24)),
+      url("/brand/dz-rewards-horizontal.svg")!important;
     background-repeat:no-repeat!important;
-    background-position:center center!important;
-    background-size:100% 100%!important;
+    background-position:center!important;
+    background-size:cover!important;
+    border-bottom:2px solid #20e65b!important;
+    box-shadow:0 7px 24px rgba(0,0,0,.35),0 2px 14px rgba(20,230,80,.16)!important;
+    backdrop-filter:none!important;
   }
   .global-header-inner{
     width:100%!important;
-    padding-inline:12px!important;
+    min-height:78px!important;
+    padding:8px 12px!important;
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:8px!important;
     background:transparent!important;
   }
-  .global-header-inner>.global-brand{
-    display:none!important;
+  .global-header-inner>.global-brand{display:none!important}
+  .global-header-inner>.global-header-actions{
+    width:100%!important;
+    flex:1 1 100%!important;
+    min-width:0!important;
+    display:flex!important;
+    flex-direction:row!important;
+    direction:rtl!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:10px!important;
+    order:1!important;
   }
+  .global-header-actions .hamburger-btn{order:1!important;flex:0 0 42px!important;width:42px!important;height:42px!important;border:1px solid rgba(40,255,100,.85)!important;border-radius:12px!important;background:rgba(0,16,7,.78)!important;box-shadow:0 0 14px rgba(20,230,80,.16)!important}
+  .global-header-actions .global-balance{order:2!important;flex:0 1 auto!important;min-width:0!important;max-width:64%!important;justify-content:center!important;padding:7px 12px!important;border:1px solid rgba(93,255,94,.9)!important;border-radius:14px!important;background:rgba(0,18,8,.88)!important;box-shadow:0 0 16px rgba(30,230,70,.18)!important}
+  .global-header-actions .balance-copy>small{font-size:10px!important;color:#e2f5e7!important}
+  .global-header-actions .balance-copy strong{font-size:clamp(11px,3.1vw,15px)!important;white-space:nowrap!important}
+  .global-header-actions .notification-bell-wrap{order:3!important;flex:0 0 42px!important}
+  .global-header-actions .notification-bell{width:42px!important;height:42px!important;border:1px solid rgba(40,255,100,.85)!important;border-radius:12px!important;background:rgba(0,16,7,.78)!important;box-shadow:0 0 14px rgba(20,230,80,.16)!important}
+  .global-header-actions .global-login-link{display:none!important}
+  .global-header-actions .language-select{display:none!important}
+  .global-header-inner>.global-header-actions>*{align-self:center!important}
+  .notification-popover{inset-inline-end:0!important}
+}
+@media(max-width:390px){
+  .global-header-inner{padding-inline:8px!important;gap:5px!important}
+  .global-header-actions{gap:6px!important}
+  .global-header-actions .hamburger-btn,.global-header-actions .notification-bell{width:38px!important;height:38px!important;flex-basis:38px!important}
+  .global-header-actions .global-balance{padding:6px 8px!important}
 }
