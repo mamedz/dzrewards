@@ -120,6 +120,11 @@ export default function DesignStudioPage() {
       </section>
 
       <section className="cards" style={{ marginTop: 20 }}>
+        <Link href="/admin/design/pages" className="card" style={{ textDecoration: "none" }}>
+          <div style={{ fontSize: 30 }}>📱</div><h2>محرر الصفحات والقائمة</h2>
+          <p>تخصيص كل صفحة بشكل مستقل والتحكم في عناصر قائمة الخطوط الثلاثة وترتيبها.</p>
+          <strong style={{ color: "var(--green)" }}>فتح محرر الصفحات ←</strong>
+        </Link>
         <Link href="/admin/brand" className="card" style={{ textDecoration: "none" }}>
           <div style={{ fontSize: 30 }}>🎨</div><h2>الشعار والهوية</h2>
           <p>تغيير الشعار الرئيسي وأيقونة الموقع واسم المنصة.</p>
