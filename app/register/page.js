@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
 
@@ -14,15 +14,19 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [referralCode, setReferralCode] = useState("");
+  const [registrationSettings, setRegistrationSettings] = useState({ birth_date:{visible:true,required:false}, wilaya:{visible:true,required:false}, phone:{visible:true,required:false} });
+  const [birthDate, setBirthDate] = useState("");
+  const [wilaya, setWilaya] = useState("");
+  const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
-  async function handleRegister(e) {
+  useEffect(() => { let active = true; supabase.rpc("get_dz_registration_settings").then(({data}) => { if(active && data) setRegistrationSettings(prev => ({...prev,...data})); }); return () => { active = false; }; }, []);\n\n  async function handleRegister(e) {
     e.preventDefault();
     setLoading(true);
     setMessage("");
 
-    if (password !== confirmPassword) {
+    const fields = registrationSettings;\n    if (fields.birth_date?.visible && fields.birth_date?.required && !birthDate) { setLoading(false); setMessage(t("يرجى إدخال تاريخ الميلاد.")); return; }\n    if (fields.wilaya?.visible && fields.wilaya?.required && !wilaya) { setLoading(false); setMessage(t("يرجى اختيار ولاية الإقامة.")); return; }\n    const normalizedPhone = phone.replace(/[\\s()-]/g, "");\n    if (fields.phone?.visible && fields.phone?.required && !normalizedPhone) { setLoading(false); setMessage(t("يرجى إدخال رقم الهاتف.")); return; }\n    if (fields.phone?.visible && normalizedPhone && !/^(?:\\+213|0)(?:[5-7]\\d{8})$/.test(normalizedPhone)) { setLoading(false); setMessage(t("رقم الهاتف الجزائري غير صحيح.")); return; }\n\n    if (password !== confirmPassword) {
       setLoading(false);
       setMessage(t("كلمتا المرور غير متطابقتين."));
       return;
@@ -63,7 +67,7 @@ export default function RegisterPage() {
         data: {
           full_name: name.trim(),
           username: cleanUsername,
-          referral_code: chosenReferral
+          referral_code: chosenReferral,\n          birth_date: fields.birth_date?.visible ? (birthDate || null) : null,\n          wilaya: fields.wilaya?.visible ? (wilaya || null) : null,\n          phone: fields.phone?.visible ? (normalizedPhone ? (normalizedPhone.startsWith("+213") ? normalizedPhone : "+213" + normalizedPhone.slice(1)) : null) : null
         },
         emailRedirectTo: typeof window !== "undefined" ? `${window.location.origin}/login` : undefined
       }
