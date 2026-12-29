@@ -48,9 +48,6 @@ export default function AdminMessagesPage() {
       const { data: canManageMessages, error: messagePermissionError } = await supabase.rpc("dz_has_admin_permission", { p_permission: "manage_messages" });
       if (!active) return;
       if (messagePermissionError || canManageMessages !== true) { window.location.href = "/admin"; return; }
-      const { data: canViewUsers, error: usersPermissionError } = await supabase.rpc("dz_has_admin_permission", { p_permission: "view_users" });
-      if (!active) return;
-      if (usersPermissionError || canViewUsers !== true) { setError("تحتاج إلى صلاحية عرض المستخدمين لإدارة صندوق الدعم."); setLoading(false); return; }
       setAdmin(auth.user);
       const { data: ownerProfile } = await supabase.from("profiles").select("avatar_url").eq("id", auth.user.id).maybeSingle();
       let avatar = ownerProfile?.avatar_url || auth.user.user_metadata?.avatar_url || "";
@@ -59,9 +56,9 @@ export default function AdminMessagesPage() {
         avatar = ownerPost?.avatar_url || "";
       }
       if (active) setOwnerAvatar(avatar);
-      const { data, error: usersError } = await supabase.rpc("admin_list_users");
+      const { data, error: usersError } = await supabase.rpc("admin_list_support_contacts");
       if (!active) return;
-      if (usersError) setError("تعذر تحميل قائمة المستخدمين. تحقق من صلاحيات الإدارة.");
+      if (usersError) setError("تعذر تحميل محادثات الدعم. تحقق من صلاحية إدارة الرسائل.");
       else {
         const list = data || [];
         setUsers(list);
