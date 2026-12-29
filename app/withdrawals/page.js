@@ -214,9 +214,9 @@ export default function WithdrawalsPage() {
             {item.admin_note ? <p>{item.admin_note}</p> : null}
           </div>
         ))}
-      </se
+      </section>
 
-      <section className="withdrawal-final-note"><strong>ملاحظة:</strong> يتم حجز المبلغ أثناء معالجة الطلب، ولا يمكن تقديم طلب جديد في حالة وجود طلب قيد المراجعة.</section>ction>
+      <section className="withdrawal-final-note"><strong>ملاحظة:</strong> يتم حجز المبلغ أثناء معالجة الطلب، ولا يمكن تقديم طلب جديد في حالة وجود طلب قيد المراجعة.</section>
     </main>
   );
 }
