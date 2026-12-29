@@ -28,7 +28,8 @@ on storage.objects for update to authenticated
 using (bucket_id='dz-task-proofs' and (storage.foldername(name))[1]=auth.uid()::text)
 with check (bucket_id='dz-task-proofs' and (storage.foldername(name))[1]=auth.uid()::text);
 
-create or replace function public.admin_list_tasks()
+drop function if exists public.admin_list_tasks();
+create function public.admin_list_tasks()
 returns table (
   id uuid, title text, description text, reward_points bigint,
   action_url text, is_active boolean, assign_to_new_users boolean,
@@ -82,7 +83,8 @@ begin
 end;
 $$;
 
-create or replace function public.user_list_my_tasks()
+drop function if exists public.user_list_my_tasks();
+create function public.user_list_my_tasks()
 returns table (
   assignment_id uuid, task_id uuid, title text, description text,
   reward_points bigint, action_url text, status text, proof text,
@@ -135,7 +137,8 @@ begin
 end;
 $$;
 
-create or replace function public.admin_list_task_submissions()
+drop function if exists public.admin_list_task_submissions();
+create function public.admin_list_task_submissions()
 returns table (
   assignment_id uuid, task_id uuid, user_id uuid, title text,
   reward_points bigint, proof text, status text, assigned_at timestamptz,
