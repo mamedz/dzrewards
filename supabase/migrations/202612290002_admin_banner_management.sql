@@ -93,6 +93,8 @@ begin
  if p_sort_order is null or p_sort_order not between 0 and 1000 then raise exception 'ترتيب البنر غير صالح'; end if;
  if p_id is null and (p_image_url is null or length(trim(p_image_url))<8) then raise exception 'ارفع صورة البنر أولاً'; end if;
  if p_link_url is not null and length(trim(p_link_url))>2000 then raise exception 'رابط البنر طويل جداً'; end if;
+ if p_link_url is not null and trim(p_link_url)<>'' and trim(p_link_url) !~* '^https?://' then raise exception 'رابط البنر يجب أن يبدأ بـ http أو https'; end if;
+ if p_image_url is not null and trim(p_image_url) !~* '^https://' then raise exception 'رابط الصورة غير صالح'; end if;
  if coalesce(p_is_active,true) then
   select count(*) into active_count from public.dz_banners b
    where b.is_active=true and (p_id is null or b.id<>p_id);
