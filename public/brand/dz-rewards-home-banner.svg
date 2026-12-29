@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" role="img" aria-labelledby="title desc">
+<title id="title">DZ Rewards</title><desc id="desc">منصة المكافآت الجزائرية</desc>
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#00150c"/><stop offset=".55" stop-color="#020b07"/><stop offset="1" stop-color="#001c0d"/></linearGradient>
+ <linearGradient id="neon"><stop stop-color="#00a94f"/><stop offset=".5" stop-color="#00ff69"/><stop offset="1" stop-color="#00a94f"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff58b"/><stop offset=".5" stop-color="#ffd21b"/><stop offset="1" stop-color="#d68a00"/></linearGradient>
+ <linearGradient id="silver" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9aa6a8"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#13ff72" opacity=".16"/></pattern>
+</defs>
+<rect width="900" height="400" rx="28" fill="url(#bg)"/><rect width="900" height="400" rx="28" fill="url(#dots)"/>
+<path d="M-40 310Q160 80 330 190T690 70T960 125M-40 360Q170 130 330 240T690 120T960 175" fill="none" stroke="#00ff69" stroke-width="4" opacity=".72" filter="url(#glow)"/>
+<rect x="5" y="5" width="890" height="390" rx="25" fill="none" stroke="url(#neon)" stroke-width="4"/>
+<!-- phone -->
+<g transform="translate(52 48) rotate(-8 105 150)">
+ <rect x="8" y="0" width="208" height="310" rx="30" fill="#101a19" stroke="url(#silver)" stroke-width="7"/>
+ <rect x="20" y="17" width="184" height="278" rx="20" fill="#00150c" stroke="#00dc61" stroke-width="2"/>
+ <text x="112" y="55" text-anchor="middle" fill="url(#gold)" font-size="23" font-weight="900">DZ Rewards</text>
+ <g fill="#092b1b" stroke="#1ce978" stroke-width="1.5">
+  <rect x="34" y="77" width="156" height="43" rx="10"/><rect x="34" y="129" width="156" height="43" rx="10"/><rect x="34" y="181" width="156" height="43" rx="10"/><rect x="34" y="233" width="156" height="43" rx="10"/>
+ </g>
+ <g fill="#00f36c"><circle cx="54" cy="98" r="10"/><circle cx="54" cy="150" r="10"/><circle cx="54" cy="202" r="10"/><circle cx="54" cy="254" r="10"/></g>
+ <g fill="#fff" font-size="17" font-weight="700" text-anchor="end"><text x="178" y="104">اكتشف العروض</text><text x="178" y="156">نفذ المهام</text><text x="178" y="208">اجمع النقاط</text><text x="178" y="260">اسحب أرباحك</text></g>
+ <g stroke="#fff" stroke-width="3" fill="none"><path d="m49 98 4 4 7-9m-11 57 4 4 7-9m-11 57 4 4 7-9m-11 57 4 4 7-9"/></g>
+</g>
+<!-- coins -->
+<g fill="url(#gold)" stroke="#9b6800" stroke-width="3">
+ <ellipse cx="315" cy="120" rx="38" ry="13"/><path d="M277 120v34c0 17 76 17 76 0v-34" fill="#dca600"/><ellipse cx="315" cy="154" rx="38" ry="13"/>
+ <ellipse cx="360" cy="260" rx="29" ry="10"/><path d="M331 260v26c0 14 58 14 58 0v-26" fill="#dca600"/><ellipse cx="360" cy="286" rx="29" ry="10"/>
+</g>
+<!-- gift -->
+<g transform="translate(290 235)">
+ <rect x="0" y="48" width="150" height="90" rx="12" fill="#101b16" stroke="url(#gold)" stroke-width="6"/>
+ <path d="M-10 43H160V75H-10Z" fill="url(#gold)" stroke="#9c6500" stroke-width="4"/>
+ <path d="M75 43V138" stroke="#00e85e" stroke-width="10"/>
+ <path d="M75 43C5 35 8 -8 43 8C61 16 69 32 75 43C81 32 89 16 107 8C142 -8 145 35 75 43Z" fill="none" stroke="url(#gold)" stroke-width="10"/>
+</g>
+<!-- brand and flag -->
+<g transform="translate(465 62)">
+ <text x="0" y="120" fill="url(#silver)" font-size="88" font-weight="900" font-style="italic">DZ</text>
+ <text x="150" y="120" fill="url(#gold)" font-size="82" font-weight="900" font-style="italic">Rewards</text>
+ <path d="M5 145H80M560 145H620" stroke="url(#neon)" stroke-width="7" stroke-linecap="round"/>
+ <text x="310" y="185" text-anchor="middle" fill="#fff" font-size="34" font-weight="700">منصة المكافآت الجزائرية</text>
+ <g transform="translate(520 -30)">
+  <circle cx="42" cy="42" r="43" fill="#fff" opacity=".96"/>
+  <path d="M42 0A42 42 0 0 0 42 84Z" fill="#009b3a"/>
+  <path d="M51 18a25 25 0 1 0 0 48 22 22 0 1 1 0-48Z" fill="#d71920"/>
+  <path d="m54 29 5 13 14 0-11 8 4 14-12-8-12 8 4-14-11-8h14Z" fill="#d71920"/>
+ </g>
+</g>
+<!-- quick category icons -->
+<g transform="translate(490 290)" fill="#06160d" stroke="url(#gold)" stroke-width="3">
+ <rect x="0" y="0" width="85" height="78" rx="15"/><rect x="98" y="0" width="85" height="78" rx="15"/><rect x="196" y="0" width="85" height="78" rx="15"/><rect x="294" y="0" width="85" height="78" rx="15"/>
+</g>
+<g fill="url(#gold)" text-anchor="middle" font-size="22" font-weight="800"><text x="532" y="337">🎮</text><text x="630" y="337">✓</text><text x="728" y="337">▶</text><text x="826" y="337">👥</text></g>
+<g fill="#fff" text-anchor="middle" font-size="16" font-weight="700"><text x="532" y="360">ألعاب</text><text x="630" y="360">مهام</text><text x="728" y="360">عروض</text><text x="826" y="360">دعوة الأصدقاء</text></g>
+</svg>
