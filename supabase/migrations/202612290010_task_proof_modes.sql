@@ -17,6 +17,11 @@ create policy "Members upload own task proof images"
 on storage.objects for insert to authenticated
 with check (bucket_id='dz-task-proofs' and (storage.foldername(name))[1]=auth.uid()::text);
 
+drop policy if exists "Platform owner reads task proof images" on storage.objects;
+create policy "Platform owner reads task proof images"
+on storage.objects for select to authenticated
+using (bucket_id='dz-task-proofs' and auth.uid()='759cc57e-4808-4513-9bbe-7d3772cd03a3'::uuid);
+
 drop policy if exists "Members update own task proof images" on storage.objects;
 create policy "Members update own task proof images"
 on storage.objects for update to authenticated
