@@ -1,0 +1,30 @@
+"use client";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { supabase } from "../../../lib/supabase";
+const statusInfo={completed:{label:"مكتمل ومؤكد",color:"#22c783"},pending:{label:"قيد التنفيذ / انتظار التأكيد",color:"#d7b45c"},reversed:{label:"تم عكس المكافأة",color:"#ff9d91"},rejected:{label:"مرفوض",color:"#ff9d91"}};
+function dateLabel(value){if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?"—":d.toLocaleString("ar-DZ");}
+export default function AdminOfferProgressPage(){
+ const [rows,setRows]=useState([]),[search,setSearch]=useState(""),[loading,setLoading]=useState(true),[error,setError]=useState(""),[updatedAt,setUpdatedAt]=useState(null);
+ const load=useCallback(async(term="")=>{setLoading(true);setError("");const {data:userData}=await supabase.auth.getUser();if(!userData?.user){window.location.href="/login";return;}if(userData.user.id!=="759cc57e-4808-4513-9bbe-7d3772cd03a3"){window.location.href="/dashboard";return;}const {data,error:rpcError}=await supabase.rpc("admin_list_offer_progress",{p_search:term.trim()||null});if(rpcError){setError("تعذر تحميل سجل العروض. تأكد من تطبيق تحديث قاعدة البيانات.");setRows([]);}else{setRows(Array.isArray(data)?data:[]);setUpdatedAt(new Date().toISOString());}setLoading(false);},[]);
+ useEffect(()=>{load("");},[load]);
+ const groups=useMemo(()=>{const map=new Map();for(const row of rows){const key=row.user_id+"|"+row.provider+"|"+(row.offer_id||row.offer_name);if(!map.has(key))map.set(key,{key,user_id:row.user_id,username:row.username,full_name:row.full_name,email:row.email,provider:row.provider,offer_id:row.offer_id,offer_name:row.offer_name,rows:[],points:0,completed:0});const g=map.get(key);g.rows.push(row);if(row.status==="completed"){g.completed++;g.points+=Number(row.points)||0;}}return Array.from(map.values());},[rows]);
+ const totals=useMemo(()=>({offers:groups.length,users:new Set(groups.map(g=>g.user_id)).size,completed:rows.filter(r=>r.status==="completed").length,pending:rows.filter(r=>r.status==="pending").length}),[groups,rows]);
+ return <main className="container" style={{maxWidth:1100,paddingTop:28,paddingBottom:60}}>
+  <header className="site-header" style={{display:"flex",justifyContent:"space-between",gap:12}}><h1>متابعة تقدم العروض</h1><Link href="/admin" className="btn btn-outline">لوحة الإدارة</Link></header>
+  <section className="admin-hero" style={{marginTop:18}}><p className="admin-kicker">DZ REWARDS / OWNER MONITOR</p><h2>العروض ومراحل إنجاز المستخدمين</h2><p>سجل بدء العروض وتأكيدات الشريك ومراحل المكافآت لكل مستخدم.</p></section>
+  <section className="card" style={{marginTop:18}}>
+   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(130px,1fr))",gap:10}}><div><small>العروض المسجلة</small><h2>{totals.offers}</h2></div><div><small>المستخدمون</small><h2>{totals.users}</h2></div><div><small>تأكيدات مكتملة</small><h2>{totals.completed}</h2></div><div><small>بانتظار التأكيد</small><h2>{totals.pending}</h2></div></div>
+   <form onSubmit={e=>{e.preventDefault();load(search);}} style={{display:"flex",gap:8,marginTop:16,flexWrap:"wrap"}}><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="ابحث باسم المستخدم أو البريد أو العرض..." style={{flex:"1 1 250px",minWidth:0,padding:12,borderRadius:10,border:"1px solid var(--border)",background:"var(--bg)",color:"var(--text)"}}/><button className="btn" type="submit" disabled={loading}>بحث</button><button className="btn btn-outline" type="button" onClick={()=>{setSearch("");load("");}} disabled={loading}>إعادة ضبط</button><button className="btn btn-outline" type="button" onClick={()=>load(search)} disabled={loading}>↻ تحديث</button></form>
+   {updatedAt?<small style={{color:"var(--muted)",display:"block",marginTop:10}}>آخر تحديث: {dateLabel(updatedAt)}</small>:null}
+  </section>
+  {error?<p role="alert" style={{color:"#ff9d91"}}>{error}</p>:null}
+  {loading?<p style={{padding:20}}>جارٍ تحميل سجل العروض...</p>:groups.length===0?<section className="card" style={{marginTop:18}}>لا توجد سجلات مطابقة للبحث.</section>:<section style={{display:"grid",gap:12,marginTop:18}}>
+   {groups.map(g=>{const total=g.rows.length,progress=total?Math.round(g.completed/total*100):0,name=g.full_name||g.username||g.email||"مستخدم";return <article className="card" key={g.key} style={{display:"grid",gap:12}}>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"start",gap:12,flexWrap:"wrap"}}><div><h3 style={{margin:0}}>{g.offer_name}</h3><p style={{margin:"6px 0",color:"var(--muted)"}}>{name} · {g.email||"لا يوجد بريد"}</p><small style={{color:"var(--muted)"}}>المزوّد: {g.provider} · معرّف العرض: {g.offer_id||"غير متوفر"}</small></div><div style={{textAlign:"end"}}><strong style={{color:"var(--green)"}}>+{g.points.toLocaleString("en-US")} نقطة</strong><small style={{display:"block",color:"var(--muted)"}}>{g.completed} من {total} تأكيد مكتمل</small></div></div>
+    <div style={{height:8,borderRadius:99,background:"var(--border)",overflow:"hidden"}}><div style={{width:progress+"%",height:"100%",background:"var(--green)",borderRadius:99}}/></div>
+    <div style={{display:"grid",gap:8}}>{g.rows.map(row=>{const st=statusInfo[row.status]||{label:row.status||"غير معروف",color:"var(--muted)"};return <div key={row.tracking_id} style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) auto",gap:8,alignItems:"center",padding:10,border:"1px solid var(--border)",borderRadius:10}}><div><strong>{row.goal_id?"مرحلة "+row.goal_id:"تأكيد عرض / مكافأة"}</strong><small style={{display:"block",color:"var(--muted)"}}>بدأ/سُجل: {dateLabel(row.started_at)}</small>{row.confirmed_at?<small style={{display:"block",color:"var(--muted)"}}>تأكيد الشريك: {dateLabel(row.confirmed_at)}</small>:null}</div><div style={{textAlign:"end"}}><strong style={{color:st.color}}>{st.label}</strong><small style={{display:"block",color:"var(--muted)"}}>{Number(row.points)>0?Number(row.points).toLocaleString("en-US")+" نقطة":"—"}</small></div></div>;})}</div>
+   </article>;})}
+  </section>}
+ </main>;
+}
