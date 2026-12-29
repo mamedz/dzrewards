@@ -47,8 +47,10 @@ The following files belong to the site-design and delegated-admin feature branch
 15. `migrations/20261229100014_support_inbox_scoped_contacts.sql`
 16. `migrations/20261229100015_require_user_view_for_selected_task_assignment.sql`
 17. `migrations/20261229100016_enforce_permission_dependencies.sql`
+18. `migrations/20261229100017_advertising_management.sql`
+19. `migrations/20261229100018_keep_financial_permissions_owner_only.sql`
 
-These are pending review and are not part of the already-applied production migration history. Do not apply them to the production database until the complete SQL review is finished and the project owner explicitly approves that separate operation.
+These are pending review and are not part of the already-applied production migration history. Do not apply them to the production database until the complete SQL review is finished and the project owner explicitly approves that separate operation. The advertising migration (17) must precede migration 18, which removes delegated financial permissions again after the advertising permission list is expanded.
 
 ## Optional development-only test controls
 
