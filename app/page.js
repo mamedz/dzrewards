@@ -66,7 +66,7 @@ export default function Home() {
               <span>✓ أكمل العروض</span><span>✓ نفذ المهام</span><span>✓ اجمع النقاط</span><span>✓ اطلب المكافآت</span>
             </div>
           </div>
-          <div className="dz-banner-dots"><i></i><i className="active"></i><i></i></div>
+          <div className="dz-banner-dots"><i className="active"></i><i></i><i></i></div>
           <div className="dz-home-intro">
             <h2>اربح المكافآت بكل <em>سهولة</em></h2>
             <p>أكمل العروض والمهام البسيطة، اجمع النقاط، ثم اسحب أرباحك عبر وسائل دفع محلية موثوقة في الجزائر.</p>
