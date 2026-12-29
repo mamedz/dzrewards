@@ -50,14 +50,6 @@ export default function Home() {
     return () => window.clearInterval(timer);
   }, [banners.length]);
 
-  useEffect(() => {
-    try {
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-    } catch (error) {
-      console.warn("AdSense unit could not be initialized yet.", error);
-    }
-  }, []);
-
   return (
     <main>
       <section className="dz-home-hero">
