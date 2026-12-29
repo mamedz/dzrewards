@@ -15,6 +15,8 @@ export default function DashboardPage() {
   const [user, setUser] = useState(null);
   const [avatar, setAvatar] = useState("");
   const [balance, setBalance] = useState(0);
+  const [referralCount, setReferralCount] = useState(null);
+  const [withdrawnPoints, setWithdrawnPoints] = useState(null);
   const [transactions, setTransactions] = useState([]);
   const [offerTasks, setOfferTasks] = useState([]);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -28,11 +30,13 @@ export default function DashboardPage() {
       const current = data.user;
       if (active) setUser(current);
 
-      const [{ data: adminStatus }, { data: records, error: recordsError }, { data: taskRecords }, { data: profile }] = await Promise.all([
+      const [{ data: adminStatus }, { data: records, error: recordsError }, { data: taskRecords }, { data: profile }, { count: referrals, error: referralsError }, { data: paidWithdrawals, error: withdrawalsError }] = await Promise.all([
         supabase.rpc("is_current_user_admin"),
         supabase.from("wallet_transactions").select("id,transaction_type,amount,description,created_at").eq("user_id", current.id).order("created_at", { ascending: false }),
         supabase.from("offer_completion_tracking").select("id,offer_name,status,points,started_at,confirmed_at").eq("user_id", current.id).order("updated_at", { ascending: false }).limit(30),
-        supabase.from("profiles").select("avatar_url").eq("id", current.id).maybeSingle()
+        supabase.from("profiles").select("avatar_url").eq("id", current.id).maybeSingle(),
+        supabase.from("referrals").select("id", { count: "exact", head: true }).eq("referrer_user_id", current.id),
+        supabase.from("withdrawal_requests").select("amount_points").eq("user_id", current.id).eq("status", "paid")
       ]);
       if (!active) return;
       setIsAdmin(adminStatus === true);
@@ -45,6 +49,8 @@ export default function DashboardPage() {
       setBalance(total);
       setTransactions(list);
       setOfferTasks(taskRecords || []);
+      setReferralCount(referralsError ? null : (referrals || 0));
+      setWithdrawnPoints(withdrawalsError ? null : (paidWithdrawals || []).reduce((sum, item) => sum + (Number(item.amount_points) || 0), 0));
       setLoading(false);
     }
     loadDashboard();
@@ -86,8 +92,8 @@ export default function DashboardPage() {
 
       <section className="dz-ref-stats" aria-label={t("إحصائيات الحساب")}>
         <article><span>{t("رصيد النقاط")}</span><strong>{number(balance)}</strong></article>
-        <article><span>{t("إجمالي الإحالات")}</span><strong>—</strong></article>
-        <article><span>{t("الأرباح المسحوبة")}</span><strong>—</strong></article>
+        <article><span>{t("إجمالي الإحالات")}</span><strong>{referralCount === null ? "—" : number(referralCount)}</strong></article>
+        <article><span>{t("الأرباح المسحوبة")}</span><strong>{withdrawnPoints === null ? "—" : number(withdrawnPoints)}</strong></article>
         <article><span>{t("العروض المنجزة")}</span><strong>{completedTasks}</strong></article>
       </section>
 
