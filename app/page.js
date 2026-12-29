@@ -111,6 +111,8 @@ export default function Home() {
         </div>
       </section>
 
+      <AdPlacement placementKey="home_bottom" />
+
       <footer className="site-footer">
         <div className="container">
           <div className="logo home-footer-logo"><BrandLogo compact className="home-footer-logo-image" alt="DZ Rewards" /></div>
