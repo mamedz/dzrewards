@@ -33,6 +33,7 @@ const pages = [
   ["/admin/messages", "رسائل الإدارة"],
   ["/admin/design", "استوديو تصميم الموقع"],
   ["/admin/design/pages", "محرر الصفحات"],
+  ["/admin/registration", "إعدادات إنشاء الحساب"],
 ];
 const defaults = { label:"", pageTitle:"", pageDescription:"", visible:true, bg:"", surface:"", green:"", gold:"", contentWidth:"1180", radius:"16" };
 const baseMenu = pages.slice(0,9).map(([href,label],i)=>({href,label,visible:true,order:i+1}));
