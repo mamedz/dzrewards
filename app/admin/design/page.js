@@ -48,7 +48,7 @@ export default function DesignStudioPage() {
     (async () => {
       const { data: user } = await supabase.auth.getUser();
       if (!user?.user) { window.location.href = "/login"; return; }
-      const { data: admin, error: authError } = await supabase.rpc("is_current_user_admin");
+      const { data: admin, error: authError } = await supabase.rpc("dz_has_admin_permission", { p_permission: "manage_design" });
       if (authError || admin !== true) { window.location.href = "/dashboard"; return; }
       const { data, error: loadError } = await supabase.rpc("admin_get_dz_design_draft");
       if (!active) return;
