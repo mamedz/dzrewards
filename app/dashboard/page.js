@@ -38,7 +38,7 @@ export default function DashboardPage() {
 
       const [{ data: adminStatus }, { data: records, error: recordsError }, { data: taskRecords }, { data: profile }, { count: referrals, error: referralsError }, { count: withdrawals, error: withdrawalsError }, { data: codeData }] = await Promise.all([
         supabase.rpc("is_current_user_admin"),
-        supabase.from("wallet_transactions").select("id,transaction_type,amount,description,created_at").eq("user_id", current.id).order("created_at", { ascending: false }).limit(40),
+        supabase.from("wallet_transactions").select("id,transaction_type,amount,description,created_at").eq("user_id", current.id).order("created_at", { ascending: false }),
         supabase.from("offer_completion_tracking").select("id,offer_name,status,points,started_at,confirmed_at,updated_at").eq("user_id", current.id).order("updated_at", { ascending: false }).limit(30),
         supabase.from("profiles").select("avatar_url").eq("id", current.id).maybeSingle(),
         supabase.from("referrals").select("id", { count: "exact", head: true }).eq("referrer_user_id", current.id),
