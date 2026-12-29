@@ -4077,3 +4077,43 @@ main.container .btn:active, main.container button.btn:active { transform: scale(
     height:26px !important;
   }
 }
+
+
+/* Final correction: restore the supplied homepage banner and reference artwork. */
+@media (max-width:760px) {
+  .dz-home-hero .dz-promo-banner-image,
+  .dz-home-hero .dz-banner-dots {
+    display:block !important;
+  }
+  .dz-home-hero { padding-top:8px !important; }
+  .dz-home-hero > .container { padding-left:18px !important;padding-right:18px !important; }
+  .dz-promo-banner-image {
+    display:block !important;
+    width:100% !important;
+    aspect-ratio:377 / 209 !important;
+    height:auto !important;
+    overflow:hidden !important;
+    border:1px solid rgba(0,255,100,.6) !important;
+    border-radius:15px !important;
+  }
+  .dz-promo-banner-image .dz-home-banner-reference {
+    object-fit:cover !important;
+    object-position:center !important;
+  }
+  .dz-banner-dots { display:flex !important;justify-content:center !important; }
+  .dz-home-intro { margin-top:0 !important;padding-top:4px !important;margin-bottom:10px !important; }
+  .dz-home-features { gap:7px !important; }
+  .dz-home-features .dz-feature-card {
+    height:62px !important;min-height:62px !important;max-height:62px !important;
+    grid-template-columns:28px minmax(0,1fr) 34px !important;
+    grid-template-rows:1fr 1fr !important;
+    padding:5px 12px !important;
+  }
+  .dz-home-features .dz-feature-icon svg {
+    display:block !important;
+    width:28px !important;height:28px !important;
+    fill:none !important;stroke-width:2.5 !important;
+    stroke-linecap:round !important;stroke-linejoin:round !important;
+    shape-rendering:geometricPrecision !important;
+  }
+}
