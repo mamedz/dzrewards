@@ -6,7 +6,7 @@
 create or replace function public.admin_list_users()
 returns table (
   user_id uuid, email text, registered_at timestamptz, full_name text,
-  username text, phone text, balance_points bigint
+  username text, phone text, balance_points numeric
 )
 language plpgsql security definer set search_path=public,auth
 as $$
@@ -15,7 +15,7 @@ begin
   return query
   select u.id,u.email::text,u.created_at,p.full_name::text,p.username::text,p.phone::text,
     coalesce(sum(case when wt.transaction_type='credit' then wt.amount
-      when wt.transaction_type='debit' then -wt.amount else 0 end),0)::bigint
+      when wt.transaction_type='debit' then -wt.amount else 0 end),0)::numeric(20,4)
   from auth.users u
   left join public.profiles p on p.id=u.id
   left join public.wallet_transactions wt on wt.user_id=u.id
