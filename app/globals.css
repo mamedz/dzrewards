@@ -4942,3 +4942,17 @@ body {
 .dz-cta-primary {
   --page-action-color: var(--page-green, var(--green));
 }
+
+
+/* Route-specific presentation settings controlled by the owner design studio. */
+.container {
+  max-width: var(--page-content-width, 1180px);
+}
+.card,
+.auth-card,
+.dz-feature-card {
+  border-radius: var(--page-radius, 16px);
+}
+body {
+  background-color: var(--page-bg, var(--bg));
+}
