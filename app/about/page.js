@@ -15,7 +15,7 @@ export default function AboutPage() {
     }}>
       <div style={{ maxWidth: "800px", margin: "auto" }}>
         <a href="/" aria-label="العودة إلى الرئيسية" style={{ display: "inline-flex", alignItems: "center" }}>
-          <img src="/brand/dz-rewards-logo.svg" alt="شعار المنصة" style={{ width: 76, height: 76, objectFit: "contain" }} />
+          <BrandLogo compact alt="شعار المنصة" style={{ width: 76, height: 76, objectFit: "contain" }} />
         </a>
 
         <section style={{
