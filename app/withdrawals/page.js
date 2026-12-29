@@ -142,11 +142,6 @@ export default function WithdrawalsPage() {
 
   return (
     <main className="container" style={{ paddingTop: 25, maxWidth: 900 }}>
-      <header className="site-header">
-        <Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
-        <Link href="/dashboard" className="btn btn-outline">{t("لوحة التحكم")}</Link>
-      </header>
-
       <section className="hero">
         <p>{t("السحب اليدوي")}</p>
         <h1>{t("طلبات السحب")}</h1>
