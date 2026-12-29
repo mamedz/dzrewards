@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../../lib/supabase";
+import { BrandLogo } from "../../../components/BrandProvider";
 
 const labels = {
   pending: "قيد المراجعة",
@@ -197,7 +198,7 @@ export default function AdminWithdrawalsPage() {
   return (
     <main className="container admin-page" style={{ paddingTop: 25, maxWidth: 1100 }}>
       <header className="site-header admin-tools-header admin-topbar">
-        <Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
+        <Link href="/" className="logo"><BrandLogo className="global-brand-logo" alt="DZ Rewards" /></Link>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <button className="btn btn-outline" onClick={refreshAll}>تحديث البيانات</button>
           <Link href="/admin/messages" className="btn btn-outline">رسائل المستخدمين</Link>
