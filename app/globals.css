@@ -4968,3 +4968,7 @@ body {
 .community-owner-dm{display:grid;gap:10px;margin:12px 0;padding:14px;border:1px solid rgba(22,199,132,.3);border-radius:14px;background:rgba(22,199,132,.055)}
 .community-owner-dm textarea{width:100%;min-height:82px;resize:vertical}
 .community-owner-dm>div{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+
+
+/* Configurable icons for owner-managed navigation menu items. */
+.global-menu > a .global-menu-item-icon{display:inline-flex;align-items:center;justify-content:center;width:25px;min-width:25px;margin-inline-end:10px;font-size:17px;line-height:1;}
