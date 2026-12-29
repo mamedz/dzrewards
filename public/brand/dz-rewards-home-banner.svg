@@ -36,11 +36,11 @@
  <path d="M75 43C5 35 8 -8 43 8C61 16 69 32 75 43C81 32 89 16 107 8C142 -8 145 35 75 43Z" fill="none" stroke="url(#gold)" stroke-width="10"/>
 </g>
 <!-- brand and flag -->
-<g transform="translate(465 62)">
- <text x="0" y="120" fill="url(#silver)" font-size="88" font-weight="900" font-style="italic">DZ</text>
- <text x="150" y="120" fill="url(#gold)" font-size="82" font-weight="900" font-style="italic">Rewards</text>
+<g transform="translate(450 62)">
+ <text x="0" y="120" fill="url(#silver)" font-size="70" font-weight="900" font-style="italic">DZ</text>
+ <text x="125" y="120" fill="url(#gold)" font-size="64" font-weight="900" font-style="italic">Rewards</text>
  <path d="M5 145H80M560 145H620" stroke="url(#neon)" stroke-width="7" stroke-linecap="round"/>
- <text x="310" y="185" text-anchor="middle" fill="#fff" font-size="34" font-weight="700">منصة المكافآت الجزائرية</text>
+ <text x="310" y="185" text-anchor="middle" fill="#fff" font-size="30" font-weight="700">منصة المكافآت الجزائرية</text>
  <g transform="translate(520 -30)">
   <circle cx="42" cy="42" r="43" fill="#fff" opacity=".96"/>
   <path d="M42 0A42 42 0 0 0 42 84Z" fill="#009b3a"/>
