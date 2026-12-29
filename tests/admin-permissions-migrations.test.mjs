@@ -78,7 +78,7 @@ test("targeted notifications require view_users but broadcast only requires mana
   await setPermissions(ADMIN, ["manage_notifications"]);
   await as(ADMIN);
   await assert.rejects(
-    db.query("select public.admin_send_notification('Hello','Message',array['${USER}']::uuid[])"),
+    db.query("select public.admin_send_notification('Hello','Message',array[$1::uuid])", [USER]),
     /Missing administrator permission: view_users/
   );
   const result = await db.query("select public.admin_send_notification('Hello','Message',null) as count");
