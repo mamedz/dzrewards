@@ -6956,3 +6956,57 @@ input:focus, textarea:focus, select:focus {
   .withdrawal-form-card h2 { font-size:19px !important; }
 }
 @media(max-width:370px) { .withdrawal-rules-grid { grid-template-columns:1fr; } }
+
+
+/* Exact mobile reference layout for withdrawals: three info tiles, segmented payout choice, history then note. */
+.withdrawal-rules-grid { direction:rtl; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:10px !important; }
+.withdrawal-rule-card { min-height:116px; flex-direction:column; justify-content:center; text-align:center; gap:5px !important; padding:10px 7px !important; }
+.withdrawal-rule-card>span { width:42px !important; height:42px !important; flex-basis:42px !important; font-size:23px !important; }
+.withdrawal-rule-card div { align-items:center; gap:3px !important; }
+.withdrawal-rule-card small { font-size:12px !important; }
+.withdrawal-rule-card strong { font-size:clamp(12px,3.1vw,15px) !important; }
+.withdrawal-referral-rule { border-color:rgba(19,220,91,.55) !important; }
+.withdrawal-method-picker { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:8px; direction:rtl; }
+.withdrawal-method-option {
+  display:flex !important; align-items:center !important; justify-content:center !important; gap:9px !important;
+  min-width:0 !important; min-height:58px !important; padding:9px 10px !important;
+  border:1px solid rgba(30,190,105,.5) !important; border-radius:15px !important;
+  background:rgba(0,20,11,.68) !important; color:#f1fff5 !important; font-size:15px !important;
+}
+.withdrawal-method-option.is-selected {
+  border:2px solid #0fe66b !important; background:rgba(0,65,29,.5) !important;
+  box-shadow:0 0 13px rgba(15,230,107,.13),inset 0 0 12px rgba(15,230,107,.06) !important;
+}
+.withdrawal-method-option strong { white-space:nowrap; font-size:clamp(13px,3.4vw,17px); }
+.withdrawal-method-radio {
+  width:17px; height:17px; flex:0 0 17px; border:2px solid #82978b; border-radius:50%;
+}
+.withdrawal-method-option.is-selected .withdrawal-method-radio { border:5px solid #0fe66b; }
+.withdrawal-method-mark {
+  display:grid; place-items:center; flex:0 0 30px; width:30px; height:30px;
+  border-radius:8px; color:#f4d34e; background:rgba(255,255,255,.08); font-size:18px;
+}
+.withdrawal-method-mark.flexy-mark { flex-basis:auto; width:auto; height:26px; padding:0 6px; background:#ed1832; color:white; font-size:11px; font-weight:900; }
+.withdrawal-final-note {
+  padding:15px 16px; border:1px solid rgba(242,205,61,.75); border-radius:17px;
+  background:linear-gradient(135deg,rgba(64,48,0,.28),rgba(5,20,10,.95));
+  color:#e3e9df; font-size:13px; line-height:1.8; text-align:center;
+}
+.withdrawal-final-note strong { color:#f2d34c; }
+.withdrawal-history-card { padding:18px !important; }
+.withdrawal-history-card h2 { color:#f4fff6 !important; }
+@media(max-width:760px) {
+  .withdrawal-rules-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:7px !important; }
+  .withdrawal-rule-card { min-height:108px; padding:9px 4px !important; }
+  .withdrawal-rule-card>span { width:36px !important; height:36px !important; flex-basis:36px !important; font-size:20px !important; }
+  .withdrawal-rule-card small { font-size:10px !important; }
+  .withdrawal-rule-card strong { font-size:clamp(10px,2.9vw,13px) !important; line-height:1.45 !important; }
+  .withdrawal-method-picker { gap:8px; }
+  .withdrawal-method-option { gap:6px !important; min-height:54px !important; padding:7px 5px !important; }
+  .withdrawal-method-mark { width:25px; flex-basis:25px; height:25px; }
+  .withdrawal-method-mark.flexy-mark { width:auto; flex-basis:auto; }
+}
+@media(max-width:350px) {
+  .withdrawal-method-option { flex-wrap:wrap; }
+  .withdrawal-method-option strong { font-size:12px; }
+}
