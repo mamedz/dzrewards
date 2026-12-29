@@ -209,7 +209,17 @@ export default function SiteHeader() {
           {[{href:"/",label:"الرئيسية"},{href:"/offers",label:"العروض"},{href:"/tasks",label:"المهام"},{href:"/withdrawals",label:"السحب"},{href:"/referrals",label:"الإحالات"},{href:"/community",label:"المجتمع"},{href:"/support",label:"المساعدة"}].map((item,index)=><Link key={item.label+index} href={item.href} className={pathname===item.href && index===0 ? "active" : ""}>{item.label}</Link>)}
         </nav>
         <div className="global-header-actions">
-          <select className="language-select" aria-label="Language" value={locale} onChange={(e) => setLocale(e.target.value)}><option value="ar">AR</option><option value="fr">FR</option><option value="en">EN</option></select>
+          <button type="button" className={`hamburger-btn ${menuOpen ? "is-open" : ""}`} onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"} aria-expanded={menuOpen}>
+            <span></span><span></span><span></span>
+          </button>
+          {user ? (
+            <Link href="/wallet" className="global-balance" aria-label="رصيد النقاط في المحفظة">
+              <span className="balance-icon">✦</span>
+              <span className="balance-copy"><small>رصيدك</small><strong>{loading ? "..." : balance.toLocaleString("en-US")} <small>{t("نقطة")}</small></strong></span>
+            </Link>
+          ) : (
+            <Link href="/login" className="global-login-link">{t("تسجيل الدخول")}</Link>
+          )}
           {user ? (
             <div className="notification-bell-wrap">
               <button type="button" className={`notification-bell ${notificationOpen ? "is-open" : ""}`} onClick={toggleNotifications} aria-label="الإشعارات" aria-expanded={notificationOpen}>
@@ -239,18 +249,6 @@ export default function SiteHeader() {
               ) : null}
             </div>
           ) : null}
-          {user ? (
-            <Link href="/wallet" className="global-balance" aria-label="رصيد النقاط في المحفظة">
-              <span className="balance-icon">✦</span>
-              <span className="balance-copy"><small>رصيدك</small><strong>{loading ? "..." : balance.toLocaleString("en-US")} <small>{t("نقطة")}</small></strong></span>
-            </Link>
-          ) : (
-            <Link href="/login" className="global-login-link">{t("تسجيل الدخول")}</Link>
-          )}
-
-          <button type="button" className={`hamburger-btn ${menuOpen ? "is-open" : ""}`} onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"} aria-expanded={menuOpen}>
-            <span></span><span></span><span></span>
-          </button>
         </div>
       </div>
 
@@ -291,6 +289,14 @@ export default function SiteHeader() {
             ) : menuLinks.map((item) => (
               <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}><span className="global-menu-item-icon" aria-hidden="true">{String(item.icon||"").startsWith("data:image/") ? <img src={item.icon} alt="" /> : (item.icon || "🔹")}</span><span>{t(item.label)}</span></Link>
             ))}
+            <div className="global-menu-language">
+              <label htmlFor="global-menu-language-select">لغة الموقع</label>
+              <select id="global-menu-language-select" className="language-select" aria-label="لغة الموقع" value={locale} onChange={(e) => setLocale(e.target.value)}>
+                <option value="ar">العربية (AR)</option>
+                <option value="fr">Français (FR)</option>
+                <option value="en">English (EN)</option>
+              </select>
+            </div>
             <div className="global-menu-footer">
               {user ? <button type="button" onClick={logout}>{t("تسجيل الخروج")}</button> : <Link href="/register">{t("إنشاء حساب جديد")}</Link>}
             </div>
