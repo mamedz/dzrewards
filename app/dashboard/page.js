@@ -108,7 +108,7 @@ export default function DashboardPage() {
   const recentActivity = useMemo(() => [
     ...transactions.slice(0, 8).map(item => ({
       key: "tx-" + item.id,
-      title: item.description || (item.transaction_type === "credit" ? "مكافأة وإضافة نقاط" : "خصم نقاط"),
+      title: (() => { const description = String(item.description || "").trim(); const looksLikeId = /^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(description) || /^[0-9a-f]{16,}$/i.test(description); return !description || looksLikeId ? (item.transaction_type === "credit" ? "مكافأة وإضافة نقاط" : "خصم نقاط") : description; })(),
       detail: (item.transaction_type === "credit" ? "+" : "−") + number(item.amount) + " نقطة",
       status: item.transaction_type === "credit" ? "credit" : "debit",
       date: item.created_at,
