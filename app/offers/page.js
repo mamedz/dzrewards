@@ -262,30 +262,11 @@ function OffersPageContent() {
 
   return (
     <main className="container offers-page" style={{ paddingTop: "22px" }}>
-      <div className="offers-topline">
-        <Link href="/dashboard" className="offers-back">← لوحة المستخدم</Link>
-        <span className="offers-live"><i /> عروض متاحة الآن</span>
-      </div>
-
-      <section className="offers-hero">
-        <div className="offers-hero-copy">
-          <span className="offers-eyebrow">DZ REWARDS · مركز المكافآت</span>
-          <div className="offers-trust"><span>✓</span> مكافآتك تُسجّل مباشرة في رصيد DZ Rewards بعد التحقق</div>
-        </div>
-        <div className="offers-hero-art" aria-hidden="true">
-          <div className="offers-orbit orbit-one" />
-          <div className="offers-orbit orbit-two" />
-          <div className="offers-gift">✦</div>
-          <span className="offers-spark spark-one">✧</span>
-          <span className="offers-spark spark-two">✦</span>
-        </div>
-      </section>
-
       <AdPlacement placementKey="offers_top" allowAdSense={false} />
 
       <section className="offers-content">
         <div className="offers-section-head">
-          <div><span className="offers-eyebrow">اختر فرصتك</span><h2>العروض المتاحة</h2><p>العروض والمكافآت تختلف حسب بلدك وجهازك وشروط كل مهمة.</p></div>
+          <div><h2>العروض المتاحة</h2></div>
           <button className="offers-refresh" onClick={() => loadOffers(true)} disabled={loading || refreshing}>
             {refreshing ? "جارٍ التحديث..." : "↻ تحديث العروض"}
           </button>
