@@ -38,6 +38,7 @@ export default function SiteHeader() {
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [recentNotifications, setRecentNotifications] = useState([]);
   const [notificationsLoading, setNotificationsLoading] = useState(false);
+  const [notificationError, setNotificationError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuLinks, setMenuLinks] = useState(links);
   const [loading, setLoading] = useState(true);
@@ -160,13 +161,31 @@ export default function SiteHeader() {
   async function toggleNotifications() {
     const next = !notificationOpen;
     setNotificationOpen(next);
-    if (!next || !user) return;
+    if (!next) return;
+    if (!user) {
+      setNotificationError("يرجى تسجيل الدخول لعرض إشعاراتك.");
+      return;
+    }
     setNotificationsLoading(true);
-    const { data, error } = await supabase.from("user_notifications")
-      .select("id,title,message,notification_type,is_read,created_at")
-      .eq("user_id", user.id).order("created_at", { ascending: false }).limit(6);
-    if (!error) setRecentNotifications(data || []);
-    setNotificationsLoading(false);
+    setNotificationError("");
+    try {
+      const { data, error } = await supabase.from("user_notifications")
+        .select("id,title,message,notification_type,is_read,created_at")
+        .eq("user_id", user.id).order("created_at", { ascending: false }).limit(8);
+      if (error) throw error;
+      setRecentNotifications(data || []);
+      const unread = (data || []).filter(item => !item.is_read).length;
+      // Keep the badge count in sync with the full unread count.
+      const { count, error: countError } = await supabase.from("user_notifications")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id).eq("is_read", false);
+      if (!countError) setUnreadNotifications(count || unread);
+    } catch (error) {
+      console.error("Failed to load notifications:", error);
+      setNotificationError("تعذّر تحميل الإشعارات. حاول مجدداً.");
+    } finally {
+      setNotificationsLoading(false);
+    }
   }
 
   async function openNotification(item) {
@@ -231,7 +250,7 @@ export default function SiteHeader() {
                   <button className="notification-popover-backdrop" aria-label="إغلاق الإشعارات" onClick={() => setNotificationOpen(false)} />
                   <section className="notification-popover" aria-label="أحدث الإشعارات">
                     <div className="notification-popover-head"><strong>الإشعارات</strong><span>{unreadNotifications ? `${unreadNotifications} غير مقروء` : "كل شيء محدّث"}</span></div>
-                    {notificationsLoading ? <p className="notification-popover-state">جارٍ تحميل الإشعارات...</p> : recentNotifications.length ? <div className="notification-popover-list">
+                    {notificationError ? <p className="notification-popover-state notification-popover-error">{notificationError}</p> : notificationsLoading ? <p className="notification-popover-state">جارٍ تحميل الإشعارات...</p> : recentNotifications.length ? <div className="notification-popover-list">
                       {recentNotifications.map(item => (
                         <button type="button" key={item.id} className={`notification-popover-item ${item.is_read ? "" : "unread"}`} onClick={() => openNotification(item)}>
                           <span className="notification-item-icon">{item.notification_type === "task_completed" ? "🎉" : "🔔"}</span>
