@@ -288,6 +288,13 @@ begin
 end;
 $$;
 
+-- Delegated task reviewers may read private proof images for submitted tasks.
+drop policy if exists "Platform owner reads task proof images" on storage.objects;
+drop policy if exists "Authorized reviewers read task proof images" on storage.objects;
+create policy "Authorized reviewers read task proof images"
+on storage.objects for select to authenticated
+using (bucket_id='dz-task-proofs' and public.dz_has_admin_permission('review_tasks'));
+
 -- Brand and banner storage write policies use separate grants.
 drop policy if exists "DZ banner admin upload" on storage.objects;
 create policy "DZ banner admin upload" on storage.objects for insert to authenticated
