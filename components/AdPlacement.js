@@ -23,7 +23,7 @@ export default function AdPlacement({ placementKey="home_mid" }){
     supabase.rpc("get_active_dz_ad_placements").then(({data,error})=>{
       if(!active)return;
       const found=!error&&Array.isArray(data)?data.find(x=>x.placement_key===placementKey):null;
-      setPlacement(found||(!error&&placementKey==="home_mid"?fallback:null));
+      setPlacement(found||(error&&placementKey==="home_mid"?fallback:null));
     }).catch(()=>{if(active&&placementKey==="home_mid")setPlacement(fallback);});
     return()=>{active=false;};
   },[placementKey]);
