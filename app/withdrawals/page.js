@@ -150,17 +150,17 @@ export default function WithdrawalsPage() {
         </div>
       </section>
       <section className="withdrawal-rules-grid" aria-label="تفاصيل السحب">
-        <div className="withdrawal-rule-card withdrawal-referral-rule">
-          <span aria-hidden="true">♧</span>
-          <div><small>شرط السحب</small><strong>{withdrawalReferralExempt ? "استثناء إداري" : referralsLoadError ? "تعذر التحقق" : <>5 إحالات</>}</strong></div>
+        <div className="withdrawal-rule-card withdrawal-rule-minimum">
+          <span aria-hidden="true">◉</span>
+          <div><small>الحد الأدنى</small><strong>10,000 نقطة (1,000 دج)</strong></div>
         </div>
         <div className="withdrawal-rule-card">
           <span aria-hidden="true">↻</span>
           <div><small>سعر التحويل</small><strong>1,000 = 100 دج</strong></div>
         </div>
-        <div className="withdrawal-rule-card withdrawal-rule-minimum">
-          <span aria-hidden="true">◉</span>
-          <div><small>الحد الأدنى</small><strong>10,000 نقطة (1,000 دج)</strong></div>
+        <div className="withdrawal-rule-card withdrawal-referral-rule">
+          <span aria-hidden="true">♧</span>
+          <div><small>شرط السحب</small><strong>{withdrawalReferralExempt ? "استثناء إداري" : referralsLoadError ? "تعذر التحقق" : <>5 إحالات</>}</strong></div>
         </div>
       </section>
 
