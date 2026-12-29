@@ -5008,3 +5008,94 @@ body {
   color:var(--dz-menu-text, var(--text));
 }
 .global-menu > a { margin-block:calc(var(--dz-menu-gap, 8px) / 2); }
+
+
+/* Reference-matched mobile navigation menu: DZ Rewards green framed list. */
+@media (max-width:760px) {
+  .global-menu {
+    left:12px !important;
+    right:12px !important;
+    width:auto !important;
+    max-width:none !important;
+    padding:10px 12px 12px !important;
+    gap:0 !important;
+    border:1.5px solid #10e85b !important;
+    border-radius:17px !important;
+    background:linear-gradient(180deg,rgba(1,18,9,.98),rgba(0,10,5,.98)) !important;
+    box-shadow:0 0 0 1px rgba(17,232,91,.12),0 0 18px rgba(0,255,85,.22),0 18px 42px rgba(0,0,0,.55) !important;
+  }
+  .global-menu-heading { display:none !important; }
+  .global-menu > a {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    flex-direction:row !important;
+    min-height:39px !important;
+    padding:6px 5px !important;
+    margin:0 !important;
+    gap:0 !important;
+    border:0 !important;
+    border-bottom:1px solid rgba(160,190,170,.34) !important;
+    border-radius:0 !important;
+    background:transparent !important;
+    color:#f1f5f2 !important;
+    text-align:right !important;
+    font-size:14px !important;
+    font-weight:800 !important;
+    line-height:1.45 !important;
+  }
+  .global-menu > a:last-of-type { border-bottom:1px solid rgba(160,190,170,.34) !important; }
+  .global-menu > a .global-menu-item-icon {
+    order:0 !important;
+    display:inline-flex !important;
+    flex:0 0 27px !important;
+    width:27px !important;
+    min-width:27px !important;
+    margin:0 0 0 8px !important;
+    justify-content:center !important;
+    color:#e9f2eb !important;
+    font-size:17px !important;
+  }
+  .global-menu > a > span:last-child { order:1 !important; }
+  .global-menu > a.active,
+  .global-menu > a:hover {
+    color:#15ef61 !important;
+    background:rgba(12,230,83,.055) !important;
+  }
+  .global-menu > a.admin-menu-link,
+  .global-menu > a.global-notifications-link { color:#f1f5f2 !important; }
+  .global-menu-footer {
+    margin:0 !important;
+    padding:3px 0 0 !important;
+    border:0 !important;
+    background:transparent !important;
+    box-shadow:none !important;
+  }
+  .global-menu-footer > button,
+  .global-menu-footer > a {
+    position:relative !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    min-height:40px !important;
+    padding:6px 5px 6px 32px !important;
+    border:0 !important;
+    border-radius:0 !important;
+    background:transparent !important;
+    color:#ff493e !important;
+    font-size:14px !important;
+    font-weight:900 !important;
+    text-align:right !important;
+  }
+  .global-menu-footer > button::after,
+  .global-menu-footer > a::after {
+    content:"↪";
+    position:absolute;
+    left:7px;
+    top:50%;
+    transform:translateY(-50%);
+    color:#ff493e;
+    font-size:22px;
+    line-height:1;
+  }
+}
