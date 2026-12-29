@@ -6539,3 +6539,23 @@ input:focus, textarea:focus, select:focus {
 .global-menu-language{display:flex;flex-direction:column;gap:8px;margin:8px 0;padding:12px;border:1px solid rgba(22,220,91,.25);border-radius:12px;background:rgba(0,90,35,.12)}
 .global-menu-language label{color:#c8dfcf;font-size:12px;font-weight:800}
 .global-menu-language .language-select{width:100%;max-width:none;min-height:42px;border-color:rgba(22,220,91,.45);background:#07150b;color:#f2fff4}
+
+
+/* Mobile header uses the full-width DZ Rewards brand artwork as its background. */
+@media (max-width:760px){
+  .global-header{
+    background-color:#001208!important;
+    background-image:url("/brand/dz-rewards-horizontal.svg")!important;
+    background-repeat:no-repeat!important;
+    background-position:center center!important;
+    background-size:100% 100%!important;
+  }
+  .global-header-inner{
+    width:100%!important;
+    padding-inline:12px!important;
+    background:transparent!important;
+  }
+  .global-header-inner>.global-brand{
+    display:none!important;
+  }
+}
