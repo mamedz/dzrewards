@@ -25,7 +25,7 @@ export default function SiteHeader() {
   const [user, setUser] = useState(null);
   const [balance, setBalance] = useState(0);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [ownerAvatar, setOwnerAvatar] = useState("");
+  const [userAvatar, setUserAvatar] = useState("");
   const isOwner = user?.id === "759cc57e-4808-4513-9bbe-7d3772cd03a3";
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [notificationOpen, setNotificationOpen] = useState(false);
@@ -55,14 +55,13 @@ export default function SiteHeader() {
         }, 0);
         setBalance(total);
         setIsAdmin(admin === true);
-        if (current.id === "759cc57e-4808-4513-9bbe-7d3772cd03a3") {
-          const { data: ownerProfile } = await supabase.from("profiles").select("avatar_url").eq("id", current.id).maybeSingle();
-          if (active) setOwnerAvatar(ownerProfile?.avatar_url || current.user_metadata?.avatar_url || "");
-        } else if (active) setOwnerAvatar("");
+        const { data: profile } = await supabase.from("profiles").select("avatar_url").eq("id", current.id).maybeSingle();
+        if (active) setUserAvatar(profile?.avatar_url || current.user_metadata?.avatar_url || "");
         const { count } = await supabase.from("user_notifications").select("id", { count: "exact", head: true }).eq("user_id", current.id).eq("is_read", false);
         if (active) setUnreadNotifications(count || 0);
       } else {
         setBalance(0);
+        setUserAvatar("");
         setIsAdmin(false);
         setUnreadNotifications(0);
       }
@@ -180,7 +179,7 @@ export default function SiteHeader() {
           <button className="menu-backdrop" aria-label="إغلاق القائمة" onClick={() => setMenuOpen(false)}></button>
           <nav className="global-menu" aria-label="القائمة الرئيسية">
             <div className="global-menu-heading">
-              <div className={isOwner ? "owner-menu-identity" : ""}>{isOwner && ownerAvatar ? <img className="owner-menu-avatar" src={ownerAvatar} alt="DZ Rewards Owner" /> : null}<span className="global-menu-heading-copy"><img className="global-menu-brand-logo" src="/brand/dz-rewards-logo.svg" alt="شعار DZ Rewards" />{user ? <strong className="global-menu-user-name">{user.user_metadata?.username || user.user_metadata?.full_name || "حسابي"}</strong> : null}{isOwner ? <em className="owner-crown-badge">✦ OWNER</em> : null}</span></div>
+              <div className="global-menu-user-identity">{user ? (userAvatar ? <img className="global-menu-user-avatar" src={userAvatar} alt="الصورة الشخصية" /> : <span className="global-menu-user-avatar global-menu-user-avatar-fallback">{(user.user_metadata?.username || user.user_metadata?.full_name || "ح").trim().charAt(0).toUpperCase()}</span>) : <img className="global-menu-brand-logo" src="/brand/dz-rewards-logo.svg" alt="شعار DZ Rewards" />}<span className="global-menu-heading-copy">{user ? <strong className="global-menu-user-name">{user.user_metadata?.username || user.user_metadata?.full_name || "حسابي"}</strong> : null}{isOwner ? <em className="owner-crown-badge">✦ OWNER</em> : null}</span></div>
               <button type="button" onClick={() => setMenuOpen(false)} aria-label="إغلاق">×</button>
             </div>
             {links.map((item) => (
