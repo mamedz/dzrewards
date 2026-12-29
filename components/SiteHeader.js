@@ -7,7 +7,7 @@ import { supabase } from "../lib/supabase";
 import { useLocale } from "./LocaleProvider";
 
 const links = [
-  { href: "/", label: "الرئيسية" },
+  { href: "/", label: "الصفحة الرئيسية" },
   { href: "/offers", label: "العروض والمهام" },
   { href: "/wallet", label: "المحفظة" },
   { href: "/withdrawals", label: "السحب" },
