@@ -13,6 +13,11 @@ export const viewport = {
 export const metadata = {
   title: "DZ Rewards",
   description: "منصة المكافآت الجزائرية",
+  icons: {
+    icon: "/brand/dz-rewards-logo.svg",
+    shortcut: "/brand/dz-rewards-logo.svg",
+    apple: "/brand/dz-rewards-logo.svg",
+  },
   other: {
     "offerwall-verification": "ow-330157190d784e7d1988",
   },

@@ -86,7 +86,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="container" style={{ paddingTop: "60px", maxWidth: "500px" }}>
+    <main className="container auth-page register-page" style={{ paddingTop: "60px", maxWidth: "500px" }}>
       <div className="card auth-card">
         <h1>{t("إنشاء حساب جديد")}</h1>
         <p>{t("انضم إلى DZ Rewards وابدأ رحلتك.")}</p>

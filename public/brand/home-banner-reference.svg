@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 706 382">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#00170b"/><stop offset=".48" stop-color="#003619"/><stop offset="1" stop-color="#000d07"/></linearGradient>
+ <linearGradient id="edge" x2="0" y2="1"><stop stop-color="#00ff65"/><stop offset=".5" stop-color="#00a944"/><stop offset="1" stop-color="#00ff70"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff19a"/><stop offset=".48" stop-color="#ffd52e"/><stop offset="1" stop-color="#b97800"/></linearGradient>
+ <linearGradient id="phone" x2="1" y2="1"><stop stop-color="#263b32"/><stop offset=".4" stop-color="#07100b"/><stop offset="1" stop-color="#020604"/></linearGradient>
+ <radialGradient id="shine"><stop stop-color="#00ff70" stop-opacity=".35"/><stop offset="1" stop-color="#00ff70" stop-opacity="0"/></radialGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="3" y="3" width="700" height="376" rx="32" fill="url(#bg)" stroke="url(#edge)" stroke-width="5"/>
+<ellipse cx="410" cy="155" rx="330" ry="210" fill="url(#shine)"/>
+<path d="M55 42 C180 8 260 116 440 72 S620 70 681 35 M20 246 C170 155 205 286 360 244 S570 165 693 211 M30 345 C160 280 280 382 450 315 S600 306 690 330" fill="none" stroke="#00e85b" stroke-width="3" opacity=".7"/>
+<path d="M80 14 Q230 80 390 27 T680 43" fill="none" stroke="#16ff71" stroke-width="2" opacity=".45"/>
+<g transform="translate(624 24)"><rect width="55" height="38" rx="7" fill="#f6f4e9"/><path d="M0 7Q0 0 7 0h20v38H7Q0 38 0 31Z" fill="#00843d"/><path d="M32 9a11 11 0 1 0 5 20 9 9 0 1 1-5-20" fill="#d71920"/><path d="m39 12 2.8 7 7.4.4-5.7 4.6 1.9 7-6.4-4-6.3 4 1.8-7-5.7-4.6 7.4-.4Z" fill="#d71920"/></g>
+<g transform="translate(38 29) rotate(-8 75 150)">
+ <rect x="0" y="0" width="150" height="315" rx="27" fill="#a8b8b1" opacity=".4"/>
+ <rect x="5" y="4" width="140" height="307" rx="24" fill="url(#phone)" stroke="#b9c7c0" stroke-width="4"/>
+ <rect x="14" y="15" width="122" height="284" rx="18" fill="#03140b" stroke="#16472b"/>
+ <image xlink:href="/brand/dz-rewards-logo.svg" x="48" y="25" width="54" height="54"/>
+ <g font-family="Arial,sans-serif" font-size="13" font-weight="bold" fill="#eaffee">
+  <rect x="20" y="92" width="110" height="39" rx="9" fill="#064225" stroke="#00d95c"/><text x="122" y="117" text-anchor="end">✓ أكمل العروض</text>
+  <rect x="20" y="140" width="110" height="39" rx="9" fill="#064225" stroke="#00d95c"/><text x="122" y="165" text-anchor="end">✓ نفذ المهام</text>
+  <rect x="20" y="188" width="110" height="39" rx="9" fill="#064225" stroke="#00d95c"/><text x="122" y="213" text-anchor="end">✓ اجمع النقاط</text>
+  <rect x="20" y="236" width="110" height="39" rx="9" fill="#064225" stroke="#00d95c"/><text x="122" y="261" text-anchor="end">✓ اطلب المكافآت</text>
+ </g>
+</g>
+<image xlink:href="/brand/dz-rewards-logo.svg" x="285" y="25" width="132" height="132"/>
+<text x="475" y="177" text-anchor="middle" font-family="Arial,sans-serif" font-size="31" font-style="italic" font-weight="900" fill="url(#gold)" stroke="#493100" stroke-width="1" paint-order="stroke">DZ Rewards</text>
+<text x="475" y="207" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="900" fill="#fff">منصة المكافآت الجزائرية</text>
+<g fill="url(#gold)" stroke="#9d6800" stroke-width="3"><ellipse cx="218" cy="90" rx="22" ry="13" transform="rotate(28 218 90)"/><ellipse cx="250" cy="274" rx="24" ry="14" transform="rotate(-20 250 274)"/><ellipse cx="582" cy="254" rx="22" ry="13" transform="rotate(18 582 254)"/></g>
+<g fill="#fff0a0" font-size="20" font-weight="bold"><text x="211" y="97">★</text><text x="243" y="281">★</text><text x="575" y="261">★</text></g>
+<g transform="translate(260 245)"><path d="M12 24 Q-8 -5 15 0 Q34 1 38 24 Q44 -3 63 0 Q86 0 64 24" fill="none" stroke="url(#gold)" stroke-width="9"/><rect x="4" y="25" width="76" height="68" rx="8" fill="#07120b" stroke="url(#gold)" stroke-width="5"/><path d="M40 25v68M4 48h76" stroke="url(#gold)" stroke-width="8"/><rect x="0" y="18" width="84" height="18" rx="5" fill="url(#gold)"/></g>
+<g font-family="Arial,sans-serif" font-weight="900" text-anchor="middle">
+ <g transform="translate(352 273)"><rect width="79" height="76" rx="13" fill="#07150b" stroke="url(#gold)" stroke-width="3"/><path d="M22 21h35v24H22z M28 17h23 M29 28h6m7 0h8" fill="none" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/><text x="40" y="65" font-size="14" fill="#fff">الألعاب</text></g>
+ <g transform="translate(440 273)"><rect width="79" height="76" rx="13" fill="#07150b" stroke="url(#gold)" stroke-width="3"/><path d="M25 18h30v29H25z M31 26h18m-18 8h18" fill="none" stroke="url(#gold)" stroke-width="4"/><text x="40" y="65" font-size="14" fill="#fff">المهام</text></g>
+ <g transform="translate(528 273)"><rect width="79" height="76" rx="13" fill="#07150b" stroke="url(#gold)" stroke-width="3"/><path d="M26 22h28v23H26z M31 17h18" fill="none" stroke="url(#gold)" stroke-width="4"/><text x="40" y="65" font-size="14" fill="#fff">العروض</text></g>
+ <g transform="translate(616 273)"><rect width="79" height="76" rx="13" fill="#07150b" stroke="url(#gold)" stroke-width="3"/><circle cx="40" cy="29" r="13" fill="none" stroke="url(#gold)" stroke-width="4"/><path d="M20 48q20-22 40 0" fill="none" stroke="url(#gold)" stroke-width="4"/><text x="40" y="65" font-size="12" fill="#fff">دعوة الأصدقاء</text></g>
+</g>
+</svg>

@@ -7,7 +7,7 @@ import { supabase } from "../lib/supabase";
 import { useLocale } from "./LocaleProvider";
 
 const links = [
-  { href: "/", label: "الرئيسية" },
+  { href: "/", label: "الصفحة الرئيسية" },
   { href: "/offers", label: "العروض والمهام" },
   { href: "/wallet", label: "المحفظة" },
   { href: "/withdrawals", label: "السحب" },
@@ -25,7 +25,7 @@ export default function SiteHeader() {
   const [user, setUser] = useState(null);
   const [balance, setBalance] = useState(0);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [ownerAvatar, setOwnerAvatar] = useState("");
+  const [userAvatar, setUserAvatar] = useState("");
   const isOwner = user?.id === "759cc57e-4808-4513-9bbe-7d3772cd03a3";
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [notificationOpen, setNotificationOpen] = useState(false);
@@ -55,14 +55,13 @@ export default function SiteHeader() {
         }, 0);
         setBalance(total);
         setIsAdmin(admin === true);
-        if (current.id === "759cc57e-4808-4513-9bbe-7d3772cd03a3") {
-          const { data: ownerProfile } = await supabase.from("profiles").select("avatar_url").eq("id", current.id).maybeSingle();
-          if (active) setOwnerAvatar(ownerProfile?.avatar_url || current.user_metadata?.avatar_url || "");
-        } else if (active) setOwnerAvatar("");
+        const { data: profile } = await supabase.from("profiles").select("avatar_url").eq("id", current.id).maybeSingle();
+        if (active) setUserAvatar(profile?.avatar_url || current.user_metadata?.avatar_url || "");
         const { count } = await supabase.from("user_notifications").select("id", { count: "exact", head: true }).eq("user_id", current.id).eq("is_read", false);
         if (active) setUnreadNotifications(count || 0);
       } else {
         setBalance(0);
+        setUserAvatar("");
         setIsAdmin(false);
         setUnreadNotifications(0);
       }
@@ -123,10 +122,12 @@ export default function SiteHeader() {
     <header className="global-header">
       <div className="global-header-inner">
         <Link href="/" className="global-brand" aria-label="DZ Rewards الرئيسية">
-          <span className="global-brand-mark">DZ</span>
-          <span>DZ <b>REWARDS</b></span>
+          <img className="global-brand-logo" src="/brand/dz-rewards-horizontal.svg" alt="DZ Rewards — منصة المكافآت الجزائرية" />
         </Link>
 
+        <nav className="dz-desktop-nav" aria-label="التنقل الرئيسي">
+          {[{href:"/",label:"الرئيسية"},{href:"/offers",label:"العروض"},{href:"/tasks",label:"المهام"},{href:"/withdrawals",label:"السحب"},{href:"/referrals",label:"الإحالات"},{href:"/community",label:"المجتمع"},{href:"/support",label:"المساعدة"}].map((item,index)=><Link key={item.label+index} href={item.href} className={pathname===item.href && index===0 ? "active" : ""}>{item.label}</Link>)}
+        </nav>
         <div className="global-header-actions">
           <select className="language-select" aria-label="Language" value={locale} onChange={(e) => setLocale(e.target.value)}><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select>
           {user ? (
@@ -178,7 +179,7 @@ export default function SiteHeader() {
           <button className="menu-backdrop" aria-label="إغلاق القائمة" onClick={() => setMenuOpen(false)}></button>
           <nav className="global-menu" aria-label="القائمة الرئيسية">
             <div className="global-menu-heading">
-              <div className={isOwner ? "owner-menu-identity" : ""}>{isOwner && ownerAvatar ? <img className="owner-menu-avatar" src={ownerAvatar} alt="DZ Rewards Owner" /> : null}<span><small>{isOwner ? "مالك المنصة" : t("القائمة الرئيسية")}</small><strong>{user ? (user.user_metadata?.username || user.user_metadata?.full_name || "حسابي") : t("مرحباً بك في DZ Rewards")}</strong>{isOwner ? <em className="owner-crown-badge">✦ OWNER</em> : null}</span></div>
+              <div className="global-menu-user-identity">{user ? (userAvatar ? <img className="global-menu-user-avatar" src={userAvatar} alt="الصورة الشخصية" /> : <span className="global-menu-user-avatar global-menu-user-avatar-fallback">{(user.user_metadata?.username || user.user_metadata?.full_name || "ح").trim().charAt(0).toUpperCase()}</span>) : <img className="global-menu-brand-logo" src="/brand/dz-rewards-logo.svg" alt="شعار DZ Rewards" />}<span className="global-menu-heading-copy">{user ? <strong className="global-menu-user-name">{user.user_metadata?.username || user.user_metadata?.full_name || "حسابي"}</strong> : null}{isOwner ? <em className="owner-crown-badge">✦ OWNER</em> : null}</span></div>
               <button type="button" onClick={() => setMenuOpen(false)} aria-label="إغلاق">×</button>
             </div>
             {links.map((item) => (
@@ -192,6 +193,14 @@ export default function SiteHeader() {
           </nav>
         </>
       ) : null}
+
+      <nav className="dz-mobile-bottom-nav" aria-label="التنقل السفلي">
+        <Link href={user ? "/dashboard" : "/"} className={pathname === "/" || pathname === "/dashboard" ? "active" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><small>الرئيسية</small></Link>
+        <Link href="/offers" className={pathname === "/offers" ? "active" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 7v14M12 7H7.5a2.5 2.5 0 1 1 2.5-2.5C10 6 12 7 12 7Zm0 0h4.5A2.5 2.5 0 1 0 14 4.5C14 6 12 7 12 7Z"/></svg><small>العروض</small></Link>
+        <Link href="/tasks" className={pathname === "/tasks" ? "active" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 12 2.5 2.5L16 9"/></svg><small>المهام</small></Link>
+        <Link href="/withdrawals" className={pathname === "/withdrawals" ? "active" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="15" rx="2"/><path d="M2.5 9h19M16 14h2"/></svg><small>السحب</small></Link>
+        <Link href="/referrals" className={pathname === "/referrals" ? "active" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.5-6 6-6s6 2.5 6 6M15 15c3.5-.5 6 1.5 6 5"/></svg><small>الإحالات</small></Link>
+      </nav>
     </header>
   );
 }
