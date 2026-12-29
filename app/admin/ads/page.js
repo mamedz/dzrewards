@@ -7,8 +7,8 @@ import { supabase } from "../../../lib/supabase";
 const placements = [
   ["home_mid","وسط الصفحة الرئيسية","بعد قسم كيف تعمل المنصة"],
   ["home_bottom","أسفل الصفحة الرئيسية","قبل قسم التعريف أو أسفل المحتوى"],
-  ["offers_top","أعلى صفحة العروض","قبل قائمة العروض؛ يحتاج ربط موضع العرض في صفحة العروض"],
-  ["dashboard_bottom","أسفل لوحة المستخدم","موضع مخصص للوحة المستخدم؛ يحتاج ربط المكوّن بالصفحة"],
+  ["offers_top","أعلى صفحة العروض","بعد مقدمة الصفحة وقبل قائمة العروض؛ الإعلانات الخارجية فقط حتى مراجعة سياسة AdSense"],
+  ["dashboard_bottom","أسفل لوحة المستخدم","قبل تذييل لوحة المستخدم؛ الإعلانات الخارجية فقط حتى مراجعة سياسة AdSense"],
 ];
 const blank = (key) => ({ placement_key:key,label:"",network_type:"adsense",publisher_id:"ca-pub-6248505352568833",ad_slot:"",iframe_url:"",device_target:"all",is_enabled:false });
 
@@ -62,7 +62,7 @@ export default function AdminAdsPage(){
     <section className="admin-hero" style={{marginTop:20}}><p className="admin-kicker">DZ REWARDS / AD MANAGEMENT</p><h1>إدارة الإعلانات</h1><p>إعداد وحدات AdSense أو روابط إعلانات خارجية متوافقة مع العرض داخل إطار، والتحكم في كل موضع وجهاز بشكل مستقل.</p></section>
     <div className="card" style={{marginTop:18}}>
       <strong>مهم قبل التفعيل</strong>
-      <p style={{lineHeight:1.8,color:"var(--muted)"}}>لا تكافئ المستخدمين بالنقاط مقابل مشاهدة إعلانات AdSense أو النقر عليها. لا تستخدم إطارات أو نقرات مصطنعة. أكواد الشبكات التي تتطلب JavaScript مخصصاً لا تُلصق هنا؛ استخدم رابط تضمين رسمي HTTPS إذا كانت الشبكة توفره.</p>
+      <p style={{lineHeight:1.8,color:"var(--muted)"}}>لا تكافئ المستخدمين بالنقاط مقابل مشاهدة إعلانات AdSense أو النقر عليها. لا تستخدم إطارات أو نقرات مصطنعة. موضعا العروض ولوحة المستخدم يعرضان روابط التضمين الخارجية فقط حالياً؛ تم حجب AdSense فيهما احتياطياً بسبب طبيعة الزيارات التحفيزية. أكواد الشبكات التي تتطلب JavaScript مخصصاً لا تُلصق هنا؛ استخدم رابط تضمين رسمي HTTPS إذا كانت الشبكة توفره.</p>
     </div>
     {error?<p role="alert" style={{color:"#f99"}}>{error}</p>:null}
     {notice?<p role="status" style={{color:"var(--green)"}}>{notice}</p>:null}
@@ -87,7 +87,7 @@ export default function AdminAdsPage(){
     </div>}
     <section className="card" style={{marginTop:18}}>
       <h2>أماكن العرض</h2>
-      <p style={{lineHeight:1.8,color:"var(--muted)"}}>موضع «وسط الصفحة الرئيسية» هو الموضع المرتبط حالياً بواجهة الصفحة الرئيسية. أما صفحة العروض ولوحة المستخدم والموضع السفلي فتم تجهيز إعداداتها، وسيتم ربطها بمكوّنات الصفحات المعنية في مرحلة تالية حتى لا تتغير صفحات المستخدم دون اختبار.</p>
+      <p style={{lineHeight:1.8,color:"var(--muted)"}}>موضعا الصفحة الرئيسية مرتبطان. كما تم ربط أعلى صفحة العروض وأسفل لوحة المستخدم؛ ويُسمح فيهما حالياً بإعلانات التضمين الخارجية فقط، بينما يبقى AdSense محصوراً في مواضع الصفحة الرئيسية لحماية الحساب من الزيارات التحفيزية.</p>
     </section>
   </main>;
 }
