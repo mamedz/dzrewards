@@ -9,6 +9,7 @@ const sections = [
   { href: "/admin/withdrawals", icon: "💳", title: "المستخدمون وطلبات السحب", description: "إدارة الحسابات والأرصدة وطلبات السحب والصلاحيات." },
   { href: "/admin/messages", icon: "✉️", title: "رسائل المستخدمين", description: "عرض محادثات الدعم والرد على كل مستخدم بشكل منفصل." },
   { href: "/admin/notifications", icon: "🔔", title: "إرسال الإشعارات", description: "إرسال إعلان عام أو تنبيه لمستخدمين محددين." },
+  { href: "/admin/tasks", icon: "☑️", title: "إدارة المهام", description: "إنشاء المهام، إعداد مهام الأعضاء الجدد، وإسناد مهام جماعية ومراجعة الإنجاز." },
 ];
 
 export default function AdminHomePage() {
