@@ -207,7 +207,8 @@ $$;
 create or replace function public.admin_list_task_submissions()
 returns table (
  assignment_id uuid,task_id uuid,user_id uuid,title text,reward_points bigint,proof text,
- status text,assigned_at timestamptz,submitted_at timestamptz,username text,full_name text,email text
+ status text,assigned_at timestamptz,submitted_at timestamptz,username text,full_name text,email text,
+ proof_type text,proof_image_path text
 )
 language plpgsql security definer set search_path=public,auth
 as $$
