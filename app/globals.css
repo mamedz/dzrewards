@@ -6726,3 +6726,44 @@ input:focus, textarea:focus, select:focus {
  .global-header-actions .balance-icon{width:29px!important;height:29px!important;flex-basis:29px!important}
  .global-header-actions .balance-icon svg{width:24px!important;height:24px!important}
 }
+
+/* Keep the notification panel anchored to the bell and above its dismiss layer. */
+.global-header-actions .notification-bell-wrap{
+  position:relative!important;
+  z-index:1004!important;
+}
+.notification-popover-backdrop{
+  position:fixed!important;
+  inset:0!important;
+  z-index:1000!important;
+  pointer-events:auto!important;
+}
+.notification-popover{
+  position:absolute!important;
+  top:calc(100% + 12px)!important;
+  inset-inline-end:0!important;
+  z-index:1005!important;
+  display:block!important;
+  visibility:visible!important;
+  opacity:1;
+  pointer-events:auto!important;
+  max-height:min(72vh,520px)!important;
+  overflow:hidden!important;
+}
+.notification-popover-state.notification-popover-error{
+  color:#ffd0c9!important;
+  padding:18px!important;
+  text-align:center!important;
+}
+@media(max-width:760px){
+  .global-header-actions .notification-bell-wrap{z-index:1004!important}
+  .notification-popover{
+    position:fixed!important;
+    top:88px!important;
+    inset-inline:12px!important;
+    width:auto!important;
+    max-width:480px!important;
+    margin-inline:auto!important;
+    z-index:1005!important;
+  }
+}
