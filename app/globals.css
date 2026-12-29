@@ -6303,3 +6303,12 @@ input:focus, textarea:focus, select:focus {
  .global-menu { max-height:calc(100dvh - 185px); }
  .global-menu-footer { position:relative !important; }
 }
+
+/* Recent activity rows: clear transaction icon, title and operation status. */
+.dz-menu-activity-row { display:grid !important; grid-template-columns:26px minmax(0,1fr) auto; align-items:center; gap:7px; min-height:38px; }
+.dz-menu-activity-icon { display:grid; place-items:center; width:25px; height:25px; border:1px solid rgba(20,235,91,.45); border-radius:7px; background:rgba(0,95,35,.28); font-size:15px !important; }
+.dz-menu-activity-row strong { font-size:11px !important; }
+.dz-menu-activity-amount { font-size:10px !important; font-weight:900; white-space:nowrap; }
+.dz-menu-activity-amount.credit { color:#e5d51c !important; }
+.dz-menu-activity-amount.debit { color:#ffb45c !important; }
+.dz-menu-activity-amount.withdrawal { color:#16ed65 !important; }
