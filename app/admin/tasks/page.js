@@ -5,24 +5,25 @@ import Link from "next/link";
 import { supabase } from "../../../lib/supabase";
 import { BrandLogo } from "../../../components/BrandProvider";
 
-const blank = { id:null,title:"",description:"",reward_points:"100",action_url:"",is_active:true,assign_to_new_users:false,expires_at:"" };
+const blank = { id:null,title:"",description:"",reward_points:"100",action_url:"",is_active:true,assign_to_new_users:false,expires_at:"",proof_type:"text" };
 
 export default function AdminTasksPage(){
  const [tasks,setTasks]=useState([]),[users,setUsers]=useState([]),[submissions,setSubmissions]=useState([]);
  const [form,setForm]=useState(blank),[target,setTarget]=useState("all"),[selected,setSelected]=useState([]);
  const [search,setSearch]=useState(""),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
+ const [proofUrls,setProofUrls]=useState({});
  const filtered=useMemo(()=>users.filter(u=>[u.email,u.full_name,u.username].some(v=>String(v||"").toLowerCase().includes(search.toLowerCase().trim()))),[users,search]);
  async function refresh(){
   const [a,b,c]=await Promise.all([supabase.rpc("admin_list_tasks"),supabase.rpc("admin_list_users"),supabase.rpc("admin_list_task_submissions")]);
   if(a.error||b.error||c.error){setError("تعذر تحميل بيانات المهام. تأكد من تطبيق تحديث قاعدة البيانات.");}
-  else{setTasks(a.data||[]);setUsers(b.data||[]);setSubmissions(c.data||[]);}
+  else{setTasks(a.data||[]);setUsers(b.data||[]);setSubmissions(c.data||[]);const imageRows=(c.data||[]).filter(row=>row.proof_image_path);const signed=await Promise.all(imageRows.map(async row=>{const {data}=await supabase.storage.from("dz-task-proofs").createSignedUrl(row.proof_image_path,3600);return [row.assignment_id,data?.signedUrl||""];}));setProofUrls(Object.fromEntries(signed));}
   setLoading(false);
  }
  useEffect(()=>{(async()=>{const {data}=await supabase.rpc("is_current_user_admin");if(data!==true){window.location.href="/dashboard";return;}await refresh();})();},[]);
- function edit(task){setForm({...task,reward_points:String(task.reward_points),expires_at:task.expires_at?new Date(task.expires_at).toISOString().slice(0,16):""});window.scrollTo({top:0,behavior:"smooth"});}
+ function edit(task){setForm({...task,reward_points:String(task.reward_points),expires_at:task.expires_at?new Date(task.expires_at).toISOString().slice(0,16):"",proof_type:task.proof_type||"text"});window.scrollTo({top:0,behavior:"smooth"});}
  async function save(e){
   e.preventDefault();setSaving(true);setError("");setNotice("");
-  const {data,error}=await supabase.rpc("admin_save_task",{p_task_id:form.id,p_title:form.title,p_description:form.description,p_reward_points:Number(form.reward_points),p_action_url:form.action_url||null,p_is_active:form.is_active,p_assign_to_new_users:form.assign_to_new_users,p_expires_at:form.expires_at?new Date(form.expires_at).toISOString():null});
+  const {data,error}=await supabase.rpc("admin_save_task",{p_task_id:form.id,p_title:form.title,p_description:form.description,p_reward_points:Number(form.reward_points),p_action_url:form.action_url||null,p_is_active:form.is_active,p_assign_to_new_users:form.assign_to_new_users,p_expires_at:form.expires_at?new Date(form.expires_at).toISOString():null,p_proof_type:form.proof_type});
   setSaving(false);if(error){setError(error.message);return;}setNotice("تم حفظ المهمة بنجاح.");setForm(blank);await refresh();
  }
  async function assign(task){
@@ -52,7 +53,7 @@ export default function AdminTasksPage(){
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:12}}>
      <label>المكافأة بالنقاط<input type="number" min="0" max="1000000" value={form.reward_points} onChange={e=>setForm({...form,reward_points:e.target.value})} required/></label>
      <label>رابط تنفيذ المهمة<input type="url" maxLength={1000} value={form.action_url} onChange={e=>setForm({...form,action_url:e.target.value})} placeholder="https://..."/></label>
-     <label>تاريخ انتهاء المهمة<input type="datetime-local" value={form.expires_at} onChange={e=>setForm({...form,expires_at:e.target.value})}/></label>
+     <label>تاريخ انتهاء المهمة<input type="datetime-local" value={form.expires_at} onChange={e=>setForm({...form,expires_at:e.target.value})}/></label><label>طريقة تأكيد الإنجاز<select value={form.proof_type} onChange={e=>setForm({...form,proof_type:e.target.value})}><option value="text">نص أو رابط</option><option value="image">صورة إثبات</option></select></label>
     </div>
     <label><input type="checkbox" checked={form.is_active} onChange={e=>setForm({...form,is_active:e.target.checked})}/> المهمة مفعّلة</label>
     <label><input type="checkbox" checked={form.assign_to_new_users} onChange={e=>setForm({...form,assign_to_new_users:e.target.checked})}/> إسناد تلقائي لكل مستخدم جديد يسجل لاحقاً</label>
@@ -64,7 +65,7 @@ export default function AdminTasksPage(){
    <div style={{display:"flex",gap:16,flexWrap:"wrap"}}><label><input type="radio" checked={target==="all"} onChange={()=>setTarget("all")}/> جميع الأعضاء ({users.length})</label><label><input type="radio" checked={target==="selected"} onChange={()=>setTarget("selected")}/> أعضاء محددون ({selected.length})</label></div>
    {target==="selected"?<div style={{marginTop:12}}><input style={{width:"100%"}} placeholder="بحث بالاسم أو البريد" value={search} onChange={e=>setSearch(e.target.value)}/><div style={{maxHeight:220,overflow:"auto",display:"grid",gap:6,marginTop:8}}>{filtered.map(u=><label key={u.user_id}><input type="checkbox" checked={selected.includes(u.user_id)} onChange={e=>setSelected(old=>e.target.checked?[...old,u.user_id]:old.filter(x=>x!==u.user_id))}/> {u.full_name||u.username||"عضو"} — {u.email}</label>)}</div></div>:null}
   </section>
-  <section style={{marginTop:22}}><h2>المهام المنشأة ({tasks.length})</h2>{loading?<p>جارٍ التحميل...</p>:tasks.map(t=><article className="card" key={t.id} style={{marginTop:10,display:"grid",gap:8}}><div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}><div><strong>{t.title}</strong><p>{t.description}</p><small>المكافأة: {t.reward_points} نقطة · مسندة: {t.assigned_count} · قيد المراجعة: {t.submitted_count} · مكتملة: {t.approved_count}</small><p><small>{t.is_active?"مفعّلة":"متوقفة"} · {t.assign_to_new_users?"تُسند تلقائياً للجدد":"ليست تلقائية"}</small></p></div><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"start"}}><button className="btn btn-outline" type="button" onClick={()=>edit(t)}>تعديل</button><button className="btn" type="button" onClick={()=>assign(t)}>إسناد الآن</button><button className="btn btn-outline" type="button" onClick={()=>remove(t)}>أرشفة</button></div></div></article>)}</section>
-  <section style={{marginTop:26}}><h2>إنجازات بانتظار المراجعة ({submissions.length})</h2>{submissions.length===0?<p>لا توجد طلبات مراجعة حالياً.</p>:submissions.map(s=><article className="card" key={s.assignment_id} style={{marginTop:10}}><strong>{s.title}</strong><p>{s.full_name||s.username||s.email} · {s.reward_points} نقطة</p><p>{s.proof||"لم يرفق المستخدم تفاصيل إضافية."}</p><small>{s.email}</small><div style={{display:"flex",gap:8,marginTop:12}}><button className="btn" onClick={()=>review(s,"approved")}>قبول وإضافة النقاط</button><button className="btn btn-outline" onClick={()=>review(s,"rejected")}>رفض الإنجاز</button></div></article>)}</section>
+  <section style={{marginTop:22}}><h2>المهام المنشأة ({tasks.length})</h2>{loading?<p>جارٍ التحميل...</p>:tasks.map(t=><article className="card" key={t.id} style={{marginTop:10,display:"grid",gap:8}}><div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}><div><strong>{t.title}</strong><p>{t.description}</p><small>طريقة الإثبات: {t.proof_type==="image"?"صورة":"نص أو رابط"} · المكافأة: {t.reward_points} نقطة · مسندة: {t.assigned_count} · قيد المراجعة: {t.submitted_count} · مكتملة: {t.approved_count}</small><p><small>{t.is_active?"مفعّلة":"متوقفة"} · {t.assign_to_new_users?"تُسند تلقائياً للجدد":"ليست تلقائية"}</small></p></div><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"start"}}><button className="btn btn-outline" type="button" onClick={()=>edit(t)}>تعديل</button><button className="btn" type="button" onClick={()=>assign(t)}>إسناد الآن</button><button className="btn btn-outline" type="button" onClick={()=>remove(t)}>أرشفة</button></div></div></article>)}</section>
+  <section style={{marginTop:26}}><h2>إنجازات بانتظار المراجعة ({submissions.length})</h2>{submissions.length===0?<p>لا توجد طلبات مراجعة حالياً.</p>:submissions.map(s=><article className="card" key={s.assignment_id} style={{marginTop:10}}><strong>{s.title}</strong><p>{s.full_name||s.username||s.email} · {s.reward_points} نقطة</p><p>{s.proof_type==="image"?"إثبات بصورة":(s.proof||"لم يرفق المستخدم تفاصيل إضافية.")}</p>{s.proof_image_path?(proofUrls[s.assignment_id]?<a href={proofUrls[s.assignment_id]} target="_blank" rel="noopener noreferrer"><img src={proofUrls[s.assignment_id]} alt="صورة إثبات المهمة" style={{display:"block",maxWidth:"min(100%,420px)",maxHeight:360,objectFit:"contain",borderRadius:12,border:"1px solid var(--border)"}}/></a>:<small>جارٍ تجهيز صورة الإثبات...</small>):null}<small>{s.email}</small><div style={{display:"flex",gap:8,marginTop:12}}><button className="btn" onClick={()=>review(s,"approved")}>قبول وإضافة النقاط</button><button className="btn btn-outline" onClick={()=>review(s,"rejected")}>رفض الإنجاز</button></div></article>)}</section>
  </main>;
 }
