@@ -6260,3 +6260,36 @@ input:focus, textarea:focus, select:focus {
   .dz-ref-stats article strong { font-size:16px; }
   .dz-ref-activity,.dz-ref-shortcuts { padding:9px; }
 }
+
+/* Exact mobile sidebar reference treatment */
+.global-menu{width:min(390px,calc(100vw - 32px));max-height:calc(100dvh - 92px);padding:16px 14px 14px;gap:7px;overflow-y:auto;overscroll-behavior:contain;border:2px solid #08ee58;border-radius:25px;background:radial-gradient(ellipse at 18% 8%,rgba(0,91,34,.34),transparent 48%),linear-gradient(145deg,#001b0b 0%,#000b05 72%);box-shadow:0 0 18px rgba(0,255,74,.22),inset 0 0 24px rgba(0,255,74,.045)}
+.global-menu-heading{min-height:96px;padding:10px;margin:0 0 5px;border:1.5px solid rgba(0,232,76,.55);border-radius:18px;background:linear-gradient(120deg,rgba(0,75,27,.58),rgba(0,20,8,.88))}
+.global-menu-heading .global-menu-user-identity{display:flex;flex-direction:row;align-items:center;gap:12px}
+.global-menu-heading-copy{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.global-menu-user-name{font-size:20px;font-weight:900;color:#f5fff7}
+.global-menu-user-avatar{width:72px;height:72px;flex:0 0 72px;border:2px solid #10f45e;border-radius:50%;object-fit:cover;box-shadow:0 0 14px rgba(0,255,74,.28)}
+.global-menu-user-avatar-fallback{display:grid;place-items:center;background:#071b0c;color:#fff;font-size:28px;font-weight:900}
+.owner-crown-badge{padding:7px 12px;border:1px solid rgba(226,194,40,.7);border-radius:18px;background:rgba(188,151,0,.12);color:#e4ca24;font-size:12px;font-style:normal;font-weight:900;letter-spacing:.5px}
+.global-menu-heading>button{width:44px;height:44px;border:1.5px solid rgba(0,237,75,.5);border-radius:13px;color:#eaffef;background:rgba(0,70,27,.55);line-height:1}
+.dz-menu-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:4px 0 2px}
+.dz-menu-stats>div{min-width:0;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 2px;border:1.5px solid #0bdc56;border-radius:12px;background:linear-gradient(145deg,rgba(0,54,22,.86),rgba(0,15,6,.95));text-align:center}
+.dz-menu-stats small{color:#e7f8e9;font-size:clamp(8px,2vw,10px);line-height:1.25;font-weight:800}
+.dz-menu-stats strong{color:#fff;font-size:clamp(14px,3.8vw,19px);line-height:1.2}
+.dz-menu-activity{padding:8px 9px;border:1.5px solid #0cdd57;border-radius:16px;background:rgba(0,24,9,.88)}
+.dz-menu-activity h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;color:#f4fff6;font-size:14px;font-weight:900}
+.dz-menu-activity h3 span{color:#e8d51c;font-size:19px}
+.dz-menu-activity-row{display:flex;align-items:center;gap:8px;min-height:30px;padding:4px 6px;margin-top:4px;border:1px solid rgba(0,211,74,.28);border-radius:8px}
+.dz-menu-activity-row strong{flex:1;min-width:0;overflow:hidden;color:#effaf1;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.dz-menu-activity-row>span{flex:0 0 auto;color:#e6d500;font-size:10px;font-weight:900}
+.dz-menu-activity-row>span.debit{color:#ff9d42}
+.dz-menu-activity>p{margin:7px 2px;color:#9cb7a2;font-size:11px}
+.dz-menu-shortcuts{display:flex;flex-direction:column;padding:2px 9px;border:1.5px solid #0bdc56;border-radius:17px;background:rgba(0,13,5,.88)}
+.dz-menu-shortcuts a{display:flex;align-items:center;gap:10px;min-height:34px;padding:4px;border-bottom:1px solid rgba(146,177,151,.38);color:#f0f8f1;font-size:13px;font-weight:800}
+.dz-menu-shortcuts a:last-child{border-bottom:0}
+.dz-menu-shortcuts a>span{width:22px;flex:0 0 22px;color:#d9f3df;text-align:center;font-size:18px}
+.dz-menu-shortcuts a.active{color:#0cf05a}
+.dz-menu-shortcuts a i{margin-inline-start:auto;padding:2px 7px;border-radius:12px;background:#e83a30;color:#fff;font-size:10px;font-style:normal}
+.global-menu-footer{margin-top:4px;padding-top:8px;border-top:1px solid rgba(139,174,146,.35)}
+.global-menu-footer>button{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:10px 13px;border:1px solid rgba(255,75,58,.4);border-radius:12px;background:rgba(35,12,8,.45);color:#ff5148;font-size:15px;font-weight:900;flex-direction:row-reverse}
+.global-menu-footer>button::before{content:"↪";font-size:22px}
+@media(max-width:600px){.global-menu{right:10px;width:calc(100vw - 20px);max-height:calc(100dvh - 86px);padding:12px 10px;border-radius:22px}.global-menu-heading{min-height:86px}.global-menu-user-avatar{width:64px;height:64px;flex-basis:64px}.dz-menu-stats>div{min-height:55px}.dz-menu-shortcuts a{min-height:32px;font-size:12px}}
