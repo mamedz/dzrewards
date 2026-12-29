@@ -31,7 +31,7 @@ begin
   where k not in (
     'view_users','edit_users','ban_users','view_withdrawals',
     'manage_tasks','review_tasks','view_offer_progress','manage_offer_sources',
-    'manage_design','manage_registration','manage_brand','manage_banners',
+    'manage_design','manage_brand','manage_banners',
     'manage_site_settings','manage_ads','manage_notifications','manage_messages',
     'moderate_community','view_reports','view_financial_reports','view_visitor_reports',
     'manage_rewards','manage_levels','manage_competitions','manage_coupons',
