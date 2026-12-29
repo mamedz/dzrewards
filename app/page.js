@@ -40,8 +40,7 @@ export default function Home() {
             <div className="dz-banner-glow dz-banner-glow-one" />
             <div className="dz-banner-glow dz-banner-glow-two" />
             <div className="dz-banner-copy">
-              <div className="dz-banner-mark">✦ DZ REWARDS</div>
-              <h1><span>DZ</span> Rewards</h1>
+              <img className="dz-banner-logo" src="/brand/dz-rewards-logo.svg" alt="شعار المنصة" />
               <p>منصة المكافآت الجزائرية</p>
               <div className="dz-banner-actions">
                 <span>🎮 ألعاب</span><span>☑ مهام</span><span>▶ عروض</span><span>♟ دعوة الأصدقاء</span>
@@ -53,7 +52,7 @@ export default function Home() {
             </div>
             <div className="dz-banner-flag" aria-label="علم الجزائر"><i></i><b>☪</b><em>★</em></div>
             <div className="dz-banner-phone" aria-hidden="true">
-              <div className="dz-phone-logo">DZ <b>Rewards</b></div>
+              <img className="dz-phone-logo-image" src="/brand/dz-rewards-logo.svg" alt="شعار المنصة" />
               <span>✓ أكمل العروض</span><span>✓ نفذ المهام</span><span>✓ اجمع النقاط</span><span>✓ اطلب المكافآت</span>
             </div>
           </div>
@@ -110,7 +109,7 @@ export default function Home() {
         <div className="container">
           <div className="card home-about-card">
             <img className="home-about-logo" src="/brand/dz-rewards-logo.svg" alt="DZ Rewards" />
-            <h2>{t("مرحباً بك في")} <span>DZ Rewards</span></h2>
+            <h2>{t("مرحباً بك في")}</h2>
             <p>{t("نحن نعمل على بناء منصة مكافآت رقمية تهدف إلى جمع الأنشطة والعروض في تجربة سهلة ومنظمة للمستخدمين.")}</p>
             <a href="/about" className="btn btn-outline">{t("تعرف علينا أكثر")}</a>
           </div>
@@ -127,7 +126,7 @@ export default function Home() {
             <a href="/privacy">{t("سياسة الخصوصية")}</a>
             <a href="/terms">{t("شروط الاستخدام")}</a>
           </nav>
-          <p className="home-footer-copy">{t("© 2026 DZ Rewards — جميع الحقوق محفوظة")}</p>
+          <p className="home-footer-copy">{t("© 2026 — جميع الحقوق محفوظة")}</p>
           <p className="home-footer-note">{t("المنصة في مرحلة التطوير. التسجيل والعروض والمكافآت والسحب غير مفعّلة حالياً.")}</p>
         </div>
       </footer>
