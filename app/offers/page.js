@@ -161,6 +161,16 @@ export default function OffersPage() {
     }
   }, [router]);
 
+  useEffect(() => {
+    const requestedView = new URLSearchParams(window.location.search).get("view");
+    if (requestedView === "mine") {
+      setActiveView("mine");
+      loadMyOffers();
+    } else {
+      setActiveView("available");
+    }
+  }, [loadMyOffers]);
+
   const groupedMyOffers = useMemo(() => {
     const groups = new Map();
     for (const row of myOffers) {
@@ -280,10 +290,6 @@ export default function OffersPage() {
           </button>
         </div>
 
-        <div className="offers-view-tabs" role="tablist" aria-label="أقسام العروض">
-          <button type="button" role="tab" aria-selected={activeView === "available"} className={activeView === "available" ? "active" : ""} onClick={() => setActiveView("available")}>العروض المتاحة</button>
-          <button type="button" role="tab" aria-selected={activeView === "mine"} className={activeView === "mine" ? "active" : ""} onClick={() => { setActiveView("mine"); loadMyOffers(); }}>عروضي ومهامي <span>{groupedMyOffers.length}</span></button>
-        </div>
         {activeView === "available" ? (
           <>
                   <div className="offers-toolbar">
