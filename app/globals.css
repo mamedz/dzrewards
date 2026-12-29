@@ -6702,3 +6702,27 @@ input:focus, textarea:focus, select:focus {
   .global-header-actions .global-balance{min-height:49px!important;padding:5px 8px!important;border-radius:13px!important}
   .global-header-actions .balance-copy strong{font-size:12px!important}
 }
+
+@media(max-width:760px){
+ .global-header-actions .balance-icon{
+   width:34px!important;height:34px!important;flex:0 0 34px!important;
+   display:grid!important;place-items:center!important;
+   border-radius:10px!important;
+   background:linear-gradient(145deg,rgba(255,205,65,.16),rgba(8,52,18,.65))!important;
+   border:1px solid rgba(255,211,80,.32)!important;
+   box-shadow:0 0 12px rgba(255,195,35,.14),inset 0 1px 0 rgba(255,255,255,.1)!important;
+   color:transparent!important;text-shadow:none!important;
+ }
+ .global-header-actions .balance-icon svg{
+   display:block!important;width:27px!important;height:27px!important;
+   filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))!important;
+ }
+ .global-header-actions .global-balance{
+   border-color:rgba(255,211,74,.95)!important;
+   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 15px rgba(255,196,40,.17),0 0 18px rgba(24,255,75,.1)!important;
+ }
+}
+@media(max-width:390px){
+ .global-header-actions .balance-icon{width:29px!important;height:29px!important;flex-basis:29px!important}
+ .global-header-actions .balance-icon svg{width:24px!important;height:24px!important}
+}
