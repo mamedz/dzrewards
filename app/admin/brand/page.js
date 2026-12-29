@@ -42,8 +42,8 @@ export default function AdminBrandPage() {
 
   async function upload(file, prefix) {
     if (!file) return null;
-    if (!["image/png", "image/jpeg", "image/webp", "image/svg+xml"].includes(file.type)) {
-      throw new Error("الصيغ المسموحة PNG وJPG وWebP وSVG.");
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      throw new Error("الصيغ المسموحة PNG وJPG وWebP فقط.");
     }
     if (file.size > 2 * 1024 * 1024) throw new Error("يجب ألا يتجاوز حجم كل صورة 2 ميغابايت.");
     const ext = file.name.split(".").pop()?.toLowerCase() || "png";
@@ -86,7 +86,7 @@ export default function AdminBrandPage() {
     </section>
     <form className="card" style={{ marginTop: 18, display: "grid", gap: 14 }} onSubmit={save}>
       <label>اسم المنصة<input required minLength={2} maxLength={80} value={siteName} onChange={e => setSiteName(e.target.value)} /></label>
-      <label>الشعار الرئيسي (PNG / JPG / WebP / SVG، حتى 2MB)<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={e => setLogoFile(e.target.files?.[0] || null)} /></label>
+      <label>الشعار الرئيسي (PNG / JPG / WebP، حتى 2MB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e => setLogoFile(e.target.files?.[0] || null)} /></label>
       {logoPreview ? <img src={logoPreview} alt="معاينة الشعار الجديد" style={{ width: "100%", maxHeight: 150, objectFit: "contain", background: "#07140e", borderRadius: 12, padding: 12 }} /> : null}
       <label>أيقونة الموقع وFavicon (PNG / JPG / WebP / SVG، حتى 2MB)<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={e => setIconFile(e.target.files?.[0] || null)} /></label>
       {iconPreview ? <img src={iconPreview} alt="معاينة الأيقونة الجديدة" style={{ width: 96, height: 96, objectFit: "contain", background: "#07140e", borderRadius: 12, padding: 10 }} /> : null}
