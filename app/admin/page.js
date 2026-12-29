@@ -11,6 +11,7 @@ const sections = [
   { href: "/admin/notifications", icon: "🔔", title: "إرسال الإشعارات", description: "إرسال إعلان عام أو تنبيه لمستخدمين محددين." },
   { href: "/admin/tasks", icon: "☑️", title: "إدارة المهام", description: "إنشاء المهام، إعداد مهام الأعضاء الجدد، وإسناد مهام جماعية ومراجعة الإنجاز." },
   { href: "/admin/banners", icon: "🖼️", title: "إدارة البنرات", description: "رفع حتى أربعة بنرات، وتحديد ترتيب العرض والروابط من لوحة الإدارة." },
+  { href: "/admin/brand", icon: "🎨", title: "الهوية البصرية والشعار", description: "تغيير الشعار الرئيسي وأيقونة الموقع واسم المنصة من مكان واحد." },
 ];
 
 export default function AdminHomePage() {
