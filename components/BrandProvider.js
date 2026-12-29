@@ -42,7 +42,7 @@ export function useBrand() {
   return useContext(BrandContext);
 }
 
-export function BrandLogo({ className = "", alt, compact = false }) {
+export function BrandLogo({ className = "", alt, compact = false, style }) {
   const { brand } = useBrand();
-  return <img className={className} src={compact ? (brand.icon_url || "/brand/dz-rewards-logo.svg") : (brand.logo_url || "/brand/dz-rewards-horizontal.svg")} alt={alt || brand.site_name || "DZ Rewards"} />;
+  return <img className={className} style={style} src={compact ? (brand.icon_url || "/brand/dz-rewards-logo.svg") : (brand.logo_url || "/brand/dz-rewards-horizontal.svg")} alt={alt || brand.site_name || "DZ Rewards"} />;
 }
