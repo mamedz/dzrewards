@@ -2,7 +2,7 @@ name: Build check
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, branding/dz-rewards-logo]
   push:
     branches: [main, dzrewards-development, cloudflare-preview, admin-content-management]
 
