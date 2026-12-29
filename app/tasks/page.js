@@ -53,6 +53,6 @@ export default function TasksPage(){
    {task.status==="assigned"||task.status==="rejected"?<div style={{marginTop:10}}>{task.proof_type==="image"?<label style={{display:"grid",gap:8}}>أرفق صورة الإثبات (JPG / PNG / WEBP، حتى 5 ميغابايت)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setProofFiles(old=>({...old,[task.assignment_id]:e.target.files?.[0]||null}))}/>{proofFiles[task.assignment_id]?<small>{proofFiles[task.assignment_id].name}</small>:null}</label>:<label style={{display:"grid",gap:8}}>اكتب نص الإثبات أو الرابط<textarea rows={2} maxLength={1000} required value={proofs[task.assignment_id]||""} onChange={e=>setProofs(old=>({...old,[task.assignment_id]:e.target.value}))} placeholder="اكتب تفاصيل الإنجاز أو رابط الإثبات..." style={{width:"100%"}}/></label>}<button className="btn" disabled={busy===task.assignment_id} onClick={()=>submit(task)}>{busy===task.assignment_id?"جارٍ الإرسال...":"إرسال الإنجاز للمراجعة"}</button></div>:null}
   </div><div className="dz-task-side"><strong>+{Number(task.reward_points).toLocaleString("en-US")} <small>نقطة</small></strong><span className="dz-task-disabled">{status[task.status]}</span></div>
   </article>)}</section>}
-  <section className="dz-tasks-footer"><h2>هل تريد جمع نقاط الآن؟</h2><p>استكشف العروض المتاحة وشارك فيها وفق شروط كل عرض.</p><Link href="/offers" className="btn">استكشاف العروض</Link></section>
+
  </main>;
 }
