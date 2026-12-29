@@ -78,18 +78,6 @@ export default function WalletPage() {
 
   return (
     <main className="container" style={{ paddingTop: 25 }}>
-      <header className="site-header">
-        <Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
-        <button className="btn btn-outline" onClick={logout}>{t("تسجيل الخروج")}</button>
-      </header>
-
-      <nav className="card" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 18, marginTop: 20, padding: 20 }}>
-        <Link href="/dashboard">{t("لوحة التحكم")}</Link>
-        <Link href="/wallet">{t("المحفظة")}</Link>
-        <Link href="/offers">{t("العروض")}</Link>
-        <Link href="/about">{t("من نحن")}</Link>
-      </nav>
-
       <section className="hero">
         <p>{t("المحفظة الشخصية")}</p>
         <h1>مرحباً {user?.user_metadata?.full_name || "بك"}</h1>
