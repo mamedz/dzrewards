@@ -34,6 +34,12 @@ create table if not exists public.dz_ad_placements (
     (network_type='iframe' and iframe_url ~ '^https://[^[:space:]]+$' and publisher_id is null and ad_slot is null)
   )
 );
+insert into public.dz_ad_placements(
+  placement_key,label,network_type,publisher_id,ad_slot,device_target,is_enabled
+) values (
+  'home_mid','إعلان','adsense','ca-pub-6248505352568833','3629860337','all',true
+) on conflict (placement_key) do nothing;
+
 alter table public.dz_ad_placements enable row level security;
 revoke all on public.dz_ad_placements from anon, authenticated;
 
