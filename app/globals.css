@@ -3438,3 +3438,83 @@ main.container .btn:active, main.container button.btn:active { transform: scale(
 @media (min-width:761px) {
   .withdrawals-page, .referrals-page, .auth-page { max-width:900px; }
 }
+
+
+/* DZ Rewards daily tasks page */
+.dz-tasks-page { padding-top:24px; padding-bottom:110px; max-width:980px; }
+.dz-tasks-hero {
+  display:flex; align-items:center; gap:20px; padding:24px 26px; margin:12px 0 20px;
+  border:1px solid #13c879; border-radius:24px;
+  background:radial-gradient(ellipse at 10% 0%,rgba(0,255,95,.22),transparent 55%),linear-gradient(135deg,#062a19,#07130e 72%);
+  box-shadow:0 0 24px rgba(0,255,100,.12),inset 0 0 24px rgba(0,255,100,.05);
+}
+.dz-tasks-hero-icon { width:86px;height:86px; flex:0 0 86px;display:grid;place-items:center;color:#ffd83d;font-size:58px; }
+.dz-tasks-kicker { color:#e6c84e;font-size:11px;font-weight:800;letter-spacing:.08em; }
+.dz-tasks-hero h1 { font-size:clamp(25px,4vw,38px);margin:2px 0 3px; }
+.dz-tasks-hero p { color:#c0d0c7;line-height:1.7;font-size:14px; }
+.dz-tasks-tabs { display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 20px; }
+.dz-tasks-tabs span { text-align:center;padding:12px 8px;border:1px solid #168e54;border-radius:14px;color:#dce9e1;background:#071b11;font-weight:800; }
+.dz-tasks-tabs .is-active { background:linear-gradient(110deg,#00a844,#00e65b);color:#04130a;border-color:#50ff85;box-shadow:0 0 14px #00df6144; }
+.dz-tasks-notice { display:flex;gap:13px;align-items:flex-start;padding:16px 18px;border:1px solid #d8b83e;border-radius:18px;background:linear-gradient(120deg,#201c08,#07170e);margin-bottom:18px; }
+.dz-tasks-notice-icon { color:#f4d33e;font-size:24px;line-height:1; }
+.dz-tasks-notice strong { color:#f3d34c;font-size:17px; }
+.dz-tasks-notice p { color:#d2d9d4;font-size:13px;line-height:1.8;margin-top:4px; }
+.dz-task-list { display:grid;gap:12px; }
+.dz-task-card { display:grid;grid-template-columns:64px minmax(0,1fr) 116px;gap:14px;align-items:center;padding:16px;border:1px solid #117e49;border-radius:18px;background:linear-gradient(115deg,rgba(0,76,39,.35),#07140e 75%);box-shadow:inset 0 0 20px rgba(0,255,90,.035); }
+.dz-task-icon { width:58px;height:58px;display:grid;place-items:center;border:1px solid #d4b63c;border-radius:16px;background:#111d12;font-size:30px; }
+.dz-task-copy { min-width:0; }
+.dz-task-tag { color:#d9bd4c;font-size:11px;font-weight:800; }
+.dz-task-copy h2 { font-size:17px;margin:2px 0; }
+.dz-task-copy p { color:#b9c8bf;font-size:13px;line-height:1.65; }
+.dz-task-copy small { display:inline-block;margin-top:6px;color:#8fa79a;font-size:11px; }
+.dz-task-side { display:grid;gap:9px;text-align:center; }
+.dz-task-side strong { color:#ffe044;font-size:20px;white-space:nowrap; }
+.dz-task-side strong small { font-size:10px;color:#d7c66d; }
+.dz-task-disabled { padding:8px 7px;border:1px solid #53725f;border-radius:10px;color:#b7c7bd;background:#0b1b12;font-size:12px;font-weight:800; }
+.dz-tasks-footer { margin-top:18px;padding:20px;border:1px solid #147e4b;border-radius:18px;text-align:center;background:#071910; }
+.dz-tasks-footer h2 { font-size:18px; }
+.dz-tasks-footer p { color:#aebfb5;font-size:13px;margin:5px 0 14px; }
+@media(max-width:760px) {
+ .dz-tasks-page { width:calc(100% - 28px)!important;padding-top:14px;padding-bottom:105px;overflow-x:hidden; }
+ .dz-tasks-hero { gap:10px;padding:15px 13px;border-radius:19px;margin:8px 0 14px; }
+ .dz-tasks-hero-icon { width:58px;height:58px;flex-basis:58px;font-size:42px; }
+ .dz-tasks-kicker { font-size:9px; }
+ .dz-tasks-hero h1 { font-size:25px; }
+ .dz-tasks-hero p { font-size:12px; }
+ .dz-tasks-tabs { gap:6px;margin:12px 0; }
+ .dz-tasks-tabs span { padding:10px 3px;font-size:12px;border-radius:11px; }
+ .dz-tasks-notice { padding:12px;border-radius:15px;margin-bottom:12px; }
+ .dz-tasks-notice strong { font-size:15px; }
+ .dz-tasks-notice p { font-size:11px; }
+ .dz-task-list { gap:9px; }
+ .dz-task-card { grid-template-columns:46px minmax(0,1fr) 82px;gap:8px;padding:11px 9px;border-radius:15px; }
+ .dz-task-icon { width:42px;height:42px;border-radius:12px;font-size:22px; }
+ .dz-task-copy h2 { font-size:13px; }
+ .dz-task-copy p { font-size:10px;line-height:1.55; }
+ .dz-task-copy small { font-size:9px;margin-top:4px; }
+ .dz-task-tag { font-size:9px; }
+ .dz-task-side { gap:6px; }
+ .dz-task-side strong { font-size:16px; }
+ .dz-task-disabled { padding:6px 3px;font-size:10px; }
+ .dz-tasks-footer { padding:15px; }
+}
+@media(max-width:370px) {
+ .dz-task-card { grid-template-columns:38px minmax(0,1fr) 72px;gap:6px;padding:9px 7px; }
+ .dz-task-icon { width:36px;height:36px;font-size:19px; }
+ .dz-task-copy h2 { font-size:12px; }
+ .dz-task-copy p { font-size:9px; }
+ .dz-task-side strong { font-size:14px; }
+}
+
+/* Fix mobile page clipping on long Arabic headings and community controls */
+@media(max-width:760px) {
+ .referrals-page,.withdrawals-page,.community-page,.dashboard-page,.offers-page {
+   width:calc(100% - 28px)!important;max-width:100%!important;min-width:0!important;overflow-x:clip;
+ }
+ .referrals-page *, .withdrawals-page *, .community-page *, .dashboard-page *, .offers-page * {
+   min-width:0;
+ }
+ .referrals-page h1,.referrals-page p,.withdrawals-page h1,.withdrawals-page p,
+ .community-page h1,.community-page p { overflow-wrap:anywhere; }
+ .community-topbar { display:none!important; }
+}
