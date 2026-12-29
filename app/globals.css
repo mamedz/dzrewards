@@ -2396,3 +2396,118 @@ body {
     height: 58px;
   }
 }
+
+
+/* Professional compact mobile navigation */
+.global-menu {
+  width: min(340px, calc(100vw - 28px));
+  max-height: min(72dvh, 620px);
+  padding: 14px;
+  border: 1px solid rgba(125,165,143,.24);
+  border-radius: 22px;
+  background: linear-gradient(155deg, rgba(17,30,23,.985), rgba(8,16,12,.99));
+  box-shadow: 0 22px 70px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.035);
+  overscroll-behavior: contain;
+}
+.global-menu-heading {
+  min-height: 92px;
+  gap: 12px;
+  padding: 6px 8px 13px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(125,165,143,.18);
+}
+.global-menu-heading > div {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 10px;
+}
+.global-menu-heading-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+.global-menu-brand-logo {
+  display: block;
+  width: 76px !important;
+  height: 76px !important;
+  min-width: 76px;
+  max-width: 76px !important;
+  flex: 0 0 76px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 9px rgba(0,220,90,.16));
+}
+.global-menu-user-name {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+.global-menu-heading-copy .owner-crown-badge { white-space: nowrap; }
+.global-menu-heading > button {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(125,165,143,.2);
+  border-radius: 10px;
+  background: rgba(255,255,255,.035);
+  color: #b8c8be;
+  font-size: 23px;
+  line-height: 1;
+}
+.global-menu > a,
+.global-menu-footer > a,
+.global-menu-footer > button {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  padding: 10px 13px;
+  margin: 3px 0;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.5;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.global-menu > a:hover,
+.global-menu > a.active {
+  color: #52e2aa;
+  border-color: rgba(22,199,132,.22);
+  background: linear-gradient(100deg, rgba(22,199,132,.14), rgba(22,199,132,.045));
+}
+.global-menu-footer {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(125,165,143,.18);
+}
+@media (max-width: 600px) {
+  .global-menu {
+    right: 12px;
+    width: min(340px, calc(100vw - 24px));
+    max-height: min(68dvh, 570px);
+    padding: 12px;
+    border-radius: 19px;
+  }
+  .global-menu-heading { min-height: 78px; padding: 4px 6px 10px; margin-bottom: 8px; }
+  .global-menu-brand-logo {
+    width: 64px !important;
+    height: 64px !important;
+    min-width: 64px;
+    max-width: 64px !important;
+    flex-basis: 64px;
+  }
+  .global-menu > a,
+  .global-menu-footer > a,
+  .global-menu-footer > button {
+    min-height: 43px;
+    padding: 9px 12px;
+    margin: 2px 0;
+    font-size: 13px;
+  }
+}
