@@ -4986,7 +4986,7 @@ body {
     overscroll-behavior:contain !important;
     z-index:10020 !important;
   }
-  .global-menu-footer { position:sticky; bottom:0; background:#101a15; padding-bottom:4px; }
+  .global-menu-footer { position:sticky !important; bottom:0 !important; z-index:3 !important; display:block !important; flex-shrink:0 !important; margin-top:10px !important; padding:10px 0 calc(8px + env(safe-area-inset-bottom, 0px)) !important; background:var(--dz-menu-bg, #101a15) !important; border-top:1px solid rgba(125,165,143,.28) !important; box-shadow:0 -8px 18px rgba(0,0,0,.22) !important; }\n  .global-menu-footer > button, .global-menu-footer > a { display:flex !important; align-items:center !important; justify-content:center !important; width:100% !important; min-height:48px !important; margin:0 !important; border:1px solid rgba(255,120,100,.3) !important; border-radius:12px !important; background:rgba(255,100,80,.10) !important; color:#ffb5a9 !important; font-weight:800 !important; visibility:visible !important; opacity:1 !important; }
   .global-menu > a .global-menu-item-icon img { width:22px; height:22px; object-fit:contain; display:block; }
 }
 
