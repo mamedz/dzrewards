@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 import { useLocale } from "./LocaleProvider";
+import { BrandLogo } from "./BrandProvider";
 
 const links = [
   { href: "/", label: "الصفحة الرئيسية" },
@@ -122,7 +123,7 @@ export default function SiteHeader() {
     <header className="global-header">
       <div className="global-header-inner">
         <Link href="/" className="global-brand" aria-label="DZ Rewards الرئيسية">
-          <img className="global-brand-logo" src="/brand/dz-rewards-horizontal.svg" alt="DZ Rewards — منصة المكافآت الجزائرية" />
+          <BrandLogo className="global-brand-logo" alt="DZ Rewards — منصة المكافآت الجزائرية" />
         </Link>
 
         <nav className="dz-desktop-nav" aria-label="التنقل الرئيسي">
@@ -179,7 +180,7 @@ export default function SiteHeader() {
           <button className="menu-backdrop" aria-label="إغلاق القائمة" onClick={() => setMenuOpen(false)}></button>
           <nav className="global-menu" aria-label="القائمة الرئيسية">
             <div className="global-menu-heading">
-              <div className="global-menu-user-identity">{user ? (userAvatar ? <img className="global-menu-user-avatar" src={userAvatar} alt="الصورة الشخصية" /> : <span className="global-menu-user-avatar global-menu-user-avatar-fallback">{(user.user_metadata?.username || user.user_metadata?.full_name || "ح").trim().charAt(0).toUpperCase()}</span>) : <img className="global-menu-brand-logo" src="/brand/dz-rewards-logo.svg" alt="شعار DZ Rewards" />}<span className="global-menu-heading-copy">{user ? <strong className="global-menu-user-name">{user.user_metadata?.username || user.user_metadata?.full_name || "حسابي"}</strong> : null}{isOwner ? <em className="owner-crown-badge">✦ OWNER</em> : null}</span></div>
+              <div className="global-menu-user-identity">{user ? (userAvatar ? <img className="global-menu-user-avatar" src={userAvatar} alt="الصورة الشخصية" /> : <span className="global-menu-user-avatar global-menu-user-avatar-fallback">{(user.user_metadata?.username || user.user_metadata?.full_name || "ح").trim().charAt(0).toUpperCase()}</span>) : <BrandLogo compact className="global-menu-brand-logo" alt="شعار DZ Rewards" />}<span className="global-menu-heading-copy">{user ? <strong className="global-menu-user-name">{user.user_metadata?.username || user.user_metadata?.full_name || "حسابي"}</strong> : null}{isOwner ? <em className="owner-crown-badge">✦ OWNER</em> : null}</span></div>
               <button type="button" onClick={() => setMenuOpen(false)} aria-label="إغلاق">×</button>
             </div>
             {links.map((item) => (

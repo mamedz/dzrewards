@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 import { useLocale } from "../components/LocaleProvider";
+import { BrandLogo } from "../components/BrandProvider";
 
 const activities = [
   { icon: "🎮", title: "الألعاب", description: "اكتشف ألعاباً جديدة وأكمل التحديات المتاحة.", tag: "Gaming" },
@@ -121,7 +122,7 @@ export default function Home() {
       <section className="section" id="about">
         <div className="container">
           <div className="card home-about-card">
-            <img className="home-about-logo" src="/brand/dz-rewards-logo.svg" alt="DZ Rewards" />
+            <BrandLogo compact className="home-about-logo" alt="DZ Rewards" />
             <h2>{t("مرحباً بك في")}</h2>
             <p>{t("نحن نعمل على بناء منصة مكافآت رقمية تهدف إلى جمع الأنشطة والعروض في تجربة سهلة ومنظمة للمستخدمين.")}</p>
             <a href="/about" className="btn btn-outline">{t("تعرف علينا أكثر")}</a>
@@ -131,7 +132,7 @@ export default function Home() {
 
       <footer className="site-footer">
         <div className="container">
-          <div className="logo home-footer-logo"><img className="home-footer-logo-image" src="/brand/dz-rewards-logo.svg" alt="DZ Rewards" /></div>
+          <div className="logo home-footer-logo"><BrandLogo compact className="home-footer-logo-image" alt="DZ Rewards" /></div>
           <p>{t("منصة المكافآت الجزائرية")}</p>
           <nav className="home-footer-links">
             <a href="/about">{t("من نحن")}</a>
