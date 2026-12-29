@@ -159,6 +159,13 @@ export default function DashboardPage() {
         </article>
       </section>
 
+      <section className="dz-dash-bottom-actions">
+        <Link href="/offers">🎁 {t("العروض")}</Link>
+        <Link href="/tasks">✓ {t("مهامي")}</Link>
+        <Link href="/withdrawals">↗ {t("السحب")}</Link>
+        <Link href="/support">♧ {t("الدعم")}</Link>
+      </section>
+
       <section className="dz-dash-lower-grid">
         <article className="dz-dash-panel dz-dash-activity">
           <div className="dz-dash-section-heading"><h2>◷ {t("آخر النشاطات")}</h2><Link href="/wallet">{t("عرض الكل")} ←</Link></div>
@@ -172,11 +179,6 @@ export default function DashboardPage() {
         </article>
       </section>
 
-      <section className="dz-dash-bottom-actions">
-        <Link href="/offers">🎁 {t("استكشف العروض")}</Link>
-        <Link href="/tasks">✓ {t("مهامي")}</Link>
-        <Link href="/withdrawals">↗ {t("طلب سحب")}</Link>
-      </section>
       <AdPlacement placementKey="dashboard_bottom" allowAdSense={false} />
       {isAdmin ? <Link className="dz-dash-admin-link" href="/admin/withdrawals">⌘ {t("لوحة الإدارة")}</Link> : null}
     </main>
