@@ -2511,3 +2511,36 @@ body {
     font-size: 13px;
   }
 }
+
+
+/* Homepage brand presentation */
+.home-hero-brand {
+  display: block;
+  width: min(430px, 82vw);
+  max-height: 250px;
+  object-fit: contain;
+  margin: 0 auto 22px;
+  filter: drop-shadow(0 12px 28px rgba(0, 220, 100, .12));
+}
+.home-footer-logo {
+  justify-content: center;
+  margin: 0 auto 10px;
+}
+.home-footer-logo-image {
+  display: block;
+  width: min(210px, 58vw);
+  height: auto;
+  max-height: 100px;
+  object-fit: contain;
+}
+@media (max-width: 600px) {
+  .home-hero-brand {
+    width: min(300px, 78vw);
+    max-height: 190px;
+    margin-bottom: 18px;
+  }
+  .home-footer-logo-image {
+    width: min(170px, 52vw);
+    max-height: 82px;
+  }
+}
