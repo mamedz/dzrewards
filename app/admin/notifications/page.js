@@ -2,7 +2,6 @@
 import { useEffect,useMemo,useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../../lib/supabase";
-import { BrandLogo } from "../../../components/BrandProvider";
 
 export default function AdminNotificationsPage(){
  const [users,setUsers]=useState([]),[selected,setSelected]=useState([]),[search,setSearch]=useState("");
