@@ -169,11 +169,6 @@ export default function ProfilePage() {
 
   return (
     <main className="container page-shell profile-page">
-      <header className="app-header">
-        <Link href="/" className="brand"><span className="brand-mark">DZ</span><span>DZ <b>REWARDS</b></span></Link>
-        <Link href="/dashboard" className="btn btn-outline">{t("لوحة التحكم")}</Link>
-      </header>
-
       <section className="page-heading">
         <span className="eyebrow">{t("إدارة الحساب")}</span>
         <h1>{t("ملفي الشخصي")}</h1>
