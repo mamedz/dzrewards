@@ -1,6 +1,7 @@
 
 import "./globals.css";
 import "./dz-refresh.css";
+import "./dz-theme.css";
 import SiteHeader from "../components/SiteHeader";
 import AdBlockGuard from "../components/AdBlockGuard";
 import { LocaleProvider } from "../components/LocaleProvider";
