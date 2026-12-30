@@ -224,3 +224,87 @@ table{border-color:var(--dz-line)!important}
     border-radius: 14px !important;
   }
 }
+
+
+/* Restore the brand in the mobile header; the previous layout layer hid it. */
+@media (max-width:760px) {
+  .global-header {
+    min-height:78px !important;
+    height:78px !important;
+    padding:0 !important;
+  }
+  .global-header-inner {
+    display:flex !important;
+    flex-direction:row !important;
+    direction:rtl !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    width:calc(100% - 28px) !important;
+    min-height:78px !important;
+    height:78px !important;
+    padding:6px 0 !important;
+    gap:10px !important;
+  }
+  .global-header-inner > .global-brand {
+    display:flex !important;
+    position:static !important;
+    order:1 !important;
+    flex:0 1 174px !important;
+    width:174px !important;
+    max-width:52vw !important;
+    min-width:0 !important;
+    overflow:visible !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    transform:none !important;
+  }
+  .global-header-inner > .global-brand > .global-brand-logo {
+    display:block !important;
+    position:static !important;
+    width:100% !important;
+    height:auto !important;
+    max-width:100% !important;
+    max-height:58px !important;
+    flex:0 1 auto !important;
+    object-fit:contain !important;
+    visibility:visible !important;
+    opacity:1 !important;
+  }
+  .global-header-inner > .global-header-actions {
+    display:flex !important;
+    position:static !important;
+    order:2 !important;
+    flex:0 0 auto !important;
+    width:auto !important;
+    min-width:42px !important;
+    align-items:center !important;
+    justify-content:flex-end !important;
+    direction:rtl !important;
+    gap:7px !important;
+    padding:0 !important;
+  }
+  .global-header-actions .hamburger-btn {
+    display:flex !important;
+    order:1 !important;
+    flex:0 0 42px !important;
+    width:42px !important;
+    height:42px !important;
+  }
+  .global-header-actions .global-balance,
+  .global-header-actions .notification-bell-wrap {
+    display:flex !important;
+  }
+  .global-header-actions .global-login-link,
+  .global-header-actions .language-select {
+    display:none !important;
+  }
+}
+@media (max-width:390px) {
+  .global-header-inner > .global-brand {
+    flex-basis:148px !important;
+    width:148px !important;
+  }
+  .global-header-inner > .global-brand > .global-brand-logo {
+    max-height:52px !important;
+  }
+}
