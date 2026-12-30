@@ -225,7 +225,7 @@ export default function SiteHeader() {
         </Link>
 
         <nav className="dz-desktop-nav" aria-label="التنقل الرئيسي">
-          {[{href:"/",label:"الرئيسية"},{href:"/offers",label:"العروض"},{href:"/tasks",label:"المهام"},{href:"/withdrawals",label:"السحب"},{href:"/referrals",label:"الإحالات"},{href:"/community",label:"المجتمع"},{href:"/support",label:"المساعدة"}].map((item,index)=><Link key={item.label+index} href={item.href} className={pathname===item.href && index===0 ? "active" : ""}>{item.label}</Link>)}
+          {[{href:"/",label:"الرئيسية"},{href:"/offers",label:"العروض"},{href:"/tasks",label:"المهام"},{href:"/withdrawals",label:"السحب"},{href:"/referrals",label:"الإحالات"},{href:"/community",label:"المجتمع"},{href:"/support",label:"المساعدة"}].map((item,index)=><Link key={item.label+index} href={item.href} className={pathname===item.href ? "active" : ""}>{item.label}</Link>)}
         </nav>
         <div className="global-header-actions">
           <button type="button" className={`hamburger-btn ${menuOpen ? "is-open" : ""}`} onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"} aria-expanded={menuOpen}>
