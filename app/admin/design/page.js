@@ -109,10 +109,7 @@ export default function DesignStudioPage() {
 
   return (
     <main className="container" style={{ maxWidth: 1050, paddingTop: 28, paddingBottom: 60, minHeight: "75vh" }}>
-      <header className="site-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <Link href="/admin/owner" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
-        <Link href="/admin/owner" className="btn btn-outline">مركز تحكم المالك</Link>
-      </header>
+      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 12 }}><Link href="/admin/owner" className="btn btn-outline">مركز تحكم المالك</Link></div>
       <section className="admin-hero" style={{ marginTop: 20 }}>
         <p className="admin-kicker">DZ REWARDS / DESIGN STUDIO</p>
         <h1>استوديو تصميم الموقع</h1>
