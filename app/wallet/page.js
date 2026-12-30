@@ -120,7 +120,7 @@ export default function WalletPage() {
 
       <section className="card" style={{ marginTop: 25 }}>
         <h2>{t("السحب")}</h2>
-        <p>يمكنك تقديم طلب سحب يدوي بعد تفعيل إعداد قاعدة البيانات.</p>
+        <p>يمكنك تقديم طلب سحب بعد استيفاء شروط الأهلية والحد الأدنى المطلوب.</p>
         <Link href="/withdrawals" className="btn" style={{ marginTop: 15 }}>{t("إدارة طلبات السحب")}</Link>
       </section>
     </main>
