@@ -424,3 +424,62 @@ table{border-color:var(--dz-line)!important}
  .dz-reference-activity-row strong{font-size:11px}
  .dz-reference-activity-row b{font-size:10px}
 }
+
+
+/* Shared finishing layer for wallet, referrals, withdrawals, tasks and owner center */
+.wallet-page,.withdrawals-page,.referrals-page,.dz-tasks-page{padding-bottom:105px!important;color:#edf5ef}
+.wallet-page .hero,.referrals-page .hero{padding:22px;border:1px solid #24583a;border-radius:16px;background:linear-gradient(115deg,#0b2416,#101a14)}
+.wallet-page .hero h1,.wallet-page .hero h2,.referrals-page h1{color:#f4faf5}
+.wallet-page .cards,.referrals-page .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.wallet-page .card,.referrals-page .card,.withdrawals-page .card,.dz-tasks-page .offer-card{border:1px solid #263d30!important;border-radius:14px!important;background:#101a14!important;color:#edf5ef!important;box-shadow:0 8px 28px #0002}
+.wallet-page .card h1,.referrals-page .card h1{color:#1cdb7c;font-size:clamp(22px,3vw,32px)}
+.wallet-page .card h2,.referrals-page .card h2,.withdrawals-page .card h2{font-size:18px}
+.wallet-page .card p,.referrals-page .card p{color:#a9b9ae}
+.wallet-page .card button,.referrals-page .card button,.withdrawals-page button[type="submit"]{border:0;border-radius:9px;background:#00b95a;color:white;font-weight:850;padding:11px 18px}
+.wallet-page input,.wallet-page textarea,.referrals-page input,.withdrawals-page input,.withdrawals-page select,.withdrawals-page textarea,.dz-tasks-page textarea{background:#0a130d!important;border:1px solid #34513e!important;border-radius:9px!important;color:#f4faf5!important}
+.withdrawals-page{max-width:980px!important}
+.withdrawals-heading{padding:20px 23px;border:1px solid #24583a;border-radius:16px;background:radial-gradient(ellipse at 80% 40%,#16482b88,transparent 48%),linear-gradient(120deg,#07140d,#101b14)}
+.withdrawals-heading h1{font-size:27px;color:#f5faf6}
+.withdrawals-heading p{color:#b7c7bc}
+.withdrawal-rules-grid{gap:10px}
+.withdrawal-rule-card{border:1px solid #294333!important;border-radius:12px!important;background:#101a14!important}
+.withdrawal-rule-card strong{color:#e9f5ed}
+.withdrawal-form-card{padding:18px!important}
+.withdrawal-form-card label{color:#dce9df;font-weight:750}
+.withdrawal-method-option{border:1px solid #344c3a!important;border-radius:10px!important;background:#0d1711!important;color:#eff7f1!important}
+.withdrawal-method-option.is-selected{border-color:#18c978!important;background:#10321f!important;box-shadow:0 0 0 1px #18c97844}
+.withdrawals-page .withdrawal-form-card input{min-height:43px}
+.withdrawals-page .withdrawal-form-card button[type="submit"]{background:linear-gradient(110deg,#00a94e,#00d45c);border:0;border-radius:10px;padding:12px 20px;font-weight:900}
+.withdrawals-page table,.withdrawals-page [class*="history"],.withdrawals-page [class*="request"]{border-color:#263d30}
+.referrals-page .referral-link-card{padding:18px!important}
+.referrals-page .referral-link-card>p[style*="direction"]{padding:12px;border:1px solid #294333;border-radius:9px;background:#0a130d;color:#dce9df}
+.referral-stat-card .referral-stat-icon{color:#1cdb7c}
+.dz-tasks-page .dz-tasks-section-head{padding:16px 18px;border:1px solid #294333;border-radius:13px;background:#101a14}
+.dz-tasks-page .offer-card{padding:15px!important}
+.dz-tasks-page .offer-start,.dz-tasks-page .offer-modal-launch{border-radius:9px!important;background:#0da957!important;color:white!important;font-weight:850}
+.dz-tasks-page .offer-modal{background:#101a14!important;border:1px solid #34513e!important;color:#f0f7f2}
+.dz-tasks-page .offer-modal h2,.dz-tasks-page .offer-modal h3{color:#f4faf5}
+.dz-tasks-page .offer-modal-backdrop{backdrop-filter:blur(5px)}
+.admin-hero{border:1px solid #24583a!important;border-radius:16px!important;background:radial-gradient(ellipse at 80% 30%,#16482b88,transparent 50%),linear-gradient(120deg,#07140d,#101b14)!important;color:#f2f8f3}
+.admin-hero h1{color:#f5faf6}
+.admin-hero p{color:#b6c7bc}
+main:has(>.admin-hero)>.card{background:#101a14!important;border:1px solid #294333!important;border-radius:13px!important;color:#eaf4ed}
+main:has(>.admin-hero) section[style*="marginTop"]{margin-top:16px!important}
+main:has(>.admin-hero) section>div[style*="display: grid"]{gap:10px!important}
+main:has(>.admin-hero) a{border-radius:10px}
+@media(max-width:760px){
+ .wallet-page,.withdrawals-page,.referrals-page,.dz-tasks-page{width:calc(100% - 22px)!important;padding-top:12px!important;margin-bottom:88px!important}
+ .wallet-page .cards,.referrals-page .cards{grid-template-columns:1fr}
+ .wallet-page .card,.referrals-page .card,.withdrawals-page .card{padding:14px!important}
+ .withdrawals-heading{padding:15px}
+ .withdrawals-heading h1{font-size:22px}
+ .withdrawals-wallet-art{display:none}
+ .withdrawal-rules-grid{grid-template-columns:1fr!important}
+ .withdrawal-rule-card{padding:11px!important}
+ .withdrawal-form-card{padding:13px!important}
+ .withdrawal-method-picker{gap:8px}
+ .withdrawal-method-option{padding:10px!important}
+ .referrals-page .referrals-stats{grid-template-columns:1fr}
+ main:has(>.admin-hero){width:calc(100% - 22px)!important;padding-top:12px!important;padding-bottom:90px!important}
+ main:has(>.admin-hero)>.site-header{gap:8px}
+}
