@@ -6,7 +6,7 @@ import { useLocale } from "../../components/LocaleProvider";
 
 export default function TasksPage(){
  const {t}=useLocale();
- const [tasks,setTasks]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[proofs,setProofs]=useState({}),[proofFiles,setProofFiles]=useState({}),[busy,setBusy]=useState("");
+ const [tasks,setTasks]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[proofs,setProofs]=useState({}),[proofFiles,setProofFiles]=useState({}),[busy,setBusy]=useState(""),[selectedTask,setSelectedTask]=useState(null);
  async function load(){
   const {data:{user}}=await supabase.auth.getUser();
   if(!user){window.location.href="/login";return;}
@@ -62,21 +62,37 @@ export default function TasksPage(){
       {task.expires_at?<small className="dz-task-meta">ينتهي: {new Date(task.expires_at).toLocaleString("ar-DZ")}</small>:null}
       {task.admin_note?<small className="dz-task-meta dz-task-admin-note">ملاحظة الإدارة: {task.admin_note}</small>:null}
      </div>
-     {task.action_url&&task.status!=="approved"?<a className="offer-start dz-task-action-link" href={task.action_url} target="_blank" rel="noopener noreferrer">تنفيذ المهمة <span>↗</span></a>:null}
-     {task.status==="assigned"||task.status==="rejected"?<div className="dz-task-proof">
-      {task.proof_type==="image"?<label className="dz-task-proof-label">أرفق صورة الإثبات <small>JPG / PNG / WEBP — حتى 5 ميغابايت</small>
-       <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setProofFiles(old=>({...old,[task.assignment_id]:e.target.files?.[0]||null}))}/>
-       {proofFiles[task.assignment_id]?<small className="dz-task-file-name">{proofFiles[task.assignment_id].name}</small>:null}
-      </label>:<label className="dz-task-proof-label">نص الإثبات أو الرابط
-       <textarea rows={2} maxLength={1000} required value={proofs[task.assignment_id]||""} onChange={e=>setProofs(old=>({...old,[task.assignment_id]:e.target.value}))} placeholder="اكتب تفاصيل الإنجاز أو رابط الإثبات..." />
-      </label>}
-      <button className="offer-start dz-task-submit" disabled={busy===task.assignment_id} onClick={()=>submit(task)}>{busy===task.assignment_id?"جارٍ الإرسال...":"إرسال الإنجاز للمراجعة"} <span>✓</span></button>
-     </div>:null}
+     <button className="offer-start dz-task-details-button" type="button" onClick={()=>setSelectedTask(task)}>عرض التفاصيل <span>＋</span></button>
      <div className="offer-card-bottom dz-task-card-bottom">
       <div className="offer-reward"><strong>+{Number(task.reward_points).toLocaleString("en-US")}</strong><span>نقطة</span></div>
       <span className={"dz-task-status-pill "+(task.status==="approved"?"is-complete":task.status==="submitted"?"is-pending":"")}>{status[task.status]||task.status}</span>
      </div>
     </article>)}</section>}
   </section>
+  {selectedTask?<div className="offer-modal-backdrop dz-task-modal-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setSelectedTask(null);}}>
+   <section className="offer-modal dz-task-modal" role="dialog" aria-modal="true" aria-labelledby="dz-task-modal-title">
+    <button className="offer-modal-close" type="button" onClick={()=>setSelectedTask(null)} aria-label="إغلاق">×</button>
+    <div className="offer-modal-brand"><span className="offer-icon dz-task-modal-icon" aria-hidden="true">☑</span><span className="offers-live"><i /> {status[selectedTask.status]||selectedTask.status}</span></div>
+    <h2 id="dz-task-modal-title">{selectedTask.title}</h2>
+    <div className="offer-modal-reward"><span>مكافأة المهمة</span><strong>+{Number(selectedTask.reward_points).toLocaleString("en-US")} نقطة</strong></div>
+    <div className="offer-modal-section">
+     <h3>تفاصيل المهمة</h3>
+     {selectedTask.description?<div className="offer-terms-copy" dir="auto">{selectedTask.description}</div>:<p>أكمل المطلوب في هذه المهمة واتبع التعليمات لإرسال إثبات الإنجاز.</p>}
+     {selectedTask.admin_note?<div className="offer-terms-copy dz-task-modal-note" dir="auto">ملاحظة الإدارة: {selectedTask.admin_note}</div>:null}
+     {selectedTask.expires_at?<p className="dz-task-meta">موعد الانتهاء: {new Date(selectedTask.expires_at).toLocaleString("ar-DZ")}</p>:null}
+    </div>
+    {selectedTask.action_url&&selectedTask.status!=="approved"?<a className="offer-modal-launch" href={selectedTask.action_url} target="_blank" rel="noopener noreferrer">تنفيذ المهمة لدى الشريك <span>↗</span></a>:null}
+    {selectedTask.status==="assigned"||selectedTask.status==="rejected"?<div className="offer-terms-group dz-task-modal-proof">
+     <h3>إرسال إثبات الإنجاز</h3>
+     {selectedTask.proof_type==="image"?<label className="dz-task-proof-label">أرفق صورة الإثبات <small>JPG / PNG / WEBP — حتى 5 ميغابايت</small>
+      <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setProofFiles(prev=>({...prev,[selectedTask.assignment_id]:e.target.files?.[0]||null}))}/>
+      {proofFiles[selectedTask.assignment_id]?<small className="dz-task-file-name">{proofFiles[selectedTask.assignment_id].name}</small>:null}
+     </label>:<label className="dz-task-proof-label">نص الإثبات أو الرابط
+      <textarea rows={3} maxLength={1000} value={proofs[selectedTask.assignment_id]||""} onChange={e=>setProofs(prev=>({...prev,[selectedTask.assignment_id]:e.target.value}))} placeholder="اكتب تفاصيل الإنجاز أو رابط الإثبات..."/>
+     </label>}
+     <button className="offer-modal-launch" type="button" disabled={busy===selectedTask.assignment_id} onClick={()=>submit(selectedTask)}>{busy===selectedTask.assignment_id?"جارٍ الإرسال...":"إرسال الإنجاز للمراجعة"} <span>✓</span></button>
+    </div>:<p className="offer-modal-note">{status[selectedTask.status]||selectedTask.status}</p>}
+   </section>
+  </div>:null}
  </main>;
 }

@@ -8012,3 +8012,71 @@ input:focus, textarea:focus, select:focus {
   .offers-page .dz-task-offer-card .dz-task-card-bottom .offer-reward strong { font-size:15px !important; }
   .offers-page .dz-task-offer-card .dz-task-proof { padding:10px !important; }
 }
+
+
+/* Right-aligned card artwork and details-first task flow */
+.offers-page .offer-card,
+.offers-page .dz-task-offer-card {
+  grid-template-areas:
+    "image content"
+    "image reward"
+    "action action" !important;
+}
+.offers-page .dz-task-offer-card {
+  grid-template-areas:
+    "image content"
+    "image reward"
+    "action action" !important;
+}
+.offers-page .dz-task-offer-card .dz-task-details-button {
+  grid-area:action !important;
+}
+.dz-task-modal .dz-task-modal-icon {
+  display:grid;
+  place-items:center;
+  width:58px;
+  height:58px;
+  color:#22e879;
+  font-size:28px;
+}
+.dz-task-modal-proof {
+  display:grid;
+  gap:12px;
+}
+.dz-task-modal-proof .dz-task-proof-label {
+  display:grid;
+  gap:8px;
+  color:#e4f1e8;
+  font-weight:800;
+  font-size:13px;
+}
+.dz-task-modal-proof .dz-task-proof-label small {
+  color:#9eb4a5;
+  font-size:11px;
+  font-weight:600;
+}
+.dz-task-modal-proof input[type="file"],
+.dz-task-modal-proof textarea {
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  padding:12px;
+  border:1px solid rgba(22,199,132,.4);
+  border-radius:11px;
+  background:#071910;
+  color:#eaf6ed;
+  font:inherit;
+  font-size:13px;
+}
+.dz-task-modal-proof textarea { resize:vertical; }
+.dz-task-modal-proof .offer-modal-launch:disabled { opacity:.6; cursor:wait; }
+.dz-task-modal-note { margin-top:12px; color:#d7c66d; }
+@media(max-width:760px) {
+  .offers-page .offer-card,
+  .offers-page .dz-task-offer-card {
+    grid-template-areas:
+      "image content"
+      "image reward"
+      "action action" !important;
+  }
+}
