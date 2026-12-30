@@ -214,7 +214,6 @@ export default function WithdrawalsPage() {
         <h2><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span> سجل طلبات السحب</h2><p className="withdrawal-history-subtitle">تابع حالة جميع طلبات السحب الخاصة بك.</p>
         {requests.length === 0 ? <p className="withdrawal-empty-state"><span aria-hidden="true">▤</span> لا توجد طلبات حالياً</p> : requests.map((item) => (
           <article className={"withdrawal-history-item withdrawal-status-" + item.status} id={"withdrawal-" + item.id} key={item.id} style={{ scrollMarginTop: 110 }}><div className="withdrawal-history-item-top"><strong>{Number(item.amount_points).toLocaleString("en-US")} نقطة</strong><span className="withdrawal-status-pill">{statusLabels[item.status] || item.status}</span></div>
-            <strong>{Number(item.amount_points).toLocaleString("en-US")} نقطة</strong>
             <p className="withdrawal-history-method"><span className="withdrawal-history-method-icon" aria-hidden="true">{item.payout_method === "baridimob" ? "▣" : "F"}</span>{item.payout_method === "baridimob" ? "بريدي موب" : "فليكسي"}</p>
             {item.payout_method === "flexy" && item.payout_details ? <small>{item.payout_details}</small> : null}
             <small className="withdrawal-history-date">{new Date(item.created_at).toLocaleString("ar-DZ")}</small>
