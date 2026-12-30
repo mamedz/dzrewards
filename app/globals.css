@@ -7696,3 +7696,222 @@ input:focus, textarea:focus, select:focus {
     font-size:11px !important;
   }
 }
+
+
+/* Premium compact cards for offers and tasks — consistent desktop/mobile finish */
+.offers-page .offers-grid {
+  gap:16px !important;
+}
+.offers-page .offer-card,
+.offers-page .dz-task-offer-card {
+  position:relative;
+  isolation:isolate;
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) 76px;
+  grid-template-areas:
+    "content image"
+    "reward image"
+    "action action";
+  align-items:center;
+  column-gap:14px;
+  row-gap:12px;
+  min-width:0;
+  padding:17px !important;
+  overflow:hidden;
+  border:1px solid rgba(25,220,112,.38) !important;
+  border-radius:18px !important;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(19,194,91,.12),transparent 48%),
+    linear-gradient(145deg,#071d11 0%,#03140b 58%,#041008 100%) !important;
+  box-shadow:0 8px 24px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.035);
+  transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+.offers-page .offer-card::before,
+.offers-page .dz-task-offer-card::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0 auto 0 0;
+  width:3px;
+  background:linear-gradient(180deg,rgba(37,239,126,.9),rgba(37,239,126,0));
+  opacity:.75;
+}
+.offers-page .offer-card:hover,
+.offers-page .dz-task-offer-card:hover {
+  border-color:rgba(35,239,125,.72) !important;
+  box-shadow:0 12px 30px rgba(0,0,0,.23),0 0 18px rgba(20,210,103,.07);
+  transform:translateY(-2px);
+}
+.offers-page .offer-card-top,
+.offers-page .dz-task-card-top {
+  grid-area:image !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  min-width:0;
+  min-height:0 !important;
+}
+.offers-page .offer-card-image,
+.offers-page .offer-icon,
+.offers-page .dz-task-card-icon {
+  display:grid;
+  place-items:center;
+  width:68px !important;
+  height:68px !important;
+  max-width:68px !important;
+  flex:0 0 68px !important;
+  border:1px solid rgba(41,220,126,.27) !important;
+  border-radius:16px !important;
+  background:linear-gradient(145deg,rgba(19,83,48,.52),rgba(3,24,13,.92)) !important;
+  object-fit:cover !important;
+  box-shadow:0 5px 14px rgba(0,0,0,.2);
+}
+.offers-page .offer-card-copy,
+.offers-page .dz-task-card-copy {
+  grid-area:content !important;
+  align-self:end !important;
+  min-width:0;
+}
+.offers-page .offer-card-copy h3,
+.offers-page .offer-card h3,
+.offers-page .dz-task-card-copy h3 {
+  width:100%;
+  min-width:0;
+  margin:0 !important;
+  color:#f0fff5 !important;
+  font-size:16px !important;
+  font-weight:850 !important;
+  line-height:1.55 !important;
+  letter-spacing:-.15px;
+  text-align:right;
+  overflow-wrap:anywhere;
+}
+.offers-page .offer-card-bottom,
+.offers-page .dz-task-card-bottom {
+  grid-area:reward !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  min-width:0;
+  width:100%;
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+}
+.offers-page .offer-reward {
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:5px;
+  width:auto !important;
+  max-width:100%;
+  min-width:0;
+  padding:7px 12px !important;
+  border:1px solid rgba(237,207,67,.42) !important;
+  border-radius:11px !important;
+  background:linear-gradient(135deg,rgba(74,62,8,.32),rgba(9,27,13,.9)) !important;
+  color:#f5df54 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  white-space:nowrap;
+}
+.offers-page .offer-reward strong {
+  color:#ffe45d !important;
+  font-size:17px !important;
+  font-weight:900 !important;
+  line-height:1.25 !important;
+  direction:rtl;
+}
+.offers-page .offer-start,
+.offers-page .dz-task-action-link,
+.offers-page .dz-task-submit {
+  grid-area:action !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  justify-self:stretch !important;
+  width:100% !important;
+  min-width:0 !important;
+  min-height:46px !important;
+  margin:0 !important;
+  padding:10px 14px !important;
+  border:1px solid rgba(95,255,159,.4) !important;
+  border-radius:12px !important;
+  background:linear-gradient(135deg,#16df69 0%,#08b957 58%,#079849 100%) !important;
+  color:#03200e !important;
+  box-shadow:0 5px 13px rgba(0,184,82,.16),inset 0 1px 0 rgba(255,255,255,.25) !important;
+  font-size:13px !important;
+  font-weight:900 !important;
+  line-height:1.35 !important;
+  text-decoration:none !important;
+  white-space:normal !important;
+  transition:filter .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.offers-page .offer-start:hover,
+.offers-page .dz-task-action-link:hover,
+.offers-page .dz-task-submit:hover:not(:disabled) {
+  filter:brightness(1.07);
+  box-shadow:0 7px 17px rgba(0,200,92,.22),inset 0 1px 0 rgba(255,255,255,.3) !important;
+  transform:translateY(-1px);
+}
+.offers-page .offer-start span,
+.offers-page .dz-task-submit span { font-size:17px !important; }
+.offers-page .dz-task-offer-card .dz-task-proof {
+  grid-area:action !important;
+  width:100%;
+  min-width:0;
+  margin:0;
+  padding:13px;
+  border:1px solid rgba(31,207,111,.23);
+  border-radius:13px;
+  background:linear-gradient(145deg,rgba(4,36,19,.8),rgba(2,17,9,.88));
+}
+.offers-page .dz-task-offer-card .dz-task-proof .dz-task-submit {
+  grid-area:auto !important;
+  min-height:42px !important;
+}
+.offers-page .dz-task-card-bottom { grid-area:reward !important; }
+.offers-page .dz-task-status-pill { margin-inline-start:auto; }
+
+@media(max-width:760px) {
+  .offers-page .offers-grid { gap:11px !important; }
+  .offers-page .offer-card,
+  .offers-page .dz-task-offer-card {
+    grid-template-columns:minmax(0,1fr) 64px !important;
+    grid-template-areas:
+      "content image"
+      "reward image"
+      "action action" !important;
+    column-gap:10px !important;
+    row-gap:9px !important;
+    padding:13px !important;
+    border-radius:15px !important;
+  }
+  .offers-page .offer-card-image,
+  .offers-page .offer-icon,
+  .offers-page .dz-task-card-icon {
+    width:60px !important;
+    height:60px !important;
+    max-width:60px !important;
+    flex-basis:60px !important;
+    border-radius:14px !important;
+  }
+  .offers-page .offer-card-copy h3,
+  .offers-page .dz-task-card-copy h3 {
+    font-size:14px !important;
+    line-height:1.5 !important;
+  }
+  .offers-page .offer-reward { padding:6px 10px !important; border-radius:9px !important; }
+  .offers-page .offer-reward strong { font-size:15px !important; }
+  .offers-page .offer-start,
+  .offers-page .dz-task-action-link {
+    min-height:43px !important;
+    padding:9px 12px !important;
+    border-radius:10px !important;
+    font-size:12px !important;
+  }
+  .offers-page .dz-task-offer-card .dz-task-proof {
+    grid-area:action !important;
+    padding:10px !important;
+    border-radius:11px !important;
+  }
+}
