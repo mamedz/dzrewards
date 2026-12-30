@@ -182,7 +182,6 @@ export default function DesignThemeProvider({ children }) {
       if (desktopRadius !== null) desktop["--page-radius"] = desktopRadius + "px";
       if (mobileRadius !== null) mobile["--page-radius"] = mobileRadius + "px";
 
-      const safeLength = (value,min,max,unit="px") => { const n=Number(value); return Number.isFinite(n)&&n>=min&&n<=max?n+unit:null; };
       const buttonBg=safeColor(config.buttonBg),buttonText=safeColor(config.buttonText),buttonBorder=safeColor(config.buttonBorder);
       const menuBg=safeColor(config.menuBg),menuText=safeColor(config.menuText);
       if(buttonBg)desktop["--dz-button-bg"]=buttonBg;
