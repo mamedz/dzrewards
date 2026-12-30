@@ -1467,3 +1467,15 @@ main:has(>.admin-hero) article.card:hover {
     font-size:9px;
   }
 }
+
+/* Shared informational pages: one consistent content surface, no duplicate page header. */
+.dz-info-page{min-height:calc(100vh - 70px);padding-top:clamp(28px,5vw,64px)!important;padding-bottom:clamp(36px,6vw,72px)!important}
+.dz-info-card{max-width:860px;margin:0 auto;padding:clamp(22px,4vw,42px)!important;line-height:1.95}
+.dz-info-card h1{color:var(--dz-gold)!important;font-size:clamp(26px,4vw,36px)!important;margin:0 0 12px!important}
+.dz-info-card h2{color:var(--dz-text)!important;font-size:18px!important;margin:25px 0 7px!important}
+.dz-info-card p{color:#b8c5bc;line-height:2;margin:0 0 10px}
+.dz-info-eyebrow{display:inline-block;color:var(--dz-green);font-size:11px;font-weight:800;letter-spacing:1.2px;margin-bottom:10px}
+.dz-info-updated{font-size:13px;color:var(--dz-muted)!important;margin-bottom:22px!important}
+.dz-info-card a{color:var(--dz-gold);text-decoration:underline;text-underline-offset:3px}
+.dz-info-card .dz-info-email{display:inline-block;direction:ltr;background:#0b120e;border:1px solid #304238;border-radius:9px;padding:9px 13px;font-weight:800}
+@media(max-width:760px){.dz-info-page{min-height:calc(100vh - 62px);padding-top:24px!important}.dz-info-card{padding:20px!important}.dz-info-card h2{font-size:16px!important;margin-top:21px!important}}
