@@ -58,7 +58,7 @@ export default function AdminAdsPage(){
   }
 
   return <main className="container" style={{maxWidth:1050,paddingTop:28,paddingBottom:60,minHeight:"70vh"}}>
-    <header className="site-header"><Link href="/" className="logo">DZ <span style={{color:"var(--gold)"}}>REWARDS</span></Link><Link href="/admin" className="btn btn-outline">لوحة الإدارة</Link></header>
+    <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 12 }}><Link href="/admin" className="btn btn-outline">لوحة الإدارة</Link></div>
     <section className="admin-hero" style={{marginTop:20}}><p className="admin-kicker">DZ REWARDS / AD MANAGEMENT</p><h1>إدارة الإعلانات</h1><p>إعداد وحدات AdSense أو روابط إعلانات خارجية متوافقة مع العرض داخل إطار، والتحكم في كل موضع وجهاز بشكل مستقل.</p></section>
     <div className="card" style={{marginTop:18}}>
       <strong>مهم قبل التفعيل</strong>
