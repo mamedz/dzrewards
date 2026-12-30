@@ -110,13 +110,18 @@ export default function DesignStudioPage() {
   return (
     <main className="container" style={{ maxWidth: 1050, paddingTop: 28, paddingBottom: 60, minHeight: "75vh" }}>
       <header className="site-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <Link href="/admin" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
-        <Link href="/admin" className="btn btn-outline">لوحة الإدارة</Link>
+        <Link href="/admin/owner" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
+        <Link href="/admin/owner" className="btn btn-outline">مركز تحكم المالك</Link>
       </header>
       <section className="admin-hero" style={{ marginTop: 20 }}>
         <p className="admin-kicker">DZ REWARDS / DESIGN STUDIO</p>
         <h1>استوديو تصميم الموقع</h1>
         <p>تحكم في هوية الموقع وألوانه وبنراته من مكان واحد، وعاين النتيجة قبل اعتمادها.</p>
+      </section>
+
+      <section className="card" style={{ marginTop: 20, border: "1px solid var(--green)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+        <div><p className="admin-kicker">VISUAL PAGE BUILDER</p><h2>محرر التصميم المرئي</h2><p>معاينة مصغّرة للصفحة وأدوات جانبية لإضافة الأقسام والأزرار والروابط وتعديل الهوية العامة.</p></div>
+        <Link href="/admin/design/visual" className="btn">فتح محرر التصميم ←</Link>
       </section>
 
       <section className="cards" style={{ marginTop: 20 }}>
