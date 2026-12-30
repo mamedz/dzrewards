@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 
 const OWNER_ID = "759cc57e-4808-4513-9bbe-7d3772cd03a3";
@@ -96,10 +95,6 @@ export default function SupportPage() {
 
   return (
     <main className="container" style={{ maxWidth: 900, paddingTop: 28, paddingBottom: 60, minHeight: "70vh" }}>
-      <header className="site-header" style={{ justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-        <Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
-        <Link href="/dashboard" className="btn btn-outline">العودة إلى حسابي</Link>
-      </header>
       <section className="admin-hero" style={{ marginTop: 20 }}>
         <p className="admin-kicker">DZ REWARDS / HELP CENTER</p>
         <h1>الدعم الفني</h1>
