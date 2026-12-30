@@ -142,73 +142,58 @@ export default function DashboardPage() {
   const banner = banners[activeBanner];
 
   return (
-    <main className="container dashboard-page dz-home-dashboard">
-      <section className="dz-dash-welcome">
-        <div className="dz-dash-welcome-copy">
-          <span className="dz-dash-eyebrow">DZ REWARDS · MEMBER AREA</span>
-          <h1>{t("مرحباً بعودتك")}, <em>{username}</em> 👋</h1>
-          <p>{t("استكمل العروض والمهام واربح المزيد من النقاط.")}</p>
+    <main className="container dashboard-page dz-home-dashboard dz-reference-dashboard">
+      <section className="dz-reference-dashboard-hero">
+        <div className="dz-reference-dashboard-copy">
+          <span className="dz-reference-kicker">DZ REWARDS</span>
+          <h1>أهلاً {username}</h1>
+          <p>أنجز العروض والمهام واربح النقاط.</p>
+          <Link href="/offers" className="dz-reference-primary">اكتشف العروض <span>←</span></Link>
         </div>
-        {avatar ? <img className="dz-dash-avatar" src={avatar} alt={t("الصورة الشخصية")} /> : <div className="dz-dash-avatar dz-dash-avatar-fallback">{initials}</div>}
+        {avatar ? <img className="dz-dash-avatar" src={avatar} alt="الصورة الشخصية" /> : <div className="dz-dash-avatar dz-dash-avatar-fallback">{initials}</div>}
       </section>
 
-      <section className="dz-dash-stats" aria-label={t("إحصائيات الحساب")}>
-        <Link href="/wallet" className="dz-dash-stat balance"><span className="dz-dash-stat-icon">◉</span><small>{t("رصيدك الحالي")}</small><strong>{number(balance)} <i>{t("نقطة")}</i></strong></Link>
-        <Link href="/referrals" className="dz-dash-stat referrals"><span className="dz-dash-stat-icon">♧</span><small>{t("إجمالي الإحالات")}</small><strong>{referralCount === null ? "—" : number(referralCount)}</strong></Link>
-        <Link href="/withdrawals" className="dz-dash-stat withdrawals"><span className="dz-dash-stat-icon">➜</span><small>{t("السحوبات")}</small><strong>{withdrawalCount === null ? "—" : number(withdrawalCount)}</strong></Link>
-        <Link href="/offers?view=mine" className="dz-dash-stat completed"><span className="dz-dash-stat-icon">♙</span><small>{t("العروض المنجزة")}</small><strong>{number(completedTasks)}</strong></Link>
+      <section className="dz-reference-balance">
+        <div><small>رصيدك الحالي</small><strong>{number(balance)} <i>نقطة</i></strong></div>
+        <span className="dz-reference-coins" aria-hidden="true">🪙</span>
+        <Link href="/withdrawals">سحب الأرباح</Link>
       </section>
 
-      <section className="dz-dash-banner" aria-label="العروض المميزة">
-        {banner?.image_url ? (
-          <a href={banner.link_url || "/offers"} target={banner.link_url ? "_blank" : undefined} rel="noopener noreferrer">
-            <img src={banner.image_url} alt={banner.alt_text || banner.title || "DZ Rewards"} />
+      <nav className="dz-reference-shortcuts" aria-label="الخدمات">
+        <Link href="/offers"><span>▰</span>العروض</Link>
+        <Link href="/tasks"><span>☑</span>المهام</Link>
+        <Link href="/wallet"><span>▣</span>المحفظة</Link>
+        <Link href="/support"><span>♧</span>الدعم</Link>
+      </nav>
+
+      <section className="dz-reference-offers-section">
+        <div className="dz-reference-section-title"><h2>🔥 أهم العروض المتاحة</h2><Link href="/offers">عرض الكل ←</Link></div>
+        {offersLoading ? <p className="dz-reference-empty">جارٍ تحميل العروض...</p> : suggestedOffers.length ? suggestedOffers.map(offer => (
+          <a href={offer.launchUrl || "/offers"} target={offer.launchUrl?.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="dz-reference-offer-row" key={offer.id}>
+            {offer.image ? <img src={offer.image} alt="" /> : <span className="dz-reference-offer-icon">{offer.kind === "surveys" ? "▤" : offer.kind === "tasks" ? "☑" : "🎮"}</span>}
+            <span><strong>{offer.name}</strong><small>{offer.kind === "surveys" ? "استطلاع" : offer.kind === "tasks" ? "مهمة" : "عرض"}</small></span>
+            <b>+{number(offer.reward)} نقطة</b>
           </a>
-        ) : (
-          <div className="dz-dash-banner-fallback">
-            <div><span>عروض وفرص جديدة</span><h2>أكمل العروض واربح نقاطاً أكثر!</h2><p>اكتشف الفرص المتاحة وابدأ جمع مكافآتك.</p><Link href="/offers">استكشف العروض الآن <b>←</b></Link></div>
-            <span className="dz-dash-banner-art" aria-hidden="true">🎁</span>
-          </div>
-        )}
-        {banners.length > 1 ? <div className="dz-dash-banner-dots">{banners.map((item, index) => <button key={item.id || index} type="button" aria-label={"البنر " + (index + 1)} className={index === activeBanner ? "active" : ""} onClick={() => setActiveBanner(index)} />)}</div> : null}
+        )) : <div className="dz-reference-empty">لا توجد عروض متاحة حالياً. <Link href="/offers">تحديث العروض</Link></div>}
       </section>
 
-      <section className="dz-dash-main-grid">
-        <article className="dz-dash-panel dz-dash-referral">
-          <div className="dz-dash-panel-heading"><span className="dz-dash-panel-icon">♧</span><div><h2>{t("رابط الإحالة الخاص بك")}</h2><p>{t("ادعُ أصدقاءك واكسب نقاطاً إضافية.")}</p></div></div>
-          {referralLink ? <><div className="dz-dash-referral-link" dir="ltr">{referralLink}</div><button type="button" onClick={copyReferral}>{copied ? "تم نسخ الرابط ✓" : "نسخ رابط الإحالة"}</button></> : <Link className="dz-dash-panel-link" href="/referrals">عرض رابط الإحالة وإحصائياته ←</Link>}
-        </article>
-        <article className="dz-dash-panel dz-dash-progress">
-          <div className="dz-dash-panel-heading"><span className="dz-dash-panel-icon gold">◎</span><div><h2>{t("تقدمك في المنصة")}</h2><p>{t("تابع عروضك ومهامك المكتملة.")}</p></div></div>
-          <div className="dz-dash-progress-number"><strong>{number(completedToday)} / 3</strong><span>عروض مكتملة اليوم</span></div>
-          <div className="dz-dash-progress-track"><span style={{ width: Math.min(100, completedToday / 3 * 100) + "%" }} /></div>
-          <Link className="dz-dash-panel-link" href="/offers?view=mine">متابعة إنجازاتي ←</Link>
-        </article>
+      <section className="dz-reference-summary-grid">
+        <Link href="/offers?view=mine"><small>العروض المكتملة</small><strong>{number(completedTasks)}</strong></Link>
+        <Link href="/referrals"><small>الإحالات</small><strong>{referralCount === null ? "—" : number(referralCount)}</strong></Link>
+        <Link href="/withdrawals"><small>طلبات السحب</small><strong>{withdrawalCount === null ? "—" : number(withdrawalCount)}</strong></Link>
       </section>
 
-      <section className="dz-dash-bottom-actions">
-        <Link href="/offers">🎁 {t("العروض")}</Link>
-        <Link href="/tasks">✓ {t("مهامي")}</Link>
-        <Link href="/withdrawals">↗ {t("السحب")}</Link>
-        <Link href="/support">♧ {t("الدعم")}</Link>
+      <section className="dz-reference-referral">
+        <div><h2>ادعُ أصدقاءك واربح المزيد</h2><p>شارك رابط الإحالة الخاص بك.</p></div>
+        {referralLink ? <button type="button" onClick={copyReferral}>{copied ? "تم النسخ ✓" : "نسخ رابط الإحالة"}</button> : <Link href="/referrals">برنامج الإحالة ←</Link>}
       </section>
 
-      <section className="dz-dash-lower-grid">
-        <article className="dz-dash-panel dz-dash-activity">
-          <div className="dz-dash-section-heading"><h2>◷ {t("آخر النشاطات")}</h2><Link href="/wallet">{t("عرض الكل")} ←</Link></div>
-          {recentActivity.length ? <div className="dz-dash-activity-list">{recentActivity.map(item => <Link href={item.href} className="dz-dash-activity-row" key={item.key}><span className={"dz-dash-activity-mark " + item.status}>{item.status === "credit" ? "+" : item.status === "debit" ? "−" : "◷"}</span><span className="dz-dash-activity-copy"><strong>{item.title}</strong><small>{item.date ? new Date(item.date).toLocaleDateString(locale === "ar" ? "ar-DZ" : locale) : ""}</small></span><b className={item.status}>{item.detail}</b></Link>)}</div> : <p className="dz-dash-empty">لا يوجد نشاط حديث حتى الآن؛ ابدأ باستكشاف العروض والمهام.</p>}
-        </article>
-        <article className="dz-dash-panel dz-dash-discover">
-          <div className="dz-dash-section-heading"><h2>✦ {t("اكتشف طرق الربح")}</h2><Link href="/offers">{t("كل العروض")} ←</Link></div>
-          {offersLoading ? <p className="dz-dash-empty">جارٍ تحميل العروض المتاحة...</p> : suggestedOffers.length ? suggestedOffers.map(offer => <a href={offer.launchUrl || "/offers"} target={offer.launchUrl?.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="dz-dash-discover-item" key={offer.id}>
-            {offer.image ? <img className="dz-dash-offer-image" src={offer.image} alt="" /> : <span className={"dz-dash-discover-icon " + (offer.kind === "surveys" ? "survey" : offer.kind === "tasks" ? "task" : "game")}>{offer.kind === "surveys" ? "▤" : offer.kind === "tasks" ? "✓" : "🎮"}</span>}
-            <span><strong>{offer.name}</strong><small>{offer.kind === "surveys" ? "استطلاع" : offer.kind === "tasks" ? "مهمة" : "عرض"} · +{number(offer.reward)} نقطة</small></span><b>←</b>
-          </a>) : <><p className="dz-dash-empty">لا توجد عروض متاحة حالياً لجهازك أو بلدك.</p><Link className="dz-dash-panel-link" href="/offers">تحقق من صفحة العروض ←</Link></>}
-        </article>
+      <section className="dz-reference-activity">
+        <div className="dz-reference-section-title"><h2>آخر النشاطات</h2><Link href="/wallet">عرض الكل ←</Link></div>
+        {recentActivity.length ? recentActivity.map(item => <Link href={item.href} className="dz-reference-activity-row" key={item.key}><span>{item.status === "credit" ? "✓" : "◷"}</span><strong>{item.title}</strong><b>{item.detail}</b></Link>) : <p className="dz-reference-empty">لا يوجد نشاط حديث.</p>}
       </section>
-
       <AdPlacement placementKey="dashboard_bottom" allowAdSense={false} />
-      {isAdmin ? <Link className="dz-dash-admin-link" href="/admin/withdrawals">⌘ {t("لوحة الإدارة")}</Link> : null}
+      {isAdmin ? <Link className="dz-dash-admin-link" href="/admin/withdrawals">لوحة الإدارة</Link> : null}
     </main>
   );
 }
