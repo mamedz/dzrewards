@@ -27,7 +27,8 @@ export default function RegistrationSettingsPage(){
  async function save(){setBusy(true);setError("");setMessage("");const {error:e}=await supabase.rpc("admin_save_dz_registration_settings",{p_settings:settings});setBusy(false);if(e)setError(e.message);else setMessage("تم حفظ إعدادات التسجيل كمسودة.");}
  async function publish(){if(!confirm("سيتم تطبيق هذه الإعدادات على نموذج التسجيل للزوار. متابعة؟"))return;setBusy(true);setError("");setMessage("");const {error:e}=await supabase.rpc("admin_publish_dz_registration_settings");setBusy(false);if(e)setError(e.message);else setMessage("تم اعتماد إعدادات التسجيل.");}
  return <main className="container" style={{maxWidth:850,paddingTop:28,paddingBottom:60}}>
- <header style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap",alignItems:"center"}}><h1>إعدادات إنشاء الحساب</h1><Link className="btn btn-outline" href="/admin">لوحة الإدارة</Link></header>
+ <div style={{display:"flex",justifyContent:"flex-end",marginBottom:12}}><Link className="btn btn-outline" href="/admin">لوحة الإدارة</Link></div>
+ <h1>إعدادات إنشاء الحساب</h1>
  <p style={{color:"var(--muted)"}}>تحكم في ظهور الحقول وما إذا كان إدخالها إجبارياً عند إنشاء حساب جديد.</p>
  {loading?<p>جارٍ التحميل...</p>:<>
  {fields.map(([key,label])=><section className="card" key={key} style={{marginTop:14,display:"flex",justifyContent:"space-between",gap:14,alignItems:"center",flexWrap:"wrap"}}>
