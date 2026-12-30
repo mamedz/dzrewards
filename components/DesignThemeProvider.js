@@ -95,10 +95,15 @@ export default function DesignThemeProvider({ children }) {
   return <>
     {children}
     {contentBlocks.length ? <section className="container" aria-label="محتوى إضافي" style={{paddingTop:20,paddingBottom:32,display:"grid",gap:14}}>
-      {contentBlocks.map((block,index)=><article key={block.id || index} className="card">
-        {block.title ? <h2>{block.title}</h2> : null}
-        {block.body ? <p style={{whiteSpace:"pre-wrap",lineHeight:1.9}}>{block.body}</p> : null}
-      </article>)}
+      {contentBlocks.map((block,index)=>{
+        const href = typeof block.href === "string" && (/^\/(?!\/)[^\s]*$/.test(block.href) || /^https:\/\//i.test(block.href)) ? block.href : "";
+        return <article key={block.id || index} className="card">
+          {block.title ? <h2>{block.title}</h2> : null}
+          {block.body ? <p style={{whiteSpace:"pre-wrap",lineHeight:1.9}}>{block.body}</p> : null}
+          {href && block.type === "button" ? <a className="btn" href={href} style={{marginTop:14}}>{block.title || "افتح الرابط"}</a> : null}
+          {href && block.type === "link" ? <a href={href} style={{display:"inline-block",marginTop:12,color:"var(--gold)",textDecoration:"underline"}}>{block.title || "افتح الرابط"} ←</a> : null}
+        </article>;
+      })}
     </section> : null}
   </>;
 }
