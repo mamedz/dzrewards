@@ -324,11 +324,11 @@ export default function SiteHeader() {
       ) : null}
 
       <nav className="dz-mobile-bottom-nav" aria-label="التنقل السفلي">
+        <Link href="/profile" className={pathname === "/profile" ? "active" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3-7 8-7s8 2.5 8 7"/></svg><small>حسابي</small></Link>
+        <Link href="/referrals" className={pathname === "/referrals" ? "active" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.5-6 6-6s6 2.5 6 6M15 15c3.5-.5 6 1.5 6 5"/></svg><small>الإحالة</small></Link>
         <Link href={user ? "/dashboard" : "/"} className={pathname === "/" || pathname === "/dashboard" ? "active" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><small>الرئيسية</small></Link>
-        <Link href="/offers" className={pathname === "/offers" ? "active" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 7v14M12 7H7.5a2.5 2.5 0 1 1 2.5-2.5C10 6 12 7 12 7Zm0 0h4.5A2.5 2.5 0 1 0 14 4.5C14 6 12 7 12 7Z"/></svg><small>العروض</small></Link>
+        <Link href="/offers" className={pathname === "/offers" ? "active" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 7v14"/></svg><small>العروض</small></Link>
         <Link href="/tasks" className={pathname === "/tasks" ? "active" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 12 2.5 2.5L16 9"/></svg><small>المهام</small></Link>
-        <Link href="/withdrawals" className={pathname === "/withdrawals" ? "active" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="15" rx="2"/><path d="M2.5 9h19M16 14h2"/></svg><small>السحب</small></Link>
-        <Link href="/referrals" className={pathname === "/referrals" ? "active" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.5-6 6-6s6 2.5 6 6M15 15c3.5-.5 6 1.5 6 5"/></svg><small>الإحالات</small></Link>
       </nav>
     </header>
   );
