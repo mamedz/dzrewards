@@ -23,7 +23,7 @@ export default function AdminHomePage() {
   const router = useRouter();
   const [checking, setChecking] = useState(true);
   const [allowed, setAllowed] = useState(false);
-  const [visibleSections, setVisibleSections] = useState([]);
+  const [visibleSections, setVisibleSections] = useState([]);\n  const [isOwner, setIsOwner] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -33,7 +33,7 @@ export default function AdminHomePage() {
       const { data, error } = await supabase.rpc("is_current_user_admin");
       if (!active) return;
       if (error || data !== true) { router.replace("/dashboard"); return; }
-      const owner = auth.user.id === "759cc57e-4808-4513-9bbe-7d3772cd03a3";
+      const owner = auth.user.id === "759cc57e-4808-4513-9bbe-7d3772cd03a3";\n      setIsOwner(owner);
       const checks = await Promise.all(sections.map(async (section) => {
         if (owner) return [section.href, true];
         if (!section.permission) return [section.href, false];
@@ -58,7 +58,7 @@ export default function AdminHomePage() {
     <main className="container" style={{ maxWidth: 1050, paddingTop: 28, minHeight: "70vh" }}>
       <header className="site-header">
         <Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
-        <Link href="/dashboard" className="btn btn-outline">لوحة المستخدم</Link>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>\n          {isOwner ? <Link href="/admin/owner" className="btn">مركز تحكم المالك</Link> : null}\n          <Link href="/dashboard" className="btn btn-outline">لوحة المستخدم</Link>\n        </div>
       </header>
       <section className="admin-hero" style={{ marginTop: 20 }}>
         <p className="admin-kicker">DZ REWARDS / ADMINISTRATION</p>
