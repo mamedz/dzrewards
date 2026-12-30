@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../../lib/supabase";
-import { BrandLogo } from "../../../components/BrandProvider";
 
 const blank = { id:null,title:"",description:"",reward_points:"100",action_url:"",is_active:true,assign_to_new_users:false,expires_at:"",proof_type:"text",required_for_withdrawal:false };
 
