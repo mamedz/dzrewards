@@ -1045,3 +1045,35 @@ main:has(>.admin-hero) article.card:hover {
   .global-header-inner > .global-brand {width:138px !important}
   .global-header-inner > .global-brand .global-brand-logo {height:46px !important}
 }
+
+
+/* Prevent the centered brand from colliding with the login action on narrow phones. */
+@media (max-width:760px) {
+  .global-header-inner:has(.global-login-link) > .global-brand {
+    width:112px !important;
+    max-width:35vw !important;
+  }
+  .global-header-inner:has(.global-login-link) > .global-brand .global-brand-logo {
+    width:100% !important;
+    max-width:100% !important;
+    height:44px !important;
+    max-height:44px !important;
+  }
+  .global-header-actions .global-login-link {
+    max-width:104px !important;
+    white-space:nowrap !important;
+    text-overflow:ellipsis !important;
+    overflow:hidden !important;
+  }
+}
+@media (max-width:350px) {
+  .global-header-inner:has(.global-login-link) > .global-brand {
+    width:100px !important;
+    max-width:31vw !important;
+  }
+  .global-header-actions .global-login-link {
+    max-width:92px !important;
+    padding-inline:7px !important;
+    font-size:10px !important;
+  }
+}
