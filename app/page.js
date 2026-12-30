@@ -3,37 +3,40 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
-import { useLocale } from "../components/LocaleProvider";
 import { BrandLogo } from "../components/BrandProvider";
 import AdPlacement from "../components/AdPlacement";
 
-const activities = [
-  { icon: "🎮", title: "الألعاب", description: "اكتشف ألعاباً جديدة وأكمل التحديات المتاحة.", tag: "Gaming" },
-  { icon: "📊", title: "الاستطلاعات", description: "شارك برأيك في استطلاعات الرأي المؤهلة.", tag: "Surveys" },
-  { icon: "🎁", title: "العروض والمهام", description: "اكتشف العروض والمهام من شركائنا.", tag: "Offers" },
+const quickLinks = [
+  { href: "/offers", icon: "✦", title: "العروض", description: "اكتشف فرصاً جديدة واربح النقاط" },
+  { href: "/tasks", icon: "✓", title: "المهام", description: "أنجز المهام المتاحة بسهولة" },
+  { href: "/wallet", icon: "◈", title: "المحفظة", description: "تابع رصيدك وحركة نقاطك" },
+  { href: "/withdrawals", icon: "↗", title: "السحب", description: "اطلب سحب مكافآتك" },
 ];
 
 export default function Home() {
-  const { t } = useLocale();
   const router = useRouter();
   const [sessionUser, setSessionUser] = useState(null);
   const [banners, setBanners] = useState([]);
   const [activeBanner, setActiveBanner] = useState(0);
+
   useEffect(() => {
     let active = true;
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (active) {
-        setSessionUser(session?.user || null);
-        if (session?.user) router.replace("/dashboard");
-      }
-    });
     supabase.auth.getSession().then(({ data }) => {
-      if (active) {
-        setSessionUser(data?.session?.user || null);
-        if (data?.session?.user) router.replace("/dashboard");
-      }
+      if (!active) return;
+      const user = data?.session?.user || null;
+      setSessionUser(user);
+      if (user) router.replace("/dashboard");
     });
-    return () => { active = false; listener.subscription.unsubscribe(); };
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      const user = session?.user || null;
+      setSessionUser(user);
+      if (user) router.replace("/dashboard");
+    });
+    return () => {
+      active = false;
+      listener?.subscription?.unsubscribe();
+    };
   }, [router]);
 
   useEffect(() => {
@@ -46,85 +49,78 @@ export default function Home() {
 
   useEffect(() => {
     if (banners.length < 2) return;
-    const timer = window.setInterval(() => setActiveBanner((current) => (current + 1) % banners.length), 5000);
+    const timer = window.setInterval(() => setActiveBanner((current) => (current + 1) % banners.length), 6000);
     return () => window.clearInterval(timer);
   }, [banners.length]);
 
+  const banner = banners[activeBanner];
+
   return (
-    <main>
-      <section className="dz-home-hero">
+    <main className="dz-landing">
+      <section className="dz-landing-hero">
         <div className="container">
-          <div className="dz-promo-banner dz-promo-banner-image">
-            {banners.length > 0 ? (
-              <a href={banners[activeBanner]?.link_url || "#"} onClick={(event) => { if (!banners[activeBanner]?.link_url) event.preventDefault(); }} target={banners[activeBanner]?.link_url ? "_blank" : undefined} rel="noopener noreferrer" aria-label={banners[activeBanner]?.title || "DZ Rewards"}>
-                <img className="dz-home-banner-reference" src={banners[activeBanner]?.image_url} alt={banners[activeBanner]?.alt_text || "DZ Rewards"} />
+          <div className="dz-landing-banner">
+            {banner?.image_url ? (
+              <a href={banner.link_url || "#"} onClick={(event) => { if (!banner.link_url) event.preventDefault(); }} target={banner.link_url ? "_blank" : undefined} rel="noopener noreferrer" aria-label={banner.title || "DZ Rewards"}>
+                <img src={banner.image_url} alt={banner.alt_text || banner.title || "DZ Rewards"} />
               </a>
             ) : (
-              <img className="dz-home-banner-reference" src="/brand/dz-rewards-home-banner.svg" alt="DZ Rewards — منصة المكافآت الجزائرية" />
+              <img src="/brand/dz-rewards-home-banner.svg" alt="DZ Rewards — منصة المكافآت الجزائرية" />
             )}
           </div>
-          {banners.length > 1 ? <div className="dz-banner-dots" aria-label="اختيار البنر">{banners.map((banner, index) => <button key={banner.id} type="button" className={index === activeBanner ? "active" : ""} aria-label={"البنر " + (index + 1)} onClick={() => setActiveBanner(index)} />)}</div> : null}
-          <div className="dz-home-intro">
-            <h2>اربح المكافآت بكل <em>سهولة</em></h2>
-            <p>أكمل العروض والمهام البسيطة، اجمع النقاط، ثم اسحب أرباحك عبر وسائل دفع محلية موثوقة في الجزائر.</p>
-          </div>
-          <div className="dz-home-features">
-            <a href="/offers" className="dz-feature-card"><span className="dz-feature-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M9 11h14a5 5 0 0 1 4.8 6.4l-1.3 4.2a3 3 0 0 1-4.8 1.4L18 20h-4l-3.7 3a3 3 0 0 1-4.8-1.4l-1.3-4.2A5 5 0 0 1 9 11Z"/><path d="M10 14v6m-3-3h6m9-1h.1m3 3h.1"/></svg></span><strong>اكتشف العروض</strong><small>ألعاب، تطبيقات، استطلاعات وأكثر</small></a>
-            <a href="/offers" className="dz-feature-card"><span className="dz-feature-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="7" y="5" width="18" height="23" rx="2"/><path d="M12 5V3h8v2m-8 9 3 3 6-7m-9 12h10"/></svg></span><strong>نفذ المهام</strong><small>مهام سهلة وسريعة</small></a>
-            <a href="/wallet" className="dz-feature-card"><span className="dz-feature-icon gold" aria-hidden="true"><svg viewBox="0 0 32 32"><ellipse cx="11" cy="9" rx="7" ry="3"/><path d="M4 9v5c0 1.7 3.1 3 7 3 1 0 2-.1 2.9-.3M4 14v5c0 1.7 3.1 3 7 3 1.2 0 2.3-.2 3.2-.4M18 14c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3Zm0 0v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5m-14 5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg></span><strong>اجمع النقاط</strong><small>من العروض والمهام</small></a>
-            <a href="/withdrawals" className="dz-feature-card"><span className="dz-feature-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="8" width="24" height="19" rx="3"/><path d="M4 13h24M10 8V5h12v3m-9 10h6"/></svg></span><strong>اسحب أرباحك</strong><small>عبر BaridiMob أو Flexy</small></a>
-          </div>
-          <div className="dz-home-stats">
-            <div><strong>10,000 نقطة</strong><span>الحد الأدنى للسحب</span></div>
-            <div><strong>1,000 = 100 دج</strong><span>سعر التحويل</span></div>
-            <div><strong>BaridiMob</strong><span>وسيلة سحب</span></div>
-            <div><strong>Flexy</strong><span>وسيلة سحب</span></div>
-          </div>
-          <div className="dz-home-cta">
-            <a href="/about" className="dz-cta-secondary">اعرف المزيد　ⓘ</a>
-            <a href={sessionUser ? "/dashboard" : "/register"} className="dz-cta-primary">{sessionUser ? "العودة إلى حسابي" : "ابدأ الآن مجاناً"}　➜</a>
+          {banners.length > 1 ? (
+            <div className="dz-landing-dots" aria-label="اختيار البنر">
+              {banners.map((item, index) => <button key={item.id} type="button" className={index === activeBanner ? "active" : ""} aria-label={"البنر " + (index + 1)} onClick={() => setActiveBanner(index)} />)}
+            </div>
+          ) : null}
+
+          <div className="dz-landing-copy">
+            <span className="dz-landing-kicker">منصة المكافآت الجزائرية</span>
+            <h1>أنجز، اجمع النقاط، <em>واكسب المكافآت</em></h1>
+            <p>تجربة بسيطة تجمع العروض والمهام ورصيدك وطلبات السحب في مكان واحد.</p>
+            <div className="dz-landing-actions">
+              <a className="dz-landing-primary" href={sessionUser ? "/dashboard" : "/register"}>{sessionUser ? "الذهاب إلى حسابي" : "ابدأ الآن مجاناً"} <span aria-hidden="true">←</span></a>
+              <a className="dz-landing-secondary" href="/offers">استكشف العروض</a>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="section" id="how">
-        <div className="container">
-          <h2 className="section-title">{t("كيف تعمل المنصة؟")}</h2>
-          <div className="cards">
-            <article className="card"><h3>{t("01 — أنشئ حسابك")}</h3><p>{t("أنشئ حسابك للوصول إلى خدمات المنصة.")}</p></article>
-            <article className="card"><h3>{t("02 — اختر نشاطاً")}</h3><p>{t("تصفح الأنشطة والعروض المتاحة لك.")}</p></article>
-            <article className="card"><h3>{t("03 — اجمع النقاط")}</h3><p>{t("تُحتسب النقاط بعد التحقق من إتمام النشاط المؤهل.")}</p></article>
-          </div>
+      <section className="dz-landing-shortcuts container" aria-label="خدمات المنصة">
+        {quickLinks.map((item) => (
+          <a className="dz-landing-shortcut" href={item.href} key={item.href}>
+            <span className="dz-landing-shortcut-icon" aria-hidden="true">{item.icon}</span>
+            <span className="dz-landing-shortcut-copy"><strong>{item.title}</strong><small>{item.description}</small></span>
+            <span className="dz-landing-arrow" aria-hidden="true">←</span>
+          </a>
+        ))}
+      </section>
+
+      <section className="dz-landing-how container">
+        <div className="dz-landing-section-heading">
+          <span>ثلاث خطوات فقط</span>
+          <h2>كيف تبدأ؟</h2>
+        </div>
+        <div className="dz-landing-steps">
+          <article><b>01</b><strong>أنشئ حسابك</strong><p>سجّل مجاناً في دقائق.</p></article>
+          <article><b>02</b><strong>أكمل العروض</strong><p>اختر العروض والمهام المتاحة.</p></article>
+          <article><b>03</b><strong>اسحب مكافآتك</strong><p>تابع نقاطك واطلب السحب.</p></article>
         </div>
       </section>
 
-      <AdPlacement placementKey="home_mid" />
+      <div className="dz-landing-ad"><AdPlacement placementKey="home_mid" /></div>
 
-      <section className="section" id="about">
+      <footer className="dz-landing-footer">
         <div className="container">
-          <div className="card home-about-card">
-            <BrandLogo compact className="home-about-logo" alt="DZ Rewards" />
-            <h2>{t("مرحباً بك في")}</h2>
-            <p>{t("نحن نعمل على بناء منصة مكافآت رقمية تهدف إلى جمع الأنشطة والعروض في تجربة سهلة ومنظمة للمستخدمين.")}</p>
-            <a href="/about" className="btn btn-outline">{t("تعرف علينا أكثر")}</a>
-          </div>
-        </div>
-      </section>
-
-      <AdPlacement placementKey="home_bottom" />
-
-      <footer className="site-footer">
-        <div className="container">
-          <div className="logo home-footer-logo"><BrandLogo compact className="home-footer-logo-image" alt="DZ Rewards" /></div>
-          <p>{t("منصة المكافآت الجزائرية")}</p>
-          <nav className="home-footer-links">
-            <a href="/about">{t("من نحن")}</a>
-            <a href="/contact">{t("تواصل معنا")}</a>
-            <a href="/privacy">{t("سياسة الخصوصية")}</a>
-            <a href="/terms">{t("شروط الاستخدام")}</a>
+          <BrandLogo compact className="dz-landing-footer-logo" alt="DZ Rewards" />
+          <nav aria-label="روابط مساعدة">
+            <a href="/about">عن المنصة</a>
+            <a href="/support">المساعدة</a>
+            <a href="/contact">اتصل بنا</a>
+            <a href="/privacy">الخصوصية</a>
+            <a href="/terms">الشروط</a>
           </nav>
-          <p className="home-footer-copy">{t("© 2026 — جميع الحقوق محفوظة")}</p>
-          <p className="home-footer-note">{t("المنصة في مرحلة التطوير. التسجيل والعروض والمكافآت والسحب غير مفعّلة حالياً.")}</p>
+          <p>© 2026 DZ Rewards — جميع الحقوق محفوظة</p>
         </div>
       </footer>
     </main>
