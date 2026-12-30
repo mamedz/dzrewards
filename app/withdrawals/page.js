@@ -124,6 +124,8 @@ export default function WithdrawalsPage() {
       } else if (serverMessage.includes("Five qualified referrals are required")) {
         setMessage("يشترط إكمال 5 إحالات مؤهلة قبل السحب. حدّث الصفحة للتحقق من العدد.");
         await loadRequests();
+      } else if (serverMessage.includes("Mandatory withdrawal tasks are incomplete")) {
+        setMessage("لا يمكنك السحب بعد. أكمل جميع المهام الإجبارية للسحب وانتظر اعتماد إنجازها من الإدارة.");
       } else if (serverMessage.includes("Minimum withdrawal is 10000")) {
         setMessage("الحد الأدنى للسحب هو 10,000 نقطة (1,000 دج).");
       } else {
