@@ -7,7 +7,7 @@ import { useLocale } from "../../components/LocaleProvider";
 
 export default function TasksPage(){
  const {t}=useLocale();
- const [tasks,setTasks]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[proofs,setProofs]=useState({}),[busy,setBusy]=useState("");
+ const [tasks,setTasks]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[proofs,setProofs]=useState({}),[proofFiles,setProofFiles]=useState({}),[busy,setBusy]=useState("");
  async function load(){
   const {data:{user}}=await supabase.auth.getUser();
   if(!user){window.location.href="/login";return;}
