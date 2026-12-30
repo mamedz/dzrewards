@@ -8151,3 +8151,73 @@ input:focus, textarea:focus, select:focus {
     word-break:normal !important;
   }
 }
+
+/* Clean, compact DZ Rewards landing page */
+.dz-landing { padding-bottom: 0; }
+.dz-landing-hero { padding: 18px 0 22px; background: radial-gradient(ellipse at 50% 0%, rgba(19,230,90,.10), transparent 58%); }
+.dz-landing-banner { height: clamp(150px, 22vw, 245px); overflow: hidden; border: 1px solid rgba(34,220,91,.28); border-radius: 18px; background: #06170e; box-shadow: 0 12px 34px rgba(0,0,0,.18); }
+.dz-landing-banner a, .dz-landing-banner > img { display:block; width:100%; height:100%; }
+.dz-landing-banner img { display:block; width:100%; height:100%; object-fit:cover; }
+.dz-landing-dots { display:flex; justify-content:center; gap:7px; padding-top:10px; }
+.dz-landing-dots button { width:7px; height:7px; padding:0; border:0; border-radius:20px; background:#466153; }
+.dz-landing-dots button.active { width:22px; background:var(--green); }
+.dz-landing-copy { max-width:780px; margin:25px auto 0; text-align:center; }
+.dz-landing-kicker { color:var(--gold); font-size:12px; font-weight:800; }
+.dz-landing-copy h1 { margin:7px 0 8px; font-size:clamp(27px,4.2vw,43px); line-height:1.45; font-weight:900; }
+.dz-landing-copy h1 em { color:var(--green); font-style:normal; }
+.dz-landing-copy > p { max-width:620px; margin:0 auto; color:var(--muted); font-size:15px; line-height:1.9; }
+.dz-landing-actions { display:flex; justify-content:center; align-items:center; gap:10px; margin-top:19px; }
+.dz-landing-actions a { min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:10px; padding:0 20px; border-radius:11px; font-size:14px; font-weight:800; transition:transform .18s ease, border-color .18s ease; }
+.dz-landing-actions a:hover { transform:translateY(-1px); }
+.dz-landing-primary { color:#04130a; background:linear-gradient(110deg,#13c979,#23e78a); border:1px solid #29e994; }
+.dz-landing-secondary { color:#e9f5ed; border:1px solid var(--border); background:rgba(255,255,255,.025); }
+.dz-landing-shortcuts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; padding-top:16px; padding-bottom:20px; }
+.dz-landing-shortcut { min-width:0; display:flex; align-items:center; gap:11px; padding:15px 13px; border:1px solid var(--border); border-radius:14px; background:linear-gradient(145deg,rgba(12,34,22,.88),rgba(5,18,11,.96)); transition:border-color .18s ease, transform .18s ease; }
+.dz-landing-shortcut:hover { border-color:rgba(19,230,90,.55); transform:translateY(-2px); }
+.dz-landing-shortcut-icon { flex:0 0 38px; width:38px; height:38px; display:grid; place-items:center; border-radius:11px; color:var(--green); background:rgba(19,230,90,.09); font-size:20px; }
+.dz-landing-shortcut-copy { min-width:0; display:flex; flex:1; flex-direction:column; gap:2px; }
+.dz-landing-shortcut-copy strong { font-size:14px; }
+.dz-landing-shortcut-copy small { color:var(--muted); font-size:11px; line-height:1.6; }
+.dz-landing-arrow { color:var(--green); font-size:18px; }
+.dz-landing-how { padding-top:22px; padding-bottom:32px; }
+.dz-landing-section-heading { text-align:center; margin-bottom:15px; }
+.dz-landing-section-heading span { color:var(--gold); font-size:11px; font-weight:800; }
+.dz-landing-section-heading h2 { margin-top:3px; font-size:24px; }
+.dz-landing-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.dz-landing-steps article { display:grid; grid-template-columns:38px 1fr; column-gap:10px; align-items:center; padding:14px 15px; border:1px solid rgba(125,165,143,.16); border-radius:13px; background:rgba(255,255,255,.018); }
+.dz-landing-steps article b { grid-row:1 / span 2; width:34px; height:34px; display:grid; place-items:center; border-radius:10px; color:var(--green); background:rgba(19,230,90,.09); font-size:12px; }
+.dz-landing-steps article strong { font-size:13px; }
+.dz-landing-steps article p { color:var(--muted); font-size:11px; line-height:1.6; }
+.dz-landing-ad { max-width:1180px; margin:0 auto 20px; padding:0 14px; }
+.dz-landing-footer { margin-top:12px; padding:23px 0 90px; border-top:1px solid var(--border); text-align:center; }
+.dz-landing-footer-logo { display:block; width:130px; max-height:58px; object-fit:contain; margin:0 auto 12px; }
+.dz-landing-footer nav { display:flex; justify-content:center; flex-wrap:wrap; gap:9px 22px; }
+.dz-landing-footer nav a { color:var(--muted); font-size:12px; }
+.dz-landing-footer nav a:hover { color:var(--green); }
+.dz-landing-footer p { margin-top:12px; color:#72877a; font-size:10px; }
+@media(max-width:760px) {
+  .dz-landing-hero { padding:10px 0 14px; }
+  .dz-landing-banner { height:clamp(118px,36vw,165px); border-radius:13px; }
+  .dz-landing-copy { margin-top:17px; }
+  .dz-landing-copy h1 { font-size:25px; line-height:1.5; }
+  .dz-landing-copy > p { max-width:340px; font-size:12px; }
+  .dz-landing-actions { gap:8px; margin-top:14px; }
+  .dz-landing-actions a { min-height:42px; padding:0 14px; font-size:12px; }
+  .dz-landing-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding-top:8px; padding-bottom:15px; }
+  .dz-landing-shortcut { gap:8px; padding:11px 9px; border-radius:12px; }
+  .dz-landing-shortcut-icon { flex-basis:32px; width:32px; height:32px; font-size:17px; }
+  .dz-landing-shortcut-copy strong { font-size:12px; }
+  .dz-landing-shortcut-copy small { font-size:9px; }
+  .dz-landing-arrow { font-size:15px; }
+  .dz-landing-how { padding-top:15px; padding-bottom:20px; }
+  .dz-landing-section-heading { margin-bottom:10px; }
+  .dz-landing-section-heading h2 { font-size:20px; }
+  .dz-landing-steps { grid-template-columns:1fr; gap:7px; }
+  .dz-landing-steps article { padding:10px 12px; }
+  .dz-landing-ad { margin-bottom:12px; }
+  .dz-landing-footer { padding:18px 0 92px; }
+  .dz-landing-footer nav { gap:8px 15px; }
+}
+@media(min-width:761px) and (max-width:980px) {
+  .dz-landing-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
