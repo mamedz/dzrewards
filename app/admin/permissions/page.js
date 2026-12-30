@@ -10,7 +10,7 @@ const groups = [
     ["view_users","عرض المستخدمين"],["edit_users","تعديل بيانات المستخدمين"],["ban_users","الحظر وفك الحظر (يتطلب عرض المستخدمين)"]
   ]},
   { title: "الأموال والنقاط", items: [
-    ["view_withdrawals","عرض طلبات السحب"]
+    ["view_withdrawals","عرض طلبات السحب"],["receive_transaction_notifications","استلام إشعارات معاملات المستخدمين"]
   ]},
   { title: "المهام والعروض", items: [
     ["manage_tasks","إنشاء وتعديل المهام"],["review_tasks","عرض إثباتات المهام"],["view_offer_progress","تقارير تقدم العروض"],["manage_offer_sources","إدارة مصادر العروض"]
