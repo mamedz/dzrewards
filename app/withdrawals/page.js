@@ -144,7 +144,7 @@ export default function WithdrawalsPage() {
     <main className="container withdrawals-page" style={{ paddingTop: 25, maxWidth: 900 }}>
       <section className="withdrawals-heading">
         <div className="withdrawals-heading-copy">
-          <span className="withdrawals-heading-icon" aria-hidden="true">▣</span>
+          <span className="withdrawals-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 9h18M15 14h.01"/></svg></span>
           <div>
             <h1>السحب</h1>
             <p>حوّل نقاطك إلى رصيد حقيقي بسهولة وسرعة.</p>
@@ -158,21 +158,21 @@ export default function WithdrawalsPage() {
       </section>
       <section className="withdrawal-rules-grid" aria-label="تفاصيل السحب">
         <div className="withdrawal-rule-card withdrawal-rule-minimum">
-          <span aria-hidden="true">◉</span>
+          <span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12h8M12 8v8"/></svg></span>
           <div><small>الحد الأدنى</small><strong>10,000 نقطة (1,000 دج)</strong></div>
         </div>
         <div className="withdrawal-rule-card">
-          <span aria-hidden="true">↻</span>
+          <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.5-3"/></svg></span>
           <div><small>سعر التحويل</small><strong>1,000 = 100 دج</strong></div>
         </div>
         <div className="withdrawal-rule-card withdrawal-referral-rule">
-          <span aria-hidden="true">♧</span>
+          <span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3.5 19c.4-3.1 2.3-5 5.5-5s5.1 1.9 5.5 5M15 14c2.8-.2 4.7 1.3 5.5 4"/></svg></span>
           <div><small>شرط السحب</small><strong>{withdrawalReferralExempt ? "استثناء إداري" : referralsLoadError ? "تعذر التحقق" : <>5 إحالات</>}</strong></div>
         </div>
       </section>
 
       <section className="card withdrawal-form-card">
-        <h2><span aria-hidden="true">➤</span> {t("إنشاء طلب سحب")}</h2>
+        <h2><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m21 3-7.2 18-3.7-7.1L3 10.2 21 3Z"/><path d="m10.1 13.9 5-5"/></svg></span> {t("إنشاء طلب سحب")}</h2>
         <form onSubmit={submitRequest}>
           <label htmlFor="withdraw-amount">{t("المبلغ بالنقاط")}</label>
           <div className="withdrawal-amount-wrap"><span aria-hidden="true">🪙</span><input id="withdraw-amount" type="number" min="10000" step="1" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} required placeholder="أدخل عدد النقاط (الحد الأدنى 10,000)" /></div>
@@ -211,15 +211,14 @@ export default function WithdrawalsPage() {
       </section>
 
       <section className="card withdrawal-history-card" style={{ marginTop: 24 }}>
-        <h2><span aria-hidden="true">◷</span> سجل طلبات السحب</h2><p className="withdrawal-history-subtitle">تابع حالة جميع طلبات السحب الخاصة بك.</p>
+        <h2><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span> سجل طلبات السحب</h2><p className="withdrawal-history-subtitle">تابع حالة جميع طلبات السحب الخاصة بك.</p>
         {requests.length === 0 ? <p className="withdrawal-empty-state"><span aria-hidden="true">▤</span> لا توجد طلبات حالياً</p> : requests.map((item) => (
-          <div id={"withdrawal-" + item.id} key={item.id} style={{ padding: "15px 0", borderBottom: "1px solid var(--border)", scrollMarginTop: 110 }}>
-            <strong>{Number(item.amount_points).toLocaleString("en-US")} نقطة</strong>
-            <p>{item.payout_method === "baridimob" ? "بريدي موب" : "فليكسي"} — {statusLabels[item.status] || item.status}</p>
+          <article className={"withdrawal-history-item withdrawal-status-" + item.status} id={"withdrawal-" + item.id} key={item.id} style={{ scrollMarginTop: 110 }}><div className="withdrawal-history-item-top"><strong>{Number(item.amount_points).toLocaleString("en-US")} نقطة</strong><span className="withdrawal-status-pill">{statusLabels[item.status] || item.status}</span></div>
+            <p className="withdrawal-history-method"><span className="withdrawal-history-method-icon" aria-hidden="true">{item.payout_method === "baridimob" ? "▣" : "F"}</span>{item.payout_method === "baridimob" ? "بريدي موب" : "فليكسي"}</p>
             {item.payout_method === "flexy" && item.payout_details ? <small>{item.payout_details}</small> : null}
-            <small style={{ display: "block", marginTop: 5 }}>{new Date(item.created_at).toLocaleString("ar-DZ")}</small>
+            <small className="withdrawal-history-date">{new Date(item.created_at).toLocaleString("ar-DZ")}</small>
             {item.admin_note ? <p>{item.admin_note}</p> : null}
-          </div>
+          </article>
         ))}
       </section>
 
