@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../../lib/supabase";
-import { BrandLogo } from "../../../components/BrandProvider";
 
 export default function AdminMessagesPage() {
   const [admin, setAdmin] = useState(null);
