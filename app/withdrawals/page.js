@@ -175,12 +175,12 @@ export default function WithdrawalsPage() {
         <h2><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m21 3-7.2 18-3.7-7.1L3 10.2 21 3Z"/><path d="m10.1 13.9 5-5"/></svg></span> {t("إنشاء طلب سحب")}</h2>
         <form onSubmit={submitRequest}>
           <label htmlFor="withdraw-amount">{t("المبلغ بالنقاط")}</label>
-          <div className="withdrawal-amount-wrap"><span aria-hidden="true">🪙</span><input id="withdraw-amount" type="number" min="10000" step="1" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} required placeholder="أدخل عدد النقاط (الحد الأدنى 10,000)" /></div>
+          <div className="withdrawal-amount-wrap"><span aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v4c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 10v4c0 1.7 3.6 3 8 3s8-1.3 8-3v-4M4 14v4c0 1.7 3.6 3 8 3s8-1.3 8-3v-4"/></svg></span><input id="withdraw-amount" type="number" min="10000" step="1" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} required placeholder="أدخل عدد النقاط (الحد الأدنى 10,000)" /></div>
 
           <label htmlFor="withdraw-method" style={{ display: "block", marginTop: 16 }}>{t("طريقة الاستلام")}</label>
           <div className="withdrawal-method-picker" role="group" aria-label="طريقة الاستلام">
             <button type="button" className={method === "baridimob" ? "withdrawal-method-option is-selected" : "withdrawal-method-option"} aria-pressed={method === "baridimob"} onClick={() => { setMethod("baridimob"); setDetails(""); }}>
-              <span className="withdrawal-method-radio" aria-hidden="true" /> <strong>{t("بريدي موب")}</strong> <span className="withdrawal-method-mark" aria-hidden="true">▣</span>
+              <span className="withdrawal-method-radio" aria-hidden="true" /> <strong>{t("بريدي موب")}</strong> <span className="withdrawal-method-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h18v12H3zM3 10h18M7 14h4"/></svg></span>
             </button>
             <button type="button" className={method === "flexy" ? "withdrawal-method-option is-selected" : "withdrawal-method-option"} aria-pressed={method === "flexy"} onClick={() => { setMethod("flexy"); setDetails(""); }}>
               <span className="withdrawal-method-radio" aria-hidden="true" /> <strong>{t("فليكسي")}</strong> <span className="withdrawal-method-mark flexy-mark" aria-hidden="true">Flexy</span>
@@ -212,9 +212,9 @@ export default function WithdrawalsPage() {
 
       <section className="card withdrawal-history-card" style={{ marginTop: 24 }}>
         <h2><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span> سجل طلبات السحب</h2><p className="withdrawal-history-subtitle">تابع حالة جميع طلبات السحب الخاصة بك.</p>
-        {requests.length === 0 ? <p className="withdrawal-empty-state"><span aria-hidden="true">▤</span> لا توجد طلبات حالياً</p> : requests.map((item) => (
+        {requests.length === 0 ? <p className="withdrawal-empty-state"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg></span> لا توجد طلبات حالياً</p> : requests.map((item) => (
           <article className={"withdrawal-history-item withdrawal-status-" + item.status} id={"withdrawal-" + item.id} key={item.id} style={{ scrollMarginTop: 110 }}><div className="withdrawal-history-item-top"><strong>{Number(item.amount_points).toLocaleString("en-US")} نقطة</strong><span className="withdrawal-status-pill">{statusLabels[item.status] || item.status}</span></div>
-            <p className="withdrawal-history-method"><span className="withdrawal-history-method-icon" aria-hidden="true">{item.payout_method === "baridimob" ? "▣" : "F"}</span>{item.payout_method === "baridimob" ? "بريدي موب" : "فليكسي"}</p>
+            <p className="withdrawal-history-method"><span className={"withdrawal-history-method-icon " + (item.payout_method === "flexy" ? "is-flexy" : "")} aria-hidden="true">{item.payout_method === "baridimob" ? <svg viewBox="0 0 24 24"><path d="M3 7h18v12H3zM3 10h18M7 14h4"/></svg> : "F"}</span>{item.payout_method === "baridimob" ? "بريدي موب" : "فليكسي"}</p>
             {item.payout_method === "flexy" && item.payout_details ? <small>{item.payout_details}</small> : null}
             <small className="withdrawal-history-date">{new Date(item.created_at).toLocaleString("ar-DZ")}</small>
             {item.admin_note ? <p>{item.admin_note}</p> : null}
