@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
 
@@ -43,16 +42,41 @@ export default function TasksPage(){
   setBusy("");setProofs(old=>({...old,[task.assignment_id]:""}));setProofFiles(old=>({...old,[task.assignment_id]:null}));await load();
  }
  const status={assigned:"متاحة",submitted:"قيد المراجعة",approved:"مكتملة",rejected:"تحتاج إعادة الإرسال"};
- return <main className="container dz-tasks-page">
-
-
-  {error?<p role="alert" style={{color:"#f99"}}>{error}</p>:null}
-  {loading?<section className="dz-tasks-notice">جارٍ تحميل مهامك...</section>:tasks.length===0?<section className="dz-tasks-notice"><span className="dz-tasks-notice-icon">ⓘ</span><div><strong>لا توجد مهام مسندة إليك حالياً</strong><p>ستظهر هنا المهام التي تضيفها الإدارة أو تُسند تلقائياً عند التسجيل.</p></div></section>:<section className="dz-task-list">{tasks.map(task=><article className="dz-task-card" key={task.assignment_id}>
-   <div className="dz-task-icon" aria-hidden="true">{task.status==="approved"?"✓":"☑"}</div><div className="dz-task-copy"><span className="dz-task-tag">{status[task.status]||task.status}</span><h2>{task.title}</h2><p>{task.description}</p>{task.expires_at?<small>ينتهي: {new Date(task.expires_at).toLocaleString("ar-DZ")}</small>:null}{task.admin_note?<small style={{display:"block"}}>ملاحظة الإدارة: {task.admin_note}</small>:null}
-   {task.action_url&&task.status!=="approved"?<p><a className="btn btn-outline" href={task.action_url} target="_blank" rel="noopener noreferrer">تنفيذ المهمة</a></p>:null}
-   {task.status==="assigned"||task.status==="rejected"?<div style={{marginTop:10}}>{task.proof_type==="image"?<label style={{display:"grid",gap:8}}>أرفق صورة الإثبات (JPG / PNG / WEBP، حتى 5 ميغابايت)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setProofFiles(old=>({...old,[task.assignment_id]:e.target.files?.[0]||null}))}/>{proofFiles[task.assignment_id]?<small>{proofFiles[task.assignment_id].name}</small>:null}</label>:<label style={{display:"grid",gap:8}}>اكتب نص الإثبات أو الرابط<textarea rows={2} maxLength={1000} required value={proofs[task.assignment_id]||""} onChange={e=>setProofs(old=>({...old,[task.assignment_id]:e.target.value}))} placeholder="اكتب تفاصيل الإنجاز أو رابط الإثبات..." style={{width:"100%"}}/></label>}<button className="btn" disabled={busy===task.assignment_id} onClick={()=>submit(task)}>{busy===task.assignment_id?"جارٍ الإرسال...":"إرسال الإنجاز للمراجعة"}</button></div>:null}
-  </div><div className="dz-task-side"><strong>+{Number(task.reward_points).toLocaleString("en-US")} <small>نقطة</small></strong><span className="dz-task-disabled">{status[task.status]}</span></div>
-  </article>)}</section>}
-
+ return <main className="container offers-page dz-tasks-page">
+  <section className="offers-content dz-tasks-content">
+   <div className="offers-section-head dz-tasks-section-head">
+    <div><h2>المهام المتاحة</h2><p>أنجز المهام واجمع النقاط بعد مراجعة الإثبات.</p></div>
+    <span className="offers-live"><i /> {tasks.length.toLocaleString("en-US")} مهمة</span>
+   </div>
+   {error?<p role="alert" className="dz-task-error">{error}</p>:null}
+   {loading?<div className="offers-state"><div className="offers-loader" /><strong>جارٍ تحميل مهامك...</strong></div>:
+    tasks.length===0?<div className="offers-state"><div className="offers-empty-icon">✧</div><strong>لا توجد مهام مسندة إليك حالياً</strong><p>ستظهر هنا المهام التي تضيفها الإدارة أو تُسند تلقائياً عند التسجيل.</p></div>:
+    <section className="offers-grid dz-task-grid">{tasks.map(task=><article className="offer-card dz-task-offer-card" key={task.assignment_id}>
+     <div className="offer-card-top dz-task-card-top">
+      <span className="offer-icon dz-task-card-icon" aria-hidden="true">{task.status==="approved"?"✓":"☑"}</span>
+      <span className="offer-available"><i /> {status[task.status]||task.status}</span>
+     </div>
+     <div className="offer-card-copy dz-task-card-copy">
+      <h3>{task.title}</h3>
+      {task.description?<p className="offer-card-description">{task.description}</p>:null}
+      {task.expires_at?<small className="dz-task-meta">ينتهي: {new Date(task.expires_at).toLocaleString("ar-DZ")}</small>:null}
+      {task.admin_note?<small className="dz-task-meta dz-task-admin-note">ملاحظة الإدارة: {task.admin_note}</small>:null}
+     </div>
+     {task.action_url&&task.status!=="approved"?<a className="offer-start dz-task-action-link" href={task.action_url} target="_blank" rel="noopener noreferrer">تنفيذ المهمة <span>↗</span></a>:null}
+     {task.status==="assigned"||task.status==="rejected"?<div className="dz-task-proof">
+      {task.proof_type==="image"?<label className="dz-task-proof-label">أرفق صورة الإثبات <small>JPG / PNG / WEBP — حتى 5 ميغابايت</small>
+       <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setProofFiles(old=>({...old,[task.assignment_id]:e.target.files?.[0]||null}))}/>
+       {proofFiles[task.assignment_id]?<small className="dz-task-file-name">{proofFiles[task.assignment_id].name}</small>:null}
+      </label>:<label className="dz-task-proof-label">نص الإثبات أو الرابط
+       <textarea rows={2} maxLength={1000} required value={proofs[task.assignment_id]||""} onChange={e=>setProofs(old=>({...old,[task.assignment_id]:e.target.value}))} placeholder="اكتب تفاصيل الإنجاز أو رابط الإثبات..." />
+      </label>}
+      <button className="offer-start dz-task-submit" disabled={busy===task.assignment_id} onClick={()=>submit(task)}>{busy===task.assignment_id?"جارٍ الإرسال...":"إرسال الإنجاز للمراجعة"} <span>✓</span></button>
+     </div>:null}
+     <div className="offer-card-bottom dz-task-card-bottom">
+      <div className="offer-reward"><strong>+{Number(task.reward_points).toLocaleString("en-US")}</strong><span>نقطة</span></div>
+      <span className={"dz-task-status-pill "+(task.status==="approved"?"is-complete":task.status==="submitted"?"is-pending":"")}>{status[task.status]||task.status}</span>
+     </div>
+    </article>)}</section>}
+  </section>
  </main>;
 }
