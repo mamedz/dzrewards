@@ -80,10 +80,7 @@ export default function OwnerControlCenterPage() {
 
   return (
     <main className="container" style={{ maxWidth: 1120, paddingTop: 26, paddingBottom: 60, minHeight: "75vh" }}>
-      <header className="site-header">
-        <Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link>
-        <Link href="/dashboard" className="btn btn-outline">لوحة المستخدم</Link>
-      </header>
+      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 12 }}><Link href="/dashboard" className="btn btn-outline">لوحة المستخدم</Link></div>
 
       <section className="admin-hero" style={{ marginTop: 20 }}>
         <p className="admin-kicker">OWNER ONLY / MASTER CONTROL</p>
