@@ -91,9 +91,28 @@ export default function VisualDesignStudio() {
             </div>
             <label style={labelStyle}>عرض المحتوى (px)<input type="number" min="320" max="1600" value={config.contentWidth||1180} onChange={e=>change("contentWidth",e.target.value)} style={fieldStyle}/></label>
             <label style={labelStyle}>استدارة البطاقات (px)<input type="number" min="0" max="40" value={config.radius||16} onChange={e=>change("radius",e.target.value)} style={fieldStyle}/></label>
-            <button type="button" className="btn btn-outline" style={{marginTop:12}} onClick={()=>{for(const [key] of palette)change(key,defaults[key]);}}>استعادة الألوان الافتراضية</button>
+            <h3 style={{marginTop:20}}>تخصيص الهاتف بشكل مستقل</h3>
+            <p style={mutedStyle}>هذه الإعدادات تطبق على الهاتف فقط، ولا تغيّر نسخة الحاسوب.</p>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+              {[["bgMobile","خلفية الهاتف"],["surfaceMobile","بطاقات الهاتف"],["greenMobile","أخضر الهاتف"],["goldMobile","ذهبي الهاتف"]].map(([key,label])=><label key={key} style={labelStyle}>{label}<input type="color" value={config[key]||config[key.replace("Mobile","")]||defaults[key.replace("Mobile","")]} onChange={e=>change(key,e.target.value)} style={{...fieldStyle,height:42,padding:4}}/></label>)}
+            </div>
+            <label style={labelStyle}>عرض المحتوى على الهاتف (px)<input type="number" min="280" max="900" value={config.contentWidthMobile||390} onChange={e=>change("contentWidthMobile",e.target.value)} style={fieldStyle}/></label>
+            <label style={labelStyle}>استدارة بطاقات الهاتف (px)<input type="number" min="0" max="40" value={config.radiusMobile||14} onChange={e=>change("radiusMobile",e.target.value)} style={fieldStyle}/></label>
+            <h3 style={{marginTop:20}}>الأزرار والقائمة</h3>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+              {[["buttonBg","خلفية الأزرار"],["buttonText","نص الأزرار"],["buttonBorder","حدود الأزرار"],["menuBg","خلفية القائمة"],["menuText","نص القائمة"]].map(([key,label])=><label key={key} style={labelStyle}>{label}<input type="color" value={config[key]||defaults[key==="buttonBg"?"green":key==="buttonText"?"bg":key==="buttonBorder"?"green":key==="menuBg"?"surface":"text"]} onChange={e=>change(key,e.target.value)} style={{...fieldStyle,height:42,padding:4}}/></label>)}
+            </div>
+            <label style={labelStyle}>استدارة الأزرار (px)<input type="number" min="0" max="40" value={config.buttonRadius??12} onChange={e=>change("buttonRadius",e.target.value)} style={fieldStyle}/></label>
+            <label style={labelStyle}>ارتفاع الأزرار (px)<input type="number" min="32" max="72" value={config.buttonHeight??46} onChange={e=>change("buttonHeight",e.target.value)} style={fieldStyle}/></label>
+            <label style={labelStyle}>عرض القائمة (px)<input type="number" min="240" max="520" value={config.menuWidth??330} onChange={e=>change("menuWidth",e.target.value)} style={fieldStyle}/></label>
+            <label style={labelStyle}>المسافة بين عناصر القائمة (px)<input type="number" min="0" max="24" value={config.menuItemGap??5} onChange={e=>change("menuItemGap",e.target.value)} style={fieldStyle}/></label>
+            <button type="button" className="btn btn-outline" style={{marginTop:12}} onClick={()=>{for(const [key] of palette)change(key,defaults[key]);for(const key of ["bgMobile","surfaceMobile","greenMobile","goldMobile","contentWidthMobile","radiusMobile","buttonBg","buttonText","buttonBorder","menuBg","menuText","buttonRadius","buttonHeight","menuWidth","menuItemGap"])change(key,"");}}>استعادة الألوان والإعدادات الافتراضية</button>
           </section>:<section style={{marginTop:18}}>
-            <h3>إضافة عنصر جديد</h3><p style={mutedStyle}>أضف قسماً أو نصاً أو زراً أو رابطاً إلى محتوى الصفحة المحددة.</p>
+            <h3>محتوى الصفحة</h3>
+            <p style={mutedStyle}>غيّر عنوان الصفحة ووصفها، ثم أضف الأقسام والأزرار والروابط.</p>
+            <label style={labelStyle}>عنوان الصفحة<input value={config.pageTitle||""} onChange={e=>change("pageTitle",e.target.value)} placeholder="عنوان الصفحة" style={fieldStyle}/></label>
+            <label style={labelStyle}>وصف الصفحة<textarea value={config.pageDescription||""} onChange={e=>change("pageDescription",e.target.value)} rows={2} placeholder="وصف مختصر للصفحة" style={fieldStyle}/></label>
+            <h3 style={{marginTop:20}}>إضافة عنصر جديد</h3><p style={mutedStyle}>أضف قسماً أو نصاً أو زراً أو رابطاً إلى محتوى الصفحة المحددة.</p>
             <label style={labelStyle}>نوع العنصر<select value={newType} onChange={e=>setNewType(e.target.value)} style={fieldStyle}><option value="section">قسم جديد</option><option value="text">نص</option><option value="button">زر</option><option value="link">رابط</option></select></label>
             <label style={labelStyle}>العنوان أو نص الزر<input value={newTitle} onChange={e=>setNewTitle(e.target.value)} placeholder="مثال: اكتشف العروض" style={fieldStyle}/></label>
             <label style={labelStyle}>الوصف<textarea value={newBody} onChange={e=>setNewBody(e.target.value)} rows={3} placeholder="اكتب وصفاً مختصراً (اختياري)" style={fieldStyle}/></label>
@@ -127,8 +146,8 @@ export default function VisualDesignStudio() {
                   <strong style={{color:config.gold}}>DZ REWARDS</strong><span style={{color:config.muted,fontSize:12}}>☰</span>
                 </div>
                 <div style={{padding:device==="mobile"?16:25}}>
-                  <div style={{padding:device==="mobile"?17:24,borderRadius:config.radius+"px",background:"linear-gradient(135deg,"+config.surface+", "+config.bg+")",border:"1px solid "+config.border}}>
-                    <small style={{color:config.green}}>منصة المكافآت</small>
+                  <div style={{padding:device==="mobile"?17:24,borderRadius:(device==="mobile"?(config.radiusMobile||config.radius):config.radius)+"px",background:"linear-gradient(135deg,"+(device==="mobile"?(config.surfaceMobile||config.surface):config.surface)+", "+(device==="mobile"?(config.bgMobile||config.bg):config.bg)+")",border:"1px solid "+config.border}}>
+                    <small style={{color:device==="mobile"?(config.greenMobile||config.green):config.green}}>منصة المكافآت</small>
                     <h2 style={{fontSize:device==="mobile"?22:28,lineHeight:1.5,margin:"8px 0",color:config.text}}>{config.pageTitle||"اربح المكافآت بكل سهولة"}</h2>
                     <p style={{fontSize:13,lineHeight:1.9,color:config.muted}}>{config.pageDescription||"أنجز العروض والمهام واجمع النقاط واستبدلها بالمكافآت."}</p>
                     <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:15}}><span style={{background:config.green,color:"#04130c",padding:"8px 13px",borderRadius:9,fontWeight:800,fontSize:12}}>ابدأ الآن</span><span style={{border:"1px solid "+config.gold,color:config.gold,padding:"8px 13px",borderRadius:9,fontSize:12}}>اكتشف المزيد</span></div>
