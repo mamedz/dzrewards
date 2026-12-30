@@ -20,23 +20,104 @@ export default function DesignThemeProvider({ children }) {
   const [contentBlocks, setContentBlocks] = useState([]);
 
   useEffect(() => {
-    function receivePreview(event) {
-      if (event.origin !== window.location.origin || event.data?.type !== "dz-design-preview") return;
-      const config = event.data.config || {};
-      setContentBlocks(Array.isArray(config.contentBlocks) ? config.contentBlocks.filter(block => block && block.visible !== false) : []);
+    let editing = false;
+    let currentConfig = {};
+    let selectedNode = null;
+    let drag = null;
+    const originalOutline = new WeakMap();
+    function makeSelector(node) {
+      const parts = [];
+      let current = node;
+      while (current && current !== document.body && parts.length < 8) {
+        const parent = current.parentElement;
+        if (!parent) break;
+        parts.unshift(Array.prototype.indexOf.call(parent.children, current));
+        current = parent;
+      }
+      return parts.join(".");
+    }
+    function findSelector(selector) {
+      let node = document.body;
+      for (const part of String(selector || "").split(".")) {
+        const index = Number(part);
+        if (!Number.isInteger(index) || !node?.children?.[index]) return null;
+        node = node.children[index];
+      }
+      return node;
+    }
+    function applyConfig(config) {
+      currentConfig = config || {};
       const root = document.documentElement;
       ["bg","surface","green","gold","text","muted","border"].forEach(key => {
-        const value = config[key];
+        const value = currentConfig[key];
         if (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) root.style.setProperty("--page-" + key, value);
       });
-      const width = Number(config.contentWidth);
+      const width = Number(currentConfig.contentWidth);
       if (Number.isFinite(width) && width >= 320 && width <= 1600) root.style.setProperty("--page-content-width", width + "px");
-      const radius = Number(config.radius);
+      const radius = Number(currentConfig.radius);
       if (Number.isFinite(radius) && radius >= 0 && radius <= 40) root.style.setProperty("--page-radius", radius + "px");
-      if (typeof config.pageTitle === "string" && config.pageTitle.trim()) document.title = config.pageTitle.trim() + " | DZ Rewards";
+      Object.entries(currentConfig.elementOverrides || {}).forEach(([selector, override]) => {
+        const node = findSelector(selector);
+        if (!node || !override) return;
+        if (typeof override.text === "string") node.textContent = override.text;
+        const x = Number(override.x) || 0, y = Number(override.y) || 0;
+        node.style.transform = "translate(" + x + "px," + y + "px)";
+      });
+      if (typeof currentConfig.pageTitle === "string" && currentConfig.pageTitle.trim()) document.title = currentConfig.pageTitle.trim() + " | DZ Rewards";
+      setContentBlocks(Array.isArray(currentConfig.contentBlocks) ? currentConfig.contentBlocks.filter(block => block && block.visible !== false) : []);
     }
+    function describe(node) {
+      const selector = makeSelector(node);
+      const override = currentConfig.elementOverrides?.[selector] || {};
+      return {selector,tag:node.tagName?.toLowerCase(),text:override.text ?? (node.innerText || node.textContent || "").trim().slice(0,180),x:Number(override.x)||0,y:Number(override.y)||0};
+    }
+    function onClick(event) {
+      if (!editing) return;
+      const node = event.target.closest("body *");
+      if (!node || node === document.body || node.closest("script,style,iframe")) return;
+      event.preventDefault(); event.stopPropagation();
+      if (selectedNode?.dataset) selectedNode.style.outline = originalOutline.get(selectedNode) || "";
+      selectedNode = node;
+      if (!originalOutline.has(node)) originalOutline.set(node, node.style.outline || "");
+      node.style.outline = "2px dashed #16c784";
+      window.parent.postMessage({type:"dz-design-element-selected",element:describe(node)}, window.location.origin);
+    }
+    function onPointerDown(event) {
+      if (!editing || !selectedNode || event.target !== selectedNode && !selectedNode.contains(event.target)) return;
+      if (event.button !== 0) return;
+      drag = {x:event.clientX,y:event.clientY,baseX:describe(selectedNode).x,baseY:describe(selectedNode).y};
+      selectedNode.setPointerCapture?.(event.pointerId);
+    }
+    function onPointerMove(event) {
+      if (!drag || !selectedNode) return;
+      const x = Math.round(drag.baseX + event.clientX - drag.x);
+      const y = Math.round(drag.baseY + event.clientY - drag.y);
+      selectedNode.style.transform = "translate(" + x + "px," + y + "px)";
+      selectedNode.dataset.dzDragX = String(x); selectedNode.dataset.dzDragY = String(y);
+    }
+    function onPointerUp() {
+      if (!drag || !selectedNode) return;
+      const x = Number(selectedNode.dataset.dzDragX ?? drag.baseX), y = Number(selectedNode.dataset.dzDragY ?? drag.baseY);
+      drag = null;
+      window.parent.postMessage({type:"dz-design-element-moved",element:{...describe(selectedNode),x,y}}, window.location.origin);
+    }
+    function receivePreview(event) {
+      if (event.origin !== window.location.origin || event.data?.type !== "dz-design-preview") return;
+      editing = event.data.editing === true;
+      applyConfig(event.data.config || {});
+    }
+    document.addEventListener("click", onClick, true);
+    document.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("pointermove", onPointerMove, true);
+    document.addEventListener("pointerup", onPointerUp, true);
     window.addEventListener("message", receivePreview);
-    return () => window.removeEventListener("message", receivePreview);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("pointermove", onPointerMove, true);
+      document.removeEventListener("pointerup", onPointerUp, true);
+      window.removeEventListener("message", receivePreview);
+    };
   }, []);
 
   useEffect(() => {
