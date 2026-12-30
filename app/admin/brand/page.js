@@ -73,7 +73,7 @@ export default function AdminBrandPage() {
   }
 
   return <main className="container" style={{ maxWidth: 900, paddingTop: 28, minHeight: "70vh" }}>
-    <header className="site-header"><Link href="/" className="logo">DZ <span style={{ color: "var(--gold)" }}>REWARDS</span></Link><Link href="/admin" className="btn btn-outline">لوحة الإدارة</Link></header>
+    <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 12 }}><Link href="/admin" className="btn btn-outline">لوحة الإدارة</Link></div>
     <section className="admin-hero"><p className="admin-kicker">DZ REWARDS / BRAND IDENTITY</p><h1>إدارة الهوية البصرية</h1><p>غيّر الشعار الرئيسي وأيقونة الموقع واسم المنصة من مكان واحد.</p></section>
     {error ? <p role="alert" style={{ color: "#f99" }}>{error}</p> : null}
     {notice ? <p role="status" style={{ color: "#36d889" }}>{notice}</p> : null}
