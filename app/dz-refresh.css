@@ -1330,3 +1330,140 @@ main:has(>.admin-hero) article.card:hover {
   .dz-home-v2-step h3 { font-size:11px; }
   .dz-home-v2-step p { font-size:9px; }
 }
+
+
+/* Dashboard refinement — compact spacing without changing account features. */
+.dz-reference-dashboard .dz-reference-dashboard-hero,
+.dz-reference-dashboard .dz-reference-balance,
+.dz-reference-dashboard .dz-reference-shortcuts a,
+.dz-reference-dashboard .dz-reference-offers-section,
+.dz-reference-dashboard .dz-reference-summary-grid>a,
+.dz-reference-dashboard .dz-reference-referral,
+.dz-reference-dashboard .dz-reference-activity {
+  box-shadow:0 8px 24px rgba(0,0,0,.13);
+}
+.dz-reference-dashboard .dz-reference-dashboard-hero {
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:18px;
+}
+.dz-reference-dashboard .dz-dash-avatar {
+  flex:0 0 58px;
+  object-fit:cover;
+  border-radius:50%;
+}
+.dz-reference-dashboard .dz-dash-avatar-fallback {
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,#0b5730,#10251a);
+  color:#eafff1;
+  font-size:22px;
+  font-weight:900;
+}
+.dz-reference-dashboard .dz-reference-offer-row {
+  min-width:0;
+  text-decoration:none;
+  transition:background .16s ease;
+}
+.dz-reference-dashboard .dz-reference-offer-row:hover,
+.dz-reference-dashboard .dz-reference-activity-row:hover {
+  background:rgba(22,214,117,.055);
+}
+.dz-reference-dashboard .dz-reference-offer-row>span:nth-child(2),
+.dz-reference-dashboard .dz-reference-activity-row strong {
+  overflow-wrap:anywhere;
+}
+.dz-reference-dashboard .dz-reference-referral {
+  border:1px solid #24583a;
+  border-radius:14px;
+  padding:16px 18px;
+  background:linear-gradient(110deg,#0b2416,#101b14);
+}
+.dz-reference-dashboard .dz-reference-referral button,
+.dz-reference-dashboard .dz-reference-referral>a {
+  min-height:39px;
+  cursor:pointer;
+  text-decoration:none;
+}
+.dz-reference-dashboard .dz-dash-admin-link {
+  justify-self:start;
+  padding:9px 13px;
+  border:1px solid rgba(255,214,10,.4);
+  border-radius:9px;
+  color:#ffdf4b;
+  font-size:12px;
+}
+@media(max-width:760px) {
+  .dz-reference-dashboard .dz-reference-dashboard-hero {
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:10px;
+  }
+  .dz-reference-dashboard .dz-reference-balance {
+    min-width:0;
+    flex-wrap:wrap;
+  }
+  .dz-reference-dashboard .dz-reference-balance>div {
+    min-width:0;
+  }
+  .dz-reference-dashboard .dz-reference-balance strong {
+    overflow-wrap:anywhere;
+    font-size:clamp(18px,5.5vw,23px);
+  }
+  .dz-reference-dashboard .dz-reference-balance>a {
+    margin-inline-start:auto;
+  }
+  .dz-reference-dashboard .dz-reference-shortcuts a {
+    min-height:66px;
+  }
+  .dz-reference-dashboard .dz-reference-offer-row>b {
+    max-width:34%;
+    white-space:normal;
+    text-align:left;
+    line-height:1.5;
+  }
+  .dz-reference-dashboard .dz-reference-summary-grid>a {
+    min-width:0;
+  }
+  .dz-reference-dashboard .dz-reference-summary-grid small {
+    line-height:1.5;
+  }
+  .dz-reference-dashboard .dz-reference-activity-row {
+    align-items:flex-start;
+    flex-wrap:wrap;
+  }
+  .dz-reference-dashboard .dz-reference-activity-row strong {
+    min-width:0;
+    flex:1 1 60%;
+  }
+  .dz-reference-dashboard .dz-reference-activity-row b {
+    margin-inline-start:38px;
+  }
+  .dz-reference-dashboard .dz-reference-referral {
+    padding:13px;
+  }
+}
+@media(max-width:390px) {
+  .dz-reference-dashboard .dz-reference-dashboard-hero {
+    padding:12px;
+  }
+  .dz-reference-dashboard .dz-reference-dashboard-hero h1 {
+    font-size:19px;
+    overflow-wrap:anywhere;
+  }
+  .dz-reference-dashboard .dz-reference-balance {
+    gap:7px;
+    padding:11px;
+  }
+  .dz-reference-dashboard .dz-reference-coins {
+    font-size:21px;
+  }
+  .dz-reference-dashboard .dz-reference-balance>a {
+    padding:8px 9px;
+    font-size:10px;
+  }
+  .dz-reference-dashboard .dz-reference-shortcuts {
+    gap:5px;
+  }
+  .dz-reference-dashboard .dz-reference-shortcuts a {
+    font-size:9px;
+  }
+}
