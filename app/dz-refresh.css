@@ -1077,3 +1077,256 @@ main:has(>.admin-hero) article.card:hover {
     font-size:10px !important;
   }
 }
+
+
+/* DZ Rewards home — reference-led responsive landing page */
+.dz-home-v2 {
+  --home-bg:#07110c;
+  --home-card:#0f1f17;
+  --home-line:rgba(46,190,105,.28);
+  --home-green:#00d65b;
+  --home-gold:#ffd60a;
+  width:100%;
+  overflow:hidden;
+  padding:22px 0 0;
+  color:#f5faf6;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(0,214,91,.12),transparent 38%),
+    #07110c;
+}
+.dz-home-v2 .container { width:min(1160px,calc(100% - 40px)) !important; }
+.dz-home-v2-hero { padding:24px 0 10px; }
+.dz-home-v2-hero-inner {
+  width:min(1160px,calc(100% - 40px));
+  min-height:390px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
+  align-items:center;
+  gap:34px;
+  padding:30px 38px;
+  border:1px solid var(--home-line);
+  border-radius:22px;
+  background:
+    radial-gradient(ellipse at 18% 55%,rgba(0,214,91,.15),transparent 42%),
+    linear-gradient(135deg,#0c1c13,#07110c 72%);
+  box-shadow:0 20px 55px rgba(0,0,0,.24);
+}
+.dz-home-v2-hero-art { min-width:0; display:flex; align-items:center; justify-content:center; }
+.dz-home-v2-hero-art img {
+  display:block;
+  width:100%;
+  max-width:500px;
+  height:auto;
+  border-radius:17px;
+  object-fit:contain;
+  filter:drop-shadow(0 12px 24px rgba(0,214,91,.12));
+}
+.dz-home-v2-hero-copy { min-width:0; text-align:right; }
+.dz-home-v2-eyebrow {
+  display:inline-flex;
+  align-items:center;
+  padding:5px 12px;
+  border:1px solid rgba(0,214,91,.32);
+  border-radius:999px;
+  color:var(--home-green);
+  background:rgba(0,214,91,.08);
+  font-size:12px;
+  font-weight:800;
+}
+.dz-home-v2-hero h1 {
+  margin:13px 0 10px;
+  color:#f7faf8;
+  font-size:clamp(30px,4vw,48px);
+  line-height:1.45;
+  font-weight:900;
+}
+.dz-home-v2-hero h1 em { color:var(--home-gold); font-style:normal; }
+.dz-home-v2-hero-copy > p {
+  max-width:580px;
+  color:#b5c4ba;
+  font-size:16px;
+  line-height:1.95;
+}
+.dz-home-v2-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:22px; }
+.dz-home-v2-button {
+  display:inline-flex;
+  min-height:48px;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:11px 23px;
+  border-radius:11px;
+  font-size:14px;
+  font-weight:900;
+  text-decoration:none;
+  transition:transform .18s ease,filter .18s ease;
+}
+.dz-home-v2-button:hover { transform:translateY(-2px); filter:brightness(1.06); }
+.dz-home-v2-button-primary {
+  color:#03180b !important;
+  background:var(--home-green);
+  border:1px solid var(--home-green);
+  box-shadow:0 8px 24px rgba(0,214,91,.18);
+}
+.dz-home-v2-button-outline {
+  color:var(--home-gold) !important;
+  background:transparent;
+  border:1px solid rgba(255,214,10,.65);
+}
+.dz-home-v2-promo {
+  margin-top:14px;
+  padding:0;
+  overflow:hidden;
+  border:1px solid var(--home-line);
+  border-radius:16px;
+  background:var(--home-card);
+}
+.dz-home-v2-promo > a,.dz-home-v2-promo img { display:block; width:100%; }
+.dz-home-v2-promo img { max-height:220px; object-fit:cover; }
+.dz-home-v2-dots { display:flex; justify-content:center; gap:7px; padding:8px; }
+.dz-home-v2-dots button {
+  width:7px;height:7px;padding:0;border:0;border-radius:50%;
+  background:#526359;cursor:pointer;
+}
+.dz-home-v2-dots button.active { width:20px;border-radius:8px;background:var(--home-green); }
+.dz-home-v2-benefits {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  margin-top:18px;
+}
+.dz-home-v2-benefit {
+  display:flex;align-items:center;gap:12px;min-width:0;
+  padding:15px;
+  border:1px solid var(--home-line);
+  border-radius:14px;
+  background:linear-gradient(145deg,rgba(15,31,23,.96),rgba(7,17,12,.96));
+}
+.dz-home-v2-benefit-icon {
+  display:grid;place-items:center;flex:0 0 40px;height:40px;
+  border-radius:11px;background:rgba(0,214,91,.1);
+  color:var(--home-green);font-size:25px;font-weight:900;
+}
+.dz-home-v2-benefit div { display:flex;flex-direction:column;gap:2px;min-width:0; }
+.dz-home-v2-benefit strong { color:#f4f8f5;font-size:13px; }
+.dz-home-v2-benefit small { color:#91a398;font-size:11px; }
+.dz-home-v2-section { padding-top:42px; }
+.dz-home-v2-section-title {
+  display:flex;align-items:center;justify-content:center;gap:13px;margin-bottom:20px;
+}
+.dz-home-v2-section-title span {
+  width:min(90px,12vw);height:2px;background:linear-gradient(90deg,transparent,var(--home-green));
+}
+.dz-home-v2-section-title span:last-child { transform:rotate(180deg); }
+.dz-home-v2-section-title h2 { color:#f5faf6;font-size:23px;font-weight:900;text-align:center; }
+.dz-home-v2-steps { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px; }
+.dz-home-v2-step {
+  position:relative;min-width:0;padding:22px 16px 19px;text-align:center;
+  border:1px solid var(--home-line);border-radius:16px;background:var(--home-card);
+}
+.dz-home-v2-step-number {
+  position:absolute;top:12px;right:12px;display:grid;place-items:center;
+  width:30px;height:30px;border-radius:50%;background:var(--home-gold);
+  color:#07110c;font-size:15px;font-weight:900;
+}
+.dz-home-v2-step-icon { display:block;margin-bottom:8px;color:var(--home-green);font-size:34px;font-weight:900; }
+.dz-home-v2-step h3 { margin:0 0 4px;color:#f7faf8;font-size:17px;font-weight:900; }
+.dz-home-v2-step p { color:#aab9af;font-size:13px;line-height:1.7; }
+.dz-home-v2-payouts { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:760px;margin:0 auto; }
+.dz-home-v2-payout {
+  display:flex;align-items:center;justify-content:center;gap:15px;min-height:76px;
+  padding:12px 18px;border:1px solid var(--home-line);border-radius:15px;
+  color:#f6faf7;text-decoration:none;background:#101c22;
+}
+.dz-home-v2-baridi { background:linear-gradient(110deg,#0b2333,#10202a);border-color:rgba(62,151,218,.48); }
+.dz-home-v2-flexy { background:linear-gradient(110deg,#21152f,#171021);border-color:rgba(173,93,236,.45); }
+.dz-home-v2-payout-mark {
+  display:grid;place-items:center;width:43px;height:43px;border-radius:11px;
+  background:rgba(255,255,255,.09);color:var(--home-gold);font-size:22px;font-weight:900;
+}
+.dz-home-v2-payout strong { font-size:19px;font-weight:900; }
+.dz-home-v2-reasons { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px; }
+.dz-home-v2-reasons div {
+  display:flex;align-items:center;gap:9px;min-width:0;padding:15px;
+  border:1px solid var(--home-line);border-radius:13px;background:var(--home-card);
+}
+.dz-home-v2-reasons span {
+  display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;
+  border-radius:50%;background:rgba(0,214,91,.13);color:var(--home-green);font-weight:900;
+}
+.dz-home-v2-reasons strong { font-size:12px;line-height:1.6;color:#e9f1eb; }
+.dz-home-v2-ad { width:min(1100px,calc(100% - 40px));margin:24px auto 0; }
+.dz-home-v2-final-cta {
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  gap:9px;margin-top:30px;padding:26px 18px 30px;
+  border:1px solid var(--home-line);border-radius:18px;
+  background:radial-gradient(ellipse at center,rgba(0,214,91,.12),transparent 65%),var(--home-card);
+}
+.dz-home-v2-final-logo { width:72px;height:72px;object-fit:contain; }
+.dz-home-v2-final-cta h2 { font-size:22px;font-weight:900;color:#f6faf7; }
+.dz-home-v2-final-cta p { color:#aab9af;font-size:13px; }
+.dz-home-v2-footer { margin-top:25px;padding:22px 0 25px;border-top:1px solid var(--home-line);background:#050b07;text-align:center; }
+.dz-home-v2-footer .container { display:flex;flex-direction:column;align-items:center;gap:12px; }
+.dz-home-v2-footer-logo { width:50px;height:50px;object-fit:contain; }
+.dz-home-v2-footer nav { display:flex;justify-content:center;flex-wrap:wrap;gap:16px; }
+.dz-home-v2-footer nav a { color:#a9b8ad;font-size:12px; }
+.dz-home-v2-footer p { color:#708077;font-size:11px; }
+@media(max-width:760px) {
+  .dz-home-v2 { padding-top:10px;padding-bottom:0; }
+  .dz-home-v2 .container { width:calc(100% - 22px) !important; }
+  .dz-home-v2-hero { padding:10px 0 0; }
+  .dz-home-v2-hero-inner {
+    width:calc(100% - 22px);min-height:0;grid-template-columns:1fr;gap:0;
+    padding:15px 14px 18px;border-radius:17px;
+  }
+  .dz-home-v2-hero-art { grid-row:1;max-height:205px;overflow:hidden;margin:-2px 0 5px; }
+  .dz-home-v2-hero-art img { width:min(100%,390px);max-height:205px;object-fit:contain;border-radius:12px; }
+  .dz-home-v2-hero-copy { grid-row:2;text-align:center; }
+  .dz-home-v2-eyebrow { font-size:10px;padding:4px 10px; }
+  .dz-home-v2-hero h1 { margin:8px 0 6px;font-size:clamp(23px,6.7vw,30px);line-height:1.45; }
+  .dz-home-v2-hero-copy > p { margin:0 auto;max-width:460px;font-size:12px;line-height:1.85; }
+  .dz-home-v2-actions { display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px; }
+  .dz-home-v2-button { min-height:43px;padding:9px 10px;border-radius:10px;font-size:12px; }
+  .dz-home-v2-promo { margin-top:12px;border-radius:13px; }
+  .dz-home-v2-promo img { max-height:150px;object-fit:cover; }
+  .dz-home-v2-benefits { grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px; }
+  .dz-home-v2-benefit { gap:8px;padding:10px 8px;border-radius:11px; }
+  .dz-home-v2-benefit-icon { flex-basis:32px;height:32px;font-size:20px;border-radius:9px; }
+  .dz-home-v2-benefit strong { font-size:11px; }
+  .dz-home-v2-benefit small { font-size:9px; }
+  .dz-home-v2-section { padding-top:27px; }
+  .dz-home-v2-section-title { gap:8px;margin-bottom:13px; }
+  .dz-home-v2-section-title h2 { font-size:18px; }
+  .dz-home-v2-steps { grid-template-columns:repeat(3,minmax(0,1fr));gap:7px; }
+  .dz-home-v2-step { padding:16px 6px 11px;border-radius:12px; }
+  .dz-home-v2-step-number { top:7px;right:7px;width:23px;height:23px;font-size:11px; }
+  .dz-home-v2-step-icon { margin-bottom:4px;font-size:25px; }
+  .dz-home-v2-step h3 { font-size:12px; }
+  .dz-home-v2-step p { font-size:10px;line-height:1.6; }
+  .dz-home-v2-payouts { gap:8px; }
+  .dz-home-v2-payout { min-height:59px;gap:8px;padding:8px;border-radius:11px; }
+  .dz-home-v2-payout-mark { width:32px;height:32px;font-size:16px;border-radius:8px; }
+  .dz-home-v2-payout strong { font-size:13px; }
+  .dz-home-v2-reasons { grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+  .dz-home-v2-reasons div { gap:7px;padding:10px 8px;border-radius:10px; }
+  .dz-home-v2-reasons span { flex-basis:21px;width:21px;height:21px;font-size:11px; }
+  .dz-home-v2-reasons strong { font-size:10px; }
+  .dz-home-v2-ad { width:calc(100% - 22px);margin-top:18px; }
+  .dz-home-v2-final-cta { gap:7px;margin-top:18px;padding:18px 12px 20px;border-radius:14px; }
+  .dz-home-v2-final-logo { width:54px;height:54px; }
+  .dz-home-v2-final-cta h2 { font-size:17px; }
+  .dz-home-v2-final-cta p { font-size:11px;line-height:1.7; }
+  .dz-home-v2-footer { margin-top:17px;padding:17px 0 22px; }
+  .dz-home-v2-footer nav { gap:10px 13px; }
+  .dz-home-v2-footer nav a { font-size:10px; }
+}
+@media(max-width:390px) {
+  .dz-home-v2-hero-inner { width:calc(100% - 16px);padding-inline:11px; }
+  .dz-home-v2-hero-art { max-height:175px; }
+  .dz-home-v2-hero-art img { max-height:175px; }
+  .dz-home-v2-hero h1 { font-size:23px; }
+  .dz-home-v2-steps { gap:5px; }
+  .dz-home-v2-step h3 { font-size:11px; }
+  .dz-home-v2-step p { font-size:9px; }
+}
