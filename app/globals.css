@@ -7536,3 +7536,34 @@ input:focus, textarea:focus, select:focus {
   height:100% !important;
   object-fit:contain !important;
 }
+
+
+/* Restore the previous clean gold wallet/card icon in the BaridiMob selector. */
+.withdrawal-method-mark.baridimob-mark {
+  flex:0 0 42px !important;
+  width:42px !important;
+  height:42px !important;
+  padding:5px !important;
+  border:1px solid rgba(242,205,61,.18) !important;
+  border-radius:10px !important;
+  background:linear-gradient(145deg,rgba(242,205,61,.15),rgba(242,205,61,.045)) !important;
+}
+.withdrawal-method-mark.baridimob-mark img { display:none !important; }
+.withdrawal-method-option .withdrawal-method-mark svg {
+  display:block !important;
+  width:29px !important;
+  height:29px !important;
+  fill:none !important;
+  stroke:#f2d34c !important;
+  stroke-width:1.8 !important;
+  stroke-linecap:round !important;
+  stroke-linejoin:round !important;
+}
+@media(max-width:760px) {
+  .withdrawal-method-mark.baridimob-mark {
+    flex-basis:35px !important;
+    width:35px !important;
+    height:35px !important;
+  }
+  .withdrawal-method-option .withdrawal-method-mark svg { width:24px !important;height:24px !important; }
+}
