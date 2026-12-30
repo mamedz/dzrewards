@@ -138,37 +138,84 @@ export default function VisualDesignStudio() {
 
 
 function PreviewMock({config,device,pageLabel,selectedElement,onSelect,onMove}) {
-  const drag=useRef(null);
+  const [activePath,setActivePath]=useState("/");
+  const [menuOpen,setMenuOpen]=useState(false);
+  const gesture=useRef(null);
+  const holdTimer=useRef(null);
+  const [holding,setHolding]=useState(false);
+  useEffect(()=>{setActivePath("/");setMenuOpen(false);},[pageLabel]);
+  const phone=device==="mobile";
+  const pagesMap={"/":"الرئيسية","/dashboard":"لوحة المستخدم","/offers":"العروض","/tasks":"المهام","/wallet":"المحفظة","/withdrawals":"السحب","/referrals":"الإحالات","/community":"المجتمع","/about":"من نحن","/contact":"اتصل بنا","/support":"الدعم الفني"};
+  const route=(path)=>{setActivePath(path);setMenuOpen(false);};
+  const overrides=config.elementOverrides||{};
   const items=[
     {id:"brand",tag:"الشعار",text:"DZ Rewards",kind:"brand"},
-    {id:"hero",tag:"العنوان الرئيسي",text:config.pageTitle||"اربح المكافآت بكل سهولة",kind:"heading"},
-    {id:"description",tag:"الوصف",text:config.pageDescription||"أنجز العروض والمهام واجمع النقاط واستبدلها بالمكافآت.",kind:"text"},
-    {id:"button",tag:"الزر الرئيسي",text:config.buttonText||"ابدأ الآن",kind:"button"},
-    {id:"cards",tag:"بطاقات الخدمات",text:"العروض · المهام · السحب · الإحالات",kind:"cards"},
-    {id:"banner",tag:"البنر",text:"مساحة صورة أو بنر ترويجي",kind:"banner"}
+    {id:"hero",tag:"العنوان الرئيسي",text:config.pageTitle||"اربح المكافآت بكل سهولة"},
+    {id:"description",tag:"الوصف",text:config.pageDescription||"أكمل العروض والمهام البسيطة، اجمع النقاط، ثم اسحب أرباحك."},
+    {id:"button",tag:"الزر الرئيسي",text:config.buttonText||"ابدأ الآن"},
+    {id:"cards",tag:"بطاقات الخدمات",text:"العروض والمهام والمحفظة والسحب"},
+    {id:"banner",tag:"البنر",text:"البنر الترويجي"}
   ];
-  const pos=id=>config.elementOverrides?.[id]||{};
+  const pos=(id)=>overrides[id]||{};
   function select(item){const p=pos(item.id);onSelect({selector:item.id,tag:item.tag,text:p.text??item.text,x:Number(p.x)||0,y:Number(p.y)||0,...p});}
-  function part(item,child,baseStyle={}) {
+  function clearGesture(){if(holdTimer.current)clearTimeout(holdTimer.current);holdTimer.current=null;gesture.current=null;setHolding(false);}
+  function editable(item,child,style={}) {
     const p=pos(item.id);
     if(p.hidden)return null;
-    const style={position:"relative",transform:"translate("+(Number(p.x)||0)+"px,"+(Number(p.y)||0)+"px)",outline:selectedElement?.selector===item.id?"2px solid #16c784":"1px solid transparent",outlineOffset:3,borderRadius:(p.radius??12)+"px",cursor:"grab",touchAction:"none",width:p.width?Number(p.width)+"px":undefined,minHeight:p.height?Number(p.height)+"px":undefined,color:p.color||undefined,background:p.background||undefined,textAlign:p.align||"right",fontSize:p.fontSize?Number(p.fontSize)+"px":undefined,...baseStyle};
-    return <div key={item.id} onClick={()=>select(item)} onPointerDown={e=>{if(e.button!==0&&e.pointerType==="mouse")return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);const x=Number(p.x)||0,y=Number(p.y)||0;drag.current={id:item.id,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,baseX:x,baseY:y,moved:false};select(item);}} onPointerMove={e=>{const d=drag.current;if(!d||d.id!==item.id||d.pointerId!==e.pointerId)return;const x=Math.round(d.baseX+e.clientX-d.startX),y=Math.round(d.baseY+e.clientY-d.startY);if(Math.abs(e.clientX-d.startX)+Math.abs(e.clientY-d.startY)>2)d.moved=true;onMove({selector:item.id,tag:item.tag,text:p.text??item.text,x,y});}} onPointerUp={e=>{if(drag.current?.id===item.id&&drag.current.pointerId===e.pointerId)drag.current=null;}} onPointerCancel={()=>{drag.current=null;}} style={style}>{child}</div>;
+    return <div key={item.id} onPointerDown={e=>{
+      if(e.target.closest("a,button"))return;
+      if(e.pointerType==="mouse"&&e.button!==0)return;
+      const box=e.currentTarget;
+      gesture.current={id:item.id,tag:item.tag,text:p.text??item.text,startX:e.clientX,startY:e.clientY,baseX:Number(p.x)||0,baseY:Number(p.y)||0,moved:false,selected:false};
+      holdTimer.current=setTimeout(()=>{if(gesture.current&&!gesture.current.moved){gesture.current.selected=true;setHolding(true);select(item);}},480);
+      if(box.setPointerCapture)box.setPointerCapture(e.pointerId);
+    }} onPointerMove={e=>{
+      const g=gesture.current;if(!g||g.id!==item.id)return;
+      const dx=e.clientX-g.startX,dy=e.clientY-g.startY;
+      if(Math.abs(dx)+Math.abs(dy)>5&&!g.moved){g.moved=true;if(holdTimer.current)clearTimeout(holdTimer.current);holdTimer.current=null;setHolding(true);select(item);}
+      if(g.moved){onMove({selector:item.id,tag:item.tag,text:g.text,x:Math.round(g.baseX+dx),y:Math.round(g.baseY+dy)});}
+    }} onPointerUp={()=>clearGesture()} onPointerCancel={()=>clearGesture()} style={{position:"relative",transform:"translate("+(Number(p.x)||0)+"px,"+(Number(p.y)||0)+"px)",outline:selectedElement?.selector===item.id?"2px solid "+config.green:"1px solid transparent",outlineOffset:4,borderRadius:(p.radius??12)+"px",cursor:"grab",touchAction:"pan-y",userSelect:"none",width:p.width?Number(p.width):undefined,minHeight:p.height?Number(p.height):undefined,color:p.color||undefined,background:p.background||undefined,textAlign:p.align||"right",fontSize:p.fontSize?Number(p.fontSize):undefined,...style}}>
+      {child}{holding&&gesture.current?.id===item.id?<span style={{position:"absolute",top:-9,left:8,background:config.green,color:"#04130c",fontSize:10,padding:"2px 7px",borderRadius:20,zIndex:4}}>تحديد</span>:null}
+    </div>;
   }
-  const phone=device==="mobile";
+  const navLink=(path,label)=> <a href={path} onClick={e=>{e.preventDefault();route(path);}} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"9px 12px",borderRadius:10,color:activePath===path?config.green:config.text,background:activePath===path?"#16c78418":"transparent",fontSize:phone?11:13,fontWeight:800,whiteSpace:"nowrap"}}>{label}</a>;
+  const pageName=pagesMap[activePath]||pageLabel;
+  const feature=(path,icon,title,desc)=> <a href={path} onClick={e=>{e.preventDefault();route(path);}} style={{display:"grid",gap:7,padding:phone?12:17,background:config.surface,border:"1px solid "+config.border,borderRadius:15,textAlign:"center",minWidth:0}}><b style={{fontSize:phone?23:27,color:config.green}}>{icon}</b><strong style={{fontSize:phone?12:14}}>{title}</strong><small style={{fontSize:phone?10:11,color:config.muted,lineHeight:1.7}}>{desc}</small></a>;
   const mockBlocks=(config.contentBlocks||[]).filter(b=>b&&b.visible!==false);
-  return <div style={{width:phone?340:"100%",maxWidth:"100%",minHeight:phone?700:650,border:phone?"7px solid #29352e":"1px solid #31513e",borderRadius:phone?32:14,overflow:"hidden",background:config.bg,color:config.text,boxShadow:"0 15px 40px #0009",fontFamily:config.fontFamily==="system"?"inherit":config.fontFamily,fontSize:(config.baseFontSize||16)+"px",direction:config.direction||"rtl"}}>
-    <div style={{height:55,display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0 14px",background:config.headerBg||config.surface,color:config.headerText||config.text,borderBottom:"2px solid "+config.green,fontSize:(config.headerFontSize||12)+"px"}}><b style={{color:config.gold,fontSize:16}}>✦ DZ Rewards</b><span>{config.headerLabel||pageLabel}</span><b>☰</b></div>
-    <div style={{padding:(config.previewPadding||20),display:"grid",gap:(config.itemGap||18),textAlign:"right"}}>
-      {part(items[0],<div style={{fontSize:18,fontWeight:900,color:config.gold}}>✦ DZ Rewards <small style={{display:"block",fontSize:10,color:config.muted}}>منصة المكافآت</small></div>)}
-      {part(items[1],<h2 style={{fontSize:phone?24:34,fontWeight:Number(config.headingWeight||800),margin:"8px 0"}}>{pos("hero").text??items[1].text}</h2>)}
-      {part(items[2],<p style={{fontSize:14,lineHeight:1.9,color:config.muted,margin:0}}>{pos("description").text??items[2].text}</p>)}
-      {part(items[3],<button type="button" tabIndex={-1} style={{background:config.green,color:"#03150c",border:0,borderRadius:10,padding:"12px 20px",fontWeight:900}}>{pos("button").text??items[3].text} ←</button>)}
-      {part(items[4],<div style={{display:"grid",gridTemplateColumns:phone?"repeat(2,1fr)":"repeat(4,1fr)",gap:8}}>{["العروض","المهام","السحب","الإحالات"].map((v,i)=><div key={v} style={{padding:14,background:config.surface,border:"1px solid "+config.border,borderRadius:10,textAlign:"center"}}><b style={{display:"block",fontSize:20,color:config.green}}>{["🎁","☑","▣","♧"][i]}</b>{v}</div>)}</div>)}
-      {part(items[5],<div style={{minHeight:110,display:"grid",placeContent:"center",textAlign:"center",background:config.bannerImage?"center/cover no-repeat url("+config.bannerImage+")":"linear-gradient(135deg,#07341e,#0b1710)",border:"1px solid "+config.green,borderRadius:12,color:config.gold,fontSize:24,fontWeight:900}}>{config.bannerImage?<span style={{background:"#0009",padding:8}}>{config.bannerAlt||"بنر DZ Rewards"}</span>:<>✦ DZ Rewards <small style={{fontSize:11,color:config.muted}}>مساحة صورة أو بنر ترويجي</small></>}</div>)}
-      {mockBlocks.map((block,index)=>{const item={id:"block-"+block.id,tag:block.type==="button"?"زر مضاف":block.type==="link"?"رابط مضاف":"قسم مضاف",text:block.title||block.body||"عنصر جديد"};return part(item,<div style={{padding:14,background:config.surface,border:"1px solid "+config.border,borderRadius:12}}><strong>{block.title}</strong>{block.body?<p style={{color:config.muted,margin:"8px 0"}}>{block.body}</p>:null}{block.type==="button"||block.type==="link"?<span style={{color:config.gold}}>{block.title||"فتح الرابط"} ↗</span>:null}</div>);})}
-      <div style={{padding:14,borderTop:"1px solid "+config.border,background:config.footerBg||config.surface,color:config.footerText||config.muted,fontSize:(config.footerFontSize||11)+"px",textAlign:"center"}}>{config.footerLabel||"⌂ الرئيسية　🎁 العروض　☑ المهام　▣ السحب　♧ الإحالات"}</div>
-    </div>
+  const sectionCard=(title,desc)=> <article style={{padding:phone?14:20,background:config.surface,border:"1px solid "+config.border,borderRadius:16}}><strong>{title}</strong><p style={{color:config.muted,fontSize:13,lineHeight:1.9,marginTop:7}}>{desc}</p></article>;
+  return <div style={{width:phone?340:"100%",maxWidth:"100%",minHeight:phone?700:680,border:phone?"7px solid #29352e":"1px solid "+config.border,borderRadius:phone?32:14,overflow:"hidden",background:config.bg,color:config.text,boxShadow:"0 15px 40px #0009",fontFamily:config.fontFamily==="system"?"inherit":config.fontFamily,fontSize:(config.baseFontSize||16),direction:config.direction||"rtl"}}>
+    <header style={{minHeight:phone?58:70,display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,padding:phone?"0 10px":"0 20px",background:config.headerBg||config.surface,color:config.headerText||config.text,borderBottom:"1px solid "+config.border,position:"relative"}}>
+      {editable(items[0],<div style={{display:"flex",alignItems:"center",gap:8,color:config.gold,fontWeight:900,fontSize:phone?14:18}}>✦ DZ Rewards</div>,{flex:"0 0 auto"})}
+      {!phone?<nav style={{display:"flex",alignItems:"center",gap:2,flexWrap:"wrap"}}>{navLink("/","الرئيسية")}{navLink("/offers","العروض")}{navLink("/tasks","المهام")}{navLink("/about","من نحن")}</nav>:null}
+      <button type="button" onClick={()=>setMenuOpen(v=>!v)} style={{width:phone?36:40,height:phone?36:40,border:"1px solid "+config.border,borderRadius:10,background:config.surface,color:config.text,fontSize:19}}>☰</button>
+      {menuOpen?<div style={{position:"absolute",zIndex:8,top:"calc(100% + 5px)",left:8,width:phone?190:220,padding:9,background:config.surface,border:"1px solid "+config.border,borderRadius:13,boxShadow:"0 12px 30px #0009",display:"grid"}}>{Object.entries(pagesMap).map(([path,label])=><button key={path} onClick={()=>route(path)} style={{padding:9,textAlign:"right",background:"transparent",border:0,color:config.text,borderBottom:"1px solid "+config.border}}>{label}</button>)}</div>:null}
+    </header>
+    {activePath==="/" ? <main style={{padding:phone?12:22,display:"grid",gap:phone?15:21}}>
+      {editable(items[5],<div style={{height:phone?105:145,display:"grid",placeContent:"center",textAlign:"center",background:config.bannerImage?"center/cover no-repeat url("+config.bannerImage+")":"linear-gradient(120deg,#07341e,#0b1710 55%,#173323)",border:"1px solid "+config.green,borderRadius:16,color:config.gold,fontSize:phone?18:24,fontWeight:900}}>{config.bannerImage?<span style={{background:"#0009",padding:8}}>{config.bannerAlt||"DZ Rewards"}</span>:<>✦ DZ Rewards <small style={{fontSize:phone?10:12,color:"#d6e4db"}}>منصة المكافآت الجزائرية</small></>}</div>)}
+      <section style={{textAlign:"center",padding:phone?"8px 2px":"16px 10px"}}>
+        {editable(items[1],<h1 style={{fontSize:phone?25:36,fontWeight:Number(config.headingWeight||800),lineHeight:1.5,margin:"0 0 8px"}}>{pos("hero").text??items[1].text}</h1>)}
+        {editable(items[2],<p style={{fontSize:phone?12:15,lineHeight:2,color:config.muted,maxWidth:650,margin:"0 auto 16px"}}>{pos("description").text??items[2].text}</p>)}
+        {editable(items[3],<button type="button" onClick={()=>route("/register")} style={{background:config.green,color:"#04130c",border:0,borderRadius:11,padding:phone?"10px 16px":"13px 22px",fontWeight:900,fontSize:phone?12:14}}>{pos("button").text??items[3].text}　➜</button>)}
+      </section>
+      {editable(items[4],<div style={{display:"grid",gridTemplateColumns:phone?"repeat(2,minmax(0,1fr))":"repeat(4,minmax(0,1fr))",gap:phone?8:12}}>{feature("/offers","🎮","اكتشف العروض","ألعاب وتطبيقات واستطلاعات")}{feature("/tasks","☑","نفذ المهام","مهام سهلة وسريعة")}{feature("/wallet","◉","اجمع النقاط","تابع رصيدك ومكافآتك")}{feature("/withdrawals","➜","اسحب أرباحك","وسائل دفع محلية")}</div>)}
+      <div style={{display:"grid",gridTemplateColumns:phone?"repeat(2,1fr)":"repeat(4,1fr)",gap:8}}>{[["10,000 نقطة","الحد الأدنى للسحب"],["1,000 = 100 دج","سعر التحويل"],["BaridiMob","وسيلة سحب"],["Flexy","وسيلة سحب"]].map(([v,l])=><div key={l} style={{padding:phone?9:13,textAlign:"center",background:config.surface,border:"1px solid "+config.border,borderRadius:12}}><b style={{display:"block",color:config.gold,fontSize:phone?12:15}}>{v}</b><small style={{color:config.muted,fontSize:10}}>{l}</small></div>)}</div>
+      <div style={{display:"flex",gap:8,justifyContent:"center",flexWrap:"wrap"}}>{navLink("/about","اعرف المزيد")}{navLink("/register","ابدأ الآن مجاناً")}</div>
+      {mockBlocks.map((block,index)=> <article key={block.id||index} style={{padding:14,background:config.surface,border:"1px solid "+config.border,borderRadius:12}}><strong>{block.title}</strong>{block.body?<p style={{color:config.muted,marginTop:7}}>{block.body}</p>:null}{block.type==="button"||block.type==="link"?<button onClick={()=>route(block.href||"/offers")} style={{marginTop:8,color:config.gold,background:"transparent",border:0}}>{block.title||"فتح الرابط"} ↗</button>:null}</article>)}
+      <section style={{display:"grid",gridTemplateColumns:phone?"1fr":"repeat(3,1fr)",gap:10}}>{sectionCard("01 — أنشئ حسابك","أنشئ حسابك للوصول إلى خدمات المنصة.")}{sectionCard("02 — اختر نشاطاً","تصفح الأنشطة والعروض المتاحة لك.")}{sectionCard("03 — اجمع النقاط","تُحتسب النقاط بعد التحقق من إتمام النشاط المؤهل.")}</section>
+    </main> : <main style={{padding:phone?13:24,display:"grid",gap:14,minHeight:560}}>
+      <div style={{padding:phone?16:24,borderRadius:17,background:"linear-gradient(120deg,#14251c,#0c1510)",border:"1px solid "+config.border}}><small style={{color:config.gold}}>DZ REWARDS · {pageName}</small><h1 style={{fontSize:phone?23:30,margin:"8px 0"}}>{pageName}</h1><p style={{color:config.muted,fontSize:13}}>نموذج تصفح تجريبي يحاكي صفحات المنصة.</p></div>
+      {activePath==="/dashboard"?<><div style={{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:9}}>{sectionCard("رصيدك الحالي","12,500 نقطة")}{sectionCard("إجمالي الإحالات","8")}{sectionCard("السحوبات","2")}{sectionCard("العروض المنجزة","14")}</div>{sectionCard("رابط الإحالة الخاص بك","ادعُ أصدقاءك واكسب نقاطاً إضافية.")}</>:null}
+      {activePath==="/offers"||activePath==="/tasks"?<>{sectionCard("العروض المتاحة","تصفح العروض والمهام المتاحة لك.")}{sectionCard("عروضي ومهامي","تابع تقدمك ومراحل إكمال العروض.")}{sectionCard("العروض المميزة","أكمل العروض المؤهلة واجمع النقاط.")}</>:null}
+      {activePath==="/wallet"?<>{sectionCard("رصيد النقاط","12,500 نقطة")}{sectionCard("سجل المعاملات","المكافآت والإضافات والخصومات.")}</>:null}
+      {activePath==="/withdrawals"?<>{sectionCard("طلب سحب جديد","اختر وسيلة السحب وأدخل البيانات المطلوبة.")}{sectionCard("المهام المطلوبة للسحب","أكمل المهام الإلزامية قبل إرسال طلب السحب.")}</>:null}
+      {!["/dashboard","/offers","/tasks","/wallet","/withdrawals"].includes(activePath)?sectionCard(pageName,"استكشف محتوى صفحة "+pageName+" في نموذج المعاينة.") :null}
+      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{navLink("/","الرئيسية")}{navLink("/offers","العروض")}{navLink("/dashboard","لوحتي")}{navLink("/wallet","المحفظة")}</div>
+    </main>}
+    <footer style={{padding:phone?12:18,borderTop:"1px solid "+config.border,background:config.footerBg||config.surface,color:config.footerText||config.muted,textAlign:"center",fontSize:phone?10:12}}>
+      <div style={{fontWeight:900,color:config.gold,marginBottom:8}}>✦ DZ Rewards</div>
+      <div style={{display:"flex",justifyContent:"center",gap:phone?2:10,flexWrap:"wrap"}}>{navLink("/","الرئيسية")}{navLink("/offers","العروض")}{navLink("/tasks","المهام")}{navLink("/wallet","المحفظة")}{navLink("/withdrawals","السحب")}</div>
+      <p style={{marginTop:8}}>© 2026 — جميع الحقوق محفوظة</p>
+    </footer>
   </div>;
 }
 
