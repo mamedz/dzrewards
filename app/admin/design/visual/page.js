@@ -31,7 +31,7 @@ export default function VisualDesignStudio() {
   const [activeTool,setActiveTool]=useState("pages");
   const [refreshKey,setRefreshKey]=useState(0);
   const [selectedElement,setSelectedElement]=useState(null);
-  const previewRef=useRef(null);
+
   const config=useMemo(()=>({...defaults,...(pagesConfig[selected]||{})}),[pagesConfig,selected]);
   const blocks=Array.isArray(config.contentBlocks)?config.contentBlocks:[];
 
@@ -66,20 +66,6 @@ export default function VisualDesignStudio() {
     for(const key of ["bg","surface","green","gold","text","muted","border"])root.style.setProperty("--"+key,config[key]||defaults[key]);
   }
   useEffect(()=>{if(!loading)applyPreview();},[config,loading]);
-  useEffect(()=>{if(!loading)previewRef.current?.contentWindow?.postMessage({type:"dz-design-preview",config,editing:true},window.location.origin);},[config,loading,selected,refreshKey]);
-  useEffect(()=>{
-    function receive(event){
-      if(event.origin!==window.location.origin)return;
-      if(event.data?.type==="dz-design-element-selected")setSelectedElement(event.data.element||null);
-      if(event.data?.type==="dz-design-element-moved"&&event.data.element){
-        const item=event.data.element;
-        setPagesConfig(old=>({...old,[selected]:{...(old[selected]||{}),elementOverrides:{...((old[selected]||{}).elementOverrides||{}),[item.selector]:{...(((old[selected]||{}).elementOverrides||{})[item.selector]||{}),x:item.x,y:item.y}}}}));
-        setSelectedElement(item);
-      }
-    }
-    window.addEventListener("message",receive);
-    return()=>window.removeEventListener("message",receive);
-  },[selected]);
   function updateSelectedElement(key,value){
     if(!selectedElement?.selector)return;
     const overrides={...(config.elementOverrides||{}),[selectedElement.selector]:{...(config.elementOverrides?.[selectedElement.selector]||{}),[key]:value}};
@@ -103,10 +89,10 @@ export default function VisualDesignStudio() {
       {error?<p role="alert" className="form-message error">{error}</p>:null}{notice?<p role="status" className="form-message success">{notice}</p>:null}
       <div className="dz-studio-layout" dir="rtl">
         <aside className="dz-tools-rail"><div className="dz-tools-title">أدوات التصميم</div>{tools.map(([key,label,icon])=><button type="button" key={key} onClick={()=>selectTool(key)} className={activeTool===key?"dz-tool active":"dz-tool"}><span>{icon}</span>{label}</button>)}<button type="button" className="dz-tool restore" disabled={busy} onClick={restore}><span>⟲</span>استعادة التصميم السابق</button></aside>
-        <section className="dz-preview-stage"><div className="dz-preview-heading"><div><strong>معاينة الصفحة الفعلية</strong><small>اضغط على أي عنصر لتحديده، واسحبه لتغيير مكانه.</small></div><span>{device==="mobile"?"عرض الهاتف":"عرض الحاسوب"}</span></div>
-          <div className="dz-preview-frame-wrap"><iframe ref={previewRef} key={selected+"-"+refreshKey} title="معاينة صفحة DZ Rewards" src={selected} className={device==="mobile"?"dz-live-frame mobile":"dz-live-frame desktop"} onLoad={()=>previewRef.current?.contentWindow?.postMessage({type:"dz-design-preview",config},window.location.origin)}/></div>
+        <section className="dz-preview-stage"><div className="dz-preview-heading"><div><strong>نموذج معاينة تجريبي</strong><small>اضغط على عنصر في النموذج لتحديده، واسحبه لتغيير مكانه.</small></div><span>{device==="mobile"?"عرض الهاتف":"عرض الحاسوب"}</span></div>
+          <div className="dz-preview-frame-wrap"><PreviewMock config={config} device={device} pageLabel={pages.find(p=>p[0]===selected)?.[1]||"الرئيسية"} selectedElement={selectedElement} onSelect={setSelectedElement} onMove={item=>{const overrides={...(config.elementOverrides||{}),[item.selector]:{...((config.elementOverrides||{})[item.selector]||{}),x:item.x,y:item.y}};change("elementOverrides",overrides);setSelectedElement(item);}} /></div>
         </section>
-        <aside className="dz-properties"><div className="dz-properties-head"><strong>{tools.find(t=>t[0]===activeTool)?.[1]||"خصائص العنصر"}</strong><small>تعديلات مسودة — لا تظهر للزوار قبل النشر</small></div>
+        <aside className="dz-properties"><div className="dz-properties-head"><strong>{tools.find(t=>t[0]===activeTool)?.[1]||"خصائص العنصر"}</strong><small>نموذج مستقل — لا يتصل بالموقع الحقيقي</small></div>
           {selectedElement?<section className="dz-panel-section dz-selected-inspector"><h3>العنصر المحدد</h3><p style={mutedStyle}>{selectedElement.tag||"عنصر"} · {selectedElement.selector}</p><label style={labelStyle}>النص<input value={selectedElement.text||""} onChange={e=>updateSelectedElement("text",e.target.value)} style={fieldStyle}/></label><label style={labelStyle}>إزاحة أفقية (px)<input type="number" value={selectedElement.x||0} onChange={e=>updateSelectedElement("x",Number(e.target.value))} style={fieldStyle}/></label><label style={labelStyle}>إزاحة عمودية (px)<input type="number" value={selectedElement.y||0} onChange={e=>updateSelectedElement("y",Number(e.target.value))} style={fieldStyle}/></label><div className="dz-block-actions"><button type="button" onClick={()=>{updateSelectedElement("x",0);updateSelectedElement("y",0);}}>إعادة للمكان الأصلي</button><button type="button" onClick={()=>setSelectedElement(null)}>إلغاء التحديد</button></div></section>:null}
           {activeTool==="pages"?<section className="dz-panel-section"><h3>اختر الصفحة</h3>{pages.map(([href,label])=><button type="button" key={href} onClick={()=>setSelected(href)} className={selected===href?"dz-page-row active":"dz-page-row"}><span>{label}</span><small>{href}</small></button>)}</section>:null}
           {["sections","text","links"].includes(activeTool)?<section className="dz-panel-section"><h3>{activeTool==="sections"?"إضافة قسم":activeTool==="text"?"إضافة نص أو عنوان":"إضافة زر أو رابط"}</h3>
@@ -136,6 +122,45 @@ export default function VisualDesignStudio() {
       @media(max-width:680px){.dz-studio-shell{padding:0 6px 18px}.dz-studio-topbar{position:static;gap:8px}.dz-studio-brand{width:100%}.dz-studio-actions{order:2}.dz-back{order:3}.dz-studio-layout{display:flex;flex-direction:column}.dz-tools-rail{position:static;max-height:none;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px;padding:8px}.dz-tools-title{display:none}.dz-tool{width:auto;min-width:max-content;display:flex;flex-direction:column;gap:4px;border:1px solid #26372e;padding:8px;font-size:10px}.dz-tool span{font-size:17px}.dz-preview-stage{order:2}.dz-properties{order:3;max-height:none}.dz-preview-frame-wrap{min-height:650px;padding:5px}.dz-live-frame.mobile{width:360px;min-height:700px}.dz-live-frame.desktop{min-height:600px}.dz-page-picker{width:100%;justify-content:space-between}.dz-page-picker select{flex:1}.dz-action,.dz-device{padding:8px;font-size:11px}}
     `}</style>
   </main>;
+}
+
+
+function PreviewMock({config,device,pageLabel,selectedElement,onSelect,onMove}) {
+  const drag=useRef(null);
+  const items=[
+    {id:"brand",tag:"الشعار",text:"DZ Rewards"},
+    {id:"hero",tag:"العنوان",text:config.pageTitle||"اربح المكافآت بكل سهولة"},
+    {id:"description",tag:"الوصف",text:config.pageDescription||"أنجز العروض والمهام واجمع النقاط واستبدلها بالمكافآت."},
+    {id:"button",tag:"الزر",text:config.buttonText||"ابدأ الآن"},
+    {id:"cards",tag:"بطاقات الخدمات",text:"العروض · المهام · السحب · الإحالات"},
+    {id:"banner",tag:"البنر",text:"مساحة صورة أو بنر ترويجي"}
+  ];
+  const pos=id=>config.elementOverrides?.[id]||{};
+  function part(item,child,style={}) {
+    const p=pos(item.id);
+    return <div key={item.id}
+      onClick={()=>onSelect({selector:item.id,tag:item.tag,text:item.text,x:Number(p.x)||0,y:Number(p.y)||0})}
+      onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);drag.current={id:item.id,x:e.clientX,y:e.clientY,bx:Number(p.x)||0,by:Number(p.y)||0};onSelect({selector:item.id,tag:item.tag,text:item.text,x:Number(p.x)||0,y:Number(p.y)||0});}}
+      onPointerUp={e=>{if(!drag.current||drag.current.id!==item.id)return;const d=drag.current;drag.current=null;onMove({selector:item.id,tag:item.tag,text:item.text,x:Math.round(d.bx+e.clientX-d.x),y:Math.round(d.by+e.clientY-d.y)});}}
+      style={{position:"relative",transform:"translate("+(Number(p.x)||0)+"px,"+(Number(p.y)||0)+"px)",outline:selectedElement?.selector===item.id?"2px dashed #16c784":"1px solid #244b35",outlineOffset:3,borderRadius:12,cursor:"grab",touchAction:"none",...style}}>
+      {child}
+    </div>;
+  }
+  const phone=device==="mobile";
+  return <div style={{width:phone?340:"100%",maxWidth:"100%",minHeight:phone?700:650,border:phone?"7px solid #29352e":"1px solid #31513e",borderRadius:phone?32:14,overflow:"hidden",background:config.bg,color:config.text,boxShadow:"0 15px 40px #0009"}}>
+    <div style={{height:55,display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0 14px",background:config.surface,borderBottom:"2px solid "+config.green,fontSize:12}}>
+      <b style={{color:config.gold,fontSize:16}}>✦ DZ Rewards</b><span style={{color:config.muted}}>{pageLabel}</span><b>☰</b>
+    </div>
+    <div style={{padding:20,display:"grid",gap:18,textAlign:"right"}}>
+      {part(items[0],<div style={{fontSize:18,fontWeight:900,color:config.gold}}>✦ DZ Rewards <small style={{display:"block",fontSize:10,color:config.muted}}>منصة المكافآت</small></div>)}
+      {part(items[1],<h2 style={{fontSize:phone?24:34,margin:"8px 0"}}>{items[1].text}</h2>)}
+      {part(items[2],<p style={{fontSize:14,lineHeight:1.9,color:config.muted,margin:0}}>{items[2].text}</p>)}
+      {part(items[3],<button type="button" style={{background:config.green,color:"#03150c",border:0,borderRadius:10,padding:"12px 20px",fontWeight:900}}>{items[3].text} ←</button>)}
+      {part(items[4],<div style={{display:"grid",gridTemplateColumns:phone?"repeat(2,1fr)":"repeat(4,1fr)",gap:8}}>{["العروض","المهام","السحب","الإحالات"].map((v,i)=><div key={v} style={{padding:14,background:config.surface,border:"1px solid "+config.border,borderRadius:10,textAlign:"center"}}><b style={{display:"block",fontSize:20,color:config.green}}>{["🎁","☑","▣","♧"][i]}</b>{v}</div>)}</div>)}
+      {part(items[5],<div style={{minHeight:110,display:"grid",placeContent:"center",textAlign:"center",background:"linear-gradient(135deg,#07341e,#0b1710)",border:"1px solid "+config.green,borderRadius:12,color:config.gold,fontSize:24,fontWeight:900}}>✦ DZ Rewards <small style={{fontSize:11,color:config.muted}}>مساحة صورة أو بنر ترويجي</small></div>)}
+      <div style={{padding:14,borderTop:"1px solid "+config.border,color:config.muted,fontSize:11,textAlign:"center"}}>⌂ الرئيسية　🎁 العروض　☑ المهام　▣ السحب　♧ الإحالات</div>
+    </div>
+  </div>;
 }
 
 const labelStyle={display:"grid",gap:6,marginTop:12,fontSize:13,fontWeight:700};
