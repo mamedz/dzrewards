@@ -3,7 +3,6 @@
 import { useEffect,useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../../lib/supabase";
-import { BrandLogo } from "../../../components/BrandProvider";
 
 const empty={id:null,title:"",image_url:"",image_path:"",link_url:"",alt_text:"DZ Rewards",is_active:true,sort_order:0};
 export default function AdminBannersPage(){
