@@ -302,7 +302,7 @@ export default function SiteHeader() {
                   <Link href="/notifications" className={pathname === "/notifications" ? "active" : ""}><span>♧</span>الإشعارات {unreadNotifications > 0 ? <i>{unreadNotifications}</i> : null}</Link>
                   <Link href="/wallet" className={pathname === "/wallet" ? "active" : ""}><span>▤</span>سجل النقاط</Link>
                   <Link href="/withdrawals" className={pathname === "/withdrawals" ? "active" : ""}><span>▣</span>سجل السحب</Link>
-                  {isAdmin ? <Link href="/admin/withdrawals" className="admin-menu-link"><span>⌘</span>لوحة الإدارة</Link> : null}
+                  {isOwner ? <Link href="/admin/owner" className="admin-menu-link"><span>✦</span>مركز تحكم المالك</Link> : null}
                 </div>
               </>
             ) : menuLinks.map((item) => (
