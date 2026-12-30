@@ -157,14 +157,11 @@ export default function AdminMessagesPage() {
 
   return (
     <main className="container" style={{ maxWidth: 1100, paddingTop: 24, minHeight: "70vh" }}>
-      <header className="site-header" style={{ gap: 10, flexWrap: "wrap" }}>
-        <Link href="/" className="logo"><BrandLogo className="global-brand-logo" alt="DZ Rewards" /></Link>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <Link href="/admin" className="btn btn-outline">مركز الإدارة</Link>
-          <Link href="/admin/notifications" className="btn btn-outline">الإشعارات</Link>
-          <Link href="/admin/withdrawals" className="btn btn-outline">المستخدمون والسحب</Link>
-        </div>
-      </header>
+      <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+        <Link href="/admin" className="btn btn-outline">مركز الإدارة</Link>
+        <Link href="/admin/notifications" className="btn btn-outline">الإشعارات</Link>
+        <Link href="/admin/withdrawals" className="btn btn-outline">المستخدمون والسحب</Link>
+      </div>
 
       <section className="admin-hero" style={{ marginTop: 18 }}>
         <p className="admin-kicker">DZ REWARDS / SUPPORT INBOX</p>
