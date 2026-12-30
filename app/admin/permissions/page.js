@@ -59,7 +59,7 @@ export default function AdminPermissionsPage() {
   if(loading)return <main className="container" style={{paddingTop:40}}>جارٍ تحميل صلاحيات المشرفين...</main>;
   if(!isOwner)return null;
   return <main className="container" style={{maxWidth:1050,paddingTop:26,minHeight:"70vh"}}>
-    <header className="site-header"><Link href="/" className="logo">DZ <span style={{color:"var(--gold)"}}>REWARDS</span></Link><Link href="/admin" className="btn btn-outline">لوحة الإدارة</Link></header>
+    <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 12 }}><Link href="/admin" className="btn btn-outline">لوحة الإدارة</Link></div>
     <section className="admin-hero"><p className="admin-kicker">OWNER CONTROL / ACCESS</p><h1>إدارة صلاحيات المشرفين</h1><p>اختر مشرفاً وحدد صلاحياته بشكل مستقل. لا يحصل المشرف على أي صلاحية تلقائياً.</p></section>
     {error?<p role="alert" style={{color:"#f99"}}>{error}</p>:null}{notice?<p role="status" style={{color:"#36d889"}}>{notice}</p>:null}
     <section className="card" style={{marginTop:18,padding:18}}>
