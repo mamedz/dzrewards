@@ -8080,3 +8080,74 @@ input:focus, textarea:focus, select:focus {
       "action action" !important;
   }
 }
+
+
+/* Correct RTL grid track order: compact icon column on the right, flexible text on the left. */
+.offers-page .offer-card,
+.offers-page .dz-task-offer-card {
+  direction:rtl !important;
+  grid-template-columns:76px minmax(0,1fr) !important;
+  grid-template-areas:
+    "image content"
+    "image reward"
+    "action action" !important;
+}
+.offers-page .offer-card .offer-card-top,
+.offers-page .dz-task-offer-card .dz-task-card-top {
+  grid-column:1 !important;
+  grid-row:1 / span 2 !important;
+  justify-self:center !important;
+  align-self:center !important;
+  width:76px !important;
+}
+.offers-page .offer-card .offer-card-copy,
+.offers-page .dz-task-offer-card .dz-task-card-copy {
+  grid-column:2 !important;
+  grid-row:1 !important;
+  width:100% !important;
+  text-align:right !important;
+  justify-self:stretch !important;
+}
+.offers-page .offer-card .offer-card-bottom,
+.offers-page .dz-task-offer-card .dz-task-card-bottom {
+  grid-column:2 !important;
+  grid-row:2 !important;
+  justify-self:start !important;
+  width:100% !important;
+}
+.offers-page .offer-card .offer-card-bottom .offer-reward {
+  max-width:100% !important;
+  white-space:normal !important;
+}
+.offers-page .offer-card .offer-card-bottom .offer-start {
+  grid-column:1 / -1 !important;
+  grid-row:3 !important;
+  width:100% !important;
+}
+.offers-page .dz-task-offer-card .dz-task-details-button {
+  grid-column:1 / -1 !important;
+  grid-row:3 !important;
+  width:100% !important;
+}
+@media(max-width:760px) {
+  .offers-page .offer-card,
+  .offers-page .dz-task-offer-card {
+    grid-template-columns:64px minmax(0,1fr) !important;
+    grid-template-areas:
+      "image content"
+      "image reward"
+      "action action" !important;
+    column-gap:10px !important;
+    row-gap:9px !important;
+  }
+  .offers-page .offer-card .offer-card-top,
+  .offers-page .dz-task-offer-card .dz-task-card-top {
+    width:64px !important;
+  }
+  .offers-page .offer-card .offer-card-copy h3,
+  .offers-page .dz-task-offer-card .dz-task-card-copy h3 {
+    text-align:right !important;
+    overflow-wrap:anywhere !important;
+    word-break:normal !important;
+  }
+}
