@@ -483,3 +483,184 @@ main:has(>.admin-hero) a{border-radius:10px}
  main:has(>.admin-hero){width:calc(100% - 22px)!important;padding-top:12px!important;padding-bottom:90px!important}
  main:has(>.admin-hero)>.site-header{gap:8px}
 }
+
+
+/* Reference pass 1 — compact mobile landing and profile, remove redundant copy. */
+@media (max-width:760px) {
+  .dz-reference-home {
+    width:calc(100% - 22px) !important;
+    margin:12px auto 0 !important;
+    padding-bottom:86px !important;
+  }
+  .dz-reference-home .dz-reference-hero {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.08fr) !important;
+    grid-template-areas:"art copy" !important;
+    align-items:center !important;
+    gap:10px !important;
+    padding:13px !important;
+    min-height:0 !important;
+    border-radius:16px !important;
+  }
+  .dz-reference-home .dz-reference-hero-copy {
+    grid-area:copy !important;
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:flex-start !important;
+    min-width:0 !important;
+  }
+  .dz-reference-home .dz-reference-hero-art {
+    grid-area:art !important;
+    min-width:0 !important;
+  }
+  .dz-reference-home .dz-reference-hero-art img {
+    width:100% !important;
+    max-height:none !important;
+    aspect-ratio:1 / 1 !important;
+    object-fit:cover !important;
+    border-radius:11px !important;
+  }
+  .dz-reference-home .dz-reference-kicker {
+    font-size:9px !important;
+    padding:4px 7px !important;
+  }
+  .dz-reference-home .dz-reference-hero h1 {
+    font-size:clamp(16px,4.8vw,21px) !important;
+    line-height:1.35 !important;
+    margin:8px 0 !important;
+  }
+  .dz-reference-home .dz-reference-hero p {
+    font-size:10px !important;
+    line-height:1.6 !important;
+    margin:0 0 9px !important;
+  }
+  .dz-reference-home .dz-reference-primary {
+    padding:8px 12px !important;
+    font-size:11px !important;
+    gap:6px !important;
+    white-space:nowrap !important;
+  }
+  .dz-reference-home .dz-reference-secondary {
+    display:none !important;
+  }
+  .dz-reference-home .dz-reference-benefits {
+    margin:10px 0 15px !important;
+    padding:12px 7px !important;
+    gap:14px 4px !important;
+    border-radius:14px !important;
+  }
+  .dz-reference-home .dz-reference-benefits div {
+    justify-content:center !important;
+    gap:6px !important;
+  }
+  .dz-reference-home .dz-reference-benefits strong {
+    font-size:11px !important;
+  }
+  .dz-reference-home .dz-reference-steps {
+    display:none !important;
+  }
+  .dz-reference-home .dz-reference-footer {
+    margin-top:18px !important;
+  }
+
+  .profile-page {
+    width:calc(100% - 22px) !important;
+    padding-top:12px !important;
+    padding-bottom:88px !important;
+  }
+  .profile-page > .app-header {
+    display:none !important;
+  }
+  .profile-page > .page-heading {
+    padding:13px 0 10px !important;
+    margin:0 !important;
+  }
+  .profile-page > .page-heading .eyebrow,
+  .profile-page > .page-heading p {
+    display:none !important;
+  }
+  .profile-page > .page-heading h1 {
+    font-size:23px !important;
+    margin:0 !important;
+  }
+  .profile-page .profile-summary {
+    display:flex !important;
+    align-items:center !important;
+    gap:13px !important;
+    padding:15px !important;
+    margin-bottom:12px !important;
+    border-radius:15px !important;
+  }
+  .profile-page .profile-avatar {
+    width:54px !important;
+    height:54px !important;
+    flex:0 0 54px !important;
+  }
+  .profile-page .profile-summary-copy h2 {
+    font-size:17px !important;
+    line-height:1.4 !important;
+    margin:0 0 4px !important;
+  }
+  .profile-page .profile-summary-copy p {
+    font-size:11px !important;
+    margin:3px 0 !important;
+    overflow-wrap:anywhere !important;
+  }
+  .profile-page .account-status {
+    font-size:10px !important;
+    padding:4px 8px !important;
+  }
+  .profile-page .account-id-card {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:8px !important;
+    padding:11px 13px !important;
+    margin-bottom:12px !important;
+  }
+  .profile-page .account-id-card .eyebrow {
+    font-size:10px !important;
+  }
+  .profile-page .account-id-card .account-id {
+    max-width:54vw !important;
+    font-size:9px !important;
+    overflow-wrap:anywhere !important;
+    margin:4px 0 0 !important;
+  }
+  .profile-page .copy-id-btn {
+    min-height:34px !important;
+    padding:6px 9px !important;
+    font-size:10px !important;
+    flex:0 0 auto !important;
+  }
+  .profile-page .profile-form-card {
+    padding:14px !important;
+    border-radius:15px !important;
+  }
+  .profile-page .profile-form-card .section-heading {
+    margin-bottom:12px !important;
+  }
+  .profile-page .profile-form-card .section-heading p {
+    display:none !important;
+  }
+  .profile-page .profile-form-card .section-heading h2 {
+    font-size:16px !important;
+  }
+  .profile-page .profile-photo-editor {
+    margin-bottom:12px !important;
+  }
+  .profile-page .profile-form {
+    gap:11px !important;
+  }
+}
+@media (min-width:761px) {
+  .dz-reference-home .dz-reference-steps {
+    display:none !important;
+  }
+  .profile-page > .app-header {
+    margin-bottom:14px !important;
+  }
+  .profile-page > .page-heading {
+    padding:20px 0 14px !important;
+  }
+}
