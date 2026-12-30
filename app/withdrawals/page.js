@@ -200,7 +200,7 @@ export default function WithdrawalsPage() {
           <label htmlFor="withdraw-method" style={{ display: "block", marginTop: 16 }}>{t("طريقة الاستلام")}</label>
           <div className="withdrawal-method-picker" role="group" aria-label="طريقة الاستلام">
             <button type="button" className={method === "baridimob" ? "withdrawal-method-option is-selected" : "withdrawal-method-option"} aria-pressed={method === "baridimob"} onClick={() => { setMethod("baridimob"); setDetails(""); }}>
-              <span className="withdrawal-method-radio" aria-hidden="true" /> <strong>{t("بريدي موب")}</strong> <span className="withdrawal-method-mark baridimob-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="22" rx="5" fill="#f7f7e8"/><path d="M7 10h18v12H7z" fill="#e7c83e"/><path d="M7 10h18v5H7z" fill="#e8f4f2"/><path d="M10 18h12" stroke="#168a9c" strokeWidth="2.4" strokeLinecap="round"/><circle cx="23" cy="18" r="2" fill="#168a9c"/></svg></span>
+              <span className="withdrawal-method-radio" aria-hidden="true" /> <strong>{t("بريدي موب")}</strong> <span className="withdrawal-method-mark baridimob-mark" aria-hidden="true"><img src="/baridimob-logo.svg" alt="" /></span>
             </button>
             <button type="button" className={method === "flexy" ? "withdrawal-method-option is-selected" : "withdrawal-method-option"} aria-pressed={method === "flexy"} onClick={() => { setMethod("flexy"); setDetails(""); }}>
               <span className="withdrawal-method-radio" aria-hidden="true" /> <strong>{t("فليكسي")}</strong> <span className="withdrawal-method-mark flexy-mark" aria-hidden="true">Flexy</span>

@@ -7517,3 +7517,22 @@ input:focus, textarea:focus, select:focus {
   .withdrawal-method-mark { flex-basis:35px !important; width:35px !important; height:35px !important; }
   .withdrawal-method-mark svg { width:24px;height:24px; }
 }
+
+/* BaridiMob brand mark in the withdrawal method selector. */
+.withdrawal-method-mark.baridimob-mark {
+  flex:0 0 54px !important;
+  width:54px !important;
+  height:44px !important;
+  padding:2px !important;
+  overflow:hidden !important;
+  border-radius:8px !important;
+  background:#fff !important;
+  border:1px solid rgba(255,255,255,.22) !important;
+  box-shadow:0 2px 8px rgba(0,0,0,.22) !important;
+}
+.withdrawal-method-mark.baridimob-mark img {
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  object-fit:contain !important;
+}

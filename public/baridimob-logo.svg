@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+<rect width="240" height="160" rx="12" fill="#fff"/>
+<path d="M14 48H74L96 10H198L222 35L210 49" fill="none" stroke="#efc400" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="216" y="91" text-anchor="end" direction="rtl" font-family="Arial,sans-serif" font-size="47" font-weight="800" fill="#164b98">بريدي</text>
+<text x="22" y="92" text-anchor="start" direction="rtl" font-family="Arial,sans-serif" font-size="31" font-weight="800" fill="#e9bd00">موب</text>
+<path d="M18 106L36 143L164 153L192 109H220" fill="none" stroke="#164b98" stroke-width="7" stroke-linejoin="round"/>
+<path d="M24 116H52" stroke="#e9bd00" stroke-width="4" stroke-linecap="round"/>
+<text x="120" y="137" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" fill="#164b98">بريدي موب</text>
+</svg>
