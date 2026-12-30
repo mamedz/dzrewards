@@ -20,6 +20,26 @@ export default function DesignThemeProvider({ children }) {
   const [contentBlocks, setContentBlocks] = useState([]);
 
   useEffect(() => {
+    function receivePreview(event) {
+      if (event.origin !== window.location.origin || event.data?.type !== "dz-design-preview") return;
+      const config = event.data.config || {};
+      setContentBlocks(Array.isArray(config.contentBlocks) ? config.contentBlocks.filter(block => block && block.visible !== false) : []);
+      const root = document.documentElement;
+      ["bg","surface","green","gold","text","muted","border"].forEach(key => {
+        const value = config[key];
+        if (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) root.style.setProperty("--page-" + key, value);
+      });
+      const width = Number(config.contentWidth);
+      if (Number.isFinite(width) && width >= 320 && width <= 1600) root.style.setProperty("--page-content-width", width + "px");
+      const radius = Number(config.radius);
+      if (Number.isFinite(radius) && radius >= 0 && radius <= 40) root.style.setProperty("--page-radius", radius + "px");
+      if (typeof config.pageTitle === "string" && config.pageTitle.trim()) document.title = config.pageTitle.trim() + " | DZ Rewards";
+    }
+    window.addEventListener("message", receivePreview);
+    return () => window.removeEventListener("message", receivePreview);
+  }, []);
+
+  useEffect(() => {
     let active = true;
     const styleId = "dz-route-design-overrides";
     let style = document.getElementById(styleId);
