@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../../../lib/supabase";
 
@@ -28,6 +28,9 @@ export default function VisualDesignStudio() {
   const [newType,setNewType]=useState("section");
   const [device,setDevice]=useState("desktop");
   const [tab,setTab]=useState("elements");
+  const [activeTool,setActiveTool]=useState("pages");
+  const [refreshKey,setRefreshKey]=useState(0);
+  const previewRef=useRef(null);
   const config=useMemo(()=>({...defaults,...(pagesConfig[selected]||{})}),[pagesConfig,selected]);
   const blocks=Array.isArray(config.contentBlocks)?config.contentBlocks:[];
 
@@ -62,116 +65,54 @@ export default function VisualDesignStudio() {
     for(const key of ["bg","surface","green","gold","text","muted","border"])root.style.setProperty("--"+key,config[key]||defaults[key]);
   }
   useEffect(()=>{if(!loading)applyPreview();},[config,loading]);
+  useEffect(()=>{if(!loading)previewRef.current?.contentWindow?.postMessage({type:"dz-design-preview",config},window.location.origin);},[config,loading,selected,refreshKey]);
   async function save(){setBusy(true);setError("");setNotice("");const {error:e}=await supabase.rpc("admin_save_dz_page_layout_draft",{p_pages:pagesConfig,p_menu:menu});setBusy(false);if(e)setError(e.message);else setNotice("حُفظت التعديلات كمسودة، ولم تُنشر للزوار.");}
   async function publish(){if(!window.confirm("سيتم نشر تصميم الصفحات والأقسام للزوار. هل تريد المتابعة؟"))return;setBusy(true);setError("");setNotice("");const {error:e}=await supabase.rpc("admin_publish_dz_page_layout");setBusy(false);if(e)setError(e.message);else setNotice("تم نشر التصميم بنجاح.");}
   async function restore(){if(!window.confirm("استعادة التصميم السابق؟"))return;setBusy(true);const {error:e}=await supabase.rpc("admin_restore_previous_dz_page_layout");const {data}=await supabase.rpc("admin_get_dz_page_layout_draft");if(!e){setPagesConfig(data?.pages||{});setMenu(data?.menu||[]);setNotice("تمت استعادة التصميم السابق.");}else setError(e.message);setBusy(false);}
 
-  return <main className="container" style={{maxWidth:1500,paddingTop:18,paddingBottom:110,minHeight:"80vh"}}>
-    <header className="site-header" style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
-      <div><p className="admin-kicker">DZ REWARDS / VISUAL BUILDER</p><h1 style={{fontSize:24}}>محرر التصميم المرئي</h1></div>
-      <Link href="/admin/design" className="btn btn-outline">العودة إلى استوديو التصميم</Link>
+  const tools=[["pages","إدارة الصفحات","▤"],["sections","إضافة الأقسام","＋"],["text","النصوص والعناوين","T"],["links","الأزرار والروابط","↗"],["images","الصور والبنرات","▧"],["colors","الألوان والتصميم العام","◉"],["fonts","الخطوط","Aa"],["layout","تخطيط الصفحة","▦"],["header","القائمة العلوية","☰"],["footer","القائمة السفلية","▱"],["device","إعدادات الهاتف والحاسوب","▣"],["advanced","إعدادات متقدمة","⚙"]];
+  function selectTool(key){setActiveTool(key);if(key==="colors"||key==="device")setTab("theme");else setTab("elements");}
+  return <main className="dz-studio-shell">
+    <header className="dz-studio-topbar"><div className="dz-studio-brand"><strong>استوديو التصميم</strong><small>DZ REWARDS · VISUAL STUDIO</small></div>
+      <div className="dz-studio-actions"><label className="dz-page-picker">الصفحة الحالية<select value={selected} onChange={e=>{setSelected(e.target.value);setRefreshKey(v=>v+1);}}>{pages.map(([href,label])=><option key={href} value={href}>{label}</option>)}</select></label>
+        <button type="button" className={device==="desktop"?"dz-device active":"dz-device"} onClick={()=>setDevice("desktop")}>▣ حاسوب</button><button type="button" className={device==="mobile"?"dz-device active":"dz-device"} onClick={()=>setDevice("mobile")}>▯ هاتف</button>
+        <button type="button" className="dz-action" onClick={()=>setRefreshKey(v=>v+1)}>↻ تحديث المعاينة</button><button type="button" className="dz-action" disabled={busy} onClick={save}>حفظ المسودة</button><button type="button" className="dz-action primary" disabled={busy} onClick={publish}>تطبيق التغييرات</button>
+      </div><Link href="/admin/owner" className="dz-back">مركز المالك ←</Link>
     </header>
-    {loading?<section className="card" style={{marginTop:18}}>جارٍ تحميل محرر التصميم...</section>:<>
-      {error?<p role="alert" className="form-message error">{error}</p>:null}
-      {notice?<p role="status" className="form-message success">{notice}</p>:null}
-      <div className="dz-visual-workspace" style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(330px,420px)",gap:16,alignItems:"start",marginTop:16,direction:"rtl"}}>
-        <aside className="card dz-visual-tools" style={{padding:18,position:"sticky",top:12,maxHeight:"calc(100vh - 24px)",overflowY:"auto"}}>
-          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}><h2 style={{fontSize:20}}>أدوات التصميم</h2><span className="admin-stat">تحكم المالك</span></div>
-          <label style={labelStyle}>الصفحة المراد تصميمها
-            <select value={selected} onChange={e=>setSelected(e.target.value)} style={fieldStyle}>{pages.map(([href,label])=><option key={href} value={href}>{label} — {href}</option>)}</select>
-          </label>
-          <div style={{display:"flex",gap:6,marginTop:14,flexWrap:"wrap"}}>
-            <button type="button" className={tab==="elements"?"btn":"btn btn-outline"} onClick={()=>setTab("elements")}>العناصر والأقسام</button>
-            <button type="button" className={tab==="theme"?"btn":"btn btn-outline"} onClick={()=>setTab("theme")}>التصميم العام</button>
-          </div>
-          {tab==="theme"?<section style={{marginTop:18}}>
-            <h3>ألوان وهوية الصفحة</h3><p style={mutedStyle}>عند تعديل الصفحة الرئيسية، تُستخدم هذه الألوان كهوية عامة للموقع. المعاينة تتحدث فوراً.</p>
-            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginTop:12}}>
-              {palette.map(([key,label])=><label key={key} style={labelStyle}>{label}<input type="color" value={config[key]||defaults[key]} onChange={e=>change(key,e.target.value)} style={{...fieldStyle,height:42,padding:4}}/></label>)}
-            </div>
-            <label style={labelStyle}>عرض المحتوى (px)<input type="number" min="320" max="1600" value={config.contentWidth||1180} onChange={e=>change("contentWidth",e.target.value)} style={fieldStyle}/></label>
-            <label style={labelStyle}>استدارة البطاقات (px)<input type="number" min="0" max="40" value={config.radius||16} onChange={e=>change("radius",e.target.value)} style={fieldStyle}/></label>
-            <h3 style={{marginTop:20}}>تخصيص الهاتف بشكل مستقل</h3>
-            <p style={mutedStyle}>هذه الإعدادات تطبق على الهاتف فقط، ولا تغيّر نسخة الحاسوب.</p>
-            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
-              {[["bgMobile","خلفية الهاتف"],["surfaceMobile","بطاقات الهاتف"],["greenMobile","أخضر الهاتف"],["goldMobile","ذهبي الهاتف"]].map(([key,label])=><label key={key} style={labelStyle}>{label}<input type="color" value={config[key]||config[key.replace("Mobile","")]||defaults[key.replace("Mobile","")]} onChange={e=>change(key,e.target.value)} style={{...fieldStyle,height:42,padding:4}}/></label>)}
-            </div>
-            <label style={labelStyle}>عرض المحتوى على الهاتف (px)<input type="number" min="280" max="900" value={config.contentWidthMobile||390} onChange={e=>change("contentWidthMobile",e.target.value)} style={fieldStyle}/></label>
-            <label style={labelStyle}>استدارة بطاقات الهاتف (px)<input type="number" min="0" max="40" value={config.radiusMobile||14} onChange={e=>change("radiusMobile",e.target.value)} style={fieldStyle}/></label>
-            <h3 style={{marginTop:20}}>الأزرار والقائمة</h3>
-            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
-              {[["buttonBg","خلفية الأزرار"],["buttonText","نص الأزرار"],["buttonBorder","حدود الأزرار"],["menuBg","خلفية القائمة"],["menuText","نص القائمة"]].map(([key,label])=><label key={key} style={labelStyle}>{label}<input type="color" value={config[key]||defaults[key==="buttonBg"?"green":key==="buttonText"?"bg":key==="buttonBorder"?"green":key==="menuBg"?"surface":"text"]} onChange={e=>change(key,e.target.value)} style={{...fieldStyle,height:42,padding:4}}/></label>)}
-            </div>
-            <label style={labelStyle}>استدارة الأزرار (px)<input type="number" min="0" max="40" value={config.buttonRadius??12} onChange={e=>change("buttonRadius",e.target.value)} style={fieldStyle}/></label>
-            <label style={labelStyle}>ارتفاع الأزرار (px)<input type="number" min="32" max="72" value={config.buttonHeight??46} onChange={e=>change("buttonHeight",e.target.value)} style={fieldStyle}/></label>
-            <label style={labelStyle}>عرض القائمة (px)<input type="number" min="240" max="520" value={config.menuWidth??330} onChange={e=>change("menuWidth",e.target.value)} style={fieldStyle}/></label>
-            <label style={labelStyle}>المسافة بين عناصر القائمة (px)<input type="number" min="0" max="24" value={config.menuItemGap??5} onChange={e=>change("menuItemGap",e.target.value)} style={fieldStyle}/></label>
-            <button type="button" className="btn btn-outline" style={{marginTop:12}} onClick={()=>{for(const [key] of palette)change(key,defaults[key]);for(const key of ["bgMobile","surfaceMobile","greenMobile","goldMobile","contentWidthMobile","radiusMobile","buttonBg","buttonText","buttonBorder","menuBg","menuText","buttonRadius","buttonHeight","menuWidth","menuItemGap"])change(key,"");}}>استعادة الألوان والإعدادات الافتراضية</button>
-          </section>:<section style={{marginTop:18}}>
-            <h3>محتوى الصفحة</h3>
-            <p style={mutedStyle}>غيّر عنوان الصفحة ووصفها، ثم أضف الأقسام والأزرار والروابط.</p>
-            <label style={labelStyle}>عنوان الصفحة<input value={config.pageTitle||""} onChange={e=>change("pageTitle",e.target.value)} placeholder="عنوان الصفحة" style={fieldStyle}/></label>
-            <label style={labelStyle}>وصف الصفحة<textarea value={config.pageDescription||""} onChange={e=>change("pageDescription",e.target.value)} rows={2} placeholder="وصف مختصر للصفحة" style={fieldStyle}/></label>
-            <h3 style={{marginTop:20}}>إضافة عنصر جديد</h3><p style={mutedStyle}>أضف قسماً أو نصاً أو زراً أو رابطاً إلى محتوى الصفحة المحددة.</p>
-            <label style={labelStyle}>نوع العنصر<select value={newType} onChange={e=>setNewType(e.target.value)} style={fieldStyle}><option value="section">قسم جديد</option><option value="text">نص</option><option value="button">زر</option><option value="link">رابط</option></select></label>
-            <label style={labelStyle}>العنوان أو نص الزر<input value={newTitle} onChange={e=>setNewTitle(e.target.value)} placeholder="مثال: اكتشف العروض" style={fieldStyle}/></label>
-            <label style={labelStyle}>الوصف<textarea value={newBody} onChange={e=>setNewBody(e.target.value)} rows={3} placeholder="اكتب وصفاً مختصراً (اختياري)" style={fieldStyle}/></label>
-            {newType==="button"||newType==="link"?<label style={labelStyle}>الرابط<input value={newHref} onChange={e=>setNewHref(e.target.value)} placeholder="/offers أو https://..." style={fieldStyle}/></label>:null}
-            <button type="button" className="btn" style={{width:"100%",marginTop:12}} onClick={addBlock}>＋ إضافة إلى الصفحة</button>
-            <div style={{marginTop:22}}><h3>عناصر الصفحة ({blocks.length})</h3>
-              {blocks.length?blocks.map((b,i)=><article key={b.id||i} style={{border:"1px solid var(--border)",borderRadius:12,padding:11,marginTop:9}}>
-                <div style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"center"}}><strong>{b.title||b.type||"عنصر"}</strong><div style={{display:"flex",gap:4}}><button className="btn btn-outline" type="button" onClick={()=>moveBlock(b.id,-1)} disabled={!i}>↑</button><button className="btn btn-outline" type="button" onClick={()=>moveBlock(b.id,1)} disabled={i===blocks.length-1}>↓</button><button className="btn btn-outline" type="button" onClick={()=>removeBlock(b.id)}>حذف</button></div></div>
-                <input aria-label="عنوان العنصر" value={b.title||""} onChange={e=>updateBlock(b.id,"title",e.target.value)} style={fieldStyle} placeholder="العنوان"/>
-                <textarea aria-label="وصف العنصر" value={b.body||""} onChange={e=>updateBlock(b.id,"body",e.target.value)} style={fieldStyle} rows={2} placeholder="الوصف"/>
-                {b.type==="button"||b.type==="link"?<input aria-label="رابط العنصر" value={b.href||""} onChange={e=>updateBlock(b.id,"href",e.target.value)} style={fieldStyle} placeholder="الرابط"/>:null}
-                <label style={{display:"flex",gap:7,alignItems:"center",marginTop:8}}><input type="checkbox" checked={b.visible!==false} onChange={e=>updateBlock(b.id,"visible",e.target.checked)}/> إظهار العنصر</label>
-              </article>):<p style={mutedStyle}>لا توجد عناصر مضافة لهذه الصفحة بعد.</p>}
-            </div>
-          </section>}
-          <div style={{display:"grid",gap:8,marginTop:20,borderTop:"1px solid var(--border)",paddingTop:14}}>
-            <button className="btn btn-outline" type="button" disabled={busy} onClick={save}>حفظ كمسودة</button>
-            <button className="btn" type="button" disabled={busy} onClick={publish}>اعتماد ونشر التصميم</button>
-            <button className="btn btn-outline" type="button" disabled={busy} onClick={restore}>استعادة التصميم السابق</button>
-          </div>
-        </aside>
-        <section className="dz-visual-preview-column" style={{minWidth:0}}>
-          <div className="card" style={{padding:14}}>
-            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,flexWrap:"wrap",marginBottom:12}}>
-              <div><h2 style={{fontSize:20}}>معاينة مباشرة</h2><p style={mutedStyle}>تظهر تغييرات الألوان والعناصر هنا قبل الحفظ.</p></div>
-              <div style={{display:"flex",gap:5}}><button className={device==="desktop"?"btn":"btn btn-outline"} onClick={()=>setDevice("desktop")} type="button">حاسوب</button><button className={device==="mobile"?"btn":"btn btn-outline"} onClick={()=>setDevice("mobile")} type="button">هاتف</button></div>
-            </div>
-            <div style={{background:"#080d0b",padding:12,borderRadius:16,overflow:"auto",border:"1px solid var(--border)"}}>
-              <div style={{width:device==="mobile"?360:"100%",maxWidth:"100%",margin:"0 auto",minHeight:520,background:config.bg,color:config.text,border:"1px solid "+config.border,borderRadius:device==="mobile"?26:12,overflow:"hidden",fontFamily:"Cairo, sans-serif",boxShadow:"0 12px 35px #0006"}}>
-                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"13px 16px",background:config.surface,borderBottom:"1px solid "+config.border}}>
-                  <strong style={{color:config.gold}}>DZ REWARDS</strong><span style={{color:config.muted,fontSize:12}}>☰</span>
-                </div>
-                <div style={{padding:device==="mobile"?16:25}}>
-                  <div style={{padding:device==="mobile"?17:24,borderRadius:(device==="mobile"?(config.radiusMobile||config.radius):config.radius)+"px",background:"linear-gradient(135deg,"+(device==="mobile"?(config.surfaceMobile||config.surface):config.surface)+", "+(device==="mobile"?(config.bgMobile||config.bg):config.bg)+")",border:"1px solid "+config.border}}>
-                    <small style={{color:device==="mobile"?(config.greenMobile||config.green):config.green}}>منصة المكافآت</small>
-                    <h2 style={{fontSize:device==="mobile"?22:28,lineHeight:1.5,margin:"8px 0",color:config.text}}>{config.pageTitle||"اربح المكافآت بكل سهولة"}</h2>
-                    <p style={{fontSize:13,lineHeight:1.9,color:config.muted}}>{config.pageDescription||"أنجز العروض والمهام واجمع النقاط واستبدلها بالمكافآت."}</p>
-                    <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:15}}><span style={{background:config.green,color:"#04130c",padding:"8px 13px",borderRadius:9,fontWeight:800,fontSize:12}}>ابدأ الآن</span><span style={{border:"1px solid "+config.gold,color:config.gold,padding:"8px 13px",borderRadius:9,fontSize:12}}>اكتشف المزيد</span></div>
-                  </div>
-                  <div style={{marginTop:17,display:"grid",gap:10}}>
-                    {blocks.filter(b=>b.visible!==false).map((b,i)=><div key={b.id||i} style={{padding:14,borderRadius:config.radius+"px",background:config.surface,border:"1px solid "+config.border}}>
-                      {b.title?<h3 style={{fontSize:16,color:config.text,marginBottom:6}}>{b.title}</h3>:null}
-                      {b.body?<p style={{fontSize:12,lineHeight:1.8,color:config.muted,whiteSpace:"pre-wrap"}}>{b.body}</p>:null}
-                      {b.type==="button"&&b.href?<span style={{display:"inline-block",marginTop:10,padding:"8px 13px",background:config.green,color:"#04130c",borderRadius:9,fontWeight:800,fontSize:12}}> {b.title||"زر"} </span>:null}
-                      {b.type==="link"&&b.href?<span style={{display:"inline-block",marginTop:10,color:config.gold,textDecoration:"underline",fontSize:12}}>{b.title||"رابط"} ↗</span>:null}
-                    </div>)}
-                    {!blocks.filter(b=>b.visible!==false).length?<div style={{padding:18,border:"1px dashed "+config.border,borderRadius:12,color:config.muted,textAlign:"center",fontSize:12}}>أضف أقساماً من لوحة الأدوات لتظهر هنا.</div>:null}
-                  </div>
-                </div>
-                <div style={{padding:12,textAlign:"center",borderTop:"1px solid "+config.border,color:config.muted,fontSize:10}}>DZ Rewards · معاينة تصميمية</div>
-              </div>
-            </div>
-            <p style={{fontSize:11,color:"var(--muted)",marginTop:10}}>هذه معاينة مرئية لعناصر التصميم المضافة وليست نسخة تفاعلية كاملة من الصفحة الأصلية.</p>
-          </div>
+    {loading?<div className="dz-loading">جارٍ تحميل استوديو التصميم...</div>:<>
+      {error?<p role="alert" className="form-message error">{error}</p>:null}{notice?<p role="status" className="form-message success">{notice}</p>:null}
+      <div className="dz-studio-layout" dir="rtl">
+        <aside className="dz-tools-rail"><div className="dz-tools-title">أدوات التصميم</div>{tools.map(([key,label,icon])=><button type="button" key={key} onClick={()=>selectTool(key)} className={activeTool===key?"dz-tool active":"dz-tool"}><span>{icon}</span>{label}</button>)}<button type="button" className="dz-tool restore" disabled={busy} onClick={restore}><span>⟲</span>استعادة التصميم السابق</button></aside>
+        <section className="dz-preview-stage"><div className="dz-preview-heading"><div><strong>معاينة الصفحة الفعلية</strong><small>اختر الصفحة وعاينها كما تظهر في الموقع.</small></div><span>{device==="mobile"?"عرض الهاتف":"عرض الحاسوب"}</span></div>
+          <div className="dz-preview-frame-wrap"><iframe ref={previewRef} key={selected+"-"+refreshKey} title="معاينة صفحة DZ Rewards" src={selected} className={device==="mobile"?"dz-live-frame mobile":"dz-live-frame desktop"} onLoad={()=>previewRef.current?.contentWindow?.postMessage({type:"dz-design-preview",config},window.location.origin)}/></div>
         </section>
+        <aside className="dz-properties"><div className="dz-properties-head"><strong>{tools.find(t=>t[0]===activeTool)?.[1]||"خصائص العنصر"}</strong><small>تعديلات مسودة — لا تظهر للزوار قبل النشر</small></div>
+          {activeTool==="pages"?<section className="dz-panel-section"><h3>اختر الصفحة</h3>{pages.map(([href,label])=><button type="button" key={href} onClick={()=>setSelected(href)} className={selected===href?"dz-page-row active":"dz-page-row"}><span>{label}</span><small>{href}</small></button>)}</section>:null}
+          {["sections","text","links"].includes(activeTool)?<section className="dz-panel-section"><h3>{activeTool==="sections"?"إضافة قسم":activeTool==="text"?"إضافة نص أو عنوان":"إضافة زر أو رابط"}</h3>
+            <label style={labelStyle}>نوع العنصر<select value={activeTool==="sections"?"section":activeTool==="text"?"text":newType} onChange={e=>setNewType(e.target.value)} style={fieldStyle}><option value="section">قسم</option><option value="text">نص</option><option value="button">زر</option><option value="link">رابط</option></select></label>
+            <label style={labelStyle}>العنوان<input value={newTitle} onChange={e=>setNewTitle(e.target.value)} style={fieldStyle} placeholder="العنوان"/></label><label style={labelStyle}>الوصف<textarea value={newBody} onChange={e=>setNewBody(e.target.value)} rows={3} style={fieldStyle} placeholder="النص أو الوصف"/></label>
+            {activeTool==="links"||newType==="button"||newType==="link"?<label style={labelStyle}>الرابط<input value={newHref} onChange={e=>setNewHref(e.target.value)} style={fieldStyle} placeholder="/offers أو https://..."/></label>:null}
+            <button type="button" className="btn" style={{width:"100%",marginTop:14}} onClick={()=>{if(activeTool==="sections")setNewType("section");else if(activeTool==="text")setNewType("text");else if(activeTool==="links"&&newType!=="button"&&newType!=="link")setNewType("button");addBlock();}}>＋ إضافة للصفحة</button>
+            <h3 style={{marginTop:22}}>عناصر الصفحة ({blocks.length})</h3>{blocks.map((b,i)=><article className="dz-block-editor" key={b.id||i}><strong>{b.title||b.type||"عنصر"}</strong><input aria-label="عنوان العنصر" value={b.title||""} onChange={e=>updateBlock(b.id,"title",e.target.value)} style={fieldStyle}/><textarea aria-label="وصف العنصر" value={b.body||""} onChange={e=>updateBlock(b.id,"body",e.target.value)} rows={2} style={fieldStyle}/>{b.type==="button"||b.type==="link"?<input aria-label="الرابط" value={b.href||""} onChange={e=>updateBlock(b.id,"href",e.target.value)} style={fieldStyle}/>:null}<div className="dz-block-actions"><button type="button" onClick={()=>moveBlock(b.id,-1)} disabled={!i}>↑</button><button type="button" onClick={()=>moveBlock(b.id,1)} disabled={i===blocks.length-1}>↓</button><button type="button" onClick={()=>updateBlock(b.id,"visible",b.visible===false)}> {b.visible===false?"إظهار":"إخفاء"} </button><button type="button" onClick={()=>removeBlock(b.id)}>حذف</button></div></article>)}</section>:null}
+          {activeTool==="colors"||activeTool==="device"?<section className="dz-panel-section"><h3>ألوان التصميم العام</h3><div className="dz-color-grid">{palette.map(([key,label])=><label key={key}>{label}<input type="color" value={config[key]||defaults[key]} onChange={e=>change(key,e.target.value)}/></label>)}</div><h3>نسخة الهاتف</h3>{[["bgMobile","خلفية الهاتف"],["surfaceMobile","البطاقات"],["greenMobile","الأخضر"],["goldMobile","الذهبي"]].map(([key,label])=><label key={key} style={labelStyle}>{label}<input type="color" value={config[key]||config[key.replace("Mobile","")]||defaults[key.replace("Mobile","")]} onChange={e=>change(key,e.target.value)} style={fieldStyle}/></label>)}<label style={labelStyle}>عرض محتوى الحاسوب<input type="number" value={config.contentWidth||1180} onChange={e=>change("contentWidth",e.target.value)} style={fieldStyle}/></label><label style={labelStyle}>عرض محتوى الهاتف<input type="number" value={config.contentWidthMobile||390} onChange={e=>change("contentWidthMobile",e.target.value)} style={fieldStyle}/></label><label style={labelStyle}>استدارة البطاقات<input type="number" value={config.radius||16} onChange={e=>change("radius",e.target.value)} style={fieldStyle}/></label></section>:null}
+          {["images","fonts","layout","header","footer","advanced"].includes(activeTool)?<section className="dz-panel-section"><h3>إعدادات {tools.find(t=>t[0]===activeTool)?.[1]}</h3><p style={mutedStyle}>يمكنك التحكم بالمحتوى والتصميم المتاح لهذه الصفحة. لا يتم تغيير وظائف الموقع الأساسية.</p><label style={labelStyle}>عنوان الصفحة<input value={config.pageTitle||""} onChange={e=>change("pageTitle",e.target.value)} style={fieldStyle}/></label><label style={labelStyle}>وصف الصفحة<textarea value={config.pageDescription||""} onChange={e=>change("pageDescription",e.target.value)} rows={3} style={fieldStyle}/></label></section>:null}
+          <div className="dz-panel-footer"><button type="button" className="btn btn-outline" disabled={busy} onClick={save}>حفظ المسودة</button><button type="button" className="btn" disabled={busy} onClick={publish}>تطبيق التغييرات</button></div>
+        </aside>
       </div>
     </>}
     <style jsx>{`
-      @media(max-width:850px){.dz-visual-workspace{grid-template-columns:1fr!important}.dz-visual-tools{position:static!important;max-height:none!important;grid-row:1}.dz-visual-preview-column{grid-row:2}}
+      .dz-studio-shell{width:100%;min-height:100vh;background:#080d0b;color:#f5f8f6;padding:0 12px 24px;direction:rtl}
+      .dz-studio-topbar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:12px 8px;border-bottom:1px solid #26372e;position:sticky;top:0;z-index:30;background:rgba(7,12,10,.97);backdrop-filter:blur(14px)}
+      .dz-studio-brand{display:flex;flex-direction:column;min-width:150px}.dz-studio-brand strong{font-size:19px}.dz-studio-brand small{color:#e0bd68;font-size:10px;letter-spacing:1px}
+      .dz-studio-actions{display:flex;align-items:center;gap:7px;flex:1;flex-wrap:wrap}.dz-page-picker{display:flex;align-items:center;gap:8px;font-size:12px;color:#a4b2aa}.dz-page-picker select{background:#101a15;color:#fff;border:1px solid #31513e;border-radius:9px;padding:9px;min-width:145px}
+      .dz-device,.dz-action,.dz-back{border:1px solid #31513e;background:#101a15;color:#f5f8f6;border-radius:9px;padding:9px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}.dz-device.active{background:#087c50;border-color:#16c784}.dz-action.primary{background:#e0bd68;color:#10150f;border-color:#e0bd68}.dz-action:disabled{opacity:.5}.dz-back{white-space:nowrap;text-decoration:none}
+      .dz-studio-layout{display:grid;grid-template-columns:minmax(240px,285px) minmax(360px,1fr) minmax(270px,330px);gap:12px;align-items:stretch;margin-top:12px;direction:rtl;min-height:calc(100vh - 105px)}
+      .dz-tools-rail,.dz-properties{background:linear-gradient(160deg,#111b16,#0b120e);border:1px solid #26372e;border-radius:15px;padding:12px;max-height:calc(100vh - 120px);overflow:auto;position:sticky;top:95px}
+      .dz-tools-title{font-weight:900;font-size:16px;padding:8px 7px 14px;color:#e0bd68}.dz-tool{width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:12px 10px;margin:2px 0;border:0;border-bottom:1px solid #26372e;background:transparent;color:#e5eee8;border-radius:8px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.dz-tool span{width:25px;text-align:center;font-size:19px;color:#aab8af}.dz-tool.active{background:#087c50;color:white;border:1px solid #16c784}.dz-tool.restore{margin-top:12px;color:#e0bd68}
+      .dz-preview-stage{min-width:0;background:#0b120e;border:1px solid #26372e;border-radius:15px;padding:12px;display:flex;flex-direction:column}.dz-preview-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}.dz-preview-heading div{display:flex;flex-direction:column;gap:3px}.dz-preview-heading small,.dz-properties-head small{font-size:11px;color:#a4b2aa}.dz-preview-heading>span{font-size:11px;color:#16c784}.dz-preview-frame-wrap{flex:1;min-height:720px;display:flex;justify-content:center;align-items:flex-start;background:#0d1510;border:1px solid #26372e;border-radius:12px;padding:12px;overflow:auto}.dz-live-frame{height:calc(100vh - 190px);min-height:700px;border:1px solid #31513e;border-radius:12px;background:#070c0a;box-shadow:0 15px 45px #0008;transition:width .2s}.dz-live-frame.desktop{width:100%}.dz-live-frame.mobile{width:390px;max-width:100%;min-height:760px;border:7px solid #29332e;border-radius:34px}
+      .dz-properties-head{display:flex;flex-direction:column;gap:4px;padding:7px 5px 14px;border-bottom:1px solid #26372e}.dz-properties-head strong{font-size:17px}.dz-panel-section{padding:12px 3px}.dz-panel-section h3{font-size:14px;margin:8px 0}.dz-page-row{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;padding:11px 10px;margin:5px 0;background:#0a100d;color:#f5f8f6;border:1px solid #26372e;border-radius:9px;text-align:right;font:inherit;cursor:pointer}.dz-page-row small{color:#a4b2aa}.dz-page-row.active{border-color:#16c784;background:#0d2b1d}.dz-block-editor{padding:10px;margin-top:10px;border:1px solid #31513e;border-radius:10px;display:grid;gap:8px}.dz-block-actions{display:flex;gap:5px;flex-wrap:wrap}.dz-block-actions button{padding:7px 10px;background:#15231b;color:#fff;border:1px solid #31513e;border-radius:7px}.dz-color-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dz-color-grid label{display:grid;gap:6px;font-size:12px}.dz-color-grid input{width:100%;height:40px;padding:3px;background:#101a15;border:1px solid #31513e;border-radius:8px}.dz-panel-footer{display:grid;gap:8px;border-top:1px solid #26372e;padding:12px 3px}.dz-loading{padding:40px;text-align:center;color:#a4b2aa}
+      @media(max-width:1050px){.dz-studio-layout{grid-template-columns:220px minmax(300px,1fr)}.dz-properties{grid-column:1 / -1;position:static;max-height:none;grid-row:2}.dz-tools-rail{position:static;max-height:none;grid-row:1}.dz-preview-stage{grid-column:2;grid-row:1}}
+      @media(max-width:680px){.dz-studio-shell{padding:0 6px 18px}.dz-studio-topbar{position:static;gap:8px}.dz-studio-brand{width:100%}.dz-studio-actions{order:2}.dz-back{order:3}.dz-studio-layout{display:flex;flex-direction:column}.dz-tools-rail{position:static;max-height:none;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px;padding:8px}.dz-tools-title{display:none}.dz-tool{width:auto;min-width:max-content;display:flex;flex-direction:column;gap:4px;border:1px solid #26372e;padding:8px;font-size:10px}.dz-tool span{font-size:17px}.dz-preview-stage{order:2}.dz-properties{order:3;max-height:none}.dz-preview-frame-wrap{min-height:650px;padding:5px}.dz-live-frame.mobile{width:360px;min-height:700px}.dz-live-frame.desktop{min-height:600px}.dz-page-picker{width:100%;justify-content:space-between}.dz-page-picker select{flex:1}.dz-action,.dz-device{padding:8px;font-size:11px}}
     `}</style>
   </main>;
 }
