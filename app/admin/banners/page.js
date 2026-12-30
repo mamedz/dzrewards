@@ -50,7 +50,7 @@ export default function AdminBannersPage(){
   if(error){setError(error.message);return;}setNotice(row.is_active?"تم إيقاف البنر.":"تم تفعيل البنر.");await load();
  }
  return <main className="container" style={{maxWidth:1050,paddingTop:28,minHeight:"70vh"}}>
-  <header className="site-header"><Link href="/" className="logo"><BrandLogo className="global-brand-logo" alt="DZ Rewards" /></Link><Link href="/admin" className="btn btn-outline">لوحة الإدارة</Link></header>
+  <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 12 }}><Link href="/admin" className="btn btn-outline">لوحة الإدارة</Link></div>
   <section className="admin-hero"><p className="admin-kicker">DZ REWARDS / BANNER STUDIO</p><h1>إدارة البنرات الإعلانية</h1><p>ارفع حتى أربعة بنرات، وحدد ترتيب ظهورها والرابط الذي يفتحه الزائر.</p></section>
   {error?<p role="alert" style={{color:"#f99"}}>{error}</p>:null}{notice?<p role="status" style={{color:"#36d889"}}>{notice}</p>:null}
   <section className="card" style={{marginTop:18}}>
