@@ -58,7 +58,7 @@ export default function TasksPage(){
      </div>
      <div className="offer-card-copy dz-task-card-copy">
       <h3>{task.title}</h3>
-      {task.description?<p className="offer-card-description">{task.description}</p>:null}
+      {/* Task description hidden by design: keep only the task title and reward prominent. */}
       {task.expires_at?<small className="dz-task-meta">ينتهي: {new Date(task.expires_at).toLocaleString("ar-DZ")}</small>:null}
       {task.admin_note?<small className="dz-task-meta dz-task-admin-note">ملاحظة الإدارة: {task.admin_note}</small>:null}
      </div>
