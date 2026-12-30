@@ -157,17 +157,17 @@ function PreviewMock({config,device,pageLabel,selectedElement,onSelect,onMove}) 
   }
   const phone=device==="mobile";
   const mockBlocks=(config.contentBlocks||[]).filter(b=>b&&b.visible!==false);
-  return <div style={{width:phone?340:"100%",maxWidth:"100%",minHeight:phone?700:650,border:phone?"7px solid #29352e":"1px solid #31513e",borderRadius:phone?32:14,overflow:"hidden",background:config.bg,color:config.text,boxShadow:"0 15px 40px #0009",fontFamily:"inherit"}}>
-    <div style={{height:55,display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0 14px",background:config.surface,borderBottom:"2px solid "+config.green,fontSize:12}}><b style={{color:config.gold,fontSize:16}}>✦ DZ Rewards</b><span style={{color:config.muted}}>{pageLabel}</span><b>☰</b></div>
-    <div style={{padding:20,display:"grid",gap:18,textAlign:"right"}}>
+  return <div style={{width:phone?340:"100%",maxWidth:"100%",minHeight:phone?700:650,border:phone?"7px solid #29352e":"1px solid #31513e",borderRadius:phone?32:14,overflow:"hidden",background:config.bg,color:config.text,boxShadow:"0 15px 40px #0009",fontFamily:config.fontFamily==="system"?"inherit":config.fontFamily,fontSize:(config.baseFontSize||16)+"px",direction:config.direction||"rtl"}}>
+    <div style={{height:55,display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0 14px",background:config.headerBg||config.surface,color:config.headerText||config.text,borderBottom:"2px solid "+config.green,fontSize:(config.headerFontSize||12)+"px"}}><b style={{color:config.gold,fontSize:16}}>✦ DZ Rewards</b><span>{config.headerLabel||pageLabel}</span><b>☰</b></div>
+    <div style={{padding:(config.previewPadding||20),display:"grid",gap:(config.itemGap||18),textAlign:"right"}}>
       {part(items[0],<div style={{fontSize:18,fontWeight:900,color:config.gold}}>✦ DZ Rewards <small style={{display:"block",fontSize:10,color:config.muted}}>منصة المكافآت</small></div>)}
-      {part(items[1],<h2 style={{fontSize:phone?24:34,margin:"8px 0"}}>{pos("hero").text??items[1].text}</h2>)}
+      {part(items[1],<h2 style={{fontSize:phone?24:34,fontWeight:Number(config.headingWeight||800),margin:"8px 0"}}>{pos("hero").text??items[1].text}</h2>)}
       {part(items[2],<p style={{fontSize:14,lineHeight:1.9,color:config.muted,margin:0}}>{pos("description").text??items[2].text}</p>)}
       {part(items[3],<button type="button" tabIndex={-1} style={{background:config.green,color:"#03150c",border:0,borderRadius:10,padding:"12px 20px",fontWeight:900}}>{pos("button").text??items[3].text} ←</button>)}
       {part(items[4],<div style={{display:"grid",gridTemplateColumns:phone?"repeat(2,1fr)":"repeat(4,1fr)",gap:8}}>{["العروض","المهام","السحب","الإحالات"].map((v,i)=><div key={v} style={{padding:14,background:config.surface,border:"1px solid "+config.border,borderRadius:10,textAlign:"center"}}><b style={{display:"block",fontSize:20,color:config.green}}>{["🎁","☑","▣","♧"][i]}</b>{v}</div>)}</div>)}
       {part(items[5],<div style={{minHeight:110,display:"grid",placeContent:"center",textAlign:"center",background:"linear-gradient(135deg,#07341e,#0b1710)",border:"1px solid "+config.green,borderRadius:12,color:config.gold,fontSize:24,fontWeight:900}}>✦ DZ Rewards <small style={{fontSize:11,color:config.muted}}>مساحة صورة أو بنر ترويجي</small></div>)}
       {mockBlocks.map((block,index)=>{const item={id:"block-"+block.id,tag:block.type==="button"?"زر مضاف":block.type==="link"?"رابط مضاف":"قسم مضاف",text:block.title||block.body||"عنصر جديد"};return part(item,<div style={{padding:14,background:config.surface,border:"1px solid "+config.border,borderRadius:12}}><strong>{block.title}</strong>{block.body?<p style={{color:config.muted,margin:"8px 0"}}>{block.body}</p>:null}{block.type==="button"||block.type==="link"?<span style={{color:config.gold}}>{block.title||"فتح الرابط"} ↗</span>:null}</div>);})}
-      <div style={{padding:14,borderTop:"1px solid "+config.border,color:config.muted,fontSize:11,textAlign:"center"}}>⌂ الرئيسية　🎁 العروض　☑ المهام　▣ السحب　♧ الإحالات</div>
+      <div style={{padding:14,borderTop:"1px solid "+config.border,background:config.footerBg||config.surface,color:config.footerText||config.muted,fontSize:(config.footerFontSize||11)+"px",textAlign:"center"}}>{config.footerLabel||"⌂ الرئيسية　🎁 العروض　☑ المهام　▣ السحب　♧ الإحالات"}</div>
     </div>
   </div>;
 }
