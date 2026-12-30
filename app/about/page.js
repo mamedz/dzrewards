@@ -1,43 +1,23 @@
-import { BrandLogo } from "../../components/BrandProvider";
-
 export const metadata = {
   title: "من نحن | DZ Rewards",
-  description: "تعرف على منصة DZ Rewards الجزائرية."
+  description: "تعرف على منصة DZ Rewards وطريقة عملها."
 };
 
 export default function AboutPage() {
   return (
-    <main dir="rtl" style={{
-      minHeight: "100vh",
-      background: "#070c0a",
-      color: "#f5f5f5",
-      padding: "35px 20px",
-      fontFamily: "'Cairo', sans-serif"
-    }}>
-      <div style={{ maxWidth: "800px", margin: "auto" }}>
-        <a href="/" aria-label="العودة إلى الرئيسية" style={{ display: "inline-flex", alignItems: "center" }}>
-          <BrandLogo compact alt="شعار المنصة" style={{ width: 76, height: 76, objectFit: "contain" }} />
-        </a>
-
-        <section style={{
-          background: "#101a15",
-          border: "1px solid rgba(125, 165, 143, .22)",
-          borderRadius: "18px",
-          padding: "30px",
-          marginTop: "35px",
-          lineHeight: "2"
-        }}>
-          <h1 style={{ color: "#dfc36d" }}>من نحن</h1>
-          <h2>ما هي المنصة؟</h2>
-          <p>منصة رقمية جزائرية قيد التطوير، تهدف إلى جمع فرص المشاركة في الألعاب والاستطلاعات والعروض الرقمية في مكان واحد.</p>
-          <h2>رؤيتنا</h2>
-          <p>نسعى إلى بناء منصة سهلة الاستخدام وشفافة، تتيح للمستخدمين اكتشاف الأنشطة الرقمية ومعرفة شروط كل نشاط قبل المشاركة فيه.</p>
-          <h2>مرحلة الإطلاق</h2>
-          <p>المنصة حالياً في مرحلة الإعداد والتجربة. بعض الخدمات والعروض ونظام المكافآت والسحب لم يتم تفعيلها بعد.</p>
-          <p>لن يتم اعتبار أي مكافأة مستحقة إلا بعد التحقق من النشاط وتأكيده وفق شروطه.</p>
-        </section>
-        <p style={{ textAlign: "center", color: "#89968e", marginTop: "30px" }}>© 2026 — جميع الحقوق محفوظة</p>
-      </div>
+    <main className="container dz-info-page" dir="rtl">
+      <section className="card dz-info-card">
+        <span className="dz-info-eyebrow">DZ REWARDS</span>
+        <h1>من نحن</h1>
+        <h2>ما هي DZ Rewards؟</h2>
+        <p>منصة رقمية تجمع عروضاً ومهاماً يقدمها شركاء خارجيون، وتتيح للمستخدم متابعة نشاطه ومكافآته من مكان واحد.</p>
+        <h2>كيف تعمل المنصة؟</h2>
+        <p>اختر عرضاً أو مهمة، واقرأ شروط المشاركة بعناية، ثم أكمل المطلوب. تُضاف المكافآت بعد استلام التأكيد والتحقق من النشاط وفق شروط الجهة المقدمة للعرض.</p>
+        <h2>الشفافية والمكافآت</h2>
+        <p>تختلف العروض ومدى توفرها حسب البلد والجهاز وشروط الشريك. وقد تتأخر المكافأة أو تُرفض إذا لم تصلنا عملية تأكيد صحيحة.</p>
+        <h2>السحب والدعم</h2>
+        <p>تُعرض وسائل السحب وشروطه داخل حسابك بحسب الإعدادات المتاحة. ويمكنك التواصل مع فريق الدعم عند مواجهة مشكلة.</p>
+      </section>
     </main>
   );
 }
