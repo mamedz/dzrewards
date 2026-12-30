@@ -1,0 +1,74 @@
+/* DZ Rewards theme - import LAST in app/layout.js. Delete the import to undo. */
+:root{
+  --bg:#050d09; --surface:#0d1d15; --green:#00d65b; --gold:#ffd60a;
+  --dz-bg:#050d09; --dz-surface:#0d1d15; --dz-surface-2:#12281c; --dz-green:#00d65b;
+  --dz-green-strong:#00b04a; --dz-gold:#ffd60a; --dz-text:#f4fff8; --dz-muted:#a4bfb0; --dz-line:#1d5137;
+  --t-card:linear-gradient(150deg,#11261b,#091710);
+  --t-glow:0 0 0 1px rgba(0,214,91,.05),0 8px 26px rgba(0,214,91,.10);
+}
+html body{background:radial-gradient(ellipse at 50% -5%,#0f3a24 0,transparent 45%),#050d09 fixed!important;color:var(--dz-text)!important}
+
+/* header + bottom nav */
+html body .global-header{background:rgba(5,15,10,.96)!important;border-bottom:1px solid var(--dz-line)!important;box-shadow:0 4px 22px rgba(0,214,91,.12)!important}
+html body .global-balance{border:1px solid rgba(255,214,10,.55)!important;background:#17200d!important;border-radius:999px!important}
+html body .global-balance strong{color:var(--dz-gold)!important}
+html body .dz-mobile-bottom-nav{background:#07150e!important;border-top:1px solid var(--dz-line)!important;border-radius:20px 20px 0 0!important;box-shadow:0 -8px 28px rgba(0,214,91,.14)!important}
+html body .dz-mobile-bottom-nav a.active{color:var(--dz-green)!important;background:rgba(0,214,91,.13)!important;border-radius:14px!important}
+
+/* cards */
+html body .card,
+html body .dz-reference-offer-row,
+html body .dz-reference-activity-row,
+html body .dz-reference-balance,
+html body .dz-reference-referral,
+html body .dz-reference-activity,
+html body .withdrawal-rule-card,
+html body .withdrawal-history-item,
+html body .my-offer-row,
+html body .offers-page .offer-card,
+html body .offers-page .dz-task-offer-card{
+  background:var(--t-card)!important;border:1px solid var(--dz-line)!important;
+  border-radius:18px!important;box-shadow:var(--t-glow)!important;color:var(--dz-text)!important}
+html body .dz-reference-dashboard-hero,
+html body .withdrawals-heading,
+html body .page-heading{
+  background:radial-gradient(ellipse at 15% 50%,rgba(0,214,91,.28),transparent 55%),var(--t-card)!important;
+  border:1px solid rgba(0,214,91,.45)!important;border-radius:22px!important;padding:22px 16px!important;box-shadow:var(--t-glow)!important}
+
+/* headings and points */
+html body h1,html body h2,html body h3{font-weight:900!important}
+html body .dz-reference-balance strong,
+html body .referral-stat-card strong,
+html body .offer-modal-reward strong{color:var(--dz-gold)!important}
+html body .offers-page .offer-reward{background:rgba(255,214,10,.10)!important;border:1px solid rgba(255,214,10,.6)!important;color:var(--dz-gold)!important;border-radius:12px!important;font-weight:900!important}
+
+/* buttons */
+html body .btn:not(.btn-outline),
+html body button.btn:not(.btn-outline),
+html body .dz-reference-primary,
+html body .offers-page .offer-start,
+html body .offers-page .dz-task-submit,
+html body .offer-modal-launch{
+  background:linear-gradient(180deg,#19f276,#00bd4f)!important;color:#03210f!important;border:0!important;
+  border-radius:14px!important;min-height:46px!important;font-weight:900!important;box-shadow:0 6px 20px rgba(0,214,91,.35)!important}
+html body .btn-outline{background:transparent!important;color:var(--dz-gold)!important;border:2px solid var(--dz-gold)!important;border-radius:14px!important}
+
+/* filters */
+html body .offers-count-button{background:#0a1a12!important;border:1px solid var(--dz-line)!important;border-radius:14px!important;color:var(--dz-text)!important}
+html body .offers-count-button.active{background:var(--dz-green)!important;color:#03210f!important;border-color:var(--dz-green)!important}
+
+/* forms */
+html body .auth-card{background:var(--t-card)!important;border:1px solid rgba(0,214,91,.5)!important;border-radius:24px!important;box-shadow:0 0 40px rgba(0,214,91,.16)!important}
+html body .auth-field input,
+html body .profile-form input,
+html body .offers-search input,
+html body .card input:not([type=checkbox]):not([type=radio]),
+html body .card select,html body .card textarea{
+  background:#06130c!important;border:1px solid var(--dz-line)!important;border-radius:14px!important;min-height:50px!important;color:var(--dz-text)!important}
+html body .auth-field input:focus,html body .card input:focus{border-color:var(--dz-green)!important;box-shadow:0 0 0 3px rgba(0,214,91,.2)!important}
+
+/* dashboard shortcuts */
+html body .dz-reference-shortcuts>*{background:var(--t-card)!important;border:1px solid rgba(255,214,10,.4)!important;border-radius:16px!important;color:var(--dz-gold)!important}
+
+/* profile */
+html body .profile-avatar{border:3px solid var(--dz-green)!important;box-shadow:0 0 22px rgba(0,214,91,.45)!important}
