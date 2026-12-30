@@ -151,9 +151,29 @@ export default function WithdrawalsPage() {
           </div>
         </div>
         <div className="withdrawals-wallet-art" aria-hidden="true">
-          <span className="withdrawals-wallet-coin">●</span>
-          <span className="withdrawals-wallet-body">▰</span>
-          <span className="withdrawals-wallet-coins">● ●</span>
+          <svg viewBox="0 0 190 150" role="img">
+            <defs>
+              <linearGradient id="wrLeather" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#526b50"/><stop offset=".22" stopColor="#17291c"/><stop offset=".72" stopColor="#050d08"/><stop offset="1" stopColor="#293c2b"/></linearGradient>
+              <linearGradient id="wrGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff18b"/><stop offset=".45" stopColor="#f4d34e"/><stop offset="1" stopColor="#b77f08"/></linearGradient>
+              <linearGradient id="wrEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#81947a"/><stop offset="1" stopColor="#253a29"/></linearGradient>
+              <filter id="wrShadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="5"/></filter>
+            </defs>
+            <ellipse cx="95" cy="133" rx="74" ry="9" fill="#00df68" opacity=".22" filter="url(#wrShadow)"/>
+            <path d="M39 47Q39 35 53 35H132Q146 35 146 49V117Q146 128 133 128H53Q39 128 39 115Z" fill="#010704" stroke="#51634e" strokeWidth="4"/>
+            <path d="M46 49Q46 42 55 42H128Q139 42 139 52V112Q139 120 130 120H55Q46 120 46 111Z" fill="url(#wrLeather)" stroke="url(#wrEdge)" strokeWidth="2"/>
+            <path d="M49 55Q49 47 59 47H126Q135 47 135 57V104Q135 113 126 113H59Q49 113 49 104Z" fill="none" stroke="#71846c" strokeWidth="1.4" opacity=".7"/>
+            <path d="M121 65h31q10 0 10 10v23q0 10-10 10h-31q-10 0-10-10V75q0-10 10-10Z" fill="#17251a" stroke="#657b5d" strokeWidth="3"/>
+            <path d="M116 74h42" stroke="#9eae8e" strokeWidth="1.5" opacity=".65"/>
+            <circle cx="143" cy="87" r="5.2" fill="url(#wrGold)" stroke="#8f680c" strokeWidth="1"/>
+            <path d="M70 26v11c0 5 9 9 20 9s20-4 20-9V26" fill="url(#wrGold)" stroke="#a87d12" strokeWidth="1.5"/>
+            <ellipse cx="90" cy="26" rx="20" ry="8" fill="url(#wrGold)" stroke="#ffe98b" strokeWidth="1.6"/>
+            <path d="M83 25h14M90 19v13" stroke="#a87a0c" strokeWidth="1.3"/>
+            <g fill="url(#wrGold)" stroke="#a77a0d" strokeWidth="1.2">
+              <path d="M12 112v8c0 4 8 7 18 7s18-3 18-7v-8Z"/><ellipse cx="30" cy="112" rx="18" ry="6"/><path d="M12 105v7c0 4 8 7 18 7s18-3 18-7v-7Z"/><ellipse cx="30" cy="105" rx="18" ry="6"/>
+              <path d="M43 122v6c0 3 7 6 15 6s15-3 15-6v-6Z"/><ellipse cx="58" cy="122" rx="15" ry="5"/><path d="M43 116v6c0 3 7 6 15 6s15-3 15-6v-6Z"/><ellipse cx="58" cy="116" rx="15" ry="5"/>
+            </g>
+            <circle cx="90" cy="26" r="2" fill="#fff5b0"/>
+          </svg>
         </div>
       </section>
       <section className="withdrawal-rules-grid" aria-label="تفاصيل السحب">
@@ -180,7 +200,7 @@ export default function WithdrawalsPage() {
           <label htmlFor="withdraw-method" style={{ display: "block", marginTop: 16 }}>{t("طريقة الاستلام")}</label>
           <div className="withdrawal-method-picker" role="group" aria-label="طريقة الاستلام">
             <button type="button" className={method === "baridimob" ? "withdrawal-method-option is-selected" : "withdrawal-method-option"} aria-pressed={method === "baridimob"} onClick={() => { setMethod("baridimob"); setDetails(""); }}>
-              <span className="withdrawal-method-radio" aria-hidden="true" /> <strong>{t("بريدي موب")}</strong> <span className="withdrawal-method-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h18v12H3zM3 10h18M7 14h4"/></svg></span>
+              <span className="withdrawal-method-radio" aria-hidden="true" /> <strong>{t("بريدي موب")}</strong> <span className="withdrawal-method-mark baridimob-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="22" rx="5" fill="#f7f7e8"/><path d="M7 10h18v12H7z" fill="#e7c83e"/><path d="M7 10h18v5H7z" fill="#e8f4f2"/><path d="M10 18h12" stroke="#168a9c" strokeWidth="2.4" strokeLinecap="round"/><circle cx="23" cy="18" r="2" fill="#168a9c"/></svg></span>
             </button>
             <button type="button" className={method === "flexy" ? "withdrawal-method-option is-selected" : "withdrawal-method-option"} aria-pressed={method === "flexy"} onClick={() => { setMethod("flexy"); setDetails(""); }}>
               <span className="withdrawal-method-radio" aria-hidden="true" /> <strong>{t("فليكسي")}</strong> <span className="withdrawal-method-mark flexy-mark" aria-hidden="true">Flexy</span>
