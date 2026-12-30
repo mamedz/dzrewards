@@ -7622,3 +7622,77 @@ input:focus, textarea:focus, select:focus {
  .dz-task-card-bottom .offer-reward strong { font-size:17px !important; }
  .dz-task-status-pill { padding:5px 8px; font-size:10px; }
 }
+
+
+/* Mobile task proof controls: prevent native file input clipping and align actions. */
+.dz-task-offer-card .dz-task-proof {
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  align-items:stretch;
+}
+.dz-task-offer-card .dz-task-proof-label {
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+.dz-task-offer-card .dz-task-proof input[type="file"] {
+  display:block;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+  direction:ltr !important;
+  text-align:left !important;
+  padding:8px !important;
+  overflow:hidden;
+  font-size:11px !important;
+}
+.dz-task-offer-card .dz-task-proof input[type="file"]::file-selector-button {
+  max-width:100%;
+  margin:0 8px 0 0;
+  padding:7px 10px;
+  border:1px solid rgba(22,199,132,.48);
+  border-radius:7px;
+  background:linear-gradient(135deg,#12d96c,#079e50);
+  color:#04170b;
+  font:inherit;
+  font-weight:800;
+}
+.dz-task-offer-card .dz-task-proof textarea {
+  display:block;
+  width:100% !important;
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+.dz-task-offer-card .dz-task-proof .dz-task-submit {
+  display:flex !important;
+  align-self:stretch !important;
+  justify-self:stretch !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+  margin:0 !important;
+}
+@media(max-width:760px) {
+  .dz-task-offer-card .dz-task-proof {
+    padding:10px !important;
+    gap:9px !important;
+  }
+  .dz-task-offer-card .dz-task-proof input[type="file"] {
+    min-height:42px !important;
+    padding:6px !important;
+    font-size:10px !important;
+  }
+  .dz-task-offer-card .dz-task-proof input[type="file"]::file-selector-button {
+    padding:6px 8px;
+    font-size:10px;
+  }
+  .dz-task-offer-card .dz-task-proof .dz-task-submit {
+    min-height:42px !important;
+    padding:9px 12px !important;
+    font-size:11px !important;
+  }
+}
