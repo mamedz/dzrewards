@@ -119,11 +119,7 @@ export default function SupportPage() {
 
   return (
     <main className="container support-page" style={{ maxWidth: 900, paddingTop: 20, paddingBottom: 42, minHeight: "70vh" }}>
-      <section className="admin-hero support-hero" style={{ marginTop: 8 }}>
-        <p className="admin-kicker">مركز المساعدة · DZ REWARDS</p>
-        <h1>الدعم الفني</h1>
-        <p>نحن هنا لمساعدتك. اشرح المشكلة وأرفق صورة إن لزم، وسنرد عليك داخل حسابك.</p>
-      </section>
+      <h1 className="support-page-title">الدعم الفني</h1>
       {error ? <p role="alert" style={{ color: "#ffaaa0", margin: "12px 0" }}>{error}</p> : null}
       {notice ? <p role="status" style={{ color: "#35c982", margin: "12px 0" }}>{notice}</p> : null}
       <section className="card support-chat-card" style={{ padding: 16, marginTop: 14 }}>
@@ -156,14 +152,13 @@ export default function SupportPage() {
             <div className="support-compose-toolbar">
               <label className="support-attach-label" htmlFor="support-attachment" aria-label="إرفاق صورة" title="إرفاق صورة"><span aria-hidden="true">＋</span></label>
               <input id="support-attachment" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setAttachment(e.target.files?.[0] || null)} />
-              <small className="support-compose-count">{draft.length}/2000</small>
               <button className="support-send-icon" type="submit" aria-label="إرسال الرسالة" title="إرسال الرسالة" disabled={sending || (!draft.trim() && !attachment)}>{sending ? <span className="support-send-loading">…</span> : <span aria-hidden="true">↑</span>}</button>
             </div>
           </div>
-          {attachment ? <div className="support-file-hint support-file-selected">تم اختيار الصورة: {attachment.name} · {(attachment.size / 1024 / 1024).toFixed(2)} MB <button type="button" onClick={() => { setAttachment(null); const input = document.getElementById("support-attachment"); if (input) input.value = ""; }} aria-label="إزالة الصورة">×</button></div> : <small className="support-file-hint">＋ لإرفاق صورة · JPG أو PNG أو WEBP · الحد الأقصى 4 MB</small>}
+          {attachment ? <div className="support-file-selected">تم اختيار الصورة: {attachment.name} · {(attachment.size / 1024 / 1024).toFixed(2)} MB <button type="button" onClick={() => { setAttachment(null); const input = document.getElementById("support-attachment"); if (input) input.value = ""; }} aria-label="إزالة الصورة">×</button></div> : null}
         </form>
       </section>
-      <p style={{ color: "var(--muted)", textAlign: "center", marginTop: 16, fontSize: 13 }}>لا ترسل كلمة المرور أو رموز التحقق أو بياناتك البنكية في الرسائل.</p>
+
     </main>
   );
 }
