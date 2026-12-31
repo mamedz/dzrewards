@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { supabase } from "../lib/supabase";
 
 const colorKeys = ["bg", "surface", "green", "gold"];
-const defaults = { bg: "#070c0a", surface: "#101a15", green: "#16c784", gold: "#e0bd68" };
+const defaults = { bg: "#080d0b", surface: "#111a16", green: "#13b879", gold: "#d7b45a" };
 
 function safeColor(value) {
   return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value : null;
