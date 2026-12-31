@@ -9530,3 +9530,55 @@ input:focus, textarea:focus, select:focus {
     min-height:0!important;
   }
 }
+
+
+/* Correct support page viewport sizing: stop above the fixed mobile navigation */
+@media (max-width:600px) {
+  .support-page.support-page {
+    display:flex!important;
+    flex-direction:column!important;
+    height:calc(100dvh - 182px)!important;
+    min-height:0!important;
+    max-height:calc(100dvh - 182px)!important;
+    padding:8px 12px 10px!important;
+    margin:0!important;
+    overflow:hidden!important;
+  }
+  .support-page .support-page-title {
+    flex:0 0 auto!important;
+    margin:4px 2px 10px!important;
+    font-size:24px!important;
+    line-height:1.35!important;
+  }
+  .support-page .support-chat-fullpage {
+    display:flex!important;
+    flex:1 1 0!important;
+    flex-direction:column!important;
+    min-height:0!important;
+    height:auto!important;
+    overflow:hidden!important;
+    margin:0!important;
+    padding:9px!important;
+  }
+  .support-page .support-chat-fullpage .support-chat-messages {
+    flex:1 1 0!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0 0 8px!important;
+    overflow-y:auto!important;
+  }
+  .support-page .support-chat-fullpage .support-chat-compose {
+    flex:0 0 auto!important;
+    margin:0!important;
+    padding:6px!important;
+  }
+  .support-page .support-chat-fullpage .support-compose-input-shell {
+    min-height:66px!important;
+    grid-template-rows:54px!important;
+  }
+  .support-page .support-chat-fullpage .support-compose-input-shell>textarea {
+    height:52px!important;
+    min-height:52px!important;
+    max-height:52px!important;
+  }
+}
