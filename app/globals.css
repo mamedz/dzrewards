@@ -8731,3 +8731,92 @@ input:focus, textarea:focus, select:focus {
   .dz-home-v2-payout-logo { width:62px!important;height:48px!important;flex-basis:62px!important; }
   .dz-home-v2-payout strong { font-size:14px!important; }
 }
+
+
+/* Signed-in menu refinement: compact, readable and without duplicate close control. */
+.global-menu:not(.global-menu-public) .global-menu-heading > button { display:none!important; }
+.global-menu:not(.global-menu-public) .global-menu-heading {
+  min-height:78px!important;
+  padding:12px 15px!important;
+  border-radius:17px!important;
+}
+.global-menu:not(.global-menu-public) .dz-menu-stats {
+  gap:8px!important;
+  margin:12px 0!important;
+}
+.global-menu:not(.global-menu-public) .dz-menu-stats > div {
+  min-width:0!important;
+  padding:10px 7px!important;
+  border-radius:13px!important;
+}
+.global-menu:not(.global-menu-public) .dz-menu-stats small {
+  font-size:10px!important;
+  line-height:1.4!important;
+}
+.global-menu:not(.global-menu-public) .dz-menu-stats strong {
+  font-size:clamp(14px,3.5vw,19px)!important;
+  overflow-wrap:anywhere!important;
+}
+.global-menu:not(.global-menu-public) .dz-menu-activity {
+  margin-top:10px!important;
+  padding:13px!important;
+  border-radius:17px!important;
+}
+.global-menu:not(.global-menu-public) .dz-menu-activity h3 {
+  margin:0 0 10px!important;
+  font-size:16px!important;
+}
+.global-menu:not(.global-menu-public) .dz-menu-activity-row {
+  grid-template-columns:30px minmax(0,1fr) auto!important;
+  gap:8px!important;
+  min-height:45px!important;
+  padding:8px 7px!important;
+  border-radius:10px!important;
+}
+.global-menu:not(.global-menu-public) .dz-menu-activity-row strong {
+  min-width:0!important;
+  overflow:hidden!important;
+  display:-webkit-box!important;
+  -webkit-line-clamp:1!important;
+  -webkit-box-orient:vertical!important;
+  overflow-wrap:anywhere!important;
+  font-size:11px!important;
+}
+.global-menu:not(.global-menu-public) .dz-menu-activity-amount {
+  font-size:10px!important;
+}
+.global-menu:not(.global-menu-public) .dz-menu-shortcuts {
+  display:grid!important;
+  gap:0!important;
+  margin-top:10px!important;
+  padding:7px 13px!important;
+  border:1px solid rgba(19,184,121,.5)!important;
+  border-radius:17px!important;
+  background:rgba(2,18,9,.7)!important;
+}
+.global-menu:not(.global-menu-public) .dz-menu-shortcuts>a {
+  min-height:49px!important;
+  padding:9px 5px!important;
+  border-bottom:1px solid rgba(160,190,170,.18)!important;
+  font-size:14px!important;
+}
+.global-menu:not(.global-menu-public) .dz-menu-shortcuts>a:last-child { border-bottom:0!important; }
+.global-menu:not(.global-menu-public) .dz-menu-shortcuts>a>span {
+  width:30px!important;
+  height:30px!important;
+  display:grid!important;
+  place-items:center!important;
+  border-radius:9px!important;
+  background:rgba(19,184,121,.11)!important;
+  color:#20d88a!important;
+}
+@media(max-width:760px) {
+  .global-menu:not(.global-menu-public) {
+    max-height:calc(100dvh - 112px)!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    padding:12px!important;
+  }
+  .global-menu:not(.global-menu-public) .dz-menu-stats { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+  .global-menu:not(.global-menu-public) .dz-menu-activity-row { grid-template-columns:28px minmax(0,1fr) auto!important; }
+}
