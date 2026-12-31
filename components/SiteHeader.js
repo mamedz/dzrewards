@@ -280,7 +280,7 @@ export default function SiteHeader() {
       {menuOpen ? (
         <>
           <button className="menu-backdrop" aria-label="إغلاق القائمة" onClick={() => setMenuOpen(false)}></button>
-          <nav className="global-menu" aria-label="القائمة الرئيسية">
+          <nav className={`global-menu ${!user ? "global-menu-public" : ""}`} aria-label="القائمة الرئيسية">
             <div className="global-menu-heading">
               <div className="global-menu-user-identity">{user ? (userAvatar ? <img className="global-menu-user-avatar" src={userAvatar} alt="الصورة الشخصية" /> : <span className="global-menu-user-avatar global-menu-user-avatar-fallback">{(user.user_metadata?.username || user.user_metadata?.full_name || "ح").trim().charAt(0).toUpperCase()}</span>) : <BrandLogo compact className="global-menu-brand-logo" alt="شعار DZ Rewards" />}<span className="global-menu-heading-copy">{user ? <strong className="global-menu-user-name">{user.user_metadata?.username || user.user_metadata?.full_name || "حسابي"}</strong> : null}{isOwner ? <em className="owner-crown-badge">✦ OWNER</em> : null}</span></div>
               <button type="button" onClick={() => setMenuOpen(false)} aria-label="إغلاق">×</button>
@@ -331,7 +331,7 @@ export default function SiteHeader() {
               </select>
             </div>
             <div className="global-menu-footer">
-              {user ? <button type="button" onClick={logout}>{t("تسجيل الخروج")}</button> : <Link href="/register">{t("إنشاء حساب جديد")}</Link>}
+              {user ? <button type="button" onClick={logout}>{t("تسجيل الخروج")}</button> : <div className="global-menu-public-actions"><Link href="/register">ابدأ الآن مجاناً</Link><Link href="/login">تسجيل الدخول</Link></div>}
             </div>
           </nav>
         </>
