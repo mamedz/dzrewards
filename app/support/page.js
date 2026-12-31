@@ -118,15 +118,11 @@ export default function SupportPage() {
   }
 
   return (
-    <main className="container support-page" style={{ maxWidth: 900, paddingTop: 20, paddingBottom: 42, minHeight: "70vh" }}>
+    <main className="container support-page" style={{ maxWidth: "100%", width: "100%", paddingTop: 12, paddingBottom: 16, minHeight: "calc(100dvh - 250px)" }}>
       <h1 className="support-page-title">الدعم الفني</h1>
       {error ? <p role="alert" style={{ color: "#ffaaa0", margin: "12px 0" }}>{error}</p> : null}
       {notice ? <p role="status" style={{ color: "#35c982", margin: "12px 0" }}>{notice}</p> : null}
-      <section className="card support-chat-card" style={{ padding: 16, marginTop: 14 }}>
-        <div className="support-chat-heading" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", borderBottom: "1px solid var(--border)", paddingBottom: 12 }}>
-          <div><h2 style={{ margin: 0 }}>محادثتك مع فريق الدعم</h2><small style={{ color: "var(--muted)" }}>تظهر الردود الجديدة تلقائياً كل 12 ثانية.</small></div>
-          <button className="btn btn-outline" type="button" onClick={() => user && loadMessages(user.id)}>تحديث</button>
-        </div>
+      <section className="card support-chat-card support-chat-fullpage" style={{ padding: 12, marginTop: 8 }}>
         <div ref={messagesBoxRef} className="support-chat-messages" aria-live="polite">
           {loading ? <p className="support-chat-state">جارٍ تحميل المحادثة...</p> : messages.length ? messages.map((item) => {
             const mine = item.sender_id === user?.id;
