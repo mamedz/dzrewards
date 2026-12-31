@@ -8320,3 +8320,29 @@ input:focus, textarea:focus, select:focus {
   }
   body { padding-bottom:calc(150px + env(safe-area-inset-bottom))!important; }
 }
+
+
+/* Final correction: compact bottom navigation to the original short bar height. */
+@media (max-width:760px) {
+  .dz-mobile-bottom-nav {
+    height:76px!important;
+    min-height:76px!important;
+    padding:5px 4px calc(5px + env(safe-area-inset-bottom))!important;
+    align-items:center!important;
+  }
+  .dz-mobile-bottom-nav>a {
+    min-height:60px!important;
+    height:60px!important;
+    gap:4px!important;
+    justify-content:center!important;
+  }
+  .dz-mobile-bottom-nav>a svg {
+    width:30px!important;
+    height:30px!important;
+  }
+  .dz-mobile-bottom-nav>a small {
+    font-size:clamp(11px,2.9vw,15px)!important;
+    line-height:1.2!important;
+  }
+  body { padding-bottom:calc(86px + env(safe-area-inset-bottom))!important; }
+}
