@@ -103,7 +103,7 @@ export default function Home() {
             <strong>بريدي موب</strong>
           </a>
           <a href="/withdrawals" className="dz-home-v2-payout dz-home-v2-flexy">
-            <img className="dz-home-v2-payout-logo dz-home-v2-payout-logo-flexy" src="/brand/flexy-logo.svg" alt="شعار فليكسي" />
+            <svg className="dz-home-v2-payout-logo dz-home-v2-payout-logo-flexy" viewBox="0 0 180 90" role="img" aria-label="رمز فليكسي"><defs><linearGradient id="flexyGold" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#ffe27a"/><stop offset="1" stopColor="#d7a92c"/></linearGradient></defs><rect x="3" y="3" width="174" height="84" rx="17" fill="#071b11" stroke="#19c77b" strokeWidth="3"/><rect x="13" y="13" width="35" height="64" rx="8" fill="#0e3020" stroke="url(#flexyGold)" strokeWidth="2"/><rect x="24" y="20" width="13" height="3" rx="1.5" fill="#d7b45a"/><circle cx="30.5" cy="68" r="3" fill="#d7b45a"/><path d="M70 24h85M70 43h65" stroke="#19c77b" strokeWidth="4" strokeLinecap="round"/><text x="112" y="69" textAnchor="middle" fontSize="23" fontWeight="900" fontFamily="Arial,sans-serif" fill="url(#flexyGold)">FLEXY</text></svg>
             <strong>فليكسي</strong>
           </a>
         </div>
