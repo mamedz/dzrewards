@@ -99,7 +99,7 @@ export default function Home() {
         </div>
         <div className="dz-home-v2-payouts">
           <a href="/withdrawals" className="dz-home-v2-payout dz-home-v2-baridi">
-            <img className="dz-home-v2-payout-logo dz-home-v2-payout-logo-baridi" src="/baridimob-logo.svg" alt="شعار بريدي موب" />
+            <svg className="dz-home-v2-payout-logo dz-home-v2-payout-logo-baridi" viewBox="0 0 96 64" role="img" aria-label="شعار بريدي موب"><rect x="2" y="2" width="92" height="60" rx="13" fill="#f8fbff" stroke="#e4bd00" strokeWidth="2"/><path d="M12 22h25l8-12h38l8 12" fill="none" stroke="#e7bf00" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/><path d="M13 42l8 12h54l9-12" fill="none" stroke="#174d98" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/><text x="48" y="38" textAnchor="middle" fontSize="13" fontWeight="900" fontFamily="Arial,sans-serif" fill="#174d98">بريدي موب</text></svg>
             <strong>بريدي موب</strong>
           </a>
           <a href="/withdrawals" className="dz-home-v2-payout dz-home-v2-flexy">
