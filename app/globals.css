@@ -9618,3 +9618,44 @@ input:focus, textarea:focus, select:focus {
     font-size: 20px !important;
   }
 }
+
+
+/* Support composer final sizing: compact single-line feel on phones */
+@media (max-width: 600px) {
+  .support-page .support-chat-fullpage .support-compose-input-shell {
+    display: grid !important;
+    grid-template-columns: 34px minmax(0, 1fr) 34px !important;
+    grid-template-rows: 46px !important;
+    align-items: center !important;
+    gap: 5px !important;
+    height: 58px !important;
+    min-height: 58px !important;
+    max-height: 58px !important;
+    padding: 5px 6px !important;
+    box-sizing: border-box !important;
+  }
+  .support-page .support-chat-fullpage .support-compose-input-shell > textarea {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    padding: 5px 4px !important;
+    margin: 0 !important;
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+    resize: none !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+  }
+  .support-page .support-chat-fullpage .support-compose-input-shell .support-attach-label,
+  .support-page .support-chat-fullpage .support-compose-input-shell .support-send-icon {
+    width: 31px !important;
+    height: 31px !important;
+    min-height: 31px !important;
+    flex-basis: 31px !important;
+    border-radius: 9px !important;
+    font-size: 19px !important;
+  }
+}
