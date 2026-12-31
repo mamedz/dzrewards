@@ -8346,3 +8346,62 @@ input:focus, textarea:focus, select:focus {
   }
   body { padding-bottom:calc(86px + env(safe-area-inset-bottom))!important; }
 }
+
+
+/* DZ Rewards mobile navigation — polished, balanced five-tab dock. */
+@media (max-width:760px) {
+  .dz-mobile-bottom-nav {
+    height:72px!important;
+    min-height:72px!important;
+    padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px))!important;
+    box-sizing:content-box!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    align-items:stretch!important;
+    gap:3px!important;
+    background:linear-gradient(180deg,rgba(5,17,11,.985),rgba(1,8,4,.995))!important;
+    border-top:1px solid rgba(19,184,121,.72)!important;
+    box-shadow:0 -8px 24px rgba(0,0,0,.36),0 -1px 8px rgba(19,184,121,.08)!important;
+    backdrop-filter:blur(14px)!important;
+  }
+  .dz-mobile-bottom-nav>a {
+    height:62px!important;
+    min-height:62px!important;
+    padding:5px 1px!important;
+    gap:4px!important;
+    border:1px solid transparent!important;
+    border-radius:12px!important;
+    color:#aebdb3!important;
+    font-size:12px!important;
+    font-weight:700!important;
+    letter-spacing:0!important;
+    transition:background .18s ease,border-color .18s ease,color .18s ease!important;
+  }
+  .dz-mobile-bottom-nav>a svg {
+    width:25px!important;
+    height:25px!important;
+    stroke-width:1.9!important;
+    opacity:.92!important;
+  }
+  .dz-mobile-bottom-nav>a small {
+    font-size:11px!important;
+    line-height:1.15!important;
+    font-weight:700!important;
+  }
+  .dz-mobile-bottom-nav>a.active {
+    color:#20d88a!important;
+    background:linear-gradient(180deg,rgba(19,184,121,.13),rgba(19,184,121,.045))!important;
+    border-color:rgba(19,184,121,.2)!important;
+    text-shadow:none!important;
+  }
+  .dz-mobile-bottom-nav>a.active svg {
+    stroke:#20d88a!important;
+    opacity:1!important;
+    filter:drop-shadow(0 0 5px rgba(32,216,138,.2))!important;
+  }
+  body { padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))!important; }
+}
+@media(max-width:380px) {
+  .dz-mobile-bottom-nav>a { gap:3px!important; }
+  .dz-mobile-bottom-nav>a svg { width:23px!important;height:23px!important; }
+  .dz-mobile-bottom-nav>a small { font-size:10px!important; }
+}
