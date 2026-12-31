@@ -329,6 +329,7 @@ export default function SiteHeader() {
         </>
       ) : null}
 
+      {user ? (
       <nav className="dz-mobile-bottom-nav" aria-label="التنقل السفلي">
         <Link href={user ? "/dashboard" : "/"} className={pathname === "/" || pathname === "/dashboard" ? "active" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><small>الرئيسية</small></Link>
         <Link href="/offers" className={pathname === "/offers" ? "active" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 7v14M7 7a2.5 2.5 0 1 1 5 0M12 7a2.5 2.5 0 1 1 5 0"/></svg><small>العروض</small></Link>
@@ -336,6 +337,7 @@ export default function SiteHeader() {
         <Link href="/withdrawals" className={pathname === "/withdrawals" ? "active" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><small>السحب</small></Link>
         <Link href="/referrals" className={pathname === "/referrals" ? "active" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.5-6 6-6s6 2.5 6 6M15 15c3.5-.5 6 1.5 6 5"/></svg><small>الإحالات</small></Link>
       </nav>
+      ) : null}
     </header>
   );
 }
