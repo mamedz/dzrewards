@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
-import AdPlacement from "../../components/AdPlacement";
 
 const number = (value) => Number(value || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
 
@@ -160,10 +159,10 @@ export default function DashboardPage() {
       </section>
 
       <nav className="dz-reference-shortcuts" aria-label="الخدمات">
-        <Link href="/offers"><span>▰</span>العروض</Link>
-        <Link href="/tasks"><span>☑</span>المهام</Link>
-        <Link href="/wallet"><span>▣</span>المحفظة</Link>
-        <Link href="/support"><span>♧</span>الدعم</Link>
+        <Link href="/offers"><span aria-hidden="true">🎁</span>العروض</Link>
+        <Link href="/tasks"><span aria-hidden="true">📋</span>المهام</Link>
+        <Link href="/wallet"><span aria-hidden="true">👛</span>المحفظة</Link>
+        <Link href="/support"><span aria-hidden="true">🛟</span>الدعم</Link>
       </nav>
 
       <section className="dz-reference-offers-section">
@@ -192,7 +191,6 @@ export default function DashboardPage() {
         <div className="dz-reference-section-title"><h2>آخر النشاطات</h2><Link href="/wallet">عرض الكل ←</Link></div>
         {recentActivity.length ? recentActivity.map(item => <Link href={item.href} className="dz-reference-activity-row" key={item.key}><span>{item.status === "credit" ? "✓" : "◷"}</span><strong>{item.title}</strong><b>{item.detail}</b></Link>) : <p className="dz-reference-empty">لا يوجد نشاط حديث.</p>}
       </section>
-      <AdPlacement placementKey="dashboard_bottom" allowAdSense={false} />
       {isAdmin ? <Link className="dz-dash-admin-link" href="/admin/withdrawals">لوحة الإدارة</Link> : null}
     </main>
   );
