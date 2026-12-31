@@ -118,16 +118,16 @@ export default function SupportPage() {
   }
 
   return (
-    <main className="container" style={{ maxWidth: 900, paddingTop: 28, paddingBottom: 60, minHeight: "70vh" }}>
-      <section className="admin-hero" style={{ marginTop: 20 }}>
-        <p className="admin-kicker">DZ REWARDS / HELP CENTER</p>
+    <main className="container support-page" style={{ maxWidth: 900, paddingTop: 20, paddingBottom: 42, minHeight: "70vh" }}>
+      <section className="admin-hero support-hero" style={{ marginTop: 8 }}>
+        <p className="admin-kicker">مركز المساعدة · DZ REWARDS</p>
         <h1>الدعم الفني</h1>
-        <p>أرسل استفسارك أو أبلغنا عن مشكلة، وسيرد عليك فريق DZ Rewards هنا داخل حسابك.</p>
+        <p>نحن هنا لمساعدتك. اشرح المشكلة وأرفق صورة إن لزم، وسنرد عليك داخل حسابك.</p>
       </section>
       {error ? <p role="alert" style={{ color: "#ffaaa0", margin: "12px 0" }}>{error}</p> : null}
       {notice ? <p role="status" style={{ color: "#35c982", margin: "12px 0" }}>{notice}</p> : null}
-      <section className="card support-chat-card" style={{ padding: 18, marginTop: 18 }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", borderBottom: "1px solid var(--border)", paddingBottom: 12 }}>
+      <section className="card support-chat-card" style={{ padding: 16, marginTop: 14 }}>
+        <div className="support-chat-heading" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", borderBottom: "1px solid var(--border)", paddingBottom: 12 }}>
           <div><h2 style={{ margin: 0 }}>محادثتك مع فريق الدعم</h2><small style={{ color: "var(--muted)" }}>تظهر الردود الجديدة تلقائياً كل 12 ثانية.</small></div>
           <button className="btn btn-outline" type="button" onClick={() => user && loadMessages(user.id)}>تحديث</button>
         </div>
@@ -152,9 +152,8 @@ export default function SupportPage() {
         <form className="support-chat-compose" onSubmit={sendMessage}>
           <label htmlFor="support-message">رسالتك إلى الدعم</label>
           <textarea id="support-message" value={draft} onChange={(e) => setDraft(e.target.value)} rows={4} maxLength={2000} placeholder="اشرح لنا المشكلة أو اكتب استفسارك..." />
-          <label className="support-attach-label" htmlFor="support-attachment">📷 إرفاق صورة (اختياري)</label>
-          <input id="support-attachment" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setAttachment(e.target.files?.[0] || null)} />
-          {attachment ? <small>الصورة المختارة: {attachment.name} · {(attachment.size / 1024 / 1024).toFixed(2)} MB</small> : <small>JPG أو PNG أو WEBP، بحد أقصى 4 MB.</small>}
+          <div className="support-file-row"><label className="support-attach-label" htmlFor="support-attachment"><span aria-hidden="true">＋</span> إرفاق صورة</label><input id="support-attachment" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setAttachment(e.target.files?.[0] || null)} /></div>
+          <small className="support-file-hint">{attachment ? `تم اختيار: ${attachment.name} · ${(attachment.size / 1024 / 1024).toFixed(2)} MB` : "JPG أو PNG أو WEBP · الحد الأقصى 4 MB"}</small>
           <div className="support-chat-compose-footer">
             <small style={{ color: "var(--muted)" }}>{draft.length}/2000 حرف</small>
             <button className="btn" type="submit" disabled={sending || (!draft.trim() && !attachment)}>{sending ? "جارٍ الإرسال..." : "إرسال إلى الدعم"}</button>
