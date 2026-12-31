@@ -9024,3 +9024,112 @@ input:focus, textarea:focus, select:focus {
   .support-page .support-chat-compose textarea { min-height:112px!important;padding:12px!important;font-size:14px!important; }
   .support-page .support-chat-compose-footer .btn { min-width:0!important;flex:1!important; }
 }
+
+/* Compact composer: attach on the right, send on the left */
+.support-page .support-chat-compose {
+  gap:8px!important;
+  padding:12px!important;
+}
+.support-page .support-compose-label {
+  margin:0!important;
+  color:#dcebe1!important;
+  font-size:13px!important;
+  font-weight:800!important;
+}
+.support-page .support-chat-compose textarea {
+  min-height:76px!important;
+  height:76px!important;
+  max-height:120px!important;
+  resize:vertical!important;
+  padding:10px 13px!important;
+  border-radius:12px!important;
+  font-size:14px!important;
+  line-height:1.65!important;
+}
+.support-page .support-compose-toolbar {
+  display:flex!important;
+  direction:rtl!important;
+  align-items:center!important;
+  gap:10px!important;
+  min-height:46px!important;
+  padding:5px!important;
+  border:1px solid rgba(19,184,121,.3)!important;
+  border-radius:13px!important;
+  background:rgba(2,12,7,.55)!important;
+}
+.support-page .support-compose-toolbar #support-attachment {
+  position:absolute!important;
+  width:1px!important;
+  height:1px!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+.support-page .support-compose-toolbar .support-attach-label {
+  flex:0 0 40px!important;
+  width:40px!important;
+  height:40px!important;
+  min-height:40px!important;
+  margin:0!important;
+  padding:0!important;
+  border:1px solid rgba(32,216,138,.42)!important;
+  border-radius:10px!important;
+  background:rgba(19,184,121,.12)!important;
+  color:#35d995!important;
+  font-size:27px!important;
+  line-height:1!important;
+}
+.support-page .support-compose-toolbar .support-attach-label span {
+  display:block!important;
+  transform:translateY(-1px)!important;
+}
+.support-page .support-compose-count {
+  margin-inline-start:auto!important;
+  color:#82988b!important;
+  font-size:11px!important;
+  white-space:nowrap!important;
+}
+.support-page .support-send-icon {
+  flex:0 0 42px!important;
+  width:42px!important;
+  height:40px!important;
+  display:grid!important;
+  place-items:center!important;
+  border:0!important;
+  border-radius:10px!important;
+  background:linear-gradient(135deg,#20d88a,#079b68)!important;
+  color:#03140c!important;
+  font-size:25px!important;
+  font-weight:900!important;
+  line-height:1!important;
+  cursor:pointer!important;
+}
+.support-page .support-send-icon:disabled {
+  opacity:.38!important;
+  cursor:not-allowed!important;
+  filter:saturate(.5)!important;
+}
+.support-page .support-send-loading { font-size:22px!important; }
+.support-page .support-file-selected {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  overflow-wrap:anywhere!important;
+}
+.support-page .support-file-selected button {
+  flex:0 0 26px!important;
+  width:26px!important;
+  height:26px!important;
+  border:1px solid rgba(255,120,120,.35)!important;
+  border-radius:8px!important;
+  background:rgba(150,35,35,.15)!important;
+  color:#ffaaa0!important;
+  font-size:18px!important;
+}
+@media(max-width:600px) {
+  .support-page .support-chat-compose { gap:7px!important;padding:10px!important; }
+  .support-page .support-chat-compose textarea { min-height:68px!important;height:68px!important;padding:9px 11px!important;font-size:13px!important; }
+  .support-page .support-compose-toolbar { min-height:44px!important;gap:8px!important; }
+  .support-page .support-compose-toolbar .support-attach-label { width:38px!important;height:38px!important;min-height:38px!important;flex-basis:38px!important; }
+  .support-page .support-send-icon { width:40px!important;height:38px!important;flex-basis:40px!important; }
+}
