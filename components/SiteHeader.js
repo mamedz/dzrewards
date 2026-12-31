@@ -311,6 +311,7 @@ export default function SiteHeader() {
                   <Link href="/profile" className={pathname === "/profile" ? "active" : ""}><span>♙</span>الملف الشخصي</Link>
                   <Link href="/profile"><span>⚙</span>إعدادات الحساب</Link>
                   <Link href="/notifications" className={pathname === "/notifications" ? "active" : ""}><span>♧</span>الإشعارات {unreadNotifications > 0 ? <i>{unreadNotifications}</i> : null}</Link>
+                  <Link href="/support" className={pathname === "/support" ? "active" : ""}><span>🛟</span>الدعم الفني</Link>
                   <Link href="/wallet" className={pathname === "/wallet" ? "active" : ""}><span>▤</span>سجل النقاط</Link>
                   <Link href="/withdrawals" className={pathname === "/withdrawals" ? "active" : ""}><span>▣</span>سجل السحب</Link>
                   {isOwner ? <Link href="/admin/owner" className="admin-menu-link"><span>✦</span>مركز تحكم المالك</Link> : null}
