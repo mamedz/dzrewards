@@ -9659,3 +9659,34 @@ input:focus, textarea:focus, select:focus {
     font-size: 19px !important;
   }
 }
+
+
+/* Extra compact support message field on mobile */
+@media (max-width: 600px) {
+  .support-page.support-page .support-chat-fullpage .support-compose-input-shell {
+    height: 50px !important;
+    min-height: 50px !important;
+    max-height: 50px !important;
+    grid-template-rows: 38px !important;
+    padding: 4px 6px !important;
+    gap: 4px !important;
+  }
+  .support-page.support-page .support-chat-fullpage .support-compose-input-shell > textarea {
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    padding: 4px !important;
+    font-size: 12px !important;
+  }
+  .support-page.support-page .support-chat-fullpage .support-compose-input-shell .support-attach-label,
+  .support-page.support-page .support-chat-fullpage .support-compose-input-shell .support-send-icon {
+    width: 29px !important;
+    height: 29px !important;
+    min-height: 29px !important;
+    flex-basis: 29px !important;
+    font-size: 18px !important;
+  }
+  .support-page.support-page .support-chat-fullpage .support-chat-compose {
+    padding: 3px !important;
+  }
+}
