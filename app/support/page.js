@@ -151,12 +151,14 @@ export default function SupportPage() {
         </div>
         <form className="support-chat-compose" onSubmit={sendMessage}>
           <label className="support-compose-label" htmlFor="support-message">رسالتك إلى الدعم</label>
-          <textarea id="support-message" value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} maxLength={2000} placeholder="اكتب رسالتك هنا..." />
-          <div className="support-compose-toolbar">
-            <label className="support-attach-label" htmlFor="support-attachment" aria-label="إرفاق صورة" title="إرفاق صورة"><span aria-hidden="true">＋</span></label>
-            <input id="support-attachment" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setAttachment(e.target.files?.[0] || null)} />
-            <small className="support-compose-count">{draft.length}/2000</small>
-            <button className="support-send-icon" type="submit" aria-label="إرسال الرسالة" title="إرسال الرسالة" disabled={sending || (!draft.trim() && !attachment)}>{sending ? <span className="support-send-loading">…</span> : <span aria-hidden="true">←</span>}</button>
+          <div className="support-compose-input-shell">
+            <textarea id="support-message" value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} maxLength={2000} placeholder="اكتب رسالتك هنا..." />
+            <div className="support-compose-toolbar">
+              <label className="support-attach-label" htmlFor="support-attachment" aria-label="إرفاق صورة" title="إرفاق صورة"><span aria-hidden="true">＋</span></label>
+              <input id="support-attachment" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setAttachment(e.target.files?.[0] || null)} />
+              <small className="support-compose-count">{draft.length}/2000</small>
+              <button className="support-send-icon" type="submit" aria-label="إرسال الرسالة" title="إرسال الرسالة" disabled={sending || (!draft.trim() && !attachment)}>{sending ? <span className="support-send-loading">…</span> : <span aria-hidden="true">↑</span>}</button>
+            </div>
           </div>
           {attachment ? <div className="support-file-hint support-file-selected">تم اختيار الصورة: {attachment.name} · {(attachment.size / 1024 / 1024).toFixed(2)} MB <button type="button" onClick={() => { setAttachment(null); const input = document.getElementById("support-attachment"); if (input) input.value = ""; }} aria-label="إزالة الصورة">×</button></div> : <small className="support-file-hint">＋ لإرفاق صورة · JPG أو PNG أو WEBP · الحد الأقصى 4 MB</small>}
         </form>
