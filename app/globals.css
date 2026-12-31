@@ -9304,3 +9304,12 @@ input:focus, textarea:focus, select:focus {
     font-size:13px!important;
   }
 }
+
+/* Inline support composer: + on the right, message field in the middle, send arrow on the left */
+.support-page .support-compose-input-shell{display:grid!important;grid-template-columns:38px minmax(0,1fr) 38px!important;grid-template-rows:54px!important;align-items:center!important;gap:7px!important;direction:ltr!important;min-height:66px!important;padding:6px 8px!important;border-radius:15px!important}
+.support-page .support-compose-input-shell>textarea{grid-column:2!important;grid-row:1!important;width:100%!important;height:52px!important;min-height:52px!important;max-height:52px!important;padding:8px 5px!important;margin:0!important;direction:rtl!important;text-align:right!important;resize:none!important;overflow-y:auto!important}
+.support-page .support-compose-input-shell>.support-compose-toolbar{display:contents!important}
+.support-page .support-compose-input-shell .support-attach-label{grid-column:3!important;grid-row:1!important;justify-self:end!important;width:36px!important;height:36px!important;min-height:36px!important;flex:none!important}
+.support-page .support-compose-input-shell .support-send-icon{grid-column:1!important;grid-row:1!important;justify-self:start!important;width:36px!important;height:36px!important;min-height:36px!important;flex:none!important}
+.support-page .support-compose-input-shell #support-attachment{display:none!important}
+@media(max-width:600px){.support-page .support-compose-input-shell{grid-template-columns:34px minmax(0,1fr) 34px!important;grid-template-rows:48px!important;gap:5px!important;min-height:58px!important;padding:5px 6px!important}.support-page .support-compose-input-shell>textarea{height:46px!important;min-height:46px!important;max-height:46px!important;padding:6px 3px!important;font-size:13px!important}.support-page .support-compose-input-shell .support-attach-label,.support-page .support-compose-input-shell .support-send-icon{width:32px!important;height:32px!important;min-height:32px!important}}
