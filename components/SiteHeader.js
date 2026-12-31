@@ -231,6 +231,12 @@ export default function SiteHeader() {
           <button type="button" className={`hamburger-btn ${menuOpen ? "is-open" : ""}`} onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"} aria-expanded={menuOpen}>
             <span></span><span></span><span></span>
           </button>
+          {!user ? (
+            <Link href="/" className="dz-public-header-brand" aria-label="DZ Rewards الرئيسية">
+              <BrandLogo compact className="dz-public-header-logo" alt="DZ Rewards" />
+              <span><strong>DZ Rewards</strong><small>منصة المكافآت الجزائرية</small></span>
+            </Link>
+          ) : null}
           {user ? (
             <Link href="/wallet" className="global-balance" aria-label="رصيد النقاط في المحفظة">
               <span className="balance-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><ellipse cx="13" cy="23" rx="9" ry="4" fill="#b97808"/><path d="M4 19v4c0 2.2 4 4 9 4s9-1.8 9-4v-4" fill="#d99a13" stroke="#ffe17a" strokeWidth="1.2"/><ellipse cx="13" cy="19" rx="9" ry="4" fill="#ffcf3e" stroke="#fff0a0" strokeWidth="1.2"/><path d="M14 13v4c0 2 3 3.5 7 3.5s7-1.5 7-3.5v-4" fill="#b97808" stroke="#e7ad28" strokeWidth="1.2"/><ellipse cx="21" cy="13" rx="7" ry="3.5" fill="#ffdc57" stroke="#fff0a0" strokeWidth="1.2"/><path d="M14 7v4c0 2 3 3.5 7 3.5s7-1.5 7-3.5V7" fill="#c8870b" stroke="#f5c84a" strokeWidth="1.2"/><ellipse cx="21" cy="7" rx="7" ry="3.5" fill="#ffe36b" stroke="#fff2ae" strokeWidth="1.2"/></svg></span>
