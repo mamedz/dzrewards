@@ -9482,3 +9482,30 @@ input:focus, textarea:focus, select:focus {
     padding:6px 5px!important;
   }
 }
+
+
+/* Support page mobile viewport fit: keep composer above fixed bottom navigation */
+@media(max-width:600px) {
+  .support-page.support-page {
+    height:calc(100dvh - 330px)!important;
+    min-height:0!important;
+    max-height:calc(100dvh - 330px)!important;
+    overflow:hidden!important;
+  }
+  .support-page .support-chat-fullpage {
+    flex:1 1 0!important;
+    min-height:0!important;
+    height:0!important;
+    overflow:hidden!important;
+  }
+  .support-page .support-chat-fullpage .support-chat-messages {
+    flex:1 1 0!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow-y:auto!important;
+  }
+  .support-page .support-chat-fullpage .support-chat-compose {
+    flex:0 0 auto!important;
+    margin-top:8px!important;
+  }
+}
