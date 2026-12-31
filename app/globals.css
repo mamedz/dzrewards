@@ -8663,3 +8663,39 @@ input:focus, textarea:focus, select:focus {
   }
   .global-menu-public>a { min-height:45px!important;font-size:14px!important; }
 }
+
+
+/* Fix public menu visibility and stacking on mobile. */
+@media(max-width:760px) {
+  .global-header {
+    position:sticky!important;
+    top:0!important;
+    z-index:3000!important;
+    overflow:visible!important;
+  }
+  .global-header-inner,
+  .global-header-actions {
+    overflow:visible!important;
+  }
+  .global-header .menu-backdrop {
+    position:fixed!important;
+    inset:78px 0 0!important;
+    z-index:3001!important;
+    display:block!important;
+  }
+  .global-header .global-menu-public {
+    position:fixed!important;
+    top:86px!important;
+    right:12px!important;
+    left:auto!important;
+    z-index:3002!important;
+    display:flex!important;
+    visibility:visible!important;
+    opacity:1!important;
+    transform:none!important;
+    pointer-events:auto!important;
+    width:min(92vw,430px)!important;
+    max-height:calc(100dvh - 112px)!important;
+    overflow-y:auto!important;
+  }
+}
