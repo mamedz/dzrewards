@@ -311,8 +311,16 @@ export default function SiteHeader() {
                   {isOwner ? <Link href="/admin/owner" className="admin-menu-link"><span>✦</span>مركز تحكم المالك</Link> : null}
                 </div>
               </>
-            ) : menuLinks.map((item) => (
-              <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}><span className="global-menu-item-icon" aria-hidden="true">{String(item.icon||"").startsWith("data:image/") ? <img src={item.icon} alt="" /> : (item.icon || "🔹")}</span><span>{t(item.label)}</span></Link>
+            ) : [
+              { href: "/", label: "الصفحة الرئيسية", icon: "⌂" },
+              { href: "/offers", label: "العروض والمهام", icon: "🎁" },
+              { href: "/#payouts", label: "طرق السحب", icon: "▤" },
+              { href: "/#how-it-works", label: "كيف تعمل المنصة؟", icon: "ⓘ" },
+              { href: "/about", label: "من نحن", icon: "✦" },
+              { href: "/support", label: "الدعم الفني", icon: "♧" },
+              { href: "/contact", label: "اتصل بنا", icon: "✉" }
+            ].map((item) => (
+              <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}><span className="global-menu-item-icon" aria-hidden="true">{item.icon}</span><span>{item.label}</span></Link>
             ))}
             <div className="global-menu-language">
               <label htmlFor="global-menu-language-select">لغة الموقع</label>
