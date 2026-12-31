@@ -161,6 +161,37 @@ export default function SiteHeader() {
     return () => { active = false; };
   }, []);
 
+
+  // Keep the notification badge live while the user is signed in.
+  useEffect(() => {
+    if (!user?.id) return;
+    const channel = supabase
+      .channel("user-notifications-" + user.id)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "user_notifications",
+        filter: "user_id=eq." + user.id
+      }, async () => {
+        const { count, error } = await supabase
+          .from("user_notifications")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", user.id)
+          .eq("is_read", false);
+        if (!error) setUnreadNotifications(count || 0);
+        if (notificationOpen) {
+          const { data } = await supabase.from("user_notifications")
+            .select("id,title,message,notification_type,is_read,created_at")
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: false })
+            .limit(8);
+          if (data) setRecentNotifications(data);
+        }
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [user?.id, notificationOpen]);
+
   useEffect(() => { setMenuOpen(false); setNotificationOpen(false); }, [pathname]);
 
   async function toggleNotifications() {
