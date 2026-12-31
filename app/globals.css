@@ -9582,3 +9582,39 @@ input:focus, textarea:focus, select:focus {
     max-height:52px!important;
   }
 }
+
+
+/* Final compact support composer sizing */
+@media (max-width: 600px) {
+  .support-page .support-chat-fullpage .support-chat-compose {
+    padding: 4px !important;
+  }
+  .support-page .support-chat-fullpage .support-compose-input-shell {
+    height: 82px !important;
+    min-height: 82px !important;
+    max-height: 82px !important;
+    border-radius: 16px !important;
+  }
+  .support-page .support-chat-fullpage .support-compose-input-shell > textarea {
+    height: 80px !important;
+    min-height: 80px !important;
+    max-height: 80px !important;
+    padding: 8px 52px 42px !important;
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+  }
+  .support-page .support-chat-fullpage .support-compose-toolbar {
+    inset-inline: 7px !important;
+    bottom: 6px !important;
+    min-height: 30px !important;
+  }
+  .support-page .support-chat-fullpage .support-compose-toolbar .support-attach-label,
+  .support-page .support-chat-fullpage .support-compose-toolbar .support-send-icon {
+    width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    flex-basis: 30px !important;
+    border-radius: 9px !important;
+    font-size: 20px !important;
+  }
+}
