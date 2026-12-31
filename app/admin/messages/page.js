@@ -13,6 +13,7 @@ export default function AdminMessagesPage() {
   const [search, setSearch] = useState("");
   const [inboxFilter, setInboxFilter] = useState("contacted");
   const [draft, setDraft] = useState("");
+  const [attachment, setAttachment] = useState(null);
   const [loading, setLoading] = useState(true);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [sending, setSending] = useState(false);
@@ -24,7 +25,7 @@ export default function AdminMessagesPage() {
   const loadInbox = useCallback(async (knownUsers) => {
     const { data, error: inboxError } = await supabase
       .from("admin_messages")
-      .select("id,user_id,sender_id,message,created_at,read_at")
+      .select("id,user_id,sender_id,message,attachment_path,created_at,read_at")
       .order("created_at", { ascending: false });
     if (inboxError) {
       setError("تعذر تحميل ملخص طلبات الدعم. تحقق من صلاحيات قراءة الرسائل.");
@@ -80,7 +81,12 @@ export default function AdminMessagesPage() {
     if (loadError) setError("تعذر تحميل المحادثة. تحقق من صلاحيات قراءة الرسائل.");
     else {
       const rows = data || [];
-      setMessages(rows);
+      const withImages = await Promise.all(rows.map(async (item) => {
+        if (!item.attachment_path) return item;
+        const { data: signed } = await supabase.storage.from("support-attachments").createSignedUrl(item.attachment_path, 3600);
+        return { ...item, attachment_url: signed?.signedUrl || "" };
+      }));
+      setMessages(withImages);
       const unreadIds = rows.filter((item) => item.sender_id !== admin?.id && !item.read_at).map((item) => item.id);
       if (unreadIds.length) {
         const now = new Date().toISOString();
@@ -134,22 +140,39 @@ export default function AdminMessagesPage() {
   async function sendMessage(event) {
     event.preventDefault();
     const message = draft.trim();
-    if (!selectedId || !message || sending) return;
+    if (!selectedId || (!message && !attachment) || sending) return;
     setSending(true);
     setError("");
     setNotice("");
+    let attachmentPath = null;
+    if (attachment) {
+      const ext = attachment.type === "image/png" ? "png" : attachment.type === "image/webp" ? "webp" : "jpg";
+      attachmentPath = selectedId + "/" + crypto.randomUUID() + "." + ext;
+      const { error: uploadError } = await supabase.storage.from("support-attachments").upload(attachmentPath, attachment, { contentType: attachment.type, upsert: false });
+      if (uploadError) {
+        setSending(false);
+        setError("تعذر رفع الصورة. تأكد أنها JPG أو PNG أو WEBP وأقل من 4 ميغابايت.");
+        return;
+      }
+    }
     const { data, error: sendError } = await supabase
       .from("admin_messages")
-      .insert({ user_id: selectedId, sender_id: admin.id, message })
-      .select("id,user_id,sender_id,message,created_at,read_at")
+      .insert({ user_id: selectedId, sender_id: admin.id, message, attachment_path: attachmentPath })
+      .select("id,user_id,sender_id,message,attachment_path,created_at,read_at")
       .single();
     setSending(false);
     if (sendError) {
       setError(sendError.message || "تعذر إرسال الرسالة. حاول مرة أخرى.");
       return;
     }
-    setMessages((old) => [...old, data]);
+    let sent = data;
+    if (data.attachment_path) {
+      const { data: signed } = await supabase.storage.from("support-attachments").createSignedUrl(data.attachment_path, 3600);
+      sent = { ...data, attachment_url: signed?.signedUrl || "" };
+    }
+    setMessages((old) => [...old, sent]);
     setDraft("");
+    setAttachment(null);
     setNotice("تم إرسال الرد بنجاح.");
     await loadInbox(users);
   }
@@ -262,7 +285,8 @@ export default function AdminMessagesPage() {
                         {mine ? <span className="support-owner-badge">✦ OWNER</span> : null}
                         <time>{new Date(item.created_at).toLocaleTimeString("ar-DZ", { hour: "2-digit", minute: "2-digit" })}</time>
                       </div>
-                      <p>{item.message}</p>
+                      {item.message ? <p>{item.message}</p> : null}
+                      {item.attachment_url ? <a href={item.attachment_url} target="_blank" rel="noreferrer"><img className="support-chat-attachment" src={item.attachment_url} alt="صورة مرفقة برسالة الدعم" /></a> : null}
                     </div>
                   </article>;
                 }) : <p className="support-chat-state">لا توجد رسائل في هذه المحادثة بعد.</p>}
@@ -270,9 +294,12 @@ export default function AdminMessagesPage() {
               <form className="support-chat-compose" onSubmit={sendMessage}>
                 <label htmlFor="admin-reply">اكتب ردك</label>
                 <textarea id="admin-reply" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={2000} rows={4} placeholder="اكتب رسالتك للمستخدم..." className="admin-support-reply" />
+                <label className="support-attach-label" htmlFor="admin-support-attachment">📷 إرفاق صورة (اختياري)</label>
+                <input id="admin-support-attachment" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setAttachment(e.target.files?.[0] || null)} />
+                {attachment ? <small>الصورة المختارة: {attachment.name} · {(attachment.size / 1024 / 1024).toFixed(2)} MB</small> : <small>JPG أو PNG أو WEBP، بحد أقصى 4 MB.</small>}
                 <div className="support-chat-compose-footer">
                   <small>{draft.length}/2000</small>
-                  <button type="submit" className="btn" disabled={sending || !draft.trim()}>{sending ? "جارٍ الإرسال..." : "إرسال الرد"}</button>
+                  <button type="submit" className="btn" disabled={sending || (!draft.trim() && !attachment)}>{sending ? "جارٍ الإرسال..." : "إرسال الرد"}</button>
                 </div>
               </form>
             </> : <p style={{ textAlign: "center", padding: 40 }}>لا يوجد مستخدمون لعرض محادثاتهم.</p>}
