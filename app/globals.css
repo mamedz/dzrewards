@@ -8541,3 +8541,34 @@ input:focus, textarea:focus, select:focus {
   .dz-public-header-brand strong { font-size:13px!important; }
   .dz-public-header-brand small { font-size:8px!important; }
 }
+
+
+/* Public homepage layout fix: removed hero artwork means the copy must use full width. */
+.dz-home-v2 {
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+}
+.dz-home-v2-hero-inner {
+  width:min(1160px,calc(100% - 40px))!important;
+  max-width:1160px!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:0!important;
+}
+.dz-home-v2-hero-copy {
+  width:100%!important;
+  max-width:850px!important;
+  margin-inline:auto!important;
+}
+@media(max-width:760px) {
+  .dz-home-v2-hero-inner {
+    width:calc(100% - 28px)!important;
+    max-width:none!important;
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .dz-home-v2-hero-copy {
+    width:100%!important;
+    max-width:none!important;
+  }
+}
