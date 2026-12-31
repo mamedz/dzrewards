@@ -9254,3 +9254,53 @@ input:focus, textarea:focus, select:focus {
     width:34px!important;height:34px!important;min-height:34px!important;flex-basis:34px!important;
   }
 }
+
+/* Minimal support page heading and compact message field */
+.support-page .support-page-title {
+  margin:14px 0 12px!important;
+  padding:0 4px!important;
+  color:#f2f7f3!important;
+  font-size:clamp(22px,5vw,30px)!important;
+  line-height:1.3!important;
+  font-weight:900!important;
+  text-align:right!important;
+}
+.support-page .support-hero { display:none!important; }
+.support-page .support-compose-label { display:none!important; }
+.support-page .support-compose-input-shell textarea {
+  height:76px!important;
+  min-height:76px!important;
+  max-height:100px!important;
+  padding:9px 12px 45px!important;
+  font-size:13px!important;
+}
+.support-page .support-compose-toolbar {
+  inset-inline:7px!important;
+  bottom:6px!important;
+  min-height:32px!important;
+}
+.support-page .support-compose-toolbar .support-attach-label,
+.support-page .support-compose-toolbar .support-send-icon {
+  width:32px!important;
+  height:32px!important;
+  min-height:32px!important;
+  flex-basis:32px!important;
+}
+.support-page .support-file-hint { display:none!important; }
+.support-page .support-file-selected {
+  margin-top:7px!important;
+  color:#a9c8b7!important;
+  font-size:11px!important;
+}
+@media(max-width:600px) {
+  .support-page { padding-top:9px!important;padding-bottom:20px!important; }
+  .support-page .support-page-title { margin:9px 0 9px!important;font-size:23px!important; }
+  .support-page .support-chat-compose { padding:9px!important;gap:5px!important; }
+  .support-page .support-compose-input-shell textarea {
+    height:72px!important;
+    min-height:72px!important;
+    max-height:90px!important;
+    padding:8px 10px 42px!important;
+    font-size:13px!important;
+  }
+}
