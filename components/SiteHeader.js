@@ -71,11 +71,16 @@ export default function SiteHeader() {
         setBalance(total);
         const walletActivity = (recent || []).map(item => {
           const rawDescription = String(item.description || "").trim();
-          const looksLikeId = /^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(rawDescription) || /^[0-9a-f]{16,}$/i.test(rawDescription);
+          const containsTechnicalId = /(?:^|[^0-9a-f])[0-9a-f]{8}-[0-9a-f-]{27,}(?:$|[^0-9a-f])/i.test(rawDescription) || /^[0-9a-f]{16,}$/i.test(rawDescription);
           const isCredit = item.transaction_type === "credit";
-          const readableTitle = !rawDescription || looksLikeId
-            ? (isCredit ? "مكافأة وإضافة نقاط" : "خصم نقاط")
-            : rawDescription;
+          const cleanDescription = rawDescription
+            .replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/ig, "")
+            .replace(/[0-9a-f]{20,}/ig, "")
+            .replace(/^[\s:|–—-]+|[\s:|–—-]+$/g, "")
+            .trim();
+          const readableTitle = !rawDescription || containsTechnicalId || !cleanDescription
+            ? (isCredit ? "مكافأة وإضافة نقاط" : "عملية خصم نقاط")
+            : cleanDescription;
           return {
             id: "wallet-" + item.id,
             rawId: item.id,
