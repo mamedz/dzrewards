@@ -213,7 +213,7 @@ export default function SiteHeader() {
     await supabase.auth.signOut();
     setUser(null);
     setMenuOpen(false);
-    router.push("/login");
+    router.replace("/");
     router.refresh();
   }
 
