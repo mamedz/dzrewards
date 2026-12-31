@@ -313,11 +313,9 @@ export default function SiteHeader() {
               </>
             ) : [
               { href: "/", label: "الصفحة الرئيسية", icon: "⌂" },
-              { href: "/offers", label: "العروض والمهام", icon: "🎁" },
               { href: "/#payouts", label: "طرق السحب", icon: "▤" },
               { href: "/#how-it-works", label: "كيف تعمل المنصة؟", icon: "ⓘ" },
               { href: "/about", label: "من نحن", icon: "✦" },
-              { href: "/support", label: "الدعم الفني", icon: "♧" },
               { href: "/contact", label: "اتصل بنا", icon: "✉" }
             ].map((item) => (
               <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}><span className="global-menu-item-icon" aria-hidden="true">{item.icon}</span><span>{item.label}</span></Link>
