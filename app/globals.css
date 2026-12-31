@@ -9509,3 +9509,24 @@ input:focus, textarea:focus, select:focus {
     margin-top:8px!important;
   }
 }
+
+
+/* Final mobile support layout: stretch chat card to the bottom navigation */
+@media(max-width:600px) {
+  .support-page.support-page {
+    height:calc(100dvh - 90px)!important;
+    min-height:0!important;
+    max-height:calc(100dvh - 90px)!important;
+    padding-top:8px!important;
+    padding-bottom:8px!important;
+  }
+  .support-page .support-chat-fullpage {
+    flex:1 1 0!important;
+    min-height:0!important;
+    height:auto!important;
+  }
+  .support-page .support-chat-fullpage .support-chat-messages {
+    flex:1 1 0!important;
+    min-height:0!important;
+  }
+}
