@@ -9133,3 +9133,124 @@ input:focus, textarea:focus, select:focus {
   .support-page .support-compose-toolbar .support-attach-label { width:38px!important;height:38px!important;min-height:38px!important;flex-basis:38px!important; }
   .support-page .support-send-icon { width:40px!important;height:38px!important;flex-basis:40px!important; }
 }
+
+/* Input-integrated support composer controls */
+.support-page .support-compose-input-shell {
+  position:relative!important;
+  width:100%!important;
+  border:1px solid rgba(19,184,121,.48)!important;
+  border-radius:14px!important;
+  background:#07150e!important;
+  overflow:hidden!important;
+  transition:border-color .18s ease,box-shadow .18s ease!important;
+}
+.support-page .support-compose-input-shell:focus-within {
+  border-color:#20d88a!important;
+  box-shadow:0 0 0 3px rgba(32,216,138,.1)!important;
+}
+.support-page .support-compose-input-shell textarea {
+  display:block!important;
+  width:100%!important;
+  height:116px!important;
+  min-height:116px!important;
+  max-height:180px!important;
+  margin:0!important;
+  padding:12px 14px 53px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  resize:vertical!important;
+  font-size:14px!important;
+  line-height:1.65!important;
+}
+.support-page .support-compose-input-shell textarea:focus {
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.support-page .support-compose-toolbar {
+  position:absolute!important;
+  inset-inline:8px!important;
+  bottom:7px!important;
+  display:flex!important;
+  direction:rtl!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  min-height:38px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  pointer-events:none!important;
+}
+.support-page .support-compose-toolbar > * { pointer-events:auto!important; }
+.support-page .support-compose-toolbar .support-attach-label {
+  order:1!important;
+  flex:0 0 36px!important;
+  width:36px!important;
+  height:36px!important;
+  min-height:36px!important;
+  display:grid!important;
+  place-items:center!important;
+  margin:0!important;
+  padding:0!important;
+  border:1px solid rgba(32,216,138,.42)!important;
+  border-radius:10px!important;
+  background:rgba(19,184,121,.12)!important;
+  color:#35d995!important;
+  font-size:25px!important;
+  line-height:1!important;
+}
+.support-page .support-compose-toolbar #support-attachment {
+  position:absolute!important;
+  width:1px!important;
+  height:1px!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+.support-page .support-compose-toolbar .support-compose-count {
+  order:2!important;
+  margin:0!important;
+  color:#82988b!important;
+  font-size:10px!important;
+  white-space:nowrap!important;
+}
+.support-page .support-compose-toolbar .support-send-icon {
+  order:3!important;
+  flex:0 0 36px!important;
+  width:36px!important;
+  height:36px!important;
+  display:grid!important;
+  place-items:center!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:10px!important;
+  background:linear-gradient(135deg,#20d88a,#079b68)!important;
+  color:#03140c!important;
+  font-size:24px!important;
+  font-weight:900!important;
+  line-height:1!important;
+  cursor:pointer!important;
+}
+.support-page .support-compose-toolbar .support-send-icon:disabled {
+  opacity:.38!important;
+  cursor:not-allowed!important;
+  filter:saturate(.5)!important;
+}
+.support-page .support-file-hint { margin-top:2px!important; }
+@media(max-width:600px) {
+  .support-page .support-compose-input-shell textarea {
+    height:106px!important;
+    min-height:106px!important;
+    padding:10px 12px 49px!important;
+    font-size:13px!important;
+  }
+  .support-page .support-compose-toolbar { inset-inline:7px!important;bottom:6px!important; }
+  .support-page .support-compose-toolbar .support-attach-label,
+  .support-page .support-compose-toolbar .support-send-icon {
+    width:34px!important;height:34px!important;min-height:34px!important;flex-basis:34px!important;
+  }
+}
