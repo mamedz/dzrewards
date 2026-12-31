@@ -99,7 +99,7 @@ export default function Home() {
         </div>
         <div className="dz-home-v2-payouts">
           <a href="/withdrawals" className="dz-home-v2-payout dz-home-v2-baridi">
-            <svg className="dz-home-v2-payout-logo dz-home-v2-payout-logo-baridi" viewBox="0 0 96 64" role="img" aria-label="شعار بريدي موب"><rect x="2" y="2" width="92" height="60" rx="13" fill="#f8fbff" stroke="#e4bd00" strokeWidth="2"/><path d="M12 22h25l8-12h38l8 12" fill="none" stroke="#e7bf00" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/><path d="M13 42l8 12h54l9-12" fill="none" stroke="#174d98" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/><text x="48" y="38" textAnchor="middle" fontSize="13" fontWeight="900" fontFamily="Arial,sans-serif" fill="#174d98">بريدي موب</text></svg>
+            <svg className="dz-home-v2-payout-logo dz-home-v2-payout-logo-baridi" viewBox="0 0 96 64" role="img" aria-label="رمز بريدي موب"><rect x="2" y="2" width="92" height="60" rx="13" fill="#f8fbff" stroke="#d8b400" strokeWidth="2"/><rect x="34" y="9" width="28" height="46" rx="6" fill="#174d98"/><rect x="37" y="13" width="22" height="34" rx="2" fill="#f8fbff"/><rect x="43" y="50" width="10" height="2.5" rx="1.2" fill="#e6bd00"/><path d="M22 20c-5 5-5 19 0 24M74 20c5 5 5 19 0 24" fill="none" stroke="#e6bd00" strokeWidth="4" strokeLinecap="round"/><path d="M15 13c-9 9-9 29 0 38M81 13c9 9 9 29 0 38" fill="none" stroke="#174d98" strokeWidth="2.5" strokeLinecap="round"/></svg>
             <strong>بريدي موب</strong>
           </a>
           <a href="/withdrawals" className="dz-home-v2-payout dz-home-v2-flexy">
