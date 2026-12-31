@@ -8699,3 +8699,35 @@ input:focus, textarea:focus, select:focus {
     overflow-y:auto!important;
   }
 }
+
+
+/* Clear, recognizable payout method marks on the public homepage. */
+.dz-home-v2-payout {
+  min-height:92px!important;
+  gap:15px!important;
+}
+.dz-home-v2-payout-logo {
+  display:block!important;
+  width:76px!important;
+  height:58px!important;
+  flex:0 0 76px!important;
+  object-fit:contain!important;
+  border-radius:10px!important;
+}
+.dz-home-v2-payout-logo-baridi {
+  padding:3px!important;
+  background:#fff!important;
+}
+.dz-home-v2-payout-logo-flexy {
+  padding:0!important;
+  background:transparent!important;
+}
+.dz-home-v2-payout strong {
+  font-size:clamp(15px,2.3vw,20px)!important;
+  white-space:nowrap!important;
+}
+@media(max-width:760px) {
+  .dz-home-v2-payout { min-height:82px!important;padding:12px 9px!important;gap:9px!important; }
+  .dz-home-v2-payout-logo { width:62px!important;height:48px!important;flex-basis:62px!important; }
+  .dz-home-v2-payout strong { font-size:14px!important; }
+}
