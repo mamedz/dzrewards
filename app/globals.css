@@ -8240,3 +8240,60 @@ input:focus, textarea:focus, select:focus {
   .dz-reference-activity-row { grid-template-columns:20px minmax(0,1fr); }
   .dz-reference-activity-row>b { grid-column:2; justify-self:start; }
 }
+
+
+/* Restore the supplied five-item mobile bottom navigation reference. */
+@media (max-width:760px) {
+  .dz-mobile-bottom-nav {
+    direction:rtl!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    min-height:184px!important;
+    height:184px!important;
+    padding:24px 12px 18px!important;
+    align-items:center!important;
+    background:#000b05!important;
+    border-top:3px solid #08e84d!important;
+    border-bottom:2px solid #343b36!important;
+    box-shadow:0 -5px 18px rgba(0,255,70,.12)!important;
+  }
+  .dz-mobile-bottom-nav>a {
+    min-width:0!important;
+    min-height:130px!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:13px!important;
+    color:#dce8df!important;
+    font-weight:900!important;
+  }
+  .dz-mobile-bottom-nav>a svg {
+    display:block!important;
+    width:54px!important;
+    height:54px!important;
+    fill:none!important;
+    stroke:currentColor!important;
+    stroke-width:1.8!important;
+    stroke-linecap:round!important;
+    stroke-linejoin:round!important;
+  }
+  .dz-mobile-bottom-nav>a small {
+    display:block!important;
+    font-size:clamp(15px,2.5vw,25px)!important;
+    line-height:1.35!important;
+    font-weight:900!important;
+    white-space:nowrap!important;
+  }
+  .dz-mobile-bottom-nav>a.active {
+    color:#dce8df!important;
+    text-shadow:none!important;
+  }
+  body { padding-bottom:calc(194px + env(safe-area-inset-bottom))!important; }
+}
+@media(max-width:600px) {
+  .dz-mobile-bottom-nav { min-height:160px!important; height:160px!important; padding:17px 5px 12px!important; }
+  .dz-mobile-bottom-nav>a { min-height:125px!important; gap:10px!important; }
+  .dz-mobile-bottom-nav>a svg { width:43px!important; height:43px!important; }
+  .dz-mobile-bottom-nav>a small { font-size:clamp(13px,3.6vw,19px)!important; }
+  body { padding-bottom:calc(170px + env(safe-area-inset-bottom))!important; }
+}
