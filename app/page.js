@@ -99,11 +99,11 @@ export default function Home() {
         </div>
         <div className="dz-home-v2-payouts">
           <a href="/withdrawals" className="dz-home-v2-payout dz-home-v2-baridi">
-            <span className="dz-home-v2-payout-mark" aria-hidden="true">ب</span>
+            <img className="dz-home-v2-payout-logo dz-home-v2-payout-logo-baridi" src="/baridimob-logo.svg" alt="شعار بريدي موب" />
             <strong>بريدي موب</strong>
           </a>
           <a href="/withdrawals" className="dz-home-v2-payout dz-home-v2-flexy">
-            <span className="dz-home-v2-payout-mark" aria-hidden="true">F</span>
+            <img className="dz-home-v2-payout-logo dz-home-v2-payout-logo-flexy" src="/brand/flexy-logo.svg" alt="شعار فليكسي" />
             <strong>فليكسي</strong>
           </a>
         </div>
