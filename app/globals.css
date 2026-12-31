@@ -8820,3 +8820,34 @@ input:focus, textarea:focus, select:focus {
   .global-menu:not(.global-menu-public) .dz-menu-stats { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
   .global-menu:not(.global-menu-public) .dz-menu-activity-row { grid-template-columns:28px minmax(0,1fr) auto!important; }
 }
+
+/* Support chat image attachments */
+.support-attach-label {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-top:12px;
+  color:#20d88a;
+  font-weight:800;
+  cursor:pointer;
+}
+.support-chat-compose input[type="file"] {
+  display:block;
+  width:100%;
+  max-width:100%;
+  margin-top:8px;
+  color:var(--text,#f4f7f5);
+  font:inherit;
+  font-size:13px;
+}
+.support-chat-attachment {
+  display:block;
+  width:auto;
+  max-width:min(100%,320px);
+  max-height:320px;
+  object-fit:contain;
+  margin-top:10px;
+  border:1px solid rgba(32,216,138,.35);
+  border-radius:12px;
+  background:#07130d;
+}
