@@ -150,14 +150,15 @@ export default function SupportPage() {
           }) : <p className="support-chat-state">لا توجد رسائل بعد. اكتب رسالتك الأولى وسنساعدك.</p>}
         </div>
         <form className="support-chat-compose" onSubmit={sendMessage}>
-          <label htmlFor="support-message">رسالتك إلى الدعم</label>
-          <textarea id="support-message" value={draft} onChange={(e) => setDraft(e.target.value)} rows={4} maxLength={2000} placeholder="اشرح لنا المشكلة أو اكتب استفسارك..." />
-          <div className="support-file-row"><label className="support-attach-label" htmlFor="support-attachment"><span aria-hidden="true">＋</span> إرفاق صورة</label><input id="support-attachment" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setAttachment(e.target.files?.[0] || null)} /></div>
-          <small className="support-file-hint">{attachment ? `تم اختيار: ${attachment.name} · ${(attachment.size / 1024 / 1024).toFixed(2)} MB` : "JPG أو PNG أو WEBP · الحد الأقصى 4 MB"}</small>
-          <div className="support-chat-compose-footer">
-            <small style={{ color: "var(--muted)" }}>{draft.length}/2000 حرف</small>
-            <button className="btn" type="submit" disabled={sending || (!draft.trim() && !attachment)}>{sending ? "جارٍ الإرسال..." : "إرسال إلى الدعم"}</button>
+          <label className="support-compose-label" htmlFor="support-message">رسالتك إلى الدعم</label>
+          <textarea id="support-message" value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} maxLength={2000} placeholder="اكتب رسالتك هنا..." />
+          <div className="support-compose-toolbar">
+            <label className="support-attach-label" htmlFor="support-attachment" aria-label="إرفاق صورة" title="إرفاق صورة"><span aria-hidden="true">＋</span></label>
+            <input id="support-attachment" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setAttachment(e.target.files?.[0] || null)} />
+            <small className="support-compose-count">{draft.length}/2000</small>
+            <button className="support-send-icon" type="submit" aria-label="إرسال الرسالة" title="إرسال الرسالة" disabled={sending || (!draft.trim() && !attachment)}>{sending ? <span className="support-send-loading">…</span> : <span aria-hidden="true">←</span>}</button>
           </div>
+          {attachment ? <div className="support-file-hint support-file-selected">تم اختيار الصورة: {attachment.name} · {(attachment.size / 1024 / 1024).toFixed(2)} MB <button type="button" onClick={() => { setAttachment(null); const input = document.getElementById("support-attachment"); if (input) input.value = ""; }} aria-label="إزالة الصورة">×</button></div> : <small className="support-file-hint">＋ لإرفاق صورة · JPG أو PNG أو WEBP · الحد الأقصى 4 MB</small>}
         </form>
       </section>
       <p style={{ color: "var(--muted)", textAlign: "center", marginTop: 16, fontSize: 13 }}>لا ترسل كلمة المرور أو رموز التحقق أو بياناتك البنكية في الرسائل.</p>
