@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 import { BrandLogo } from "../components/BrandProvider";
-import AdPlacement from "../components/AdPlacement";
 
 const benefits = [
   { icon: "▱", title: "عروض متنوعة", detail: "اختر من الفرص المتاحة" },
@@ -22,8 +21,6 @@ const steps = [
 export default function Home() {
   const router = useRouter();
   const [sessionUser, setSessionUser] = useState(null);
-  const [banners, setBanners] = useState([]);
-  const [activeBanner, setActiveBanner] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -45,32 +42,12 @@ export default function Home() {
     };
   }, [router]);
 
-  useEffect(() => {
-    let active = true;
-    supabase.rpc("get_active_dz_banners").then(({ data, error }) => {
-      if (active && !error) setBanners(Array.isArray(data) ? data : []);
-    });
-    return () => { active = false; };
-  }, []);
 
-  useEffect(() => {
-    if (banners.length < 2) return;
-    const timer = window.setInterval(
-      () => setActiveBanner((current) => (current + 1) % banners.length),
-      6000
-    );
-    return () => window.clearInterval(timer);
-  }, [banners.length]);
-
-  const banner = banners[activeBanner];
 
   return (
     <main className="dz-home-v2">
       <section className="dz-home-v2-hero">
         <div className="dz-home-v2-hero-inner">
-          <div className="dz-home-v2-hero-art" aria-hidden="true">
-            <img src="/brand/dz-rewards-home-banner.svg" alt="" />
-          </div>
           <div className="dz-home-v2-hero-copy">
             <span className="dz-home-v2-eyebrow">منصة المكافآت الجزائرية</span>
             <h1>أنجز العروض والمهام<br /><em>واربح مكافآت حقيقية</em></h1>
@@ -85,26 +62,7 @@ export default function Home() {
         </div>
       </section>
 
-      {banners.length > 0 ? (
-        <section className="dz-home-v2-promo container" aria-label="إعلانات المنصة">
-          <a
-            href={banner?.link_url || "#"}
-            onClick={(event) => { if (!banner?.link_url) event.preventDefault(); }}
-            target={banner?.link_url ? "_blank" : undefined}
-            rel="noopener noreferrer"
-            aria-label={banner?.title || "إعلان من DZ Rewards"}
-          >
-            {banner?.image_url ? <img src={banner.image_url} alt={banner.alt_text || banner.title || "إعلان DZ Rewards"} /> : null}
-          </a>
-          {banners.length > 1 ? (
-            <div className="dz-home-v2-dots" aria-label="اختيار الإعلان">
-              {banners.map((item, index) => (
-                <button key={item.id || index} type="button" className={index === activeBanner ? "active" : ""} aria-label={"الإعلان " + (index + 1)} onClick={() => setActiveBanner(index)} />
-              ))}
-            </div>
-          ) : null}
-        </section>
-      ) : null}
+
 
       <section className="dz-home-v2-benefits container" aria-label="مميزات المنصة">
         {benefits.map((item) => (
@@ -164,8 +122,6 @@ export default function Home() {
           <div><span aria-hidden="true">✓</span><strong>دعم ومساعدة للمستخدمين</strong></div>
         </div>
       </section>
-
-      <div className="dz-home-v2-ad"><AdPlacement placementKey="home_mid" /></div>
 
       <section className="dz-home-v2-final-cta container">
         <BrandLogo compact className="dz-home-v2-final-logo" alt="DZ Rewards" />
