@@ -53,7 +53,7 @@ export default function TasksPage(){
     tasks.length===0?<div className="offers-state"><div className="offers-empty-icon">✧</div><strong>لا توجد مهام مسندة إليك حالياً</strong><p>ستظهر هنا المهام التي تضيفها الإدارة أو تُسند تلقائياً عند التسجيل.</p></div>:
     <section className="offers-grid dz-task-grid">{tasks.map(task=><article className="offer-card dz-task-offer-card" key={task.assignment_id}>
      <div className="offer-card-top dz-task-card-top">
-      <span className="offer-icon dz-task-card-icon" aria-hidden="true">{task.icon||"🎯"}</span>
+      <span className="offer-icon dz-task-card-icon" aria-hidden="true">{task.icon?.startsWith("http")?<img src={task.icon} alt="" style={{width:"100%",height:"100%",objectFit:"contain"}}/>:task.icon||"🎯"}</span>
       <span className="offer-available"><i /> {status[task.status]||task.status}</span>
      </div>
      <div className="offer-card-copy dz-task-card-copy">
@@ -72,7 +72,7 @@ export default function TasksPage(){
   {selectedTask?<div className="offer-modal-backdrop dz-task-modal-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setSelectedTask(null);}}>
    <section className="offer-modal dz-task-modal" role="dialog" aria-modal="true" aria-labelledby="dz-task-modal-title">
     <button className="offer-modal-close" type="button" onClick={()=>setSelectedTask(null)} aria-label="إغلاق">×</button>
-    <div className="offer-modal-brand"><span className="offer-icon dz-task-modal-icon" aria-hidden="true">{selectedTask.icon||"🎯"}</span><span className="offers-live"><i /> {status[selectedTask.status]||selectedTask.status}</span></div>
+    <div className="offer-modal-brand"><span className="offer-icon dz-task-modal-icon" aria-hidden="true">{selectedTask.icon?.startsWith("http")?<img src={selectedTask.icon} alt="" style={{width:"100%",height:"100%",objectFit:"contain"}}/>:selectedTask.icon||"🎯"}</span><span className="offers-live"><i /> {status[selectedTask.status]||selectedTask.status}</span></div>
     <h2 id="dz-task-modal-title">{selectedTask.title}</h2>
     <div className="offer-modal-reward"><span>مكافأة المهمة</span><strong>+{Number(selectedTask.reward_points).toLocaleString("en-US")} نقطة</strong></div>
     <div className="offer-modal-section">
