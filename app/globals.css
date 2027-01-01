@@ -10137,3 +10137,69 @@ input:focus, textarea:focus, select:focus {
     box-shadow: 0 22px 60px rgba(0,0,0,.48), 0 0 24px rgba(20,220,90,.1) !important;
   }
 }
+
+
+/* Desktop header: restore full navigation for authenticated users only. */
+@media (min-width: 761px) {
+  .global-header:has(.dz-public-header-brand) {
+    height:0!important;min-height:0!important;padding:0!important;margin:0!important;
+    border:0!important;background:transparent!important;box-shadow:none!important;
+  }
+  .global-header:has(.dz-public-header-brand) .global-header-inner {
+    width:0!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;display:block!important;
+  }
+  .global-header:not(:has(.dz-public-header-brand)) {
+    position:sticky!important;top:0!important;z-index:3000!important;
+    width:100%!important;height:68px!important;min-height:68px!important;
+    background:rgba(3,17,8,.97)!important;
+    border-bottom:1px solid rgba(35,230,105,.5)!important;
+    box-shadow:0 5px 20px rgba(0,0,0,.28)!important;
+    backdrop-filter:blur(14px)!important;
+  }
+  .global-header:not(:has(.dz-public-header-brand)) .global-header-inner {
+    box-sizing:border-box!important;width:min(1240px,calc(100% - 48px))!important;
+    max-width:1240px!important;height:68px!important;min-height:68px!important;
+    margin-inline:auto!important;padding:0!important;display:flex!important;
+    flex-direction:row!important;direction:rtl!important;align-items:center!important;
+    justify-content:space-between!important;gap:clamp(16px,2vw,30px)!important;
+  }
+  .global-header:not(:has(.dz-public-header-brand)) .global-header-inner>.global-brand {
+    display:inline-flex!important;order:1!important;flex:0 0 150px!important;
+    width:150px!important;max-width:150px!important;height:48px!important;
+    align-items:center!important;justify-content:flex-start!important;overflow:visible!important;
+  }
+  .global-header:not(:has(.dz-public-header-brand)) .global-header-inner>.dz-desktop-nav {
+    display:flex!important;order:2!important;flex:1 1 auto!important;min-width:0!important;
+    align-items:center!important;justify-content:center!important;
+    gap:clamp(15px,2vw,28px)!important;white-space:nowrap!important;
+  }
+  .global-header:not(:has(.dz-public-header-brand)) .global-header-inner>.dz-desktop-nav a {
+    display:inline-flex!important;min-height:42px!important;align-items:center!important;
+    padding:0 3px!important;color:#f0f4f1!important;font-size:14px!important;
+    font-weight:800!important;text-decoration:none!important;border-bottom:2px solid transparent!important;
+  }
+  .global-header:not(:has(.dz-public-header-brand)) .global-header-inner>.dz-desktop-nav a:hover,
+  .global-header:not(:has(.dz-public-header-brand)) .global-header-inner>.dz-desktop-nav a.active {
+    color:#22e66a!important;border-bottom-color:#22e66a!important;
+  }
+  .global-header:not(:has(.dz-public-header-brand)) .global-header-inner>.global-header-actions {
+    position:relative!important;top:auto!important;right:auto!important;z-index:3002!important;
+    order:3!important;display:flex!important;width:auto!important;height:auto!important;
+    flex:0 0 auto!important;align-items:center!important;justify-content:flex-end!important;
+    gap:12px!important;direction:ltr!important;
+  }
+  .global-header:not(:has(.dz-public-header-brand)) .global-header-actions>* {
+    display:flex!important;
+  }
+  .global-header:not(:has(.dz-public-header-brand)) .global-header-actions>.dz-public-header-brand {display:none!important}
+  .global-header:not(:has(.dz-public-header-brand)) .global-header-actions .hamburger-btn {
+    display:flex!important;position:relative!important;width:42px!important;height:42px!important;
+    flex:0 0 42px!important;align-items:center!important;justify-content:center!important;
+    flex-direction:column!important;gap:5px!important;padding:0!important;
+    border:1px solid rgba(39,230,105,.42)!important;border-radius:11px!important;
+    background:rgba(8,31,17,.88)!important;
+  }
+  .global-header:not(:has(.dz-public-header-brand)) .global-header-actions .global-balance {display:flex!important}
+  .global-header:not(:has(.dz-public-header-brand)) .global-header-actions .notification-bell-wrap {display:flex!important}
+  .global-header:not(:has(.dz-public-header-brand)) .global-header-actions .global-login-link {display:none!important}
+}
