@@ -4,15 +4,26 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 
 const BAIT_CLASSES = ["adsbox","ad-banner","ad-placement","ad-unit","advertisement","adsbygoogle","ad-container","ad-slot","google-ad","ad-zone"];
+const ADSENSE_PROBE_URL = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6248505352568833";
 
-function isAdScriptBlocked() {
-  const scripts = [...document.querySelectorAll('script[src*="pagead/js/adsbygoogle.js"]')];
-  if (!scripts.length) return null;
-  return scripts.some((script) => {
-    if (script.dataset.dzLoadState === "loaded") return false;
-    if (script.dataset.dzLoadState === "blocked") return true;
-    return script.readyState === "complete" && !window.adsbygoogle;
-  });
+async function probeAdNetwork() {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 4500);
+  try {
+    // A no-cors fetch checks whether the ad host is reachable without executing
+    // another copy of AdSense or inserting a second ad script into the page.
+    await fetch(ADSENSE_PROBE_URL, {
+      method: "GET",
+      mode: "no-cors",
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    return "reachable";
+  } catch {
+    return "failed";
+  } finally {
+    window.clearTimeout(timeout);
+  }
 }
 
 export default function AdBlockGuard() {
@@ -40,24 +51,37 @@ export default function AdBlockGuard() {
       Object.assign(el.style,{position:"fixed",left:"-10000px",top:"0",width:"20px",height:"20px",overflow:"hidden",pointerEvents:"none"});
       document.body.appendChild(el);return el;
     });
-    const check=()=>{
-      if(!active)return;
-      const baitHidden=baits.some(el=>{
-        const s=getComputedStyle(el),r=el.getBoundingClientRect();
-        return s.display==="none"||s.visibility==="hidden"||Number(s.opacity)===0||r.width===0||r.height===0;
-      });
-      const scriptBlocked=isAdScriptBlocked();
-      // Only block when a cosmetic filter or a positively failed ad script is observed.
-      setBlocked(baitHidden||scriptBlocked===true);
+
+    const inspectBaits=()=>baits.some(el=>{
+      const s=getComputedStyle(el),r=el.getBoundingClientRect();
+      return s.display==="none"||s.visibility==="hidden"||Number(s.opacity)===0||r.width===0||r.height===0;
+    });
+
+    const existingScript=document.querySelector('script[src*="pagead/js/adsbygoogle.js"]');
+    let finished=false;
+    const finish=(networkResult)=>{
+      if(!active||finished)return;
+      finished=true;
+      const baitHidden=inspectBaits();
+      // A network failure counts only while the browser reports an online state.
+      // If the request times out or the device is offline, do not accuse the user.
+      const networkBlocked=networkResult==="failed"&&navigator.onLine;
+      setBlocked(baitHidden||networkBlocked);
       setChecking(false);
     };
-    const script=document.querySelector('script[src*="pagead/js/adsbygoogle.js"]');
-    const onLoad=()=>{if(script)script.dataset.dzLoadState="loaded";check();};
-    const onError=()=>{if(script)script.dataset.dzLoadState="blocked";check();};
-    script?.addEventListener("load",onLoad);
-    script?.addEventListener("error",onError);
-    const timer=window.setTimeout(check,1800);
-    return ()=>{active=false;window.clearTimeout(timer);script?.removeEventListener("load",onLoad);script?.removeEventListener("error",onError);baits.forEach(el=>el.remove());};
+
+    const timer=window.setTimeout(()=>finish("unknown"),5500);
+    // Do not inject/execute a duplicate AdSense script. A lightweight no-cors
+    // request independently tests whether the ad network is being filtered.
+    probeAdNetwork().then(result=>finish(result));
+    // Existing AdSense script may already have failed before this component mounted.
+    if(existingScript?.dataset.dzLoadState==="blocked")finish("failed");
+
+    return ()=>{
+      active=false;
+      window.clearTimeout(timer);
+      baits.forEach(el=>el.remove());
+    };
   },[authReady,userId,attempt]);
 
   if(!authReady||!userId||checking||!blocked)return null;
