@@ -9891,3 +9891,31 @@ input:focus, textarea:focus, select:focus {
     padding: 10px 0 0 !important;
   }
 }
+
+
+/* Desktop header logo: keep the brand mark compact and prevent uploaded logo dimensions from expanding the page. */
+@media (min-width: 761px) {
+  .global-header .global-brand {
+    display: inline-flex !important;
+    align-items: center !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: 190px !important;
+    height: 52px !important;
+    overflow: hidden !important;
+  }
+  .global-header .global-brand-logo {
+    display: block !important;
+    width: 52px !important;
+    height: 52px !important;
+    min-width: 52px !important;
+    max-width: 52px !important;
+    min-height: 52px !important;
+    max-height: 52px !important;
+    flex: 0 0 52px !important;
+    object-fit: contain !important;
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+  }
+}
