@@ -11216,3 +11216,139 @@ input:focus, textarea:focus, select:focus {
   writing-mode: horizontal-tb !important;
   text-align: right !important;
 }
+
+
+/* Task cards: keep the availability badge with the title, not inside the icon column. */
+.offers-page .dz-task-offer-card {
+  direction: rtl !important;
+  display: grid !important;
+  grid-template-columns: 76px minmax(0, 1fr) !important;
+  grid-template-areas:
+    "image content"
+    "image reward"
+    "action action" !important;
+  align-items: center !important;
+  column-gap: 16px !important;
+  row-gap: 12px !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+.offers-page .dz-task-offer-card .dz-task-card-top {
+  grid-area: image !important;
+  grid-column: 1 !important;
+  grid-row: 1 / span 2 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 76px !important;
+  min-width: 76px !important;
+  max-width: 76px !important;
+  min-height: 76px !important;
+  overflow: hidden !important;
+}
+.offers-page .dz-task-offer-card .dz-task-card-icon {
+  display: grid !important;
+  place-items: center !important;
+  width: 68px !important;
+  height: 68px !important;
+  min-width: 68px !important;
+  max-width: 68px !important;
+  padding: 7px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+.offers-page .dz-task-offer-card .dz-task-card-icon img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+}
+.offers-page .dz-task-offer-card .dz-task-card-copy {
+  grid-area: content !important;
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  gap: 5px !important;
+  text-align: right !important;
+}
+.offers-page .dz-task-offer-card .dz-task-availability {
+  position: static !important;
+  display: inline-flex !important;
+  align-self: flex-start !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  max-width: 100% !important;
+  min-height: 26px !important;
+  margin: 0 0 2px !important;
+  padding: 4px 9px !important;
+  border: 1px solid rgba(36,220,132,.28) !important;
+  border-radius: 999px !important;
+  background: rgba(18,112,65,.16) !important;
+  color: #8de7b3 !important;
+  font-size: 10px !important;
+  line-height: 1.4 !important;
+  white-space: nowrap !important;
+}
+.offers-page .dz-task-offer-card .dz-task-card-copy h3 {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  text-align: right !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+}
+.offers-page .dz-task-offer-card .dz-task-card-bottom {
+  grid-area: reward !important;
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.offers-page .dz-task-offer-card .dz-task-details-button {
+  grid-area: action !important;
+  grid-column: 1 / -1 !important;
+  grid-row: 3 !important;
+  width: 100% !important;
+  min-height: 44px !important;
+}
+@media (max-width: 760px) {
+  .offers-page .dz-task-offer-card {
+    grid-template-columns: 62px minmax(0,1fr) !important;
+    column-gap: 11px !important;
+    row-gap: 9px !important;
+    padding: 12px !important;
+  }
+  .offers-page .dz-task-offer-card .dz-task-card-top {
+    width: 62px !important;
+    min-width: 62px !important;
+    max-width: 62px !important;
+    min-height: 62px !important;
+  }
+  .offers-page .dz-task-offer-card .dz-task-card-icon {
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px !important;
+    max-width: 56px !important;
+  }
+  .offers-page .dz-task-offer-card .dz-task-availability {
+    min-height: 23px !important;
+    font-size: 9px !important;
+  }
+  .offers-page .dz-task-offer-card .dz-task-card-copy h3 {
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+  }
+}
