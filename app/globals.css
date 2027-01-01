@@ -9848,3 +9848,46 @@ input:focus, textarea:focus, select:focus {
     min-width: 0 !important;
   }
 }
+
+
+/* Desktop homepage banner: prevent the artwork from occupying the whole first viewport. */
+@media (min-width: 761px) {
+  .dz-home-hero {
+    width: 100%;
+    padding: 18px 0 24px !important;
+    overflow: visible !important;
+  }
+  .dz-home-hero > .container {
+    width: min(1180px, calc(100% - 64px)) !important;
+    max-width: 1180px !important;
+    margin-inline: auto !important;
+  }
+  .dz-promo-banner,
+  .dz-promo-banner-image {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: clamp(260px, 34vw, 360px) !important;
+    min-height: 260px !important;
+    max-height: 360px !important;
+    aspect-ratio: auto !important;
+    margin-inline: auto !important;
+    overflow: hidden !important;
+  }
+  .dz-promo-banner-image .dz-home-banner-reference,
+  .dz-promo-banner .dz-home-banner-reference {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    object-position: center !important;
+  }
+  .dz-banner-dots {
+    display: flex !important;
+    justify-content: center !important;
+    padding: 10px 0 0 !important;
+  }
+}
