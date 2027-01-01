@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { supabase } from "../lib/supabase";
 
 const BAIT_CLASSES = ["adsbox","ad-banner","ad-placement","ad-unit","advertisement","adsbygoogle","ad-container","ad-slot","google-ad","ad-zone"];
@@ -27,6 +28,8 @@ async function probeAdNetwork() {
 }
 
 export default function AdBlockGuard() {
+  const pathname = usePathname();
+  const isOffersPage = pathname === "/offers" || pathname === "/offers/";
   const [userId,setUserId] = useState(null);
   const [authReady,setAuthReady] = useState(false);
   const [blocked,setBlocked] = useState(false);
@@ -42,7 +45,7 @@ export default function AdBlockGuard() {
   },[]);
 
   useEffect(()=>{
-    if(!authReady||!userId){setBlocked(false);setChecking(false);return;}
+    if(!isOffersPage||!authReady||!userId){setBlocked(false);setChecking(false);return;}
     let active=true;
     setChecking(true);
     const baits=BAIT_CLASSES.map(className=>{
@@ -82,9 +85,9 @@ export default function AdBlockGuard() {
       window.clearTimeout(timer);
       baits.forEach(el=>el.remove());
     };
-  },[authReady,userId,attempt]);
+  },[isOffersPage,authReady,userId,attempt]);
 
-  if(!authReady||!userId||checking||!blocked)return null;
+  if(!isOffersPage||!authReady||!userId||checking||!blocked)return null;
   return <div className="adblock-gate" role="alertdialog" aria-modal="true" aria-labelledby="adblock-title">
     <section className="adblock-card">
       <div className="adblock-icon" aria-hidden="true">▣</div>
