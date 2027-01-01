@@ -53,10 +53,10 @@ export default function TasksPage(){
     tasks.length===0?<div className="offers-state"><div className="offers-empty-icon">✧</div><strong>لا توجد مهام مسندة إليك حالياً</strong><p>ستظهر هنا المهام التي تضيفها الإدارة أو تُسند تلقائياً عند التسجيل.</p></div>:
     <section className="offers-grid dz-task-grid">{tasks.map(task=><article className="offer-card dz-task-offer-card" key={task.assignment_id}>
      <div className="offer-card-top dz-task-card-top">
-      <span className="offer-icon dz-task-card-icon" aria-hidden="true">{task.icon?.startsWith("http")?<img src={task.icon} alt="" style={{width:"100%",height:"100%",objectFit:"contain"}}/>:task.icon||"🎯"}</span>
-      <span className="offer-available"><i /> {status[task.status]||task.status}</span>
+      <span className="offer-icon dz-task-card-icon" aria-hidden="true">{task.icon?.startsWith("http")?<img src={task.icon} alt="" loading="lazy"/>:task.icon||"🎯"}</span>
      </div>
      <div className="offer-card-copy dz-task-card-copy">
+      <span className="offer-available dz-task-availability"><i /> {status[task.status]||task.status}</span>
       <h3>{task.title}</h3>
       {/* Task description hidden by design: keep only the task title and reward prominent. */}
       {task.expires_at?<small className="dz-task-meta">ينتهي: {new Date(task.expires_at).toLocaleString("ar-DZ")}</small>:null}
