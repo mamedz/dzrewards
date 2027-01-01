@@ -9928,3 +9928,124 @@ input:focus, textarea:focus, select:focus {
     white-space: nowrap;
   }
 }
+
+/* Desktop header cleanup: one brand only, balanced navigation and compact actions. Mobile styles are untouched. */
+@media (min-width: 761px) {
+  .global-header {
+    min-height: 68px !important;
+    height: 68px !important;
+    background: #020b06 !important;
+    border-bottom: 1px solid rgba(25, 224, 91, .7) !important;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, .28) !important;
+  }
+  .global-header-inner {
+    box-sizing: border-box !important;
+    width: min(1240px, calc(100% - 48px)) !important;
+    max-width: 1240px !important;
+    min-height: 68px !important;
+    height: 68px !important;
+    margin-inline: auto !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    direction: rtl !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: clamp(16px, 2vw, 30px) !important;
+  }
+  .global-header-inner > .global-brand {
+    order: 1 !important;
+    display: inline-flex !important;
+    flex: 0 0 150px !important;
+    width: 150px !important;
+    max-width: 150px !important;
+    height: 48px !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    overflow: visible !important;
+    text-decoration: none !important;
+  }
+  .global-header-inner > .global-brand::after {
+    content: "DZ Rewards" !important;
+    display: block !important;
+    color: #f4f7f5 !important;
+    font-size: 19px !important;
+    font-weight: 900 !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+  .global-header-inner > .dz-desktop-nav {
+    order: 2 !important;
+    display: flex !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: clamp(15px, 2.1vw, 30px) !important;
+    white-space: nowrap !important;
+  }
+  .global-header-inner > .dz-desktop-nav a {
+    display: inline-flex !important;
+    min-height: 42px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 3px !important;
+    color: #f0f4f1 !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    text-decoration: none !important;
+    border-bottom: 2px solid transparent !important;
+    transition: color .18s ease, border-color .18s ease !important;
+  }
+  .global-header-inner > .dz-desktop-nav a:hover,
+  .global-header-inner > .dz-desktop-nav a.active {
+    color: #22e66a !important;
+    border-bottom-color: #22e66a !important;
+  }
+  .global-header-inner > .global-header-actions {
+    order: 3 !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 13px !important;
+    direction: ltr !important;
+  }
+  .global-header-actions > .dz-public-header-brand {
+    display: none !important;
+  }
+  .global-header-actions .hamburger-btn {
+    order: 1 !important;
+    width: 42px !important;
+    height: 42px !important;
+    flex: 0 0 42px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    padding: 0 !important;
+    border: 1px solid rgba(39, 230, 105, .42) !important;
+    border-radius: 11px !important;
+    background: rgba(8, 31, 17, .88) !important;
+  }
+  .global-header-actions .hamburger-btn span {
+    width: 19px !important;
+    height: 2px !important;
+    border-radius: 3px !important;
+    background: #f4fff6 !important;
+  }
+  .global-header-actions .global-login-link {
+    order: 2 !important;
+    display: inline-flex !important;
+    min-height: 40px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 13px !important;
+    border-radius: 9px !important;
+    color: #e4ca82 !important;
+    font-size: 13px !important;
+    font-weight: 850 !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+  }
+}
