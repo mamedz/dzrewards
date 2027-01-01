@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 import { BrandLogo } from "../components/BrandProvider";
+import AdPlacement from "../components/AdPlacement";
 
 const benefits = [
   { icon: "▱", title: "عروض متنوعة", detail: "اختر من الفرص المتاحة" },
@@ -62,7 +63,7 @@ export default function Home() {
         </div>
       </section>
 
-
+      <AdPlacement placementKey="adsterra_home" allowAdSense={false} />
 
       <section className="dz-home-v2-benefits container" aria-label="مميزات المنصة">
         {benefits.map((item) => (
