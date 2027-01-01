@@ -262,7 +262,7 @@ function OffersPageContent() {
 
   return (
     <main className="container offers-page" style={{ paddingTop: "22px" }}>
-      <AdPlacement placementKey="offers_top" allowAdSense={false} />
+      <AdPlacement placementKey="adsterra_square" allowAdSense={false} />
 
       <section className="offers-content">
         <div className="offers-section-head">
