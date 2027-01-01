@@ -110,13 +110,13 @@ export default function ReferralsPage() {
         <div className="card referral-stat-card referral-reward-card">
           <span className="referral-stat-icon">🎁</span>
           <h3>مكافأة كل إحالة مؤهلة</h3>
-          <h1>1000 {t("نقطة")}</h1>
+          <h1>10 {t("نقطة")}</h1>
           <div className="referral-terms">
             <p>تُضاف بعد قبول أول عرض مكتمل.</p>
             <p>عمولة إضافية: <strong>1%</strong> من نقاط العروض.</p>
             <p>السحب يتطلب <strong>5 إحالات مؤهلة</strong>.</p>
           </div>
-          <small>مكافآتك المكتسبة: <strong>{(qualifiedCount * 1000).toLocaleString("en-US")} نقطة</strong> · عمولاتك: <strong>{commissionPoints.toFixed(2)} نقطة</strong></small>
+          <small>مكافآتك المكتسبة: <strong>{(qualifiedCount * 10).toLocaleString("en-US")} نقطة</strong> · عمولاتك: <strong>{commissionPoints.toFixed(2)} نقطة</strong></small>
         </div>
       </section>
 
