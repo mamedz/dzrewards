@@ -10601,3 +10601,114 @@ input:focus, textarea:focus, select:focus {
     max-height: min(340px, calc(100vh - 220px)) !important;
   }
 }
+
+
+/* Taller notification centre with clearer Arabic typography and spacing. */
+.notification-popover {
+  width: min(480px, calc(100vw - 28px)) !important;
+  max-height: min(680px, calc(100vh - 88px)) !important;
+  border-radius: 20px !important;
+}
+.notification-popover-head {
+  min-height: 68px !important;
+  padding: 18px 22px !important;
+}
+.notification-popover-head strong {
+  font-size: 18px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0 !important;
+}
+.notification-popover-head span {
+  font-size: 12px !important;
+  line-height: 1.7 !important;
+  white-space: nowrap !important;
+}
+.notification-popover-list {
+  max-height: 480px !important;
+  overscroll-behavior: contain !important;
+}
+.notification-popover-item {
+  grid-template-columns: 48px minmax(0, 1fr) 8px !important;
+  gap: 14px !important;
+  padding: 17px 18px !important;
+  min-height: 88px !important;
+}
+.notification-item-icon {
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  border-radius: 14px !important;
+  font-size: 21px !important;
+  background: linear-gradient(145deg, rgba(224,189,104,.17), rgba(224,189,104,.07)) !important;
+  border: 1px solid rgba(224,189,104,.2) !important;
+}
+.notification-item-copy {
+  gap: 5px !important;
+  align-self: center !important;
+}
+.notification-item-copy strong {
+  color: #f2d17c !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  line-height: 1.65 !important;
+  overflow-wrap: break-word !important;
+}
+.notification-item-copy small {
+  color: #e0e9e2 !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1.8 !important;
+  -webkit-line-clamp: 3 !important;
+  overflow-wrap: break-word !important;
+}
+.notification-item-copy time {
+  color: #9aaba0 !important;
+  font-size: 11px !important;
+  line-height: 1.6 !important;
+  margin-top: 2px !important;
+}
+.notification-popover-item > i {
+  margin-top: 7px !important;
+  width: 8px !important;
+  height: 8px !important;
+}
+.notification-popover-footer {
+  min-height: 58px !important;
+  padding: 15px 20px !important;
+}
+.notification-popover-footer a,
+.notification-popover-footer button {
+  font-size: 12px !important;
+  line-height: 1.7 !important;
+}
+@media (min-width: 761px) {
+  .global-header:not(:has(.dz-public-header-brand)) .notification-bell-wrap .notification-popover {
+    top: 94px !important;
+    width: min(480px, calc(100vw - 44px)) !important;
+    max-height: min(680px, calc(100vh - 116px)) !important;
+  }
+  .global-header:not(:has(.dz-public-header-brand)) .notification-bell-wrap .notification-popover-list {
+    max-height: min(480px, calc(100vh - 240px)) !important;
+  }
+}
+@media (max-width: 760px) {
+  .notification-popover {
+    max-height: calc(100vh - 84px) !important;
+  }
+  .notification-popover-list {
+    max-height: min(430px, calc(100vh - 220px)) !important;
+  }
+  .notification-popover-item {
+    grid-template-columns: 42px minmax(0, 1fr) 7px !important;
+    gap: 10px !important;
+    padding: 14px 13px !important;
+    min-height: 78px !important;
+  }
+  .notification-item-icon {
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+  }
+  .notification-item-copy strong { font-size: 13px !important; }
+  .notification-item-copy small { font-size: 12px !important; }
+}
