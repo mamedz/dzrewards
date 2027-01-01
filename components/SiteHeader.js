@@ -11,7 +11,8 @@ const iconDefaults = { "/":"🏠", "/offers":"🎁", "/tasks":"📋", "/wallet":
 
 const links = [
   { href: "/", label: "الصفحة الرئيسية" },
-  { href: "/offers", label: "العروض والمهام" },
+  { href: "/offers", label: "العروض" },
+  { href: "/tasks", label: "المهام" },
   { href: "/wallet", label: "المحفظة" },
   { href: "/withdrawals", label: "السحب" },
   { href: "/referrals", label: "الإحالات" },
@@ -340,8 +341,8 @@ export default function SiteHeader() {
                   {(() => {
                     const core = [
                       { href: "/", label: "الرئيسية", icon: "🏠" },
-                      { href: "/offers", label: "العروض المتاحة", icon: "🎁" },
-                      { href: "/tasks", label: "مهامي", icon: "📋" },
+                      { href: "/offers", label: "العروض", icon: "🎁" },
+                      { href: "/tasks", label: "المهام", icon: "📋" },
                       { href: "/wallet", label: "المحفظة وسجل النقاط", icon: "👛" },
                       { href: "/withdrawals", label: "السحب وسجل الطلبات", icon: "💸" },
                       { href: "/referrals", label: "الإحالات", icon: "👥" },
@@ -354,7 +355,17 @@ export default function SiteHeader() {
                     ];
                     const configured = [...menuLinks, ...core].filter(item => item.href !== "/community");
                     const unique = configured.filter((item, index, all) => all.findIndex(other => other.href === item.href) === index);
-                    return unique.map(item => <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}><span>{item.icon || "🔹"}</span>{item.label}{item.href === "/notifications" && unreadNotifications > 0 ? <i>{unreadNotifications}</i> : null}</Link>);
+                    const normalized = unique.map(item => ({
+                      ...item,
+                      label: item.href === "/offers" ? "العروض" : item.href === "/tasks" ? "المهام" : item.label
+                    }));
+                    const ordered = normalized.sort((a, b) => {
+                      const priority = { "/": 0, "/offers": 1, "/tasks": 2 };
+                      const pa = priority[a.href] ?? 10;
+                      const pb = priority[b.href] ?? 10;
+                      return pa - pb;
+                    });
+                    return ordered.map(item => <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}><span>{item.icon || "🔹"}</span>{item.label}{item.href === "/notifications" && unreadNotifications > 0 ? <i>{unreadNotifications}</i> : null}</Link>);
                   })()}
                   {isOwner ? <Link href="/admin/owner" className="admin-menu-link"><span>✦</span>مركز تحكم المالك</Link> : null}
                 </div>
