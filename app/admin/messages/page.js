@@ -62,7 +62,10 @@ export default function AdminMessagesPage() {
       else {
         const list = data || [];
         setUsers(list);
-        if (list.length) setSelectedId(list[0].user_id);
+        const requestedUserId = new URLSearchParams(window.location.search).get("user");
+        const requestedUser = requestedUserId && list.some((item) => item.user_id === requestedUserId);
+        if (requestedUser) setSelectedId(requestedUserId);
+        else if (list.length) setSelectedId(list[0].user_id);
       }
       setLoading(false);
     })();
@@ -75,7 +78,7 @@ export default function AdminMessagesPage() {
     setError("");
     const { data, error: loadError } = await supabase
       .from("admin_messages")
-      .select("id,user_id,sender_id,message,created_at,read_at")
+      .select("id,user_id,sender_id,message,attachment_path,created_at,read_at")
       .eq("user_id", selectedId)
       .order("created_at", { ascending: true });
     if (loadError) setError("تعذر تحميل المحادثة. تحقق من صلاحيات قراءة الرسائل.");
