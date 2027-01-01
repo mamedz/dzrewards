@@ -81,14 +81,12 @@ export default function AdBlockGuard() {
       return element;
     });
 
-    // Network probe: catches blockers that block the actual AdSense host but leave bait visible.
-    const probe = document.createElement("script");
-    probe.async = true;
-    probe.src = ADSENSE_PROBE_URL;
-    probe.dataset.dzAdblockProbe = "true";
-    probe.onload = () => { scriptLoaded = true; finishIfReady(); };
-    probe.onerror = () => { scriptFailed = true; finishIfReady(); };
-    document.head.appendChild(probe);
+    // Observe the site's existing AdSense script; never inject a duplicate copy.
+    const existingAdScript = document.querySelector('script[src*="pagead/js/adsbygoogle.js"]');
+    if (existingAdScript) {
+      existingAdScript.addEventListener("load", () => { scriptLoaded = true; finishIfReady(); }, { once: true });
+      existingAdScript.addEventListener("error", () => { scriptFailed = true; finishIfReady(); }, { once: true });
+    }
 
     const finishIfReady = () => {
       if (!active || finished || (!scriptLoaded && !scriptFailed)) return;
@@ -122,7 +120,6 @@ export default function AdBlockGuard() {
       active = false;
       window.clearTimeout(timer);
       baits.forEach((element) => element.remove());
-      probe.remove();
     };
   }, [authReady, userId, attempt]);
 
