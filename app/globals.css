@@ -9893,7 +9893,7 @@ input:focus, textarea:focus, select:focus {
 }
 
 
-/* Desktop header: hide the problematic uploaded logo and keep a simple text brand. Mobile logo remains unchanged. */
+/* Desktop header: hide both uploaded header logo images; keep the text brand. Mobile remains unchanged. */
 @media (min-width: 761px) {
   .global-header .global-brand {
     display: inline-flex !important;
@@ -9904,8 +9904,19 @@ input:focus, textarea:focus, select:focus {
     height: 52px !important;
     overflow: hidden !important;
   }
-  .global-header .global-brand-logo {
+  .global-header .global-brand-logo,
+  .global-header .dz-public-header-logo {
     display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    max-width: 0 !important;
+    max-height: 0 !important;
+  }
+  .global-header .dz-public-header-brand img {
+    display: none !important;
+  }
+  .global-header .dz-public-header-brand > span {
+    display: inline-flex !important;
   }
   .global-header .global-brand::after {
     content: "DZ Rewards";
