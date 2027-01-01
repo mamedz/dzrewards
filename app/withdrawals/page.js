@@ -33,6 +33,8 @@ export default function WithdrawalsPage() {
   const [qualifiedReferrals, setQualifiedReferrals] = useState(0);
   const [withdrawalReferralExempt, setWithdrawalReferralExempt] = useState(false);
   const [referralsLoadError, setReferralsLoadError] = useState(false);
+  const [mandatoryTasks, setMandatoryTasks] = useState([]);
+  const [mandatoryTasksError, setMandatoryTasksError] = useState(false);
 
   async function loadRequests() {
     const { data: auth, error: authError } = await supabase.auth.getUser();
@@ -40,6 +42,9 @@ export default function WithdrawalsPage() {
       router.replace("/login");
       return;
     }
+
+    const { data: mandatoryData, error: mandatoryError } = await supabase.rpc("user_list_my_withdrawal_tasks");
+    if (!mandatoryError) setMandatoryTasks(mandatoryData || []); else setMandatoryTasksError(true);
 
     const { data: exemptionData, error: exemptionError } = await supabase.rpc("my_withdrawal_referral_exemption");
     if (!exemptionError) setWithdrawalReferralExempt(exemptionData === true);
@@ -84,6 +89,8 @@ export default function WithdrawalsPage() {
       return;
     }
 
+    if (mandatoryTasksError) { setMessage("تعذر التحقق من المهام الإجبارية للسحب. حدّث الصفحة قبل المحاولة."); return; }
+    if (mandatoryTasks.some(task => task.status !== "approved")) { setMessage("أكمل المهام الإجبارية للسحب وانتظر اعتماد إنجازها من الإدارة."); return; }
     if (qualifiedReferrals < 5 && !withdrawalReferralExempt) {
       setMessage(`للسحب يجب إكمال 5 إحالات مؤهلة. لديك ${qualifiedReferrals} وتحتاج ${5 - qualifiedReferrals} أخرى.`);
       return;
@@ -192,6 +199,14 @@ export default function WithdrawalsPage() {
           <div><small>شرط السحب</small><strong>{withdrawalReferralExempt ? "استثناء إداري" : referralsLoadError ? "تعذر التحقق" : <>5 إحالات</>}</strong></div>
         </div>
       </section>
+
+      {mandatoryTasks.length > 0 || mandatoryTasksError ? <section className="card" style={{ marginTop: 18 }}>
+        <h2>المهام المطلوبة قبل السحب</h2>
+        {mandatoryTasksError ? <p role="alert">تعذر تحميل شروط المهام حالياً. حدّث الصفحة للمحاولة مجدداً.</p> : mandatoryTasks.map(task => <div key={task.task_id} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:"10px 12px",border:"1px solid var(--border)",borderRadius:12,marginTop:8}}>
+          <strong><span aria-hidden="true" style={{fontSize:23,marginInlineEnd:8}}>{task.icon||"🎯"}</span>{task.title}</strong>
+          <span style={{whiteSpace:"nowrap"}}>{task.status==="approved"?"✓ مكتملة":task.status==="submitted"?"قيد المراجعة":"غير مكتملة"}</span>
+        </div>)}
+      </section> : null}
 
       <section className="card withdrawal-form-card">
         <h2><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m21 3-7.2 18-3.7-7.1L3 10.2 21 3Z"/><path d="m10.1 13.9 5-5"/></svg></span> {t("إنشاء طلب سحب")}</h2>
