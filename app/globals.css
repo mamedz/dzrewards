@@ -9748,3 +9748,41 @@ input:focus, textarea:focus, select:focus {
   }
   .dz-task-modal-proof { margin: 12px 0 8px !important; gap: 9px !important; }
 }
+
+/* Mobile offer details: reserve space for the fixed site header and bottom navigation. */
+@media (max-width: 560px) {
+  .offer-modal-backdrop {
+    box-sizing: border-box !important;
+    inset: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: max(12px, env(safe-area-inset-top)) 10px calc(112px + env(safe-area-inset-bottom)) !important;
+    overflow: hidden !important;
+  }
+  .offer-modal {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: calc(100dvh - 250px) !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px 14px 14px !important;
+    border-radius: 18px !important;
+  }
+  .offer-modal h2 {
+    margin: 10px 0 5px !important;
+    font-size: clamp(19px, 5vw, 24px) !important;
+    line-height: 1.35 !important;
+    overflow-wrap: anywhere;
+  }
+  .offer-modal-intro { font-size: 12px !important; line-height: 1.65 !important; }
+  .offer-modal-reward { margin: 10px 0 !important; padding: 11px 12px !important; }
+  .offer-modal-section { padding: 11px 0 !important; }
+  .offer-modal-section h3, .offer-modal-steps h3 { margin-bottom: 6px !important; font-size: 14px !important; }
+  .offer-modal-section p { font-size: 12px !important; line-height: 1.65 !important; }
+  .offer-modal-steps { gap: 8px !important; padding: 11px !important; }
+  .offer-modal-launch { margin-top: 12px !important; padding: 12px !important; font-size: 14px !important; }
+}
