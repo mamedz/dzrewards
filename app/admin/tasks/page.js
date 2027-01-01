@@ -38,8 +38,18 @@ export default function AdminTasksPage(){
  function edit(task){setForm({...task,reward_points:String(task.reward_points),expires_at:task.expires_at?new Date(task.expires_at).toISOString().slice(0,16):"",proof_type:task.proof_type||"text",required_for_withdrawal:task.required_for_withdrawal===true,icon:task.icon||""});setIconFile(null);setIconPreview(task.icon||"");window.scrollTo({top:0,behavior:"smooth"});}
  async function save(e){
   e.preventDefault();setSaving(true);setError("");setNotice("");
-  const {data,error}=await supabase.rpc("admin_save_task",{p_task_id:form.id,p_title:form.title,p_description:form.description,p_reward_points:Number(form.reward_points),p_action_url:form.action_url||null,p_is_active:form.is_active,p_assign_to_new_users:form.assign_to_new_users,p_expires_at:form.expires_at?new Date(form.expires_at).toISOString():null,p_proof_type:form.proof_type,p_required_for_withdrawal:access.owner?form.required_for_withdrawal:false,p_icon:form.icon||"🎯"});
-  setSaving(false);if(error){setError(error.message);return;}setNotice("تم حفظ المهمة بنجاح.");setForm(blank);await refresh();
+  let iconUrl=form.icon||"🎯";
+  if(iconFile){
+   const extension=iconFile.type==="image/png"?"png":iconFile.type==="image/webp"?"webp":"jpg";
+   const path=(form.id||crypto.randomUUID())+"/"+Date.now()+"."+extension;
+   const {error:uploadError}=await supabase.storage.from("dz-task-icons").upload(path,iconFile,{cacheControl:"31536000",contentType:iconFile.type,upsert:false});
+   if(uploadError){setSaving(false);setError("تعذر رفع أيقونة المهمة: "+uploadError.message);return;}
+   const {data:publicData}=supabase.storage.from("dz-task-icons").getPublicUrl(path);
+   iconUrl=publicData?.publicUrl||"";
+   if(!iconUrl){setSaving(false);setError("تعذر إنشاء رابط صورة الأيقونة.");return;}
+  }
+  const {data,error}=await supabase.rpc("admin_save_task",{p_task_id:form.id,p_title:form.title,p_description:form.description,p_reward_points:Number(form.reward_points),p_action_url:form.action_url||null,p_is_active:form.is_active,p_assign_to_new_users:form.assign_to_new_users,p_expires_at:form.expires_at?new Date(form.expires_at).toISOString():null,p_proof_type:form.proof_type,p_required_for_withdrawal:access.owner?form.required_for_withdrawal:false,p_icon:iconUrl});
+  setSaving(false);if(error){setError(error.message);return;}setNotice("تم حفظ المهمة بنجاح.");setForm(blank);setIconFile(null);setIconPreview("");await refresh();
  }
  async function assign(task){
   setError("");setNotice("");
