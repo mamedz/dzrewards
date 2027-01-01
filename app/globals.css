@@ -10973,3 +10973,65 @@ input:focus, textarea:focus, select:focus {
     max-width: 42px !important;
   }
 }
+
+
+/* Notification row sizing override: explicit grid tracks keep Arabic copy wide. */
+.notification-popover-list > .notification-popover-item {
+  display: grid !important;
+  grid-template-columns: 48px minmax(0, 1fr) 8px !important;
+  grid-auto-flow: row !important;
+  direction: ltr !important;
+  align-items: center !important;
+  justify-items: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  gap: 14px !important;
+}
+.notification-popover-list > .notification-popover-item > .notification-item-icon {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  width: 48px !important;
+  min-width: 48px !important;
+  max-width: 48px !important;
+}
+.notification-popover-list > .notification-popover-item > .notification-item-copy {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  flex: none !important;
+  direction: rtl !important;
+  writing-mode: horizontal-tb !important;
+  text-align: right !important;
+  overflow: hidden !important;
+}
+.notification-popover-list > .notification-popover-item > .notification-item-copy > * {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  writing-mode: horizontal-tb !important;
+  direction: rtl !important;
+  text-align: right !important;
+}
+.notification-popover-list > .notification-popover-item > i {
+  grid-column: 3 !important;
+  grid-row: 1 !important;
+  justify-self: center !important;
+}
+@media (max-width: 760px) {
+  .notification-popover-list > .notification-popover-item {
+    grid-template-columns: 42px minmax(0, 1fr) 7px !important;
+    gap: 10px !important;
+  }
+  .notification-popover-list > .notification-popover-item > .notification-item-icon {
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+  }
+}
