@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
+import AdPlacement from "../../components/AdPlacement";
 
 const number = (value) => Number(value || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
 
@@ -164,6 +165,8 @@ export default function DashboardPage() {
         <Link href="/wallet"><span aria-hidden="true">👛</span>المحفظة</Link>
         <Link href="/support"><span aria-hidden="true">🛟</span>الدعم</Link>
       </nav>
+
+      <AdPlacement placementKey="adsterra_square" allowAdSense={false} />
 
       <section className="dz-reference-offers-section">
         <div className="dz-reference-section-title"><h2>🔥 أهم العروض المتاحة</h2><Link href="/offers">عرض الكل ←</Link></div>
