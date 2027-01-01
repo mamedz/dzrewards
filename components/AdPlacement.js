@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 
 const ADSTERRA_UNITS = {
@@ -19,14 +19,43 @@ const fallback = {
 };
 
 function AdsterraFrame({ unit, label }) {
-  const srcDoc = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;display:flex;justify-content:center;overflow:hidden;background:transparent"><script>window.atOptions={key:"${unit.key}",format:"iframe",height:${unit.height},width:${unit.width},params:{}};<\/script><script data-cfasync="false" src="https://bauval.org/22/${unit.key}"><\/script></body></html>`;
-  return <iframe
-    title={label || "إعلان"}
-    srcDoc={srcDoc}
-    loading="lazy"
-    referrerPolicy="strict-origin-when-cross-origin"
-    sandbox="allow-scripts allow-forms allow-popups"
-    style={{ display: "block", width: unit.width, height: unit.height, maxWidth: "100%", margin: "0 auto", border: 0, background: "transparent" }}
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return undefined;
+
+    // Run the publisher's supplied tag in the page context, as intended by its embed code.
+    // The previous sandboxed srcDoc iframe prevented the ad tag from initializing correctly.
+    container.replaceChildren();
+    window.atOptions = {
+      key: unit.key,
+      format: "iframe",
+      height: unit.height,
+      width: unit.width,
+      params: {}
+    };
+
+    const script = document.createElement("script");
+    script.type = "text/javascript";
+    script.async = false;
+    script.dataset.cfasync = "false";
+    script.src = `https://bauval.org/22/${unit.key}`;
+    container.appendChild(script);
+
+    return () => {
+      container.replaceChildren();
+      if (window.atOptions?.key === unit.key) {
+        try { delete window.atOptions; } catch { window.atOptions = undefined; }
+      }
+    };
+  }, [unit.key, unit.width, unit.height]);
+
+  return <div
+    ref={containerRef}
+    role="region"
+    aria-label={label || "إعلان"}
+    style={{ width: "100%", maxWidth: unit.width, height: unit.height, minHeight: unit.height, margin: "0 auto", overflow: "hidden", display: "flex", justifyContent: "center", alignItems: "center" }}
   />;
 }
 
