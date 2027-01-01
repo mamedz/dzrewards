@@ -181,7 +181,7 @@ export default function AdminMessagesPage() {
   }
 
   return (
-    <main className="container" style={{ maxWidth: 1100, paddingTop: 24, minHeight: "70vh" }}>
+    <main className="container admin-support-inbox" style={{ maxWidth: 1100, paddingTop: 24, minHeight: "70vh" }}>
       <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
         <Link href="/admin" className="btn btn-outline">مركز الإدارة</Link>
         <Link href="/admin/notifications" className="btn btn-outline">الإشعارات</Link>
@@ -294,16 +294,17 @@ export default function AdminMessagesPage() {
                   </article>;
                 }) : <p className="support-chat-state">لا توجد رسائل في هذه المحادثة بعد.</p>}
               </div>
-              <form className="support-chat-compose" onSubmit={sendMessage}>
-                <label htmlFor="admin-reply">اكتب ردك</label>
-                <textarea id="admin-reply" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={2000} rows={4} placeholder="اكتب رسالتك للمستخدم..." className="admin-support-reply" />
-                <label className="support-attach-label" htmlFor="admin-support-attachment">📷 إرفاق صورة (اختياري)</label>
-                <input id="admin-support-attachment" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setAttachment(e.target.files?.[0] || null)} />
-                {attachment ? <small>الصورة المختارة: {attachment.name} · {(attachment.size / 1024 / 1024).toFixed(2)} MB</small> : <small>JPG أو PNG أو WEBP، بحد أقصى 4 MB.</small>}
-                <div className="support-chat-compose-footer">
-                  <small>{draft.length}/2000</small>
-                  <button type="submit" className="btn" disabled={sending || (!draft.trim() && !attachment)}>{sending ? "جارٍ الإرسال..." : "إرسال الرد"}</button>
+              <form className="support-chat-compose admin-support-compose" onSubmit={sendMessage}>
+                <div className="support-compose-input-shell">
+                  <textarea id="admin-reply" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={2000} rows={2} placeholder="اكتب ردك للمستخدم..." className="admin-support-reply" aria-label="اكتب ردك للمستخدم" />
+                  <div className="support-compose-toolbar">
+                    <label className="support-attach-label" htmlFor="admin-support-attachment" aria-label="إرفاق صورة" title="إرفاق صورة"><span aria-hidden="true">＋</span></label>
+                    <input id="admin-support-attachment" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setAttachment(e.target.files?.[0] || null)} />
+                    <button className="support-send-icon" type="submit" aria-label="إرسال الرد" title="إرسال الرد" disabled={sending || (!draft.trim() && !attachment)}>{sending ? <span className="support-send-loading">…</span> : <span aria-hidden="true">↑</span>}</button>
+                  </div>
                 </div>
+                {attachment ? <div className="support-file-selected">تم اختيار الصورة: {attachment.name} · {(attachment.size / 1024 / 1024).toFixed(2)} MB <button type="button" onClick={() => { setAttachment(null); const input = document.getElementById("admin-support-attachment"); if (input) input.value = ""; }} aria-label="إزالة الصورة">×</button></div> : null}
+                <div className="support-compose-count"><small>{draft.length}/2000</small><small>JPG أو PNG أو WEBP · الحد الأقصى 4 MB</small></div>
               </form>
             </> : <p style={{ textAlign: "center", padding: 40 }}>لا يوجد مستخدمون لعرض محادثاتهم.</p>}
           </section>
