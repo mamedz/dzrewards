@@ -10049,3 +10049,91 @@ input:focus, textarea:focus, select:focus {
     text-decoration: none !important;
   }
 }
+
+
+/* Desktop minimal navigation: hamburger only; mobile header remains unchanged. */
+@media (min-width: 761px) {
+  .global-header {
+    position: relative !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    z-index: 5000 !important;
+  }
+  .global-header-inner {
+    width: 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+  .global-header-inner > .global-brand,
+  .global-header-inner > .dz-desktop-nav {
+    display: none !important;
+  }
+  .global-header-inner > .global-header-actions {
+    position: fixed !important;
+    top: 18px !important;
+    right: 22px !important;
+    z-index: 5010 !important;
+    display: block !important;
+    width: 48px !important;
+    height: 48px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .global-header-actions > :not(.hamburger-btn) {
+    display: none !important;
+  }
+  .global-header-actions .hamburger-btn {
+    position: relative !important;
+    display: flex !important;
+    width: 48px !important;
+    height: 48px !important;
+    flex: 0 0 48px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    padding: 0 !important;
+    border: 1px solid rgba(35, 230, 105, .62) !important;
+    border-radius: 14px !important;
+    background: linear-gradient(145deg, #092315, #031008) !important;
+    box-shadow: 0 5px 20px rgba(0,0,0,.28), 0 0 18px rgba(28,220,90,.12) !important;
+    cursor: pointer !important;
+  }
+  .global-header-actions .hamburger-btn span {
+    display: block !important;
+    width: 21px !important;
+    height: 2px !important;
+    border-radius: 3px !important;
+    background: #f4fff6 !important;
+  }
+  .global-header .menu-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 5001 !important;
+    background: rgba(0, 0, 0, .58) !important;
+    backdrop-filter: blur(3px) !important;
+  }
+  .global-header .global-menu {
+    position: fixed !important;
+    top: 78px !important;
+    right: 22px !important;
+    left: auto !important;
+    z-index: 5002 !important;
+    width: min(360px, calc(100vw - 44px)) !important;
+    max-height: calc(100vh - 100px) !important;
+    overflow-y: auto !important;
+    border: 1px solid rgba(35, 220, 105, .42) !important;
+    border-radius: 18px !important;
+    background: linear-gradient(160deg, #071b10, #030b06) !important;
+    box-shadow: 0 22px 60px rgba(0,0,0,.48), 0 0 24px rgba(20,220,90,.1) !important;
+  }
+}
