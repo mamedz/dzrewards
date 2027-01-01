@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import { useLocale } from "../../components/LocaleProvider";
-import AdPlacement from "../../components/AdPlacement";
 
 const categories = [
   { id: "all", label: "الكل", icon: "✦" },
@@ -262,7 +261,6 @@ function OffersPageContent() {
 
   return (
     <main className="container offers-page" style={{ paddingTop: "22px" }}>
-      <AdPlacement placementKey="adsterra_square" allowAdSense={false} />
 
       <section className="offers-content">
         <div className="offers-section-head">
