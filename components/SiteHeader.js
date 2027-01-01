@@ -233,6 +233,27 @@ export default function SiteHeader() {
       }
     }
     setNotificationOpen(false);
+
+    // Owner notifications should open the exact administration area that needs action.
+    if (isOwner) {
+      const kind = String(item.notification_type || "").toLowerCase();
+      const title = String(item.title || "").toLowerCase();
+      const body = String(item.message || "").toLowerCase();
+      const context = kind + " " + title + " " + body;
+      const userIdMatch = context.match(/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/i);
+      if (/support|message|رسالة|دعم|محادث/.test(context)) {
+        router.push(userIdMatch ? "/admin/messages?user=" + encodeURIComponent(userIdMatch[0]) : "/admin/messages");
+        return;
+      }
+      if (/withdraw|payout|سحب|طلب.*دفع/.test(context)) {
+        router.push("/admin/withdrawals?view=pending");
+        return;
+      }
+      if (/task|proof|submission|مهم[هة]|إثبات|إنجاز/.test(context)) {
+        router.push("/admin/tasks");
+        return;
+      }
+    }
     router.push("/notifications");
   }
 
