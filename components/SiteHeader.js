@@ -181,7 +181,7 @@ export default function SiteHeader() {
         if (!error) setUnreadNotifications(count || 0);
         if (notificationOpen) {
           const { data } = await supabase.from("user_notifications")
-            .select("id,title,message,notification_type,is_read,created_at")
+            .select("id,title,message,notification_type,related_reference,is_read,created_at")
             .eq("user_id", user.id)
             .order("created_at", { ascending: false })
             .limit(8);
@@ -206,7 +206,7 @@ export default function SiteHeader() {
     setNotificationError("");
     try {
       const { data, error } = await supabase.from("user_notifications")
-        .select("id,title,message,notification_type,is_read,created_at")
+        .select("id,title,message,notification_type,related_reference,is_read,created_at")
         .eq("user_id", user.id).order("created_at", { ascending: false }).limit(8);
       if (error) throw error;
       setRecentNotifications(data || []);
@@ -240,7 +240,7 @@ export default function SiteHeader() {
       const title = String(item.title || "").toLowerCase();
       const body = String(item.message || "").toLowerCase();
       const context = kind + " " + title + " " + body;
-      const userIdMatch = context.match(/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/i);
+      const userIdMatch = String(item.related_reference || "").match(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i) || context.match(/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/i);
       if (/support|message|رسالة|دعم|محادث/.test(context)) {
         router.push(userIdMatch ? "/admin/messages?user=" + encodeURIComponent(userIdMatch[0]) : "/admin/messages");
         return;
