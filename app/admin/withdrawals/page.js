@@ -138,6 +138,12 @@ export default function AdminWithdrawalsPage() {
     refreshAll();
   }, []);
 
+  useEffect(() => {
+    const requestId = new URLSearchParams(window.location.search).get("request");
+    if (!requestId || !items.some((item) => item.id === requestId)) return;
+    document.getElementById("withdrawal-" + requestId)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [items]);
+
   async function addCredit(user) {
     const form = creditForms[user.user_id] || {};
     const amount = Number(form.amount);
@@ -313,7 +319,7 @@ export default function AdminWithdrawalsPage() {
           
         </div>
         {filteredWithdrawals.length === 0 ? <p>{withdrawalFilter === "pending" ? "لا توجد طلبات قيد المراجعة حالياً." : "لا توجد طلبات ضمن هذه الحالة."}</p> : filteredWithdrawals.map((item) => (
-          <article key={item.id} className="admin-withdrawal-card">
+          <article key={item.id} id={"withdrawal-" + item.id} className="admin-withdrawal-card">
             <div className="admin-withdrawal-main">
               <div className="admin-withdrawal-top">
                 <strong className="admin-request-amount">{Number(item.amount_points).toLocaleString("en-US")} نقطة</strong>
