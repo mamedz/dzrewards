@@ -7,7 +7,7 @@ import { supabase } from "../lib/supabase";
 import { useLocale } from "./LocaleProvider";
 import { BrandLogo } from "./BrandProvider";
 
-const iconDefaults = { "/":"🏠", "/offers":"🎁", "/tasks":"📋", "/wallet":"👛", "/withdrawals":"💸", "/referrals":"👥", "/dashboard":"📊", "/profile":"👤", "/community":"💬", "/about":"ℹ️", "/contact":"✉️", "/support":"🛟", "/notifications":"🔔" };
+const iconDefaults = { "/":"🏠", "/offers":"🎁", "/tasks":"📋", "/wallet":"👛", "/withdrawals":"💸", "/referrals":"👥", "/dashboard":"📊", "/profile":"👤", "/about":"ℹ️", "/contact":"✉️", "/support":"🛟", "/notifications":"🔔" };
 
 const links = [
   { href: "/", label: "الصفحة الرئيسية" },
@@ -17,7 +17,6 @@ const links = [
   { href: "/referrals", label: "الإحالات" },
   { href: "/dashboard", label: "لوحة التحكم" },
   { href: "/profile", label: "الملف الشخصي" },
-  { href: "/community", label: "غرفة المجتمع" },
   { href: "/about", label: "من نحن" },
   { href: "/support", label: "الدعم الفني" },
   { href: "/contact", label: "اتصل بنا" },
@@ -261,7 +260,7 @@ export default function SiteHeader() {
         </Link>
 
         <nav className="dz-desktop-nav" aria-label="التنقل الرئيسي">
-          {[{href:"/",label:"الرئيسية"},{href:"/offers",label:"العروض"},{href:"/tasks",label:"المهام"},{href:"/withdrawals",label:"السحب"},{href:"/referrals",label:"الإحالات"},{href:"/community",label:"المجتمع"},{href:"/support",label:"المساعدة"}].map((item,index)=><Link key={item.label+index} href={item.href} className={pathname===item.href ? "active" : ""}>{item.label}</Link>)}
+          {[{href:"/",label:"الرئيسية"},{href:"/offers",label:"العروض"},{href:"/tasks",label:"المهام"},{href:"/withdrawals",label:"السحب"},{href:"/referrals",label:"الإحالات"},{href:"/support",label:"المساعدة"}].map((item,index)=><Link key={item.label+index} href={item.href} className={pathname===item.href ? "active" : ""}>{item.label}</Link>)}
         </nav>
         <div className="global-header-actions">
           <button type="button" className={`hamburger-btn ${menuOpen ? "is-open" : ""}`} onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"} aria-expanded={menuOpen}>
@@ -338,13 +337,25 @@ export default function SiteHeader() {
                   </Link>) : <p>لا يوجد نشاط حديث حتى الآن</p>}
                 </section>
                 <div className="dz-menu-shortcuts">
-                  <Link href="/dashboard" className={pathname === "/dashboard" ? "active" : ""}><span>▦</span>لوحة التحكم</Link>
-                  <Link href="/profile" className={pathname === "/profile" ? "active" : ""}><span>♙</span>الملف الشخصي</Link>
-                  <Link href="/profile"><span>⚙</span>إعدادات الحساب</Link>
-                  <Link href="/notifications" className={pathname === "/notifications" ? "active" : ""}><span>♧</span>الإشعارات {unreadNotifications > 0 ? <i>{unreadNotifications}</i> : null}</Link>
-                  <Link href="/support" className={pathname === "/support" ? "active" : ""}><span>🛟</span>الدعم الفني</Link>
-                  <Link href="/wallet" className={pathname === "/wallet" ? "active" : ""}><span>▤</span>سجل النقاط</Link>
-                  <Link href="/withdrawals" className={pathname === "/withdrawals" ? "active" : ""}><span>▣</span>سجل السحب</Link>
+                  {(() => {
+                    const core = [
+                      { href: "/", label: "الرئيسية", icon: "🏠" },
+                      { href: "/offers", label: "العروض المتاحة", icon: "🎁" },
+                      { href: "/tasks", label: "مهامي", icon: "📋" },
+                      { href: "/wallet", label: "المحفظة وسجل النقاط", icon: "👛" },
+                      { href: "/withdrawals", label: "السحب وسجل الطلبات", icon: "💸" },
+                      { href: "/referrals", label: "الإحالات", icon: "👥" },
+                      { href: "/dashboard", label: "لوحة التحكم", icon: "📊" },
+                      { href: "/profile", label: "الملف الشخصي والإعدادات", icon: "👤" },
+                      { href: "/notifications", label: "الإشعارات", icon: "🔔" },
+                      { href: "/support", label: "الدعم الفني", icon: "🛟" },
+                      { href: "/about", label: "من نحن", icon: "ℹ️" },
+                      { href: "/contact", label: "اتصل بنا", icon: "✉️" }
+                    ];
+                    const configured = [...menuLinks, ...core].filter(item => item.href !== "/community");
+                    const unique = configured.filter((item, index, all) => all.findIndex(other => other.href === item.href) === index);
+                    return unique.map(item => <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}><span>{item.icon || "🔹"}</span>{item.label}{item.href === "/notifications" && unreadNotifications > 0 ? <i>{unreadNotifications}</i> : null}</Link>);
+                  })()}
                   {isOwner ? <Link href="/admin/owner" className="admin-menu-link"><span>✦</span>مركز تحكم المالك</Link> : null}
                 </div>
               </>
