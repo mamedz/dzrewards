@@ -203,7 +203,7 @@ export default function WithdrawalsPage() {
       {mandatoryTasks.length > 0 || mandatoryTasksError ? <section className="card" style={{ marginTop: 18 }}>
         <h2>المهام المطلوبة قبل السحب</h2>
         {mandatoryTasksError ? <p role="alert">تعذر تحميل شروط المهام حالياً. حدّث الصفحة للمحاولة مجدداً.</p> : mandatoryTasks.map(task => <div key={task.task_id} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:"10px 12px",border:"1px solid var(--border)",borderRadius:12,marginTop:8}}>
-          <strong><span aria-hidden="true" style={{fontSize:23,marginInlineEnd:8}}>{task.icon||"🎯"}</span>{task.title}</strong>
+          <strong><span aria-hidden="true" style={{display:"inline-flex",width:30,height:30,verticalAlign:"middle",marginInlineEnd:8}}>{task.icon?.startsWith("http")?<img src={task.icon} alt="" style={{width:"100%",height:"100%",objectFit:"contain"}}/>:task.icon||"🎯"}</span>{task.title}</strong>
           <span style={{whiteSpace:"nowrap"}}>{task.status==="approved"?"✓ مكتملة":task.status==="submitted"?"قيد المراجعة":"غير مكتملة"}</span>
         </div>)}
       </section> : null}
