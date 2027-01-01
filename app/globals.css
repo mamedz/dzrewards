@@ -9893,7 +9893,7 @@ input:focus, textarea:focus, select:focus {
 }
 
 
-/* Desktop header logo: keep the brand mark compact and prevent uploaded logo dimensions from expanding the page. */
+/* Desktop header: hide the problematic uploaded logo and keep a simple text brand. Mobile logo remains unchanged. */
 @media (min-width: 761px) {
   .global-header .global-brand {
     display: inline-flex !important;
@@ -9905,17 +9905,15 @@ input:focus, textarea:focus, select:focus {
     overflow: hidden !important;
   }
   .global-header .global-brand-logo {
-    display: block !important;
-    width: 52px !important;
-    height: 52px !important;
-    min-width: 52px !important;
-    max-width: 52px !important;
-    min-height: 52px !important;
-    max-height: 52px !important;
-    flex: 0 0 52px !important;
-    object-fit: contain !important;
-    position: relative !important;
-    inset: auto !important;
-    transform: none !important;
+    display: none !important;
+  }
+  .global-header .global-brand::after {
+    content: "DZ Rewards";
+    display: inline-block;
+    color: #f4f7f5;
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.4;
+    white-space: nowrap;
   }
 }
