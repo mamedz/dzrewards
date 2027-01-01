@@ -10,7 +10,8 @@ export default function AdminTasksPage(){
  const [tasks,setTasks]=useState([]),[users,setUsers]=useState([]),[submissions,setSubmissions]=useState([]);
  const [form,setForm]=useState(blank),[target,setTarget]=useState("all"),[selected,setSelected]=useState([]);
  const [search,setSearch]=useState(""),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
- const [proofUrls,setProofUrls]=useState({});\n const [iconFile,setIconFile]=useState(null),[iconPreview,setIconPreview]=useState("");
+ const [proofUrls,setProofUrls]=useState({});
+ const [iconFile,setIconFile]=useState(null),[iconPreview,setIconPreview]=useState("");
  const [access,setAccess]=useState({manage:false,viewUsers:false,review:false,owner:false});
  const filtered=useMemo(()=>users.filter(u=>[u.email,u.full_name,u.username].some(v=>String(v||"").toLowerCase().includes(search.toLowerCase().trim()))),[users,search]);
  async function refresh(currentAccess=access){
