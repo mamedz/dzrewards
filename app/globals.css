@@ -9786,3 +9786,42 @@ input:focus, textarea:focus, select:focus {
   .offer-modal-steps { gap: 8px !important; padding: 11px !important; }
   .offer-modal-launch { margin-top: 12px !important; padding: 12px !important; font-size: 14px !important; }
 }
+
+
+/* Final mobile modal viewport correction: keep both dialogs between the app header and bottom bar. */
+@media (max-width: 560px) {
+  .dz-task-modal-backdrop,
+  .offer-modal-backdrop {
+    position: fixed !important;
+    top: 88px !important;
+    right: 0 !important;
+    bottom: 78px !important;
+    left: 0 !important;
+    inset: 88px 0 78px 0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 8px 10px !important;
+    overflow: hidden !important;
+    z-index: 999999 !important;
+  }
+  .dz-task-modal,
+  .offer-modal {
+    position: relative !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 560px !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .dz-task-modal { padding: 14px 12px 16px !important; }
+  .offer-modal { padding: 14px 12px 16px !important; }
+  .dz-task-modal-close,
+  .offer-modal-close { position: sticky !important; top: 0 !important; z-index: 2 !important; }
+}
