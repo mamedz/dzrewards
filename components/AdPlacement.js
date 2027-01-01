@@ -64,10 +64,12 @@ export default function AdPlacement({ placementKey = "home_mid", allowAdSense = 
   if (adsterraConfig) {
     const unit = adsterraConfig.all || (mobile ? adsterraConfig.mobile : adsterraConfig.desktop);
     if (!unit) return null;
-    return <section className="home-ad-section" aria-label="إعلان">
-      <div className="container">
-        <div className="home-ad-label">إعلان</div>
-        <AdsterraFrame unit={unit} label="إعلان DZ Rewards" />
+    return <section className="home-ad-section dz-adsterra-section" aria-label="إعلان" style={{ padding: "10px 0 18px" }}>
+      <div className="container" style={{ minHeight: 0, height: "auto", padding: "10px 12px", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, overflow: "hidden" }}>
+        <div className="home-ad-label" style={{ margin: 0, lineHeight: 1.4 }}>إعلان</div>
+        <div style={{ width: "100%", height: unit.height, minHeight: unit.height, maxHeight: unit.height, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flex: "0 0 auto" }}>
+          <AdsterraFrame unit={unit} label="إعلان DZ Rewards" />
+        </div>
       </div>
     </section>;
   }
