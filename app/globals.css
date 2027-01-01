@@ -10318,3 +10318,67 @@ input:focus, textarea:focus, select:focus {
     transform: translateY(-1px) !important;
   }
 }
+
+
+/* Desktop: remove the full top bar and keep only the floating menu trigger. */
+@media (min-width: 761px) {
+  .global-header:not(:has(.dz-public-header-brand)) {
+    position: relative !important;
+    width: 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    z-index: 5000 !important;
+  }
+  .global-header:not(:has(.dz-public-header-brand)) .global-header-inner {
+    display: block !important;
+    width: 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .global-header:not(:has(.dz-public-header-brand)) .global-header-inner > .global-brand,
+  .global-header:not(:has(.dz-public-header-brand)) .global-header-inner > .dz-desktop-nav {
+    display: none !important;
+  }
+  .global-header:not(:has(.dz-public-header-brand)) .global-header-inner > .global-header-actions {
+    position: fixed !important;
+    top: 18px !important;
+    right: 22px !important;
+    z-index: 5010 !important;
+    display: block !important;
+    width: 46px !important;
+    height: 46px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .global-header:not(:has(.dz-public-header-brand)) .global-header-actions > :not(.hamburger-btn) {
+    display: none !important;
+  }
+  .global-header:not(:has(.dz-public-header-brand)) .global-header-actions .hamburger-btn {
+    display: flex !important;
+    width: 46px !important;
+    height: 46px !important;
+    border-radius: 13px !important;
+    border: 1px solid rgba(48, 205, 132, .42) !important;
+    background: linear-gradient(145deg, #0b2b1a, #06170e) !important;
+    box-shadow: 0 5px 18px rgba(0,0,0,.25) !important;
+  }
+  .global-header:not(:has(.dz-public-header-brand)) .menu-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 5001 !important;
+  }
+  .global-header:not(:has(.dz-public-header-brand)) .global-menu {
+    position: fixed !important;
+    top: 76px !important;
+    right: 22px !important;
+    z-index: 5002 !important;
+  }
+}
